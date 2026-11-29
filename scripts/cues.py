@@ -70,7 +70,7 @@ DRIVERS = [  # id, label, regex, markets it moves
     ("gas", "Natural gas & LNG", r"natural gas|\blng\b|henry hub|storage (build|draw)|heating demand", ["natgas"]),
     ("macro", "Macro risk (Fed, equities)", r"federal reserve|\bfed\b|interest rate|inflation|stocks? (rall|fell|slid)|wall street|recession", ["dxy", "usdcad", "wti", "gold", "silver", "copper", "spx"]),
 ]
-JUNK = r"price idx|specifications|volatility & greeks|options? prices|historical (data|prices)|steps to|how to |podcast|recipe|purple corn|quiz|webinar|obituar"
+JUNK = r"price history|dividend|stocks? to buy|stock picks|swap .* futures|price idx|specifications|volatility & greeks|options? prices|historical (data|prices)|steps to|how to |podcast|recipe|purple corn|quiz|webinar|obituar"
 BULL = r"rall(y|ies|ied)|surg|soar|jump|climb|gain|higher|\brises?\b|\brose\b|rebound|strong|tight|\bbuy|purchas|bullish|spike|advance|firm"
 BEAR = r"\bfall|\bfell\b|drop|slump|plung|slid|slide|lower|declin|weak|cancel|\bloss|pressure|glut|ample|bearish|retreat|tumbl|sink|sank|ease[sd]?\b"
 
@@ -132,6 +132,14 @@ def zigzag(d, th):
 def market(key):
     sym, name, unit, dec, div, th, _ = U[key]
     d = bars(sym, div)
+    if sym.endswith("=F"):   # the continuous series jumps at every roll: use the contract Yahoo's front month points to now
+        try:
+            und = UDC.yf().Ticker(sym).info.get("underlyingSymbol")
+            d2 = bars(und, div) if und else []
+            if len(d2) >= 30:
+                d, sym = d2, und
+        except Exception as e:
+            print(f"  {key}: contract lookup failed ({str(e)[:60]}), using continuous")
     BARS[key] = d
     if len(d) < 30:
         raise ValueError("too few bars")
@@ -190,7 +198,7 @@ def tag(h):
         if re.search(r"\b(" + {"soybeans": r"soy(bean)?s?\b(?! (meal|oil))", "soymeal": r"(soy(bean)? ?meal|soymeal|meal\b)", "soyoil": r"(soy(bean)? ?oil|soyoil)",
                                 "corn": "corn|maize", "wheat": "wheat", "wti": "crude|opec|brent|wti",
                                 "usdcad": "loonie|canadian dollar|usd/cad", "dxy": "dollar index|u\\.s\\. dollar|greenback", "brent": "brent|crude|opec",
-                                "natgas": "natural gas|lng|nat-gas", "gold": "gold|bullion", "silver": "silver", "copper": "copper", "spx": "s&p 500|s&p|wall street|stocks"}[k] + r")", t):
+                                "natgas": "natural gas|lng|nat-gas", "gold": "gold|bullion", "silver": "silver", "copper": "copper", "spx": "s&p 500|s&p|wall street|stock market|stocks (rall|fall|fell|rise|rose|drop|slid|surg|climb|gain|tumbl)"}[k] + r")", t):
             mk.add(k)
     ag = bool(re.search(r"grain|crop|farm|agri|oilseed|soy|corn|wheat|canola|food|fertili|livestock|harvest|planting", t))
     h.update({"drivers": drv, "tone": tone, "markets": sorted(mk), "ag": ag})
@@ -251,10 +259,11 @@ def why(M, H, t):
     driver, tone agreeing with the direction, recency. Nothing below the bar is shown - an unexplained move stays unexplained."""
     AG = {"soybeans", "soymeal", "soyoil", "corn", "wheat"}
     DM = {x[0]: x[3] for x in DRIVERS}
-    since = t - timedelta(hours=30)
     out = {}
     for k in M:
         res = {}
+        # the session that made the move: from noon ET the day before the last bar (overnight + pre-market) to now
+        since = datetime.fromisoformat(M[k]["prev_date"] + "T12:00:00").replace(tzinfo=ETZ).astimezone(timezone.utc)
         for dirn in ("up", "down"):
             sc = []
             for i, h in enumerate(H):
@@ -268,7 +277,7 @@ def why(M, H, t):
                 s_ = (3 if exp else 0) + (2 if FUND & set(h["drivers"]) else 1 if h["drivers"] else 0)
                 s_ += 2 if h["tone"] == dirn else -3 if h["tone"] else 0
                 s_ += 1 if (t - ts).total_seconds() < 6 * 3600 else 0
-                if s_ >= 4:
+                if s_ >= 5 and (h["tone"] == dirn or FUND & set(h["drivers"])):
                     sc.append((s_, h["ts"], i))
             sc.sort(reverse=True)
             res[dirn] = [i for _, _, i in sc[:3]]
