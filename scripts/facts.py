@@ -37,11 +37,11 @@ def get(url):
 
 
 def released(r, day=None, hh=10, mm=30):
-    """Release time: the server's Last-Modified when it has one, else the publication day at the scheduled time (ET)."""
+    """Release time: the publication day (the server's Last-Modified date in ET, else the given day) at the scheduled time ET."""
     lm = r.headers.get("Last-Modified")
     if lm:
         try:
-            return parsedate_to_datetime(lm).astimezone(timezone.utc)
+            day = parsedate_to_datetime(lm).astimezone(ETZ).date()
         except Exception:
             pass
     if day:

@@ -41,8 +41,8 @@
     return '<tr class="cu-det"><td colspan="7"><div class="cu-g"><div><b>Levels</b><p>' + lv + "</p><p>20-day range " + fx(m.lo20, m.dec) + " – " + fx(m.hi20, m.dec) + " · 52-week " + fx(m.lo52, m.dec) + " – " + fx(m.hi52, m.dec) + "</p>" +
       (piv ? "<b>Inflection points (moves ≥" + m.th + "%)</b><ul>" + piv + "</ul>" : "") + (big ? "<b>Big days, last month (≥" + (m.th / 2) + "%)</b><p>" + big + "</p>" : "") + "</div>" +
       (H.length ? '<div><b>Cues · ' + esc(HZ.filter(function (h) { return h[0] === V.h; })[0][1]) + "</b><ul class=\"cu-h\">" + H.map(function (h) {
-        return '<li><span class="note">' + et(h.ts) + " · " + esc(h.outlet) + "</span>" + (h.tone ? ' <span class="' + (h.tone === "up" ? "up" : "dn") + '">' + (h.tone === "up" ? "↑" : "↓") + "</span>" : "") +
-          ' <a href="' + (root.safeUrl ? safeUrl(h.url) : "#") + '" target="_blank" rel="noopener">' + esc(h.title) + "</a></li>";
+        return '<li><span class="note">' + et(h.ts) + " · " + esc(h.outlet) + "</span>" + (h.data ? ' <span class="cu-data">DATA</span>' : "") + (h.tone ? ' <span class="' + (h.tone === "up" ? "up" : "dn") + '">' + (h.tone === "up" ? "↑" : "↓") + "</span>" : "") +
+          ' <a href="' + (root.safeUrl ? safeUrl(h.url) : "#") + '" target="_blank" rel="noopener">' + esc(h.title) + "</a>" + react(h) + "</li>";
       }).join("") + "</ul></div>" : "") + "</div></td></tr>";
   }
   function obs(keys) {
@@ -58,6 +58,19 @@
     if (b200.length) L.push("Below the 200-day MA: " + esc(b200.join(", ")) + ".");
     return L.length ? '<div class="obs-box"><b>OBSERVATIONS</b><ul><li>' + L.join("</li><li>") + "</li></ul></div>" : "";
   }
+  /* the market's move on the release day, the way a desk reads an agency number (e.g. "Nat gas −2.33%") */
+  function react(h) {
+    if (!h.react) return "";
+    var r = Object.keys(h.react).filter(function (k) { return D.markets[k] && h.react[k] != null; }).map(function (k) {
+      var b = h.bias && h.bias[k]; return esc(D.markets[k].name) + " " + pc(h.react[k]) + (b ? ' <span class="note">(' + (b === "up" ? "supportive" : "pressure") + " vs norm)</span>" : ""); });
+    return r.length ? '<div class="cu-rx">Release day: ' + r.join(" · ") + "</div>" : "";
+  }
+  function dataHTML() {
+    var F = (D.heads || []).filter(function (h) { return h.data; }); if (!F.length) return "";
+    return '<div class="obs-box cu-facts"><b>DATA RELEASES · the actual numbers</b><ul>' + F.map(function (h) {
+      return '<li><a href="' + (root.safeUrl ? safeUrl(h.url) : "#") + '" target="_blank" rel="noopener">' + esc(h.title) + '</a> <span class="note">' + et(h.ts) + "</span>" + react(h) + "</li>";
+    }).join("") + '</ul><div class="note">Bias = rule vs the 5-year seasonal norm (EIA) or prior week and year ago (inspections); inference, not a signal.</div></div>';
+  }
   function brk() {
     var B = (D.breaks || []).filter(function (r) { return D.markets[r.a] && D.markets[r.b]; }); if (!B.length) return "";
     return '<div class="obs-box cu-brk"><b>CORRELATION BREAKS · last session</b><ul>' + B.map(function (r) {
@@ -67,7 +80,7 @@
   function whyLine(k, m) {
     var dir = (m.d1 || 0) >= 0 ? "up" : "down", W = D.why && D.why[k] && D.why[k][dir] || [], h = D.heads[W[0]];
     if (!h || Math.abs(m.d1 || 0) < m.th / 4) return "";
-    return '<div class="cu-why"><b>Why ' + (dir === "up" ? "▲" : "▼") + "</b> " + '<a href="' + (root.safeUrl ? safeUrl(h.url) : "#") + '" target="_blank" rel="noopener">' + esc(h.title) + '</a> <span class="note">' + esc(h.outlet) + " · " + et(h.ts) + "</span></div>";
+    return '<div class="cu-why"><b>Why ' + (dir === "up" ? "▲" : "▼") + "</b> " + (h.data ? '<span class="cu-data">DATA</span> ' : "") + '<a href="' + (root.safeUrl ? safeUrl(h.url) : "#") + '" target="_blank" rel="noopener">' + esc(h.title) + '</a> <span class="note">' + esc(h.outlet) + " · " + et(h.ts) + "</span></div>";
   }
   function html() {
     if (!D || !D.markets) return "";
@@ -80,7 +93,7 @@
     return '<div class="tile wide sw-win" id="cue-intel"><h2>Price cues — what is moving the complex <span class="h2note">updated ' + et(D.updated_at) + (V.h === "pre" ? " · pre-market = since the " + et(D.pre_since) + " settlement" : "") + " · driver tags are headline inference, not signals</span></h2>" +
       '<div class="sw-ctl"><span>Cues</span>' + seg + '<span class="note">click a market for levels, inflection points and the headlines</span></div>' +
       '<div class="tbl-scroll"><table class="cf-tbl cu-tbl"><thead><tr><th class="c1">Market · last bar</th><th>Last</th><th>1D</th><th>1W</th><th>1M</th><th>vs 20/50/100/200D</th><th>Last inflection → move · top drivers</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
-      brk() + obs(keys) + '<div class="note cu-src">' + esc(D.sources.prices) + ". " + esc(D.sources.method) + "</div></div>";
+      dataHTML() + brk() + obs(keys) + '<div class="note cu-src">' + esc(D.sources.prices) + ". " + esc(D.sources.method) + "</div></div>";
   }
   function mount() {
     var P = doc.getElementById("panel-intel"); if (!P || !P.classList.contains("active")) return;

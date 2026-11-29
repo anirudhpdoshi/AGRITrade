@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ud_common as UDC
+import facts as FACTS
 
 ROOT = str(UDC.ROOT)
 WT = os.path.join(ROOT, ".cues-wt")
@@ -251,6 +252,7 @@ def flow(M, H, t):
     return res, settle
 
 
+DATAQ = r"(\d[\d,.]*\s*(%|bcf|mmt|mt\b|tonnes|bushels|bu\b|barrels|bbl|million|billion|cents|¢)).*|.*(eia|usda|wasde|cftc|nopa|statcan|cgc|ams|fas|opec|api)\b.*\d"
 FUND = {"china", "exports", "usda", "samerica", "weather", "biofuel", "energy", "blacksea", "trade", "crush", "harvest", "logistics", "metals", "gas"}
 
 
@@ -274,8 +276,14 @@ def why(M, H, t):
                 rel = exp or (not set(h["markets"]) & AG and any(k in DM[dv] for dv in h["drivers"]) and (k not in AG or h["ag"]))
                 if not rel:
                     continue
+                if h.get("data"):   # an agency release for this market in this session always qualifies; its rule-based bias ranks it
+                    b = (h.get("bias") or {}).get(k, "")
+                    if exp:
+                        sc.append((9 + (2 if b == dirn else -4 if b else 0), h["ts"], i))
+                    continue
                 s_ = (3 if exp else 0) + (2 if FUND & set(h["drivers"]) else 1 if h["drivers"] else 0)
                 s_ += 2 if h["tone"] == dirn else -3 if h["tone"] else 0
+                s_ += 2 if re.search(DATAQ, h["title"].lower()) else 0   # data-backed headline: a number from an agency
                 s_ += 1 if (t - ts).total_seconds() < 6 * 3600 else 0
                 if s_ >= 5 and (h["tone"] == dirn or FUND & set(h["drivers"])):
                     sc.append((s_, h["ts"], i))
@@ -326,9 +334,20 @@ def main():
             errs[k] = str(e)[:120]
     S = UDC.requests.Session()
     H = headlines(S, errs)
+    for f in FACTS.collect(errs):   # the agencies' own numbers, ahead of any headline about them
+        day = datetime.fromisoformat(f["ts"]).astimezone(ETZ).strftime("%Y-%m-%d")
+        react = {}
+        for k in f["markets"]:
+            d = BARS.get(k) or []
+            j = next((i for i in range(len(d) - 1, 0, -1) if d[i][0] == day), None)
+            if j:
+                react[k] = pct(d[j][1], d[j - 1][1])
+        H.append({"ts": f["ts"], "title": f["title"], "url": f["url"], "outlet": f["src"], "domain": "", "drivers": f["drivers"], "tone": "",
+                  "markets": f["markets"], "ag": True, "data": True, "bias": f["bias"], "key": f["key"], "react": react, "fid": f["id"]})
+    H.sort(key=lambda h: h["ts"], reverse=True)
     F, settle = flow(M, H, t)
     W = why(M, H, t)
-    used = sorted({i for k in F for w in F[k].values() for i in w["heads"]} | {i for k in W for v in W[k].values() for i in v})
+    used = sorted({i for k in F for w in F[k].values() for i in w["heads"]} | {i for k in W for v in W[k].values() for i in v} | {i for i, h in enumerate(H) if h.get("data")})
     remap = {o: n for n, o in enumerate(used)}
     for k in F:
         for w in F[k].values():
