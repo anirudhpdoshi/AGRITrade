@@ -73,6 +73,45 @@ def yahoo(sym):
     return [[d.strftime("%Y-%m-%d"), round(float(v), 6)] for d, v in h.items() if float(v) == float(v)]
 
 
+GRAIN_EX = {"corn": "CBT", "soybeans": "CBT", "wheat": "CBT"}
+
+
+def front_contract(k, sym):
+    """The contract the desk prices: the grain tiles' front (data.json roll), else the month Yahoo's continuous points to."""
+    if k in GRAIN_EX:
+        try:
+            D = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8"))["DATA"]
+            c = D["grains"][k]["roll"][0]["contract"]
+            if c:
+                return c + "." + GRAIN_EX[k]
+        except Exception:
+            pass
+    try:
+        return UDC.yf().Ticker(sym).info.get("underlyingSymbol")
+    except Exception:
+        return None
+
+
+def roll_correct(k, sym, cont):
+    """Futures without roll jumps (owner, Nov 29 2026): the actual contract's own closes for as far back as it trades; only
+    before its first close is the continuous series spliced in, ratio-joined at that date and marked (Yahoo keeps no expired
+    months, so older rolls cannot be removed). Returns (closes, contract, spliced_before)."""
+    con = front_contract(k, sym)
+    if not con:
+        return cont, None, None
+    c = yahoo(con)
+    if len(c) < 60:
+        return cont, None, None
+    first = c[0][0]
+    C = dict(cont)
+    j = next((d for d, _ in cont if d >= first and C.get(d)), None)
+    if not j:
+        return c, con, None
+    ratio = dict(c)[j] / C[j] if j in dict(c) else 1.0
+    head = [[d, round(v * ratio, 6)] for d, v in cont if d < first]
+    return head + c, con, (first if head else None)
+
+
 def fred(sid, start):
     t = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}")
     out = []
@@ -108,10 +147,17 @@ def main():
     S, errs = {}, {}
     for k, (sym, name, dec) in YAHOO.items():
         try:
-            d = yahoo(sym)
+            d, con, cut = yahoo(sym), None, None
+            if sym.endswith("=F"):
+                d, con, cut = roll_correct(k, sym, d)
             if k in CENTS:
                 d = [[a, round(v / 100, 6)] for a, v in d]
-            S[k] = {"name": name, "src": f"Yahoo Finance {sym} daily close", "dec": dec, "unit": "", "d": d}
+            S[k] = {"name": name, "src": f"Yahoo Finance {con or sym} daily close" + (f"; before {cut}: {sym} continuous front month, ratio-joined, not roll-adjusted" if cut else ""),
+                    "dec": dec, "unit": "", "d": d}
+            if con:
+                S[k]["contract"] = con.split(".")[0]
+            if cut:
+                S[k]["spliced_before"] = cut
         except Exception as e:
             errs[k] = f"{type(e).__name__}: {e}"[:160]
     try:

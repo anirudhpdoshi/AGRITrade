@@ -135,7 +135,8 @@ def market(key):
     d = bars(sym, div)
     if sym.endswith("=F"):   # the continuous series jumps at every roll: use the contract Yahoo's front month points to now
         try:
-            und = UDC.yf().Ticker(sym).info.get("underlyingSymbol")
+            from history import front_contract   # the same contract the desk's tiles and charts price
+            und = front_contract(key, sym)
             d2 = bars(und, div) if und else []
             if len(d2) >= 30:
                 d, sym = d2, und

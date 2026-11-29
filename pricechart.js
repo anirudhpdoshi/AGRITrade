@@ -84,7 +84,7 @@
     var c = C[k], S = c && c.s && H && H.series && H.series[c.s]; if (!S || !S.d || !S.d.length) return null;
     var d = S.d.slice(), L = live(k), t = today();
     if (L && L.v != null && d.length) { if (d[d.length - 1][0] < t) d.push([t, L.v, 1]); else if (d[d.length - 1][0] === t) d[d.length - 1] = [t, L.v, 1]; }
-    return { d: d, src: S.src, name: S.name };
+    return { d: d, src: S.src, name: S.name, cut: S.spliced_before, con: S.contract };
   }
   function ma(d, i, n) { if (i + 1 < n) return null; var s = 0; for (var j = i - n + 1; j <= i; j++) s += d[j][1]; return s / n; }
 
@@ -111,6 +111,7 @@
       '<path d="' + area + '" class="pc-area ' + (up ? "up" : "dn") + '"/>' + mal + '<path d="' + path(P) + '" class="pc-px ' + (up ? "up" : "dn") + '"/>' +
       '<circle cx="' + x(last[0]) + '" cy="' + y(last[1]) + '" r="4" class="pc-dot ' + (up ? "up" : "dn") + '"/><rect x="' + (W - R + 4) + '" y="' + (y(last[1]) - 10) + '" width="' + (R - 6) + '" height="20" rx="4" class="pc-tag ' + (up ? "up" : "dn") + '"/>' +
       '<text x="' + (W - R + 4 + (R - 6) / 2) + '" y="' + (y(last[1]) + 4) + '" class="pc-tagt">' + nf(last[1], c.d > 2 ? 2 : c.d) + "</text>" +
+      (S.cut && Date.parse(S.cut + "T12:00:00Z") > P[0][0] ? '<line class="pc-cut" x1="' + x(Date.parse(S.cut + "T12:00:00Z")).toFixed(1) + '" x2="' + x(Date.parse(S.cut + "T12:00:00Z")).toFixed(1) + '" y1="' + T + '" y2="' + (Hh - B) + '"/><text class="pc-cutl" x="' + (x(Date.parse(S.cut + "T12:00:00Z")) - 4).toFixed(1) + '" y="' + (T + 10) + '" text-anchor="end">← continuous, not roll-adjusted</text><text class="pc-cutl" x="' + (x(Date.parse(S.cut + "T12:00:00Z")) + 4).toFixed(1) + '" y="' + (T + 10) + '">' + esc(S.con || "contract") + ' →</text>' : "") +
       '<line class="pc-xh" x1="0" x2="0" y1="' + T + '" y2="' + (Hh - B) + '" style="display:none"/></svg>' +
       '<div class="pc-tip" style="display:none"></div>' +
       '<script type="application/json" class="pc-data">' + JSON.stringify({ P: P, M: MAS.map(function (m) { return M[m[0]].map(function (p) { return p ? p[1] : null; }); }), L: L, R: R, W: W, d: c.d }).replace(/</g, "\\u003c") + "</script>";
@@ -275,6 +276,7 @@
     "#pc-view{display:none}body.pc-open #pc-view{display:grid;grid-template-columns:200px minmax(0,1fr) 270px;gap:14px;max-width:1888px;margin:12px auto 24px;width:calc(100% - 32px);align-items:start}" +
     ".pc-nav{display:flex;flex-direction:column;gap:5px;position:sticky;top:calc(var(--strip-h,140px) + 56px)}.pc-nh{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#d9b46a;border-left:3px solid #d9b46a;padding:2px 0 2px 8px;margin-bottom:4px}" +
     ".pc-back,.pc-link{appearance:none;text-align:left;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--ink);border-radius:8px;padding:8px 11px;font:600 13px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer}" +
+    ".pc-cut{stroke:#d9b46a;stroke-width:1;stroke-dasharray:3 4;opacity:.6}.pc-cutl{fill:#d9b46a;font:500 10px 'IBM Plex Mono',monospace;opacity:.75}" +
     ".pc-back{color:var(--muted);font-weight:500}.pc-link{animation:pcIn .38s cubic-bezier(.2,.8,.2,1) both}.pc-link:hover,.pc-back:hover{border-color:#d9b46a;color:#d9b46a}@keyframes pcIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}" +
     ".pc-main{border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.02);padding:12px 14px;min-width:0}.pc-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px}" +
     ".pc-sw,.pc-rg{display:inline-flex;flex-wrap:wrap;gap:3px}.pc-sw button,.pc-rg button{appearance:none;border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:7px;padding:5px 10px;font:600 12px 'IBM Plex Mono',monospace;cursor:pointer}" +

@@ -54,6 +54,9 @@ EXCHANGES = {
 }
 
 # ------------------------------------------------------------------ instrument universe (Yahoo symbols)
+SUSPECT_G = {"Indices": 9.0, "FX": 4.0, "Metals": 12.0, "Energy": 15.0, "Industrial & Ags": 10.0, "Rates & Vol": 60.0}   # % in one session
+SUSPECT = {"natgas": 25.0, "vix": 60.0, "silver": 15.0, "palladium": 15.0, "platinum": 15.0}
+
 def I(id_, name, group, region, cc, sym, ex, ccy="", dec=2, kind="price", note="", alts=()):
     return {"id": id_, "name": name, "group": group, "region": region, "cc": cc, "sym": sym, "ex": ex, "ccy": ccy, "dec": dec, "kind": kind, "note": note, "alts": list(alts)}
 
@@ -345,6 +348,13 @@ def _fetch_batch(universe, now_utc):
                              "spark": [round(float(x), 6) for x in list(d["Close"].astype(float))[-30:]]}
         except Exception as e:
             failed.append({"id": u["id"], "sym": u["sym"], "error": f"{type(e).__name__}: {str(e)[:120]}"})
+    # validation (owner, Nov 29 2026 audit item 2): a one-session move beyond what that market does is flagged, not hidden -
+    # the desk dims it and keeps it out of WHY cues until a person checks it (unit slips, bad prints, unflagged rolls)
+    for r in recs.values():
+        lim = SUSPECT.get(r["id"]) or SUSPECT_G.get(r.get("group"), 15.0)
+        if r.get("pct") is not None and abs(r["pct"]) > lim:
+            r["suspect"] = True
+            print(f"! suspect move {r['id']} {r['pct']:+.2f}% (limit {lim}%)")
     return recs, failed
 
 
