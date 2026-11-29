@@ -66,3 +66,8 @@ button:focus-visible,a:focus-visible{outline:1px solid rgba(217,180,106,.9);outl
 .cu-why{font-size:11.5px;margin-top:3px}.cu-why b{color:#d9b46a;font-size:10.5px;letter-spacing:.06em}.cu-why a{color:var(--ink)}.cu-brk b{color:#b9a3f0}
 .cu-data{font:600 9px "IBM Plex Mono",monospace;color:#6ed2eb;border:1px solid rgba(110,210,235,.35);border-radius:3px;padding:0 3px;letter-spacing:.06em}
 .cu-rx{font-size:11px;color:var(--muted);margin-top:1px}.cu-facts b{color:#6ed2eb}.cu-facts li{margin-bottom:6px}
+
+/* slim top row for zoom + theme once the seasonal banner is gone (owner, Nov 29 2026) */
+header.topbar{min-height:40px;padding-top:6px!important;padding-bottom:4px}
+header.topbar .theme-sw,header.topbar>.dz-sw{top:6px!important}
+@media (max-width:700px){header.topbar{min-height:0}}

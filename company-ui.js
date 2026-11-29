@@ -849,13 +849,24 @@
       "Green = better than consensus or a year ago, red = worse. " + (MEM[co.ticker] && MEM[co.ticker].M && MEM[co.ticker].M.base ? "The tiles below show " + esc(lab) + "* from this release (balance sheet and cash flow included, unaudited) until the " + (n.q === 4 ? "10-K" : "10-Q") + " is on EDGAR; then they switch to the filed figures."
         : "The tiles below still show " + esc(q.fl.label) + " until the " + (n.q === 4 ? "10-K" : "10-Q") + " reaches EDGAR’s data feed; they update automatically then.") + "</div></section>";
   }
-  /* ---------------- Street estimates & ownership (worker /street: analyst consensus and 13F ownership, on demand) ---------------- */
+  /* ---------------- Street estimates (owner, Nov 29 2026: moved off the Yahoo crumb route to FMP) ----------------
+     Consensus comes from the desk's FMP earnings calendar (earnings.json): the mean EPS and revenue estimate against the
+     reported actual for each report in the calendar window, and the next report's mean. The FMP plan carries no estimate
+     range, analyst count or 13F ownership, so those parts stay hidden rather than estimated. */
   var STR = {};
+  function qEnd(d) { var t = new Date(Date.parse(d + "T12:00:00Z") - 10 * 864e5), y = t.getUTCFullYear(), m = t.getUTCMonth(), qm = m - (m + 1) % 3;
+    if ((m + 1) % 3 !== 0) { qm = m - ((m + 1) % 3); } var e = new Date(Date.UTC(y, qm + 1, 0)); return e.toISOString().slice(0, 10); }
   function strFetch(t) {
-    if (STR[t] || !worker()) return; STR[t] = { loading: 1 };
-    fetch(worker() + "/street?t=" + encodeURIComponent(t)).then(function (r) { return r.json().then(function (j) { return r.ok ? j : { error: j.error || "HTTP " + r.status }; }); })
-      .then(function (j) { STR[t] = j && !j.error ? { d: j, at: Date.now() } : { err: (j && j.error) || "unavailable" }; delete READY[t]; delete RC[t]; rerender(); })
-      .catch(function (e) { STR[t] = { err: String(e && e.message || e) }; delete READY[t]; delete RC[t]; rerender(); });
+    if (STR[t] && !STR[t].err) return;
+    var ED = window.EARNINGS && EARNINGS._data && EARNINGS._data(), rows = ED && ED.calendar && ED.calendar.rows; if (!rows) return;
+    var R = rows.filter(function (r) { return r.symbol === t; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }), today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+    var past = R.filter(function (r) { return r.epsActual != null || r.revenueActual != null; }), nxt = R.filter(function (r) { return r.epsActual == null && r.date >= today; })[0];
+    if (!past.length && !nxt) { STR[t] = { err: "no consensus for " + t + " in the desk's earnings calendar" }; return; }
+    STR[t] = { at: Date.now(), d: { ticker: t, provider: "FMP earnings calendar (consensus mean)",
+      hist: past.map(function (r) { return { q: qEnd(r.date), period: "", actual: r.epsActual, est: r.epsEstimated, surprise_pct: r.eps_surprise_pct }; }),
+      qfin: past.map(function (r) { return { q: qEnd(r.date), rev: r.revenueActual, ni: null }; }),
+      trend: nxt ? [{ period: "0q", end: qEnd(nxt.date), eps: nxt.epsEstimated != null ? { avg: nxt.epsEstimated } : null, rev: nxt.revenueEstimated != null ? { avg: nxt.revenueEstimated } : null }] : [],
+      qeps: [], own: null, next_q: nxt ? nxt.date : null, fetched_at: ED.calendar.fetched_at } };
   }
   function SD(M) { var x = STR[M.co.ticker]; return x && x.d ? x.d : null; }
   function fl(M, end) { return end ? E.fiscalLabel(end, M.co.fiscalYearEnd).label : ""; }
@@ -945,6 +956,7 @@
   }
   function ownCard(M) {
     var X = STR[M.co.ticker] || {}, D = SD(M), O = D && D.own;
+    if (!O) return "";   /* no ownership source in the desk's plan: hidden, not estimated */
     if (!O || (O.inst_pct == null && O.insiders_pct == null)) return shell(M, "own", '<div class="ue-ph">' + (X.loading ? '<i class="ux-spin"></i> Loading ownership…' : "Ownership data is not available for " + esc(M.co.ticker) + (X.err ? " (" + esc(X.err) + ")" : "") + ".") + "</div>");
     var ins = O.inst_pct, isd = O.insiders_pct, oth = ins != null && isd != null ? Math.max(0, 100 - ins - isd) : null;
     var B = [["Institutions", ins, "#e8a33d"], ["Insiders", isd, "#3b82f6"], ["Others", oth, "#5b6b82"]].filter(function (b) { return b[1] != null; });

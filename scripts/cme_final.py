@@ -12,7 +12,6 @@ CME total is left untouched.
 import io, json, re, sys, urllib.error, urllib.request
 from datetime import datetime, timezone
 
-WORKER = "https://agritrade-sec.anirudh-p-doshi.workers.dev/cme"
 GRAIN = {"corn": "CORN", "soybeans": "SOYBEAN", "wheat": "WHEAT"}
 SECTION = {"corn": "56", "soybeans": "57", "wheat": "57"}
 MON = {"Jan": "JAN", "Feb": "FEB", "Mar": "MAR", "Apr": "APR", "May": "MAY", "Jun": "JUN", "Jul": "JUL", "Aug": "AUG",
@@ -38,11 +37,9 @@ def _get(url, headers):
 
 
 def fetch(sec):
-    """through the desk worker only; when CME refuses (it blocks automated downloads), stop — never work around the block"""
-    b = _get(f"{WORKER}?s={sec}", {"User-Agent": "AGRITrade desk"})
-    if not b.startswith(b"%PDF"):
-        raise RuntimeError(f"section {sec}: not a PDF ({b[:60]!r})")
-    return b
+    """No automated download (owner, Nov 29 2026): CME's terms forbid scripted access to cmegroup.com. Save the bulletin
+    section by hand and pass it with --file56 / --file57."""
+    raise RuntimeError(f"section {sec}: no automated CME download - save the PDF by hand and pass --file{sec}")
 
 
 def _int(t):
