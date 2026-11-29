@@ -1174,8 +1174,9 @@ def grain_long(D, N):
     today = datetime.now(TOR).date().isoformat()
     if G.get("other") and (G.get("day") == today and datetime.now(TOR).hour < 15 or (G.get("day") == today and G.get("after_close"))):
         return
-    out = {}
-    for k, sym in GRAIN_YF.items():
+    out, con, cut = {}, {}, {}
+
+    def bars(sym):
         h = yf().Ticker(sym).history(period="18mo", interval="1d")
         rows = []
         for idx, r in h.iterrows():
@@ -1183,6 +1184,27 @@ def grain_long(D, N):
                 continue
             rows.append([idx.date().isoformat(), round(float(r["Open"]) / 100, 4), round(float(r["High"]) / 100, 4), round(float(r["Low"]) / 100, 4),
                          round(float(r["Close"]) / 100, 4), int(r["Volume"]) if r["Volume"] == r["Volume"] else None])
+        return rows
+    for k, sym in GRAIN_YF.items():
+        rows = bars(sym)
+        # the desk's front contract (owner, Nov 29 2026): no roll jumps in the bars or the moving averages; the continuous
+        # series only fills the dates before that contract's first bar, ratio-joined and marked
+        front = ((D.get("grains") or {}).get(k) or {}).get("roll") or []
+        c = front[0].get("contract") if front else None
+        if c:
+            try:
+                cr = bars(c + ".CBT")
+                if len(cr) >= 60:
+                    first = cr[0][0]
+                    C = {r[0]: r[4] for r in rows}
+                    ratio = (cr[0][4] / C[first]) if C.get(first) else 1.0
+                    head = [[r[0]] + [round(x * ratio, 4) for x in r[1:5]] + [None] for r in rows if r[0] < first]
+                    rows = head + cr
+                    con[k] = c
+                    if head:
+                        cut[k] = first
+            except Exception as e:
+                print(f"  grain_long: {k} contract {c} failed ({str(e)[:80]}), continuous kept")
         if len(rows) > 30:
             out[k] = rows
     if not out:
@@ -1195,6 +1217,7 @@ def grain_long(D, N):
         except Exception as e:
             print(f"  grain_long: {k} failed: {e}")
     D["grain_long"] = {"other": other, "day": today, "after_close": datetime.now(TOR).hour >= 15, "asof": UDC.NOW.isoformat(timespec="seconds"),
-                       "src": "Yahoo Finance continuous front month (ZC=F, ZW=F, ZS=F), daily bars, $/bu", "series": out,
+                       "src": "Yahoo Finance daily bars, $/bu" + (" (front contracts " + ", ".join(con.values()) + ")" if con else " (continuous front month)"),
+                       "series": out, "contract": con, "spliced_before": cut,
                        "wasde": sorted(WASDE_DATES)}
     print("  grain_long:", {k: len(v) for k, v in out.items()})

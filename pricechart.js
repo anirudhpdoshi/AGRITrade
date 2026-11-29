@@ -67,7 +67,7 @@
   function store(key, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify(v)); } catch (e) { return null; } }
   var ALERTS = store("desk.pc.alerts") || {}, BASIS = store("desk.pc.basis") || {}, OV = store("desk.pc.ov") || { seas: false };
   var RANGES = [["1M", 31], ["3M", 92], ["1Y", 366], ["3Y", 1096], ["5Y", 1827]];
-  var MAS = [[20, "#e3c14d"], [50, "#38b6c9"], [100, "#b98bf0"], [200, "#ff8a5c"]];
+  var MAS = [20, 50, 100, 200].map(function (n) { return [n, root.MACORE ? MACORE.color(n) : "#888"]; });   /* one standard across the desk (ma-core.js) */
 
   function load(cb) {
     if (H) return cb && cb(); if (busy) return; busy = true;
@@ -86,7 +86,15 @@
     if (L && L.v != null && d.length) { if (d[d.length - 1][0] < t) d.push([t, L.v, 1]); else if (d[d.length - 1][0] === t) d[d.length - 1] = [t, L.v, 1]; }
     return { d: d, src: S.src, name: S.name, cut: S.spliced_before, con: S.contract };
   }
-  function ma(d, i, n) { if (i + 1 < n) return null; var s = 0; for (var j = i - n + 1; j <= i; j++) s += d[j][1]; return s / n; }
+  var MAC = { d: null, t: "", s: {} };
+  function ma(d, i, n) {   /* EMA or SMA per the desk setting, over the full series (so a 200-day value is real on a 1M view) */
+    var t = root.MACORE ? MACORE.type() : "sma";
+    if (MAC.d !== d || MAC.t !== t || MAC.n !== d.length) { MAC = { d: d, t: t, n: d.length, s: {} }; }
+    if (!MAC.s[n]) MAC.s[n] = root.MACORE ? MACORE.series(d.map(function (r) { return r[1]; }), n) : d.map(function (r, j) { if (j + 1 < n) return null; var q = 0; for (var u = j - n + 1; u <= j; u++) q += d[u][1]; return q / n; });
+    var v = MAC.s[n][i]; return v == null ? null : v;
+  }
+  function UL(n) { return n + "-day " + (root.MACORE && MACORE.type() === "ema" ? "EMA" : "MA"); }
+  function SL(n) { return n + "D " + (root.MACORE && MACORE.type() === "ema" ? "EMA" : "MA"); }
 
   function chart(k, S) {
     var c = C[k], days = (RANGES.filter(function (r) { return r[0] === V.r; })[0] || RANGES[2])[1], t0 = Date.now() - days * 864e5;
@@ -174,7 +182,7 @@
     var mv = function (a, b) { return isRate ? sp((a - b) * (c.u === "%" ? 100 : 1), 1, " bp") : sp(pct(a, b), 2, "%"); };
     var row = function (l, v, cl) { return '<div class="pc-kv"><span>' + l + '</span><b class="' + (cl || "") + '">' + v + "</b></div>"; };
     var maRows = MAS.map(function (m) { var v = ma(d, n - 1, m[0]); if (v == null) return ""; var ab = last >= v;
-      return '<div class="pc-ma-r ' + (ab ? "ab" : "bl") + '"><i style="background:' + m[1] + '"></i><span>' + m[0] + "-day MA</span><b>" + nf(v, c.d) + "</b><em>" + (ab ? "Above" : "Below") + " · " + mv(last, v) + "</em></div>"; }).join("");
+      return '<div class="pc-ma-r ' + (ab ? "ab" : "bl") + '"><i style="background:' + m[1] + '"></i><span>' + UL(m[0]) + "</span><b>" + nf(v, c.d) + "</b><em>" + (ab ? "Above" : "Below") + " · " + mv(last, v) + "</em></div>"; }).join("");
     return '<div class="pc-big ' + (Lv && Lv.dn ? "dn" : Lv && Lv.up ? "up" : "") + '"><span>' + esc(c.n) + ' <small>' + esc(c.u) + "</small></span><b>" + nf(last, c.d) + (c.u === "%" ? "%" : c.u === "bp" ? " bp" : "") + "</b><i>" + esc(Lv ? Lv.chg : (prev != null ? mv(last, prev) : "")) + "</i></div>" +
       row(V.r + " change", first != null ? mv(last, first) : "—", first != null ? (last >= first ? "up" : "dn") : "") +
       row(V.r + " high", nf(Math.max.apply(null, rv), c.d)) + row(V.r + " low", nf(Math.min.apply(null, rv), c.d)) +
@@ -185,7 +193,7 @@
   function maChips(k, S) {
     var d = S.d, n = d.length, last = d[n - 1][1], c = C[k];
     return MAS.map(function (m) { var v = ma(d, n - 1, m[0]); if (v == null) return ""; var ab = last >= v;
-      return '<span class="pc-chip ' + (ab ? "ab" : "bl") + '"><i style="background:' + m[1] + '"></i>' + (ab ? "▲ Above" : "▼ Below") + " " + m[0] + "D MA <b>" + nf(v, c.d) + "</b></span>"; }).join("");
+      return '<span class="pc-chip ' + (ab ? "ab" : "bl") + '"><i style="background:' + m[1] + '"></i>' + (ab ? "▲ Above" : "▼ Below") + " " + SL(m[0]) + " <b>" + nf(v, c.d) + "</b></span>"; }).join("");
   }
   function view() {
     var k = V.k, c = C[k]; if (!c) return "";
@@ -198,7 +206,7 @@
     else if (!S) body = '<div class="pc-main"><p class="note">No history for ' + esc(c.n) + " in the last server run" + (H.errors && H.errors[c.s] ? " (" + esc(H.errors[c.s]) + ")" : "") + ".</p></div>";
     else body = '<div class="pc-main"><div class="pc-top"><div class="pc-sw">' + sw + '</div><div class="pc-rg">' + RANGES.map(function (r) { return '<button type="button" data-pcr="' + r[0] + '" aria-pressed="' + (V.r === r[0]) + '">' + r[0] + "</button>"; }).join("") +
         '<button type="button" class="pc-ovb" data-pcov="seas" aria-pressed="' + !!OV.seas + '" title="Average path of the same weeks over the last 5 years (ranges up to 1Y)">5Y seasonal</button></div></div>' +
-      '<div class="pc-chips">' + maChips(k, S) + '</div><div class="pc-cw">' + chart(k, S) + '</div><div class="pc-leg"><span><i class="pc-lp"></i>Price</span>' + MAS.map(function (m) { return '<span><i style="background:' + m[1] + '"></i>' + m[0] + "-day MA</span>"; }).join("") +
+      '<div class="pc-chips">' + maChips(k, S) + '</div><div class="pc-cw">' + chart(k, S) + '</div><div class="pc-leg"><span><i class="pc-lp"></i>Price</span>' + MAS.map(function (m) { return '<span><i style="background:' + m[1] + '"></i>' + UL(m[0]) + "</span>"; }).join("") + (root.MACORE ? " " + MACORE.toggleHTML() : "") +
         (OV.seas ? '<span><i class="pc-ls"></i>5Y seasonal average</span>' : "") + (BUT[k] && BASIS[k] != null ? '<span><i class="pc-lc"></i>Cash (futures + basis)</span>' : "") + ((ALERTS[k] || []).length ? '<span><i class="pc-la"></i>Alert level</span>' : "") + "</div></div>" +
       '<aside class="pc-side">' + stats(k, S) + "</aside>";
     return nav + body;
@@ -230,6 +238,7 @@
     if (ch) { store("desk.pc.alerts", ALERTS); if (V.k) repaint(); } marks();
   }
   setInterval(checkAlerts, 15000); setTimeout(checkAlerts, 6000);
+  root.addEventListener("ma:type", function () { if (V.k) repaint(); });
   function close() { V.k = null; doc.body.classList.remove("pc-open");  }
   doc.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("#pulse-bar [data-pc]");
@@ -265,7 +274,7 @@
     var t = D.P[0][0] + f * (D.P[D.P.length - 1][0] - D.P[0][0]), i = 0, best = Infinity; D.P.forEach(function (p, j) { var dd = Math.abs(p[0] - t); if (dd < best) { best = dd; i = j; } });
     var X = D.L + (D.P[i][0] - D.P[0][0]) / (D.P[D.P.length - 1][0] - D.P[0][0]) * (D.W - D.L - D.R); xh.setAttribute("x1", X); xh.setAttribute("x2", X); xh.style.display = "";
     tip.innerHTML = "<b>" + new Date(D.P[i][0]).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) + "</b><span>Close " + nf(D.P[i][1], D.d) + "</span>" +
-      MAS.map(function (m, j) { var v = D.M[j][i]; return v == null ? "" : '<span><i style="background:' + m[1] + '"></i>' + m[0] + "D " + nf(v, D.d) + "</span>"; }).join("");
+      MAS.map(function (m, j) { var v = D.M[j][i]; return v == null ? "" : '<span><i style="background:' + m[1] + '"></i>' + SL(m[0]) + " " + nf(v, D.d) + "</span>"; }).join("");
     tip.style.display = ""; var px = X / D.W * r.width; tip.style.left = Math.min(r.width - 170, Math.max(0, px + 12)) + "px";
   });
   setInterval(function () { if (V.k && H) paint(); }, 15000);   /* the last point follows the live tile */

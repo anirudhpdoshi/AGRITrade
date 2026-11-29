@@ -5,7 +5,7 @@
 (function (root) {
   var doc = document, NS = "http://www.w3.org/2000/svg";
   var RANGES = [["1M", 21], ["3M", 63], ["6M", 126], ["1Y", 252], ["All", 0]];
-  var MAS = [[20, "#e8b93d"], [50, "#a78bfa"], [100, "#38b6c9"], [200, "#f08a5d"]];
+  var MAS = [20, 50, 100, 200].map(function (n) { return [n, root.MACORE ? MACORE.color(n) : "#888"]; });   /* one standard across the desk (ma-core.js) */
   var ST = {};
   try { ST = JSON.parse(localStorage.getItem("desk.pxc") || "{}"); } catch (e) {}
   function st(k) { return ST[k] || (ST[k] = { r: "3M", ma: { 20: 1, 50: 1 }, v: "chart" }); }
@@ -14,7 +14,10 @@
   function f4(v) { return v == null ? "—" : "$" + v.toFixed(4).replace(/0{1,2}$/, ""); }
   function dlab(d, long) { var x = new Date(d + "T12:00:00Z"); return x.toLocaleDateString("en-US", long ? { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", timeZone: "UTC" }); }
   function series(k) { var G = root.DATA && DATA.grain_long; return G && G.series && G.series[k] || null; }
-  function maOf(S, n) { var o = new Array(S.length), sum = 0; for (var i = 0; i < S.length; i++) { sum += S[i][4]; if (i >= n) sum -= S[i - n][4]; o[i] = i >= n - 1 ? sum / n : null; } return o; }
+  var MC = {};
+  function maOf(S, n) { var t = root.MACORE ? MACORE.type() : "sma", key = t + n + ":" + S.length + ":" + S[S.length - 1][0] + ":" + S[0][0]; if (MC[key]) return MC[key];
+    return (MC[key] = root.MACORE ? MACORE.series(S.map(function (r) { return r[4]; }), n) : []); }
+  function L(n) { return root.MACORE ? MACORE.label(n) : "MA" + n; }
   function win(k, S) { var s = st(k); if (s.z) return [Math.max(0, s.z[0]), Math.min(S.length - 1, s.z[1])];
     var n = RANGES.filter(function (r) { return r[0] === s.r; })[0][1]; return [n ? Math.max(0, S.length - n) : 0, S.length - 1]; }
   function wasdeDates() { var G = root.DATA && DATA.grain_long, C = root.DATA && DATA.release_cal && DATA.release_cal.wasde;
@@ -54,21 +57,21 @@
     var M20 = maOf(S, 20), M50 = maOf(S, 50), r = [];
     for (var i = w[1]; i >= w[0]; i--) { var c = S[i][4], p = i > 0 ? S[i - 1][4] : null, d = p != null ? c - p : null;
       r.push("<tr><td>" + esc(dlab(S[i][0], true)) + "</td><td>" + f4(S[i][1]) + "</td><td>" + f4(S[i][2]) + "</td><td>" + f4(S[i][3]) + "</td><td><b>" + f4(c) + '</b></td><td class="' + (d > 0 ? "up" : d < 0 ? "dn" : "") + '">' + (d == null ? "—" : (d > 0 ? "+" : d < 0 ? "−" : "") + (Math.abs(d) * 100).toFixed(2) + "¢") + "</td><td>" + f4(M20[i]) + "</td><td>" + f4(M50[i]) + "</td><td>" + (S[i][5] != null ? S[i][5].toLocaleString("en-US") : "—") + "</td></tr>"); }
-    return '<div class="pxc-tw"><table class="pxc-t"><thead><tr><th>Date</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Change</th><th>MA20</th><th>MA50</th><th>Volume</th></tr></thead><tbody>' + r.join("") + "</tbody></table></div>";
+    return '<div class="pxc-tw"><table class="pxc-t"><thead><tr><th>Date</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Change</th><th>' + L(20) + '</th><th>' + L(50) + '</th><th>Volume</th></tr></thead><tbody>' + r.join("") + "</tbody></table></div>";
   }
   function tileHTML(k) {
     var S = series(k), G = root.DATA && DATA.grain_long; if (!S || S.length < 5) return "";
-    var s = st(k), w = win(k, S), nm = { corn: "Corn", wheat: "Wheat", soybeans: "Soybeans" }[k], sym = { corn: "ZC=F", wheat: "ZW=F", soybeans: "ZS=F" }[k];
+    var s = st(k), w = win(k, S), nm = { corn: "Corn", wheat: "Wheat", soybeans: "Soybeans" }[k], con = G && G.contract && G.contract[k];
     var b = function (attr, val, on, t, ttl) { return '<button class="pxc-b" data-pxc="' + k + "|" + attr + "|" + val + '" aria-pressed="' + !!on + '"' + (ttl ? ' title="' + esc(ttl) + '"' : "") + ">" + t + "</button>"; };
     var first = S[w[0]], last = S[w[1]], ch = last[4] - first[4];
-    return '<div class="tile wide pxc" data-pxc-tile="' + k + '"><h2>' + nm + " price chart <span class=\"h2note\">— daily, front month (continuous) · drag to zoom, double-click to reset · hover for values</span></h2>" +
+    return '<div class="tile wide pxc" data-pxc-tile="' + k + '"><h2>' + nm + " price chart <span class=\"h2note\">— daily, " + (con ? esc(con) + (G.spliced_before && G.spliced_before[k] ? " (continuous before " + esc(dlab(G.spliced_before[k], true)) + ")" : "") : "front month (continuous)") + " · drag to zoom, double-click to reset · hover for values</span></h2>" +
       '<div class="pxc-ctl"><span class="pxc-seg">' + RANGES.map(function (r) { return b("r", r[0], !s.z && s.r === r[0], r[0]); }).join("") + "</span>" +
-      '<span class="pxc-seg">' + MAS.map(function (m) { return b("ma", m[0], s.ma[m[0]], '<i style="background:' + m[1] + '"></i>MA' + m[0], m[0] + "-session moving average"); }).join("") + "</span>" +
+      '<span class="pxc-seg">' + MAS.map(function (m) { return b("ma", m[0], s.ma[m[0]], '<i style="background:' + m[1] + '"></i>' + L(m[0]), m[0] + "-session " + (root.MACORE && MACORE.type() === "ema" ? "exponential" : "simple") + " moving average"); }).join("") + "</span>" + (root.MACORE ? MACORE.toggleHTML() : "") +
       '<span class="pxc-seg">' + b("v", "chart", s.v === "chart", "Chart") + b("v", "table", s.v === "table", "Table") + b("v", "both", s.v === "both", "Both") + "</span>" +
       (s.z ? b("reset", "1", false, "Reset zoom") : "") + "</div>" +
       '<div class="pxc-sum">' + esc(dlab(first[0], true)) + " → " + esc(dlab(last[0], true)) + " · " + (w[1] - w[0] + 1) + " sessions · close " + f4(first[4]) + " → <b>" + f4(last[4]) + '</b> <span class="' + (ch > 0 ? "up" : ch < 0 ? "dn" : "") + '">(' + (ch > 0 ? "+" : ch < 0 ? "−" : "") + (Math.abs(ch) * 100).toFixed(1) + "¢, " + (ch / first[4] * 100).toFixed(1) + "%)</span></div>" +
       (s.v !== "table" ? '<div class="pxc-wrap">' + svg(k, S, w) + '<div class="pxc-tip" hidden></div></div>' : "") + (s.v !== "chart" ? table(k, S, w) : "") +
-      '<div class="stamp">Source: ' + esc(G.src || "Yahoo Finance") + " (" + sym + "). A continuous series rolls to the next contract at expiry, so it is a reference line, not one tradable contract; the σ-fan above uses the desk's front contract. Fetched " +
+      '<div class="stamp">Source: ' + esc(G.src || "Yahoo Finance") + (con ? ". Bars are the desk's front contract " + esc(con) + " — the same one the σ-fan and tiles use" + (G.spliced_before && G.spliced_before[k] ? "; before " + esc(dlab(G.spliced_before[k], true)) + " the continuous series is ratio-joined (not roll-adjusted)" : "") + "." : ". A continuous series rolls to the next contract at expiry, so it is a reference line, not one tradable contract.") + " Averages: " + (root.MACORE && MACORE.type() === "ema" ? "exponential (EMA)" : "simple (SMA)") + ", computed over the full series. Fetched " +
       esc(new Date(G.asof).toLocaleString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + " ET.</div></div>";
   }
   function mount(k) {
@@ -81,6 +84,7 @@
   /* after every grain render */
   if (typeof root.renderGrain === "function") { var _rg = root.renderGrain; root.renderGrain = function (k) { var r = _rg.apply(this, arguments); try { mount(k); } catch (e) {} return r; }; }
   setTimeout(function () { ["corn", "wheat", "soybeans"].forEach(function (k) { try { mount(k); } catch (e) {} }); }, 400);
+  root.addEventListener("ma:type", function () { MC = {}; ["corn", "wheat", "soybeans"].forEach(function (k) { try { mount(k); } catch (e) {} }); });
 
   doc.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-pxc]"); if (!b) return;
@@ -105,7 +109,7 @@
     if (drag && drag.r === r) { var sel = svgEl.querySelector(".pxc-sel"), x0 = Math.min(drag.x, q.x), x1 = Math.max(drag.x, q.x); sel.setAttribute("x", x0); sel.setAttribute("width", Math.max(0, x1 - x0)); sel.setAttribute("visibility", "visible"); }
     var s = st(k), rows = '<b>' + esc(dlab(S[i][0], true)) + "</b><br>O " + f4(S[i][1]) + " · H " + f4(S[i][2]) + "<br>L " + f4(S[i][3]) + " · <b>C " + f4(S[i][4]) + "</b>";
     if (i > 0) { var d = S[i][4] - S[i - 1][4]; rows += '<br><span class="' + (d > 0 ? "up" : d < 0 ? "dn" : "") + '">' + (d > 0 ? "+" : d < 0 ? "−" : "") + (Math.abs(d) * 100).toFixed(2) + "¢ (" + (d / S[i - 1][4] * 100).toFixed(2) + "%)</span>"; }
-    MAS.forEach(function (m) { if (s.ma[m[0]]) { var v = maOf(S, m[0])[i]; rows += "<br>MA" + m[0] + " " + f4(v); } });
+    MAS.forEach(function (m) { if (s.ma[m[0]]) { var v = maOf(S, m[0])[i]; rows += "<br>" + L(m[0]) + " " + f4(v); } });
     if (S[i][5]) rows += "<br>Vol " + S[i][5].toLocaleString("en-US");
     var tip = wrap.querySelector(".pxc-tip"), wb = wrap.getBoundingClientRect(), sb = svgEl.getBoundingClientRect(), px = (x / svgEl.viewBox.baseVal.width) * sb.width;
     tip.innerHTML = rows; tip.hidden = false; tip.style.left = Math.min(wb.width - 190, Math.max(0, px + 12)) + "px"; tip.style.top = "8px";
