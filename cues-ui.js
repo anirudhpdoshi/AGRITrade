@@ -14,7 +14,7 @@
   function dt(d) { var x = new Date(d + "T12:00:00Z"); return x.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }); }
   function fx(v, n) { return v == null ? "" : Number(v).toLocaleString("en-US", { minimumFractionDigits: n, maximumFractionDigits: n }); }
   function pc(v) { return v == null ? '<span class="note">–</span>' : '<span class="' + (v > 0 ? "up" : v < 0 ? "dn" : "") + '">' + (v > 0 ? "+" : "") + v.toFixed(2) + "%</span>"; }
-  var ORDER = ["soybeans", "soymeal", "soyoil", "corn", "wheat", "canola", "wti", "usdcad", "dxy"];
+  var ORDER = ["soybeans", "soymeal", "soyoil", "corn", "wheat", "wti", "brent", "natgas", "usdcad", "dxy", "gold", "silver", "copper", "spx"];
   var HZ = [["pre", "Pre-market"], ["day", "Day"], ["week", "Week"], ["month", "Month"]];
   function mvH(m) { return V.h === "week" ? m.w1 : V.h === "month" ? m.m1 : m.d1; }
 
@@ -58,18 +58,29 @@
     if (b200.length) L.push("Below the 200-day MA: " + esc(b200.join(", ")) + ".");
     return L.length ? '<div class="obs-box"><b>OBSERVATIONS</b><ul><li>' + L.join("</li><li>") + "</li></ul></div>" : "";
   }
+  function brk() {
+    var B = (D.breaks || []).filter(function (r) { return D.markets[r.a] && D.markets[r.b]; }); if (!B.length) return "";
+    return '<div class="obs-box cu-brk"><b>CORRELATION BREAKS · last session</b><ul>' + B.map(function (r) {
+      return "<li>" + esc(D.markets[r.a].name) + " " + pc(r.a_chg) + " with " + esc(D.markets[r.b].name) + " " + pc(r.b_chg) + " — normally move " + (r.rho < 0 ? "opposite" : "together") + " (90-day correlation " + r.rho.toFixed(2) + ", moves of " + Math.abs(r.za) + "σ and " + Math.abs(r.zb) + "σ)</li>";
+    }).join("") + "</ul></div>";
+  }
+  function whyLine(k, m) {
+    var dir = (m.d1 || 0) >= 0 ? "up" : "down", W = D.why && D.why[k] && D.why[k][dir] || [], h = D.heads[W[0]];
+    if (!h || Math.abs(m.d1 || 0) < m.th / 4) return "";
+    return '<div class="cu-why"><b>Why ' + (dir === "up" ? "▲" : "▼") + "</b> " + '<a href="' + (root.safeUrl ? safeUrl(h.url) : "#") + '" target="_blank" rel="noopener">' + esc(h.title) + '</a> <span class="note">' + esc(h.outlet) + " · " + et(h.ts) + "</span></div>";
+  }
   function html() {
     if (!D || !D.markets) return "";
     var keys = ORDER.filter(function (k) { return D.markets[k]; }); if (!keys.length) return "";
     var rows = keys.map(function (k) {
       var m = D.markets[k], F = D.flow[k] && D.flow[k][V.h];
-      return '<tr data-cue="' + k + '" class="cu-r' + (V.o === k ? " on" : "") + '"><td class="c1"><b>' + esc(m.name) + "</b> <small>" + esc(m.unit) + " · " + dt(m.date) + "</small></td><td>" + fx(m.last, m.dec) + "</td><td>" + pc(m.d1) + "</td><td>" + pc(m.w1) + "</td><td>" + pc(m.m1) + "</td><td>" + maDots(m) + "</td><td>" + lastPiv(m) + '<div class="cu-d">' + drv(F) + "</div></td></tr>" + (V.o === k ? detail(k, m) : "");
+      return '<tr data-cue="' + k + '" class="cu-r' + (V.o === k ? " on" : "") + '"><td class="c1"><b>' + esc(m.name) + "</b> <small>" + esc(m.unit) + " · " + dt(m.date) + "</small></td><td>" + fx(m.last, m.dec) + "</td><td>" + pc(m.d1) + "</td><td>" + pc(m.w1) + "</td><td>" + pc(m.m1) + "</td><td>" + maDots(m) + "</td><td>" + lastPiv(m) + '<div class="cu-d">' + drv(F) + "</div>" + whyLine(k, m) + "</td></tr>" + (V.o === k ? detail(k, m) : "");
     }).join("");
     var seg = '<div class="gr-slicer" role="group">' + HZ.map(function (x) { return '<button type="button" data-cue-h="' + x[0] + '" aria-pressed="' + (x[0] === V.h) + '">' + x[1] + "</button>"; }).join("") + "</div>";
     return '<div class="tile wide sw-win" id="cue-intel"><h2>Price cues — what is moving the complex <span class="h2note">updated ' + et(D.updated_at) + (V.h === "pre" ? " · pre-market = since the " + et(D.pre_since) + " settlement" : "") + " · driver tags are headline inference, not signals</span></h2>" +
       '<div class="sw-ctl"><span>Cues</span>' + seg + '<span class="note">click a market for levels, inflection points and the headlines</span></div>' +
       '<div class="tbl-scroll"><table class="cf-tbl cu-tbl"><thead><tr><th class="c1">Market · last bar</th><th>Last</th><th>1D</th><th>1W</th><th>1M</th><th>vs 20/50/100/200D</th><th>Last inflection → move · top drivers</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
-      obs(keys) + '<div class="note cu-src">' + esc(D.sources.prices) + ". " + esc(D.sources.method) + "</div></div>";
+      brk() + obs(keys) + '<div class="note cu-src">' + esc(D.sources.prices) + ". " + esc(D.sources.method) + "</div></div>";
   }
   function mount() {
     var P = doc.getElementById("panel-intel"); if (!P || !P.classList.contains("active")) return;
@@ -82,7 +93,7 @@
   function load() {
     fetch(API, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
       .catch(function () { return fetch(RAW + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); })
-      .then(function (j) { D = j; mount(); }).catch(function () {});
+      .then(function (j) { D = j; root.CUES = j; try { root.dispatchEvent(new Event("cues:update")); } catch (e) {} mount(); }).catch(function () {});
   }
   doc.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-cue-h],tr[data-cue]"); if (!b || ev.target.closest("a")) return;

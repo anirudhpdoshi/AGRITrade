@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Price cues for the Intelligence desk (owner, Nov 27 2026): what moved the agri complex, flowed through the universe.
 
-For every market in the universe (soybeans, meal, oil, corn, wheat, canola, crude, USD/CAD, dollar index):
+For every market in the universe (soybeans, meal, oil, corn, wheat, WTI, Brent, natural gas, gold, silver, copper, S&P 500, USD/CAD, dollar index):
   * moves      1-day / 1-week (5 sessions) / 1-month (21 sessions) from Yahoo daily bars (the current session's bar
                is included while it trades)
   * levels     20/50/100/200-day moving averages, 20-day high/low, where price sits against each
@@ -36,10 +36,15 @@ U = {
     "soyoil": ("ZL=F", "Soybean oil", "¢/lb", 2, 1, 6.0, '"soybean oil" OR soyoil OR biofuel'),
     "corn": ("ZC=F", "Corn", "$/bu", 4, 100, 4.0, "corn futures OR corn prices OR corn exports"),
     "wheat": ("ZW=F", "Wheat", "$/bu", 4, 100, 5.0, "wheat futures OR wheat prices OR wheat exports"),
-    "canola": ("RS=F", "Canola (ICE)", "C$/t", 1, 1, 4.0, "canola"),
     "wti": ("CL=F", "WTI crude", "$/bbl", 2, 1, 7.0, "crude oil prices OR OPEC"),
     "usdcad": ("CAD=X", "USD/CAD", "", 4, 1, 1.5, "Canadian dollar OR loonie"),
     "dxy": ("DX-Y.NYB", "US dollar index", "", 2, 1, 1.5, '"dollar index" OR "U.S. dollar"'),
+    "brent": ("BZ=F", "Brent crude", "$/bbl", 2, 1, 7.0, "Brent crude"),
+    "natgas": ("NG=F", "Natural gas", "$/MMBtu", 3, 1, 12.0, '"natural gas" prices OR LNG'),
+    "gold": ("GC=F", "Gold", "$/oz", 1, 1, 4.0, "gold prices OR bullion"),
+    "silver": ("SI=F", "Silver", "$/oz", 3, 1, 7.0, "silver prices"),
+    "copper": ("HG=F", "Copper", "$/lb", 4, 1, 6.0, "copper prices"),
+    "spx": ("^GSPC", "S&P 500", "", 2, 1, 4.0, '"S&P 500" OR "Wall Street" stocks'),
 }
 SITES = [  # top public sources for the grain and oilseed complex
     ["reuters.com", "bloomberg.com", "wsj.com", "ft.com", "cnbc.com", "marketwatch.com", "barchart.com", "nasdaq.com"],
@@ -47,21 +52,23 @@ SITES = [  # top public sources for the grain and oilseed complex
      "farms.com", "farmdocdaily.illinois.edu", "usda.gov", "agri-pulse.com", "successful-farming.com", "world-grain.com", "feedstuffs.com"],
 ]
 DRIVERS = [  # id, label, regex, markets it moves
-    ("china", "China demand", r"\bchin(a|ese)\b|beijing|sinograin|cofco", ["soybeans", "soymeal", "soyoil", "corn", "wheat", "canola"]),
+    ("china", "China demand", r"\bchin(a|ese)\b|beijing|sinograin|cofco", ["soybeans", "soymeal", "soyoil", "corn", "wheat"]),
     ("exports", "US export sales / flash sales", r"exports?\b|export sales|export inspections|flash sale|private exporters|shipments|export demand", ["soybeans", "soymeal", "corn", "wheat"]),
     ("usda", "USDA reports (WASDE, crop progress)", r"\bwasde\b|usda (report|estimate|forecast)|crop progress|supply and demand|ending stocks|acreage report|grain stocks", ["soybeans", "soymeal", "soyoil", "corn", "wheat"]),
     ("samerica", "South America weather & crop", r"brazil|argentin|south americ|mato grosso|safrinha|la ni[nñ]a|el ni[nñ]o|paraguay", ["soybeans", "soymeal", "soyoil", "corn"]),
-    ("weather", "North America weather", r"drought|rainfall|\brain\b|frost|heat wave|dry weather|winter wheat condition|snow", ["corn", "soybeans", "wheat", "canola"]),
-    ("biofuel", "Biofuel policy (RVO, 45Z, blending)", r"biofuel|biodiesel|renewable diesel|\brvo\b|renewable fuel|45z|\bepa\b|ethanol|blend", ["soyoil", "soybeans", "corn", "canola"]),
-    ("energy", "Crude & energy", r"\bcrude\b|opec|brent|\bwti\b|energy prices|oil prices", ["wti", "soyoil", "canola", "corn", "usdcad"]),
-    ("dollar", "US dollar & FX", r"\bdollar\b|currenc|\breal\b|\bpeso\b|loonie|\bfx\b", ["dxy", "usdcad", "soybeans", "corn", "wheat", "canola"]),
+    ("weather", "North America weather", r"drought|rainfall|\brain\b|frost|heat wave|dry weather|winter wheat condition|snow", ["corn", "soybeans", "wheat"]),
+    ("biofuel", "Biofuel policy (RVO, 45Z, blending)", r"biofuel|biodiesel|renewable diesel|\brvo\b|renewable fuel|45z|\bepa\b|ethanol|blend", ["soyoil", "soybeans", "corn"]),
+    ("energy", "Crude & energy", r"\bcrude\b|opec|brent|\bwti\b|energy prices|oil prices", ["wti", "brent", "soyoil", "corn", "usdcad"]),
+    ("dollar", "US dollar & FX", r"\bdollar\b|currenc|\breal\b|\bpeso\b|loonie|\bfx\b", ["dxy", "usdcad", "soybeans", "corn", "wheat"]),
     ("blacksea", "Black Sea (Russia / Ukraine)", r"russia|ukrain|black sea|odes+a|kremlin|grain corridor", ["wheat", "corn", "soyoil", "wti"]),
-    ("funds", "Fund positioning & technicals", r"\bfunds?\b|short[- ]covering|speculat|\bcftc\b|commitments of traders|managed money|technical|chart|moving average", ["soybeans", "soymeal", "soyoil", "corn", "wheat", "canola"]),
-    ("trade", "Trade policy & tariffs", r"tariff|trade (deal|war|talks|agreement|truce)|section 301|retaliat|sanction", ["soybeans", "corn", "wheat", "canola", "usdcad", "dxy"]),
+    ("funds", "Fund positioning & technicals", r"\bfunds?\b|short[- ]covering|speculat|\bcftc\b|commitments of traders|managed money|technical|chart|moving average", ["soybeans", "soymeal", "soyoil", "corn", "wheat"]),
+    ("trade", "Trade policy & tariffs", r"tariff|trade (deal|war|talks|agreement|truce)|section 301|retaliat|sanction", ["soybeans", "corn", "wheat", "usdcad", "dxy"]),
     ("crush", "Crush & meal/oil demand", r"\bcrush|\bnopa\b|processing|soy(bean)? meal demand|oil share", ["soymeal", "soyoil", "soybeans"]),
-    ("harvest", "Harvest / planting progress", r"harvest|planting|seeding|\byield", ["corn", "soybeans", "wheat", "canola"]),
-    ("logistics", "Logistics (barge, rail, ports)", r"barge|mississippi|\brail\b|\bport\b|freight|strike|shipping lane", ["soybeans", "corn", "wheat", "canola"]),
-    ("macro", "Macro risk (Fed, equities)", r"federal reserve|\bfed\b|interest rate|inflation|stocks? (rall|fell|slid)|wall street|recession", ["dxy", "usdcad", "wti"]),
+    ("harvest", "Harvest / planting progress", r"harvest|planting|seeding|\byield", ["corn", "soybeans", "wheat"]),
+    ("logistics", "Logistics (barge, rail, ports)", r"barge|mississippi|\brail\b|\bport\b|freight|strike|shipping lane", ["soybeans", "corn", "wheat"]),
+    ("metals", "Metals demand & safe haven", r"\bgold\b|silver|copper|bullion|safe[- ]haven|precious metal|central bank buying", ["gold", "silver", "copper"]),
+    ("gas", "Natural gas & LNG", r"natural gas|\blng\b|henry hub|storage (build|draw)|heating demand", ["natgas"]),
+    ("macro", "Macro risk (Fed, equities)", r"federal reserve|\bfed\b|interest rate|inflation|stocks? (rall|fell|slid)|wall street|recession", ["dxy", "usdcad", "wti", "gold", "silver", "copper", "spx"]),
 ]
 JUNK = r"price idx|specifications|volatility & greeks|options? prices|historical (data|prices)|steps to|how to |podcast|recipe|purple corn|quiz|webinar|obituar"
 BULL = r"rall(y|ies|ied)|surg|soar|jump|climb|gain|higher|\brises?\b|\brose\b|rebound|strong|tight|\bbuy|purchas|bullish|spike|advance|firm"
@@ -93,6 +100,9 @@ def bars(sym, div):
     return [[d.strftime("%Y-%m-%d"), float(v) / div] for d, v in h.items() if float(v) == float(v) and float(v) > 0]
 
 
+BARS = {}
+
+
 def pct(a, b):
     return round((a / b - 1) * 100, 2) if b else None
 
@@ -122,6 +132,7 @@ def zigzag(d, th):
 def market(key):
     sym, name, unit, dec, div, th, _ = U[key]
     d = bars(sym, div)
+    BARS[key] = d
     if len(d) < 30:
         raise ValueError("too few bars")
     px = [v for _, v in d]
@@ -177,8 +188,9 @@ def tag(h):
     mk = set()
     for k, v in U.items():
         if re.search(r"\b(" + {"soybeans": r"soy(bean)?s?\b(?! (meal|oil))", "soymeal": r"(soy(bean)? ?meal|soymeal|meal\b)", "soyoil": r"(soy(bean)? ?oil|soyoil)",
-                                "corn": "corn|maize", "wheat": "wheat", "canola": "canola|rapeseed", "wti": "crude|opec|brent|wti",
-                                "usdcad": "loonie|canadian dollar|usd/cad", "dxy": "dollar index|u\\.s\\. dollar|greenback"}[k] + r")", t):
+                                "corn": "corn|maize", "wheat": "wheat", "wti": "crude|opec|brent|wti",
+                                "usdcad": "loonie|canadian dollar|usd/cad", "dxy": "dollar index|u\\.s\\. dollar|greenback", "brent": "brent|crude|opec",
+                                "natgas": "natural gas|lng|nat-gas", "gold": "gold|bullion", "silver": "silver", "copper": "copper", "spx": "s&p 500|s&p|wall street|stocks"}[k] + r")", t):
             mk.add(k)
     ag = bool(re.search(r"grain|crop|farm|agri|oilseed|soy|corn|wheat|canola|food|fertili|livestock|harvest|planting", t))
     h.update({"drivers": drv, "tone": tone, "markets": sorted(mk), "ag": ag})
@@ -212,7 +224,7 @@ def flow(M, H, t):
     DM = {x[0]: x[3] for x in DRIVERS}
     IX = {id(h): i for i, h in enumerate(H)}
     res = {}
-    AG = {"soybeans", "soymeal", "soyoil", "corn", "wheat", "canola"}
+    AG = {"soybeans", "soymeal", "soyoil", "corn", "wheat"}
     for k in M:
         res[k] = {}
         for w, since in win.items():
@@ -231,6 +243,70 @@ def flow(M, H, t):
     return res, settle
 
 
+FUND = {"china", "exports", "usda", "samerica", "weather", "biofuel", "energy", "blacksea", "trade", "crush", "harvest", "logistics", "metals", "gas"}
+
+
+def why(M, H, t):
+    """Best-supported reason for each market's move in the last ~30 h, per direction. Score: explicit mention, fundamental
+    driver, tone agreeing with the direction, recency. Nothing below the bar is shown - an unexplained move stays unexplained."""
+    AG = {"soybeans", "soymeal", "soyoil", "corn", "wheat"}
+    DM = {x[0]: x[3] for x in DRIVERS}
+    since = t - timedelta(hours=30)
+    out = {}
+    for k in M:
+        res = {}
+        for dirn in ("up", "down"):
+            sc = []
+            for i, h in enumerate(H):
+                ts = datetime.fromisoformat(h["ts"])
+                if ts < since:
+                    continue
+                exp = k in h["markets"]
+                rel = exp or (not set(h["markets"]) & AG and any(k in DM[dv] for dv in h["drivers"]) and (k not in AG or h["ag"]))
+                if not rel:
+                    continue
+                s_ = (3 if exp else 0) + (2 if FUND & set(h["drivers"]) else 1 if h["drivers"] else 0)
+                s_ += 2 if h["tone"] == dirn else -3 if h["tone"] else 0
+                s_ += 1 if (t - ts).total_seconds() < 6 * 3600 else 0
+                if s_ >= 4:
+                    sc.append((s_, h["ts"], i))
+            sc.sort(reverse=True)
+            res[dirn] = [i for _, _, i in sc[:3]]
+        out[k] = res
+    return out
+
+
+def breaks(M):
+    """Pairs whose move today runs against their usual 90-day relationship (|corr| >= 0.35, both moves >= ~1 sigma)."""
+    R = {}
+    for k in M:
+        d = BARS.get(k) or []
+        R[k] = {d[i][0]: d[i][1] / d[i - 1][1] - 1 for i in range(max(1, len(d) - 91), len(d))}
+    keys, out = list(M), []
+    for a in range(len(keys)):
+        for b in range(a + 1, len(keys)):
+            x, y = keys[a], keys[b]
+            if M[x]["date"] != M[y]["date"]:
+                continue
+            ds = sorted(set(R[x]) & set(R[y]))
+            if len(ds) < 40 or ds[-1] != M[x]["date"]:
+                continue
+            hist = ds[:-1]
+            X, Y = [R[x][d] for d in hist], [R[y][d] for d in hist]
+            mx, my = sum(X) / len(X), sum(Y) / len(Y)
+            sx = (sum((v - mx) ** 2 for v in X) / len(X)) ** .5
+            sy = (sum((v - my) ** 2 for v in Y) / len(Y)) ** .5
+            if not sx or not sy:
+                continue
+            rho = sum((X[i] - mx) * (Y[i] - my) for i in range(len(X))) / len(X) / sx / sy
+            zx, zy = R[x][ds[-1]] / sx, R[y][ds[-1]] / sy
+            if abs(rho) >= .35 and abs(zx) >= 1 and abs(zy) >= .75 and (zx * zy > 0) != (rho > 0):
+                out.append({"a": x, "b": y, "rho": round(rho, 2), "a_chg": round(R[x][ds[-1]] * 100, 2), "b_chg": round(R[y][ds[-1]] * 100, 2),
+                            "za": round(zx, 1), "zb": round(zy, 1), "date": ds[-1]})
+    out.sort(key=lambda r: -abs(r["rho"]) * min(abs(r["za"]), abs(r["zb"])))
+    return out[:8]
+
+
 def main():
     t = now()
     errs, M = {}, {}
@@ -242,18 +318,22 @@ def main():
     S = UDC.requests.Session()
     H = headlines(S, errs)
     F, settle = flow(M, H, t)
-    used = sorted({i for k in F for w in F[k].values() for i in w["heads"]})
+    W = why(M, H, t)
+    used = sorted({i for k in F for w in F[k].values() for i in w["heads"]} | {i for k in W for v in W[k].values() for i in v})
     remap = {o: n for n, o in enumerate(used)}
     for k in F:
         for w in F[k].values():
             w["heads"] = [remap[i] for i in w["heads"]]
+    for k in W:
+        for dn in W[k]:
+            W[k][dn] = [remap[i] for i in W[k][dn]]
     H = [H[i] for i in used]
     for k, e in errs.items():
         print(f"! {k}: {e}")
     if not M:
         raise SystemExit("no market data")
     print(f"{len(M)} markets, {len(H)} tagged headlines")
-    body = {"updated_at": t.isoformat(timespec="seconds"), "pre_since": settle.isoformat(timespec="seconds"), "markets": M, "flow": F,
+    body = {"updated_at": t.isoformat(timespec="seconds"), "pre_since": settle.isoformat(timespec="seconds"), "markets": M, "flow": F, "why": W, "breaks": breaks(M),
             "heads": H, "drivers": [{"id": x[0], "label": x[1], "markets": x[3]} for x in DRIVERS], "errors": errs,
             "sources": {"prices": "Yahoo Finance daily bars (front-month continuous futures, FX)", "news": "Google News RSS limited to: " + ", ".join(s for g in SITES for s in g),
                         "method": "Driver tags and tone are rule-based keyword inference on headlines; inflections are zig-zag pivots on daily closes."}}

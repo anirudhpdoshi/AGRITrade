@@ -161,8 +161,50 @@
     var rng = x && x.high != null && x.low != null && !t.classList.contains("pb-old") ? '<span>DAY RANGE <b>' + nf(x.low, d) + " – " + nf(x.high, d) + "</b></span>" : "";
     var h = '<span class="k">ACTIVE</span><b>' + esc(n) + '</b><span class="g">' + esc(gn) + "</span><b>" + esc(v) + "</b>" + (pc ? '<span class="' + dir + '">' + esc(pc.textContent) + "</span>" : "") +
       (ab && ab.textContent.trim() ? '<span class="' + dir + '">' + esc(ab.textContent) + "</span>" : "") + rng + (t.classList.contains("pb-old") ? "<span>market closed · last session</span>" : "") +
-      '<span class="r">click a tile to inspect · <kbd>←</kbd><kbd>→</kbd> move</span>';
+      whyHTML(B, k);
     if (E._h !== h) { E.innerHTML = h; E._h = h; }
+  }
+  /* WHY line (owner, Nov 29 2026): when a market makes a material move - a big % day, a moving-average cross or a new
+     20-day high/low - the band names the fundamental reason found by the cue engine (cues.json, top sources), rotating
+     through every mover and every correlation break. No reason found = said so; nothing is invented. */
+  var WROT = 0;
+  function pcnum(t) { var p = t.querySelector(".pb-pc"); return p ? parseFloat(p.textContent.replace("\u2212", "-").replace(/[^\d.\-+]/g, "")) : NaN; }
+  function movers(B) {
+    var C = root.CUES; if (!C || !C.markets) return [];
+    var out = [];
+    [].forEach.call(B.querySelectorAll(".pb-t[data-pc]"), function (t) {
+      var k = t.getAttribute("data-pc"), m = C.markets[k]; if (!m) return; var old = t.classList.contains("pb-old");
+      var p = pcnum(t), pv = parseFloat(t.getAttribute("data-pv")), why = [];
+      if (isFinite(p) && Math.abs(p) >= m.th / 4) why.push((p > 0 ? "+" : "") + p.toFixed(2) + "%");
+      if (isFinite(pv) && m.prev != null) {
+        ["200", "100", "50"].forEach(function (n) { var a = m.ma[n]; if (a == null) return;
+          if (m.prev < a && pv >= a) why.push("crossed above " + n + "D " + nf(a, Math.min(m.dec, 4))); else if (m.prev > a && pv <= a) why.push("broke below " + n + "D " + nf(a, Math.min(m.dec, 4))); });
+        if (pv > m.hi20 && !(p < 0)) why.push("new 20-day high"); else if (pv < m.lo20 && !(p > 0)) why.push("new 20-day low");
+      }
+      if (!why.length) return;
+      if (old) why.push("last session");
+      var dir = isFinite(p) ? (p >= 0 ? "up" : "down") : (pv >= m.prev ? "up" : "down"), W = C.why && C.why[k] && C.why[k][dir] || [];
+      out.push({ k: k, n: t.querySelector("span").textContent, dir: dir, trig: why, h: W.map(function (i) { return C.heads[i]; }).filter(Boolean), score: Math.abs(p || 0) / m.th });
+    });
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out;
+  }
+  function whyHTML(B, sel) {
+    var C = root.CUES, L = movers(B), lab = function (k) { return C.markets[k] ? C.markets[k].name : k; };
+    (C && C.breaks || []).forEach(function (r) { L.push({ brk: r }); });
+    if (!L.length) return '<span class="r">click a tile to inspect · <kbd>←</kbd><kbd>→</kbd> move</span>';
+    var i = 0; for (var j = 0; j < L.length; j++) if (L[j].k === sel) { i = j; break; }
+    var x = L[(i + WROT) % L.length], h;
+    if (x.brk) { var r = x.brk;
+      h = '<span class="wk br">CORRELATION</span><b>' + esc(lab(r.a)) + '</b> <span class="' + (r.a_chg >= 0 ? "up" : "dn") + '">' + (r.a_chg > 0 ? "+" : "") + r.a_chg + '%</span> with <b>' + esc(lab(r.b)) + '</b> <span class="' + (r.b_chg >= 0 ? "up" : "dn") + '">' + (r.b_chg > 0 ? "+" : "") + r.b_chg + "%</span> — they normally move " + (r.rho < 0 ? "opposite" : "together") + " (90D ρ " + r.rho.toFixed(2) + ")";
+    } else {
+      var hd = x.h[0];
+      h = '<span class="wk">WHY ' + (x.dir === "up" ? "▲" : "▼") + '</span><b>' + esc(x.n) + '</b> <span class="' + (x.dir === "up" ? "up" : "dn") + '">' + esc(x.trig.join(" · ")) + "</span> — " +
+        (hd ? (hd.drivers && hd.drivers.length ? esc(((C.drivers || []).filter(function (d) { return d.id === hd.drivers[0]; })[0] || {}).label || "") + ": " : "") +
+          '<a href="' + (root.safeUrl ? safeUrl(hd.url) : "#") + '" target="_blank" rel="noopener">' + esc(hd.title) + '</a> <span class="ws">' + esc(hd.outlet) + " · " + new Date(hd.ts).toLocaleTimeString("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" }) + " ET</span>"
+          : '<span class="ws">no fundamental cause reported yet in top sources</span>');
+    }
+    return '<span class="wy" title="' + esc(h.replace(/<[^>]+>/g, "")) + '">' + h + (L.length > 1 ? ' <span class="ws">' + ((i + WROT) % L.length + 1) + "/" + L.length + "</span>" : "") + "</span>";
   }
 
 
@@ -237,7 +279,7 @@
     var go = ev.target.closest && ev.target.closest("[data-st-go]");
     if (go) { ev.preventDefault(); var b = doc.querySelector('[data-gnav="' + go.getAttribute("data-st-go") + '"]'); if (b) b.click(); }
   });
-  setInterval(paint, 2000); setInterval(roll, 4000); setInterval(tick, 1000); setTimeout(paint, 800);
+  setInterval(paint, 2000); setInterval(roll, 4000); setInterval(function () { var B = doc.getElementById("pulse-bar"); if (B && !(B.matches && B.matches(":hover"))) { WROT++; tel(B); } }, 8000); root.addEventListener("cues:update", function () { var B = doc.getElementById("pulse-bar"); if (B) tel(B); }); setInterval(tick, 1000); setTimeout(paint, 800);
 
   var st = doc.createElement("style");
   st.textContent =
@@ -288,6 +330,8 @@
     /* active-feed line: what is selected, at a glance */
     ".pb-tel{flex:0 0 100%;display:flex;flex-wrap:nowrap;align-items:center;gap:10px;overflow:hidden;white-space:nowrap;font:500 10px 'IBM Plex Mono',monospace;color:rgba(214,222,235,.55);padding:1px 0 3px;border-bottom:1px solid rgba(255,255,255,.04);margin-bottom:1px}" +
     ".pb-tel .k{color:#6ed2eb;letter-spacing:.1em;font-weight:600}.pb-tel .k::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#6ed2eb;margin-right:5px;vertical-align:1px;animation:pbDot 1.8s ease-in-out infinite}" +
+    ".pb-tel .wy{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;text-align:right;animation:pbWy .6s ease}.pb-tel .wy a{color:#d9e2ee;text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.25)}.pb-tel .wy a:hover{color:#fff}" +
+    ".pb-tel .wk{color:#d9b46a;letter-spacing:.1em;font-weight:600;margin-right:6px}.pb-tel .wk.br{color:#b9a3f0}.pb-tel .ws{color:rgba(214,222,235,.45);font-size:9.5px}@keyframes pbWy{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}" +
     ".pb-tel b{color:#e6ebf3;font-weight:600}.pb-tel .g{text-transform:uppercase;letter-spacing:.06em;font-size:9px}.pb-tel .up{color:#7fd3a8}.pb-tel .dn{color:#f2a19b}.pb-tel .r{margin-left:auto;font-size:9.5px}.pb-tel kbd{font:inherit;border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:0 3px;margin:0 1px}" +
     "@media (max-width:760px){#pulse-bar{position:relative;top:auto!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 10px}#pulse-bar::-webkit-scrollbar{display:none}.pb-tel{display:none}}" +
     ".pb-t.pb-dv{border-style:dashed}" +
