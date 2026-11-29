@@ -51,6 +51,7 @@ D = json.load(open(os.path.join(os.path.dirname(__file__), "..", "data.json")))[
 for m in D["macro"]:
     if m["key"] in ("us_gdp", "us_core_pce"):
         m["seen_at"] = "2026-10-01T08:31:00-04:00"; m["period"] = "old"
+        m["obs_date"] = "2026-01-01"   # the desk holds an older print than the stubbed source (the never-step-back guard stays on)
 U.NOW = datetime(2026, 10, 29, 8, 31, 30, tzinfo=U.TOR)
 due = L.macro_due(D)
 ok({"us_gdp", "us_core_pce"} <= due, f"GDP and PCE are awaited after 8:30: {due}")
@@ -67,4 +68,11 @@ ok(after["us_gdp"]["seen_at"].startswith("2026-10-29T08:31"), "new period stampe
 ok(all(after[k] is before[k] for k in before if k not in ("us_gdp", "us_core_pce")), "every other series untouched")
 ok([m["key"] for m in D["macro"]] == list(before), "series order kept")
 ok(L.macro_due(D) == due - {"us_gdp", "us_core_pce"}, "watch closes for the landed series")
+
+# the guard itself: a source behind the desk's print never replaces it
+for m in D["macro"]:
+    if m["key"] == "us_core_pce":
+        m["obs_date"] = "2026-12-01"; held = m["value"]
+U.macro(D, {}, only={"us_core_pce"})
+ok(next(m for m in D["macro"] if m["key"] == "us_core_pce")["value"] == held, "a lagging source cannot step the desk back")
 print(f"{n}/{n} passed")
