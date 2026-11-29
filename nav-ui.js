@@ -5,21 +5,27 @@
   var doc = root.document, tabs = doc.querySelector("nav.tabs");
   if (!tabs || doc.getElementById("gnav")) return;
   var GRAINS = ["corn", "wheat", "soybeans"];
-  var G = [   /* id, label, child tab ids (first = default), hint */
-    ["overview", "Overview", ["briefing"], "US · CA briefing, markets pulse, catalyst calendar"],
-    ["grains", "Grains", ["grains", "fx"], "Corn · Soybeans · Wheat · USD/CAD — price tiles open each report"],
-    ["positioning", "Positioning / OI", ["positioning"], "Open interest, CFTC funds, options, volatility"],
+  var G = [   /* id, label, child tab ids (first = default), hint — one button per page; a workspace shows its own (owner, Nov 29 2026) */
+    ["grains", "Grains & Oilseeds", ["grains"], "Corn · Soybeans · Wheat — price tiles open each report"],
+    ["positioning", "Positioning", ["positioning"], "Open interest, CFTC funds, options, volatility"],
+    ["fx", "USD/CAD", ["fx"], "Spot, forecast, forwards, yield spreads, rates, CFTC CAD, mineral exports"],
     ["macro", "Macro", ["macro"], "Macro table, CPI, US · Canada"],
-    ["world", "World Markets", ["world", "indices", "usmkt"], "Every venue: sessions, markets, alerts · US Markets: indexes, snapshot, sectors · US Indices: weekly monitor, Nifty correlation"],
-    ["treasury", "US Treasury", ["treasury"], "US government debt — borrowing, maturity & refinancing risk"],
-    ["aidebt", "AI Debt", ["aidebt"], "AI-company debt raises, Jan 2021 – Nov 2026"],
+    ["world", "World Markets", ["world", "usmkt"], "Every venue: sessions, markets, alerts · US Markets: indexes, snapshot, sectors"],
+    ["indices", "US Indices", ["indices"], "Weekly monitor, returns, volatility cones, Nifty correlation"],
+    ["treasury", "Treasury", ["treasury"], "US government debt — borrowing, maturity & refinancing risk"],
     ["events", "Events", ["events"], "Today's and upcoming releases"],
-    ["intel", "Intelligence", ["intel"], "Global intel: SWOT brief, official indicators, release calendar"],
-    ["policy", "Policy", ["policy"], "Central banks: Fed, BoC and others — statements, minutes, votes, read-aloud"],   /* own menu (owner, Nov 23 2026) */
+    ["intel", "Global Intel", ["intel"], "SWOT brief, price cues, data releases, official indicators"],
+    ["overview", "Briefing", ["briefing"], "US · CA briefing, markets pulse, catalyst calendar"],
+    ["policy", "Policy", ["policy"], "Central banks: Fed, BoC and others — statements, minutes, votes, read-aloud"],
     ["usm", "Earnings", ["earnings"], "Search a company — its earnings and financial analysis"],
-    ["breakouts", "Breakouts", ["breakouts"], "Live stream: day highs/lows, 52-week, moving-average breaks — S&P 100, watchlist, indexes, FX"],
-    ["health", "Health", ["health"], "Data, API and scheduler health"]
+    ["aidebt", "AI Debt", ["aidebt"], "AI-company debt raises, Jan 2021 – Nov 2026"],
+    ["breakouts", "Breakouts", ["breakouts"], "Live stream: day highs/lows, 52-week, moving-average breaks"],
+    ["health", "System Health", ["health"], "Data, API and scheduler health"]
   ];
+  var WS = [["markets", "Markets", ["grains", "positioning", "fx", "macro", "world", "indices", "treasury"]],
+    ["intel", "Intelligence", ["events", "intel", "overview", "policy", "usm", "aidebt"]],
+    ["tools", "Tools", ["breakouts", "health"]]];
+  function wsOf(g) { for (var i = 0; i < WS.length; i++) if (WS[i][2].indexOf(g) >= 0) return WS[i]; return WS[0]; }
   var LAST = {}; try { LAST = JSON.parse(localStorage.getItem("desk.gnav") || "{}") || {}; } catch (e) {}
   function save() { try { localStorage.setItem("desk.gnav", JSON.stringify(LAST)); } catch (e) {} }
   function btn(id) { return doc.getElementById("tabbtn-" + id); }
@@ -34,7 +40,17 @@
 
   /* the group bar */
   var bar = doc.createElement("div"); bar.id = "gnav"; bar.className = "gnav"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Desk sections");
-  bar.innerHTML = G.map(function (g) { return '<button type="button" class="gnav-b" data-gnav="' + g[0] + '" title="' + g[3] + '">' + g[1] + "</button>"; }).join("");
+  bar.innerHTML = '<button type="button" class="ws-btn" id="ws-btn" aria-haspopup="true" aria-expanded="false" title="Switch workspace"><span class="ws-l">Markets</span><i>▾</i></button><span class="ws-sep"></span>' +
+    G.map(function (g) { return '<button type="button" class="gnav-b" data-gnav="' + g[0] + '" title="' + g[3] + '">' + g[1] + "</button>"; }).join("") +
+    '<div class="ws-pop" id="ws-pop" hidden>' + WS.map(function (w) { return '<div class="ws-sec"><div class="ws-h">' + w[1].toUpperCase() + '</div><div class="ws-grid">' +
+      w[2].map(function (id) { var g = G.filter(function (x) { return x[0] === id; })[0]; return '<button type="button" class="ws-i" data-ws-go="' + id + '" title="' + g[3] + '">' + g[1] + "</button>"; }).join("") + "</div></div>"; }).join("") + "</div>";
+  var wsBtn = bar.querySelector("#ws-btn"), wsPop = bar.querySelector("#ws-pop");
+  doc.body.appendChild(wsPop);   /* outside the menu bar, which scrolls sideways and would clip it */
+  function wsOpen(on) { if (on) { var r = wsBtn.getBoundingClientRect(); wsPop.style.left = Math.max(8, r.left) + "px"; wsPop.style.top = (r.bottom + 6) + "px"; } wsPop.hidden = !on; wsBtn.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { var c = wsPop.querySelector(".ws-i.on") || wsPop.querySelector(".ws-i"); if (c) c.focus(); } }
+  wsBtn.addEventListener("click", function (ev) { ev.stopPropagation(); wsOpen(wsPop.hidden); });
+  wsPop.addEventListener("click", function (ev) { var b = ev.target.closest("[data-ws-go]"); if (!b) return; ev.stopPropagation(); wsOpen(false); var gb = bar.querySelector('.gnav-b[data-gnav="' + b.getAttribute("data-ws-go") + '"]'); if (gb) gb.click(); });
+  doc.addEventListener("click", function (ev) { if (!wsPop.hidden && !ev.target.closest("#ws-pop,#ws-btn")) wsOpen(false); });
+  doc.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !wsPop.hidden) { wsOpen(false); wsBtn.focus(); } });
   tabs.parentNode.insertBefore(bar, tabs);
   tabs.classList.add("gnav-sub");
   /* the active page's own sections (Overview / Derivatives / Inputs / Fundamentals …) as one row of chips: one click each */
@@ -72,6 +88,9 @@
       b.classList.toggle("md-dot", (any("md-dot") || (id === "usm" && !!(root.ELOCK && ELOCK.hasFresh())))); b.classList.toggle("tab-today", any("tab-today"));
       var ttl = kids.map(function (k) { var e = btn(k); return e && e.title; }).filter(Boolean).join(" · "); b.title = ttl ? (G.filter(function (x) { return x[0] === id; })[0][3] + " — " + ttl) : G.filter(function (x) { return x[0] === id; })[0][3];
     });
+    var W = wsOf(g); wsBtn.querySelector(".ws-l").textContent = W[1];
+    [].forEach.call(bar.querySelectorAll(".gnav-b[data-gnav]"), function (b) { b.classList.toggle("ws-off", W[2].indexOf(b.getAttribute("data-gnav")) < 0); });
+    [].forEach.call(wsPop.querySelectorAll("[data-ws-go]"), function (b) { b.classList.toggle("on", b.getAttribute("data-ws-go") === g); });
     var kidsOn = 0;
     [].forEach.call(tabs.querySelectorAll(".tab-btn"), function (b) { var of = b.getAttribute("data-gnav-of"), show = of === g && (g === "macro" || g === "intel"); b.classList.toggle("gnav-off", !show); if (show) kidsOn++; });
     tabs.classList.toggle("gnav-empty", kidsOn < 2);
@@ -106,7 +125,16 @@
   });
   /* badges on the hidden buttons (red dot, "updated today") are mirrored on their group */
   try { new MutationObserver(function () { clearTimeout(paint._t); paint._t = setTimeout(paint, 80); }).observe(tabs, { subtree: true, attributes: true, attributeFilter: ["class", "aria-selected", "title"] }); } catch (e) {}
-  ["load", "desk:unlock"].forEach(function (e) { root.addEventListener(e, function () { setTimeout(paint, 200); }); });
+  /* cleaner header (owner, Nov 29 2026): zoom and Dark/Light move into the menu bar's right end; the empty top row goes */
+  function dock() {
+    var hb = doc.querySelector("header.topbar"); if (!hb) return;
+    var rc = bar.querySelector(".rc-btn") || bar.querySelector(".po-view");
+    ["dzSw", "themeSw"].forEach(function (id) { var e = doc.getElementById(id); if (e && (e.parentNode !== bar || (rc && e.compareDocumentPosition(rc) & 2))) { e.classList.add("gn-dock"); bar.insertBefore(e, rc || null); } });
+    var left = [].filter.call(hb.children, function (c) { return getComputedStyle(c).display !== "none"; }).length;
+    hb.classList.toggle("tb-empty", !left);
+  }
+  dock(); setTimeout(dock, 600);
+  ["load", "desk:unlock"].forEach(function (e) { root.addEventListener(e, function () { setTimeout(paint, 200); setTimeout(dock, 250); }); });
   paint();
 
   var css = doc.createElement("style");
@@ -117,6 +145,17 @@
     ".gnav-b:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}" +
     ".gnav-b.tab-today{box-shadow:inset 0 -2px 0 #e8b93d}.gnav-b[aria-current=page].tab-today{box-shadow:inset 0 -2px 0 var(--cyan)}" +
     ".gnav-b.md-dot:after{content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--red)}" +
+    ".gnav{align-items:center}.gnav-b.ws-off{display:none}" +
+    ".ws-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;appearance:none;border:1px solid rgba(110,210,235,.35);background:rgba(110,210,235,.07);color:#d6f1f8;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:7px 11px;border-radius:7px;cursor:pointer}" +
+    ".ws-btn i{font-style:normal;opacity:.7;font-size:10px}.ws-btn:hover,.ws-btn[aria-expanded=true]{background:rgba(110,210,235,.14);border-color:rgba(110,210,235,.6)}" +
+    ".ws-sep{flex:0 0 1px;align-self:stretch;margin:4px 6px;background:rgba(255,255,255,.08)}" +
+    ".ws-pop{position:fixed;z-index:200;max-height:calc(100vh - 120px);overflow:auto;width:min(560px,calc(100vw - 32px));padding:14px 16px 6px;background:#0c121a;border:1px solid rgba(255,255,255,.09);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.55)}" +
+    ".ws-sec+.ws-sec{border-top:1px solid rgba(255,255,255,.06);padding-top:10px}.ws-h{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#cdb07a;margin:0 0 8px}" +
+    ".ws-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.ws-i{appearance:none;text-align:left;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.035);color:#dfe6ef;font:500 13px 'IBM Plex Sans',sans-serif;padding:8px 11px;border-radius:8px;cursor:pointer}" +
+    ".ws-i:hover,.ws-i:focus-visible{background:rgba(110,210,235,.1);border-color:rgba(110,210,235,.45);outline:none}.ws-i.on{border-color:rgba(110,210,235,.7);color:#fff;box-shadow:inset 2px 0 0 #6ed2eb}" +
+    "#gnav .gn-dock{position:static!important;top:auto!important;right:auto!important;flex:0 0 auto;margin:0 0 0 6px!important;float:none!important;align-self:center;transform:none;zoom:.84}#gnav>.gnav-b{padding-left:9px!important;padding-right:9px!important}#gnav>.po-b.po-view{font-size:0!important;padding:5px 9px!important}#gnav>.po-b.po-view::first-letter{font-size:13px}" +
+    "header.topbar.tb-empty{display:none!important}" +
+    "#gnav>.dz-sw.gn-dock{margin-left:auto!important}#gnav>.rc-btn{position:static!important;box-shadow:none!important;padding:4px 10px!important}#gnav>.po-b{position:sticky!important;right:2px}#gnav>.gnav-b{font-size:13px!important}#gnav>.gn-dock~.rc-btn{margin-left:8px!important}" +
     "nav.tabs.gnav-sub .tab-btn.gnav-off{display:none!important}nav.tabs.gnav-sub.gnav-empty{display:none}" +
     "nav.tabs.gnav-sub{margin-bottom:0;top:calc(var(--strip-h,40px) + 44px)}nav.tabs.gnav-sub .tab-btn{padding-top:5px;padding-bottom:5px;font-size:13px}" +
     ".gsub{display:flex;flex-wrap:wrap;gap:6px;max-width:1920px;margin:6px auto 12px;padding:0 16px;box-sizing:border-box}.gsub[hidden]{display:none}" +
