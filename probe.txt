@@ -1,16 +1,130 @@
-CT {'reporterCode': '124', 'period': '2024', 'partnerCode': '0', 'flowCode': 'X', 'cmdCode': '7108'} 200 {"elapsedTime":"0.38 secs","count":1,"data":[{"typeCode":"C","freqCode":"A","refPeriodId":20240101,"refYear":2024,"refMonth":52,"period":"2024","reporterCode":124,"reporterISO":null,"reporterDesc":null,"flowCode":"X","flowDesc":null,"partnerCode":0,"partnerISO":null,"partnerDesc":null,"partner2Code":0,"partner2ISO":null,"partner2Desc":null,"classificationCode":"H6","classificationSearchCode":"HS",
-CT {'reporterCode': '124', 'period': '2024', 'flowCode': 'X', 'cmdCode': '7108'} 200 {"elapsedTime":"0.18 secs","count":27,"data":[{"typeCode":"C","freqCode":"A","refPeriodId":20240101,"refYear":2024,"refMonth":52,"period":"2024","reporterCode":124,"reporterISO":null,"reporterDesc":null,"flowCode":"X","flowDesc":null,"partnerCode":0,"partnerISO":null,"partnerDesc":null,"partner2Code":0,"partner2ISO":null,"partner2Desc":null,"classificationCode":"H6","classificationSearchCode":"HS"
-CT {'reporterCode': '124', 'period': '2023,2024', 'partnerCode': '0', 'flowCode': 'X', 'cmdCode': '7108,7106'} 400 {"error":"Maximum number of periods for preview is 1","details":null}
-CT {'reporterCode': '124', 'period': '2025', 'partnerCode': '0', 'flowCode': 'X', 'cmdCode': '7108'} 200 {"elapsedTime":"0.17 secs","count":1,"data":[{"typeCode":"C","freqCode":"A","refPeriodId":20250101,"refYear":2025,"refMonth":52,"period":"2025","reporterCode":124,"reporterISO":null,"reporterDesc":null,"flowCode":"X","flowDesc":null,"partnerCode":0,"partnerISO":null,"partnerDesc":null,"partner2Code":0,"partner2ISO":null,"partner2Desc":null,"classificationCode":"H6","classificationSearchCode":"HS",
-CT {'reporterCode': '124', 'period': '2024', 'flowCode': 'X', 'cmdCode': '7108'} 200 {"elapsedTime":"0.18 secs","count":27,"data":[{"typeCode":"C","freqCode":"A","refPeriodId":20240101,"refYear":2024,"refMonth":52,"period":"2024","reporterCode":124,"reporterISO":null,"reporterDesc":null,"flowCode":"X","flowDesc":null,"partnerCode":0,"partnerISO":null,"partnerDesc":null,"partner2Code":0,"partner2ISO":null,"partner2Desc":null,"classificationCode":"H6","classificationSearchCode":"HS"
-CTM 200 {"elapsedTime":"1.28 secs","count":1,"data":[{"typeCode":"C","freqCode":"M","refPeriodId":20260801,"refYear":2026,"refMonth":8,"period":"202608","reporterCode":124,"reporterISO":null,"reporterDesc":null,"flowCode":"X","flowDesc":null,"partnerCode":0,"partnerISO":null,"partnerDesc":null,"partner2Code
-NR https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/maps-tools-publications/publications/mineral-trade 200 85190
-    #trade
-    /minerals-mining/mining-data-statistics-analysis/minerals-metals-facts
-    https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/maps-tools-publications/publications/mineral-trade
-    https://www.canada.ca/en/campaign/critical-minerals-in-canada/canadian-critical-minerals-strategy.html
-NR https://natural-resources.canada.ca/maps-tools-publications/publications/mineral-trade 200 85085
-    #trade
-    /minerals-mining/mining-data-statistics-analysis/minerals-metals-facts
-    https://natural-resources.canada.ca/maps-tools-publications/publications/mineral-trade
-    https://www.canada.ca/en/campaign/critical-minerals-in-canada/canadian-critical-minerals-strategy.html
+== 200 https://ir.eia.gov/ngs/wngsr.json application/json 7201
+﻿{"release_name":"Weekly Natural Gas Storage Report","release_date":"2026-Nov-25 00:00:00","current_week":"2026-11-20","week_ago":"2026-11-13","year_ago":"2025-11-20","5yr_avg":"5-year (2021-25) average","fuel_type":"natural gas","process":"storage","periodicity":"weekly","series":[{"series_id":"png.nw2_epg0_swo_r48_bcf.w","name":"total lower 48 states","source":"U.S. Energy Information Administration","iso1366":"USA","units":"billion cubic feet","unitsshort":"bcf","calculated":{"5yr-avg":3778,"revision_flag_5yr-avg":"false","reclassification_flag_5yr-avg":"false","net_change":-24,"revision_flag_net_change":"false","reclassification_flag_net_change":"false","implied_flow":-24,"revision_flag_implied_flow":"false","reclassification_flag_implied_flow":"false","pct-change_yrago":-2.0,"revision_flag_pct-change_yrago":"false","reclassification_flag_pct-change_yrago":"false","pct-chg_5yr-avg":2.1,"revision_flag_pct-chg_5yr-avg":"false","reclassification_flag_pct-chg_5yr-avg":"false"},"data":[["2026-11-20",3858],["2026-11-13",3882],["2025-11-20",3937]],"revision_flag":["false","false","false"],"reclassification_flag":["false","false","false"]},{"series_id":"png.nw2_epg0_swo_r31_bcf.w","name":"east region","source":"U.S. Energy Information Administration","iso1366":"USA","units":"billion cubic feet","unitsshort":"bcf","calculated":{"5yr-avg":897,"revision_flag_5yr-avg":"false","reclassification_flag_5yr-avg":"false","net_change":-19,"revision_flag_net_change":"false","reclassification
+
+== 200 https://ir.eia.gov/ngs/ngs.html text/html 25183
+ï»¿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="description" content="Weekly Natural Gas Storage Report - EIA" />
+<meta name="keywords" content="natural gas, natural gas storage, natural gas stocks, underground storage, working gas in storage" />
+<title>Weekly Natural Gas Storage Report - EIA</title>
+<link rel="stylesheet" href="/ngs/screen.css" type="text/css" media="screen, projection">
+<link rel="stylesheet" href="/ngs/print.css" type="text/css" media="print">
+<link rel="stylesheet" href="/ngs/EIA_global.css" type="text/css">
+<link rel="stylesheet" href="/ngs/EIA_footer.css" type="text/css" media="screen, projection">
+
+</head>
+
+<body>
+<div id="outerX"><!--- Outer Wrapper --->
+<div id="innerX"><!--- Inner Wrapper --->
+
+<div class="content"><!--- Page Wrapper --->
+<div class="header"><a href="http://www.eia.gov"><img style="border:none; margin-left:10px"src="/ngs/eia_logo_print.png"/></a></div>
+
+<div class="report_header"> 
+<span class="left rtitle" style="width:840px"> 
+<a href="http://www.eia.gov/naturalgas/reports.cfm">&lsaquo; See All Natural Gas Reports</a>
+<h2>Weekly Natural Gas Storage Report</h2>
+<p><strong> for week ending November 20, 2026 </strong>
+&nbsp;&nbsp;|&nbsp;&nbsp;
+<st
+
+== 200 https://ir.eia.gov/wpsr/table1.csv text/plain 6577
+"STUB_1","11/20/26","11/13/26","Difference","Percent Change","11/21/25","Difference","Percent Change"
+"Crude Oil","692.371","694.158","-1.786","-0.300","838.353","-145.982","-17.400"
+"Commercial (Excluding SPR)","418.906","417.797","1.110","0.300","426.929","-8.023","-1.900"
+"Strategic Petroleum Reserve (SPR)","273.465","276.361","-2.896","-1.000","411.424","-137.959","-33.500"
+"Total Motor Gasoline","217.682","215.949","1.733","0.800","209.904","7.778","3.700"
+"Reformulated","0.025","0.022","0.003","13.600","0.029","-0.004","-13.800"
+"Conventional","14.441","13.926","0.515","3.700","13.063","1.378","10.500"
+"Blending Components","203.216","202.002","1.214","0.600","196.812","6.404","3.300"
+"Fuel Ethanol","25.253","24.908","0.346","1.400","21.968","3.285","15.000"
+"Kerosene-Type Jet Fuel","43.204","44.143","-0.939","-2.100","43.332","-0.128","-0.300"
+"Distillate Fuel Oil","105.616","104.901","0.715","0.700","112.227","-6.611","-5.900"
+"15 ppm sulfur and Under","95.060","94.178","0.882","0.900","102.057","-6.996","-6.900"
+"> 15 ppm to 500 ppm sulfur","3.649","4.034","-0.385","-9.500","3.538","0.111","3.100"
+"> 500 ppm sulfur","6.907","6.688","0.218","3.300","6.632","0.274","4.100"
+"Residual Fuel Oil","22.246","24.425","-2.179","-8.900","22.868","-0.622","-2.700"
+"Propane/Propylene","103.191","104.211","-1.020","-1.000","104.233","-1.041","-1.000"
+"Other Oils","286.468","288.605","-2.136","-0.700","329.287","-42.819","-13.000"
+"Unfinished Oils","78.024","77.570
+
+== 200 https://ir.eia.gov/wpsr/table4.csv text/plain 2324
+"STUB_1","11/20/26","11/13/26","Difference","11/21/25","Percent Change","11/22/24","Percent Change"
+"Crude Oil","692.371","694.158","-1.786","838.353","-17.400","818.810","-15.400"
+"Commercial (Excluding SPR)","418.906","417.797","1.110","426.929","-1.900","428.448","-2.200"
+"East Coast (PADD 1)","8.327","7.893","0.434","7.325","13.700","8.845","-5.900"
+"Midwest (PADD 2)","107.343","107.679","-0.336","100.905","6.400","107.379","0.000"
+"Cushing","25.613","26.147","-0.534","21.753","17.700","24.142","6.100"
+"Gulf Coast (PADD 3)","234.684","233.200","1.485","247.021","-5.000","240.549","-2.400"
+"Rocky Mountain (PADD 4)","24.921","24.652","0.269","24.617","1.200","24.009","3.800"
+"West Coast (PADD 5)","43.630","44.372","-0.742","47.062","-7.300","47.665","-8.500"
+"Alaska In-Transit","4.342","4.116","0.226","1.760","146.700","4.029","7.800"
+"SPR","273.465","276.361","-2.896","411.424","-33.500","390.362","-29.900"
+"Total Motor Gasoline","217.682","215.949","1.733","209.904","3.700","212.241","2.600"
+"Reformulated","0.025","0.022","0.003","0.029","-13.800","0.017","47.100"
+"Conventional","14.441","13.926","0.515","13.063","10.500","15.527","-7.000"
+"Blending Components","203.216","202.002","1.214","196.812","3.300","196.697","3.300"
+"Fuel Ethanol","25.253","24.908","0.346","21.968","15.000","22.869","10.400"
+"Kerosene-Type Jet Fuel","43.204","44.143","-0.939","43.332","-0.300","42.500","1.700"
+"Distillate Fuel Oil","105.616","104.901","0.715","112.227","-5.900","1
+
+== 200 https://www.eia.gov/dnav/ng/hist/nw2_epg0_swo_r48_bcfw.htm text/html 93868
+<!DOCTYPE HTML PUBLIC '-//W3C//DTD HTML 4.01 Transitional//EN'> <html> <head> <meta http-equiv='X-UA-Compatible' content='IE=9' /> <title>Lower 48 States Natural Gas Working Underground Storage (Billion Cubic Feet)</title> <link rel='StyleSheet' href='../Styles/ng_wrapper3.css' TYPE='text/css'> <link rel='StyleSheet' href='../Styles/leaf_new2.css' TYPE='text/css'> <link rel='StyleSheet' href='/styles/Eia_sitewideF.css' type='text/css' /> <!-- Header Script --> <script language='JavaScript' src='/styles/eia_header.js' type='text/javascript'></script> <!--/ Header Script --> <script src='/global/includes/dnavs/leaf_handler.cfm' type='text/javascript'></script> <!-- Footer Script --> <script language='JavaScript' src='/styles/eia_footer.js' type='text/javascript'></script> <!--/ Footer Script --> </head> <body> <script language='JavaScript' type='text/javascript'>InsertEIAHeaderCode();</script> <table width='675' border='0' cellspacing='0' cellpadding='0'> <tr> <td class ='K'> </td> </tr> <tr> <td height='12'></td> </tr> <tr> <td> <table width='675' border='0' cellspacing='0' cellpadding='0'> <tr> <td width='400'> <table border='2' cellspacing='0' cellpadding='0' bordercolorlight='#99cccc' bordercolordark='#99cccc' style='border: thin;'> <tr> <td> <table border='0' cellspacing='0' cellpadding='0'> <tr>  <td class='J'>&nbsp;View History:&nbsp;</td> <td class='F'>Weekly&nbsp;&nbsp;</td> </tr> </table> </td> </tr> </table> </td> <td width=
+
+== 200 https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=WCESTUS1&f=W text/html; charset=utf-8 244316
+<!DOCTYPE HTML PUBLIC '-//W3C//DTD HTML 4.01 Transitional//EN'> <html> <head> <meta http-equiv='X-UA-Compatible' content='IE=9' /> <script src='../includes/TableFloaterTitle.js'></script> <title>Weekly U.S. Ending Stocks excluding SPR of Crude Oil  (Thousand Barrels)</title> <link rel='StyleSheet' href='../Styles/Pet_wrapper3.css' TYPE='text/css'> <link rel='StyleSheet' href='../Styles/leaf_new2.css' TYPE='text/css'> <link rel='StyleSheet' href='/styles/Eia_sitewideF.css' type='text/css' /> <!-- Header Script --> <script language='JavaScript' src='/styles/eia_header.js' type='text/javascript'></script> <!--/ Header Script --> <script src='/global/includes/dnavs/leaf_handler.cfm' type='text/javascript'></script> <!-- Footer Script --> <script language='JavaScript' src='/styles/eia_footer.js' type='text/javascript'></script> <!--/ Footer Script --> </head> <body> <script language='JavaScript' type='text/javascript'>InsertEIAHeaderCode();</script> <table width='675' border='0' cellspacing='0' cellpadding='0'> <tr> <td class ='K'> </td> </tr> <tr> <td height='12'></td> </tr> <tr> <td> <table width='675' border='0' cellspacing='0' cellpadding='0'> <tr> <td width='400'> <table border='2' cellspacing='0' cellpadding='0' bordercolorlight='#6699cc' bordercolordark='#6699cc' style='border: thin;'> <tr> <td> <table border='0' cellspacing='0' cellpadding='0'> <tr>  <td class='J'>&nbsp;View History:&nbsp;</td> <td class='F'>Weekly&nbsp;&nbsp;</td> </t
+
+== ERR https://api.eia.gov/v2/natural-gas/stor/wkly/data/?api_key=DEMO_KEY&frequency=weekly&data[0]=value&length=3 HTTPSConnectionPool(host='api.eia.gov', port=443): Read timed out. (read timeout=40)
+== 404 https://apps.fas.usda.gov/export-sales/highlite.htm None 0
+
+
+== 404 https://apps.fas.usda.gov/export-sales/dailyrpt.htm None 0
+
+
+== 200 https://www.ams.usda.gov/mnreports/wa_gr101.txt text/plain 19321
+WA_GR101
+Washington, DC    Mon   Nov 23, 2026   USDA Market News
+
+*CORRECTIONS AT BOTTOM OF REPORT ARE INCLUDED IN CURRENT MARKET YEAR TO DATE*
+
+COUNTRY OF DESTINATION IS REPORTED AS KNOWN AT THE TIME OF EXPORTATION.
+INFORMATION CONTAINED IN THIS REPORT REFLECTS EXPORTED GRAIN INSPECTED AND WEIGHED
+THROUGH THE AUTHORITY UNDER THE U.S. GRAIN STANDARDS ACT.  NO ADDITIONAL ANALYSIS,
+COMPILATIONS OR DATA IS AVAILABLE.
+
+               GRAINS INSPECTED AND/OR WEIGHED FOR EXPORT
+                  REPORTED IN WEEK ENDING NOV 19, 2026
+                            -- METRIC TONS --
+
+-------------------------------------------------------------------------
+                                                   CURRENT     PREVIOUS  
+             ----------- WEEK ENDING ----------  MARKET YEAR  MARKET YEAR
+  GRAIN      11/19/2026  11/12/2026  11/20/2025    TO DATE     TO DATE   
+
+BARLEY            300         499         209        1,664        5,498  
+CORN        1,190,786     869,714   1,695,682   13,658,754   17,547,001  
+FLAXSEED            0          48          24          144          312  
+MIXED               0           0           0           49            0  
+OATS                0           0         299          998        4,190  
+RYE                 0           0           0            0            0  
+SORGHUM            98         612      74,300       14,754      420,066  
+SOYBEANS    1,555,054   1,734,700     810,283   17,455,835   10,949,054  
+SUNFL
+
+== 403 https://www.fas.usda.gov/programs/export-sales-reporting-program/daily-sales text/html 449
+<HTML><HEAD>
+<TITLE>Access Denied</TITLE>
+</HEAD><BODY>
+<H1>Access Denied</H1>
+ 
+You don't have permission to access "http&#58;&#47;&#47;www&#46;fas&#46;usda&#46;gov&#47;programs&#47;export&#45;sales&#45;reporting&#45;program&#47;daily&#45;sales" on this server.<P>
+Reference&#32;&#35;18&#46;6b0ed217&#46;1795955925&#46;a199bde1
+<P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;6b0ed217&#46;1795955925&#46;a199bde1</P>
+</BODY>
+</HTML>
+
+
