@@ -72,7 +72,7 @@ DRIVERS = [  # id, label, regex, markets it moves
 ]
 JUNK = r"price history|dividend|stocks? to buy|stock picks|swap .* futures|price idx|specifications|volatility & greeks|options? prices|historical (data|prices)|steps to|how to |podcast|recipe|purple corn|quiz|webinar|obituar"
 BULL = r"rall(y|ies|ied)|surg|soar|jump|climb|gain|higher|\brises?\b|\brose\b|rebound|strong|tight|\bbuy|purchas|bullish|spike|advance|firm"
-BEAR = r"\bfall|\bfell\b|drop|slump|plung|slid|slide|lower|declin|weak|cancel|\bloss|pressure|glut|ample|bearish|retreat|tumbl|sink|sank|ease[sd]?\b"
+BEAR = r"\bslip|\bfall|\bfell\b|drop|slump|plung|slid|slide|lower|declin|weak|cancel|\bloss|pressure|glut|ample|bearish|retreat|tumbl|sink|sank|ease[sd]?\b"
 
 
 def now():
@@ -198,7 +198,7 @@ def tag(h):
         if re.search(r"\b(" + {"soybeans": r"soy(bean)?s?\b(?! (meal|oil))", "soymeal": r"(soy(bean)? ?meal|soymeal|meal\b)", "soyoil": r"(soy(bean)? ?oil|soyoil)",
                                 "corn": "corn|maize", "wheat": "wheat", "wti": "crude|opec|brent|wti",
                                 "usdcad": "loonie|canadian dollar|usd/cad", "dxy": "dollar index|u\\.s\\. dollar|greenback", "brent": "brent|crude|opec",
-                                "natgas": "natural gas|lng|nat-gas", "gold": "gold|bullion", "silver": "silver", "copper": "copper", "spx": "s&p 500|s&p|wall street|stock market|stocks (rall|fall|fell|rise|rose|drop|slid|surg|climb|gain|tumbl)"}[k] + r")", t):
+                                "natgas": "natural gas|lng|nat-gas", "gold": "gold|bullion", "silver": "silver", "copper": "copper", "spx": "s&p 500|s&p|wall street|u\\.s\\. stocks|us stocks|dow jones|nasdaq"}[k] + r")", t):
             mk.add(k)
     ag = bool(re.search(r"grain|crop|farm|agri|oilseed|soy|corn|wheat|canola|food|fertili|livestock|harvest|planting", t))
     h.update({"drivers": drv, "tone": tone, "markets": sorted(mk), "ag": ag})

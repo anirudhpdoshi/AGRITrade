@@ -79,7 +79,7 @@
     var D = root.DATA; if (!D) return "";
     var fx = D.fx || {}, Y = fx.yields_live || {}, x = fx.fxcross || {}, P = fx.policy || {};
     var gr = GR.map(function (q) { var g = grain(q[0]); if (!g) return ""; var c = cls(g.ch);
-      return '<button type="button" class="pb-t pb-btn ' + c + (SELK === q[0] ? " sel" : "") + (root.MKT && MKT.grain && !MKT.grain() ? ' pb-old" data-last="CBOT CLOSED' : "") + '" data-pc="' + q[0] + '" data-pv="' + g.px + '" title="' + q[1] + " " + esc(g.c) + ' — click for the price chart' + (g.ch == null ? "" : " · " + sg(g.ch, 2, "¢") + " today") + '"><span>' + q[1] + "</span><b>" + nf(g.px, 4) + "</b>" +
+      return '<button type="button" class="pb-t pb-btn ' + c + (SELK === q[0] ? " sel" : "") + (root.MKT && MKT.grain && !MKT.grain() ? ' pb-old" data-last="CBOT CLOSED' : "") + '" data-pc="' + q[0] + '" data-ct="' + esc(g.c) + '" data-pv="' + g.px + '" title="' + q[1] + " " + esc(g.c) + ' — click for the price chart' + (g.ch == null ? "" : " · " + sg(g.ch, 2, "¢") + " today") + '"><span>' + q[1] + "</span><b>" + nf(g.px, 4) + "</b>" +
         tail(g.ch == null ? "" : chg(c, mv(g.ch, 2, "¢"), sg(g.pct, 2, "%"))) + "</button>"; }).join("");
     var el = doc.getElementById("fx-spot-big"), lv = el ? parseFloat(el.textContent.replace(/[^\d.]/g, "")) : NaN, bsx = root.PRICE_SYNC && PRICE_SYNC.best && PRICE_SYNC.best("CAD=X");
     var spot = isFinite(lv) && lv > 0.5 ? lv : (bsx && bsx.px) || (fx.feed && +fx.feed.mid), ref = fx.spot && +fx.spot.ref, ch = spot && ref ? (spot / ref - 1) * 100 : null, cc = cls(ch);
@@ -169,6 +169,14 @@
      through every mover and every correlation break. No reason found = said so; nothing is invented. */
   var WROT = 0;
   function pcnum(t) { var p = t.querySelector(".pb-pc"); return p ? parseFloat(p.textContent.replace("\u2212", "-").replace(/[^\d.\-+]/g, "")) : NaN; }
+  /* level triggers only when the tile and the cue engine price the same contract (a Dec tile vs a Mar MA would lie) */
+  function sameCt(ct, m, pv) {
+    var MO = { jan: "F", feb: "G", mar: "H", apr: "J", may: "K", jun: "M", jul: "N", aug: "Q", sep: "U", oct: "V", nov: "X", dec: "Z" };
+    var a = /\.(CBT|NYM|CMX|NYB)$/.test(m.sym || "") ? m.sym.replace(/\..*$/, "").slice(-3) : "";
+    if (ct && a) { var x = ct.match(/([FGHJKMNQUVXZ])\s?'?(\d{2})\b/) || ct.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s?'?(?:20)?(\d{2})\b/i);
+      if (x) return (MO[x[1].slice(0, 3).toLowerCase()] || x[1].toUpperCase()) + x[2] === a; }
+    return Math.abs(pv / m.last - 1) < 0.02;
+  }
   function movers(B) {
     var C = root.CUES; if (!C || !C.markets) return [];
     var out = [];
@@ -176,7 +184,7 @@
       var k = t.getAttribute("data-pc"), m = C.markets[k]; if (!m) return; var old = t.classList.contains("pb-old");
       var p = pcnum(t), pv = parseFloat(t.getAttribute("data-pv")), why = [];
       if (isFinite(p) && Math.abs(p) >= m.th / 4) why.push((p > 0 ? "+" : "") + p.toFixed(2) + "%");
-      if (isFinite(pv) && m.prev != null) {
+      if (isFinite(pv) && m.prev != null && sameCt(t.getAttribute("data-ct"), m, pv)) {
         ["200", "100", "50"].forEach(function (n) { var a = m.ma[n]; if (a == null) return;
           if (m.prev < a && pv >= a) why.push("crossed above " + n + "D " + nf(a, Math.min(m.dec, 4))); else if (m.prev > a && pv <= a) why.push("broke below " + n + "D " + nf(a, Math.min(m.dec, 4))); });
         if (pv > m.hi20 && !(p < 0)) why.push("new 20-day high"); else if (pv < m.lo20 && !(p > 0)) why.push("new 20-day low");
@@ -200,7 +208,7 @@
     } else {
       var hd = x.h[0];
       h = '<span class="wk">WHY ' + (x.dir === "up" ? "▲" : "▼") + '</span><b>' + esc(x.n) + '</b> <span class="' + (x.dir === "up" ? "up" : "dn") + '">' + esc(x.trig.join(" · ")) + "</span> — " +
-        (hd ? (hd.drivers && hd.drivers.length ? esc(((C.drivers || []).filter(function (d) { return d.id === hd.drivers[0]; })[0] || {}).label || "") + ": " : "") +
+        (hd ? (function () { var dv = (C.drivers || []).filter(function (d) { return (hd.drivers || []).indexOf(d.id) >= 0 && d.markets.indexOf(x.k) >= 0; })[0]; return dv ? esc(dv.label) + ": " : ""; })() +
           '<a href="' + (root.safeUrl ? safeUrl(hd.url) : "#") + '" target="_blank" rel="noopener">' + esc(hd.title) + '</a> <span class="ws">' + esc(hd.outlet) + " · " + new Date(hd.ts).toLocaleTimeString("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" }) + " ET</span>"
           : '<span class="ws">no fundamental cause reported yet in top sources</span>');
     }
