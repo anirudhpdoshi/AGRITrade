@@ -143,10 +143,12 @@
     var c = X.c, st = stagesOf(R, c), ms = (R.some(function (r) { return r.cond[c]; }) ? [["ge", "Condition (G/E)"]] : []).concat(st.map(function (s) { return [s, s.charAt(0).toUpperCase() + s.slice(1)]; }));
     if (!ms.some(function (x) { return x[0] === X.m; })) X.m = ms.length ? ms[0][0] : "ge";
     var o = chartSVG(R, c, X.m);
+    var gaps = []; for (var gi = 1; gi < R.length; gi++) { var g0 = Date.parse(R[gi - 1].week), g1 = Date.parse(R[gi].week), dd = (g1 - g0) / 864e5; if (dd > 10 && dd < 100) gaps.push(dt(R[gi - 1].week, true) + " → " + dt(R[gi].week, true)); }
+    var gapN = gaps.length ? '<div class="note cx-n">USDA published no Crop Progress report between ' + gaps.join("; ") + " (weeks ended); those weeks have no value, and the 5-year average there uses the seasons that do (at least 3).</div>" : "";
     return '<div class="cx" id="cpx"><div class="cx-hd"><b>' + NM[c] + ' — season explorer</b><span class="cx-x" role="button" tabindex="0" data-cpx-close title="Close">×</span></div>' +
       '<div class="cx-tabs">' + ORDER.map(function (k) { return '<button type="button" data-cpx-c="' + k + '" aria-pressed="' + (k === c) + '">' + NM[k] + "</button>"; }).join("") + '<span class="cx-sep"></span>' +
       ms.map(function (x) { return '<button type="button" data-cpx-m="' + x[0] + '" aria-pressed="' + (x[0] === X.m) + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>" +
-      (o ? o.svg + o.leg + readout(o, X.m) + '<h3 class="cp-sub">' + esc(X.m === "ge" ? "Condition, good/excellent" : X.m.charAt(0).toUpperCase() + X.m.slice(1)) + " — above / below by week</h3>" + abTable(o) : '<div class="note">No weekly series for this crop and measure.</div>') +
+      (o ? o.svg + o.leg + readout(o, X.m) + gapN + '<h3 class="cp-sub">' + esc(X.m === "ge" ? "Condition, good/excellent" : X.m.charAt(0).toUpperCase() + X.m.slice(1)) + " — above / below by week</h3>" + abTable(o) : '<div class="note">No weekly series for this crop and measure.</div>') +
       yieldSVG(c) + prodTable(R) + "</div>";
   }
   function html() {
