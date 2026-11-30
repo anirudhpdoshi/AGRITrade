@@ -47,7 +47,7 @@
       '<div class="cp-g">' + cards + "</div>" +
       (take ? '<div class="obs-box"><b>MARKET READ · rule-based, not a signal</b><ul>' + take + "</ul></div>" : "") +
       '<h3 class="cp-sub">Condition by week · good / excellent and change on the week</h3><div class="tbl-scroll"><table class="cp-t cp-hist"><thead><tr><th>Week ended</th>' + ORDER.map(function (c) { return "<th>" + NM[c] + "</th>"; }).join("") + "</tr></thead><tbody>" + hist + "</tbody></table></div>" +
-      '<div class="note cp-src">Source: <a href="' + (root.safeUrl ? safeUrl(L.url || "https://usda.library.cornell.edu/concern/publications/8336h188j") : "#") + '" target="_blank" rel="noopener">USDA NASS Crop Progress</a>, national (18-state) rows as published. ' + esc(D.method || "") + " Trade-estimate surveys are not public data and are not shown.</div></div>";
+      '<div class="note cp-src">Source: <a href="' + (root.safeUrl ? safeUrl(L.url || "https://esmis.nal.usda.gov/publication/crop-progress") : "#") + '" target="_blank" rel="noopener">USDA NASS Crop Progress</a>, national (18-state) rows as published. ' + esc(D.method || "") + " Trade-estimate surveys are not public data and are not shown.</div></div>";
   }
   function paint() { var B = doc.getElementById("itBody"), P = doc.getElementById("panel-intel"); if (!B || !P || !P.classList.contains("it-on-crop")) return; var h = html(); if (B._cp !== h) { B.innerHTML = h; B._cp = h; } }
   function load() {

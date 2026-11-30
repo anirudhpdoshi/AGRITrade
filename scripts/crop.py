@@ -24,8 +24,8 @@ import requests
 
 ETZ = ZoneInfo("America/Toronto")
 UA = {"User-Agent": "Mozilla/5.0 (AGRITrade desk; contact via repository)"}
-BASE = "https://usda.library.cornell.edu"
-PUB = BASE + "/concern/publications/8336h188j?locale=en"
+BASE = "https://esmis.nal.usda.gov"
+PUB = BASE + "/publication/crop-progress"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WT = os.path.join(ROOT, ".crop-wt")
 BRANCH = "crop"
@@ -96,8 +96,8 @@ def parse(txt, url=""):
 def listing(pages):
     out = []
     for p in range(pages):
-        t = get(PUB + (f"&page={p}" if p else "")).text
-        out += re.findall(r'href="(/sites/default/release-files/\d+/prog\d+[^"]*\.txt)"', t)
+        t = get(PUB + (f"?page={p}" if p else "")).text
+        out += ["/" + u for u in re.findall(r'(sites/default/release-files/\d+/prog\d+[^"]*\.txt)', t)]
     res = sorted(set(out), key=lambda u: int(re.search(r"release-files/(\d+)/", u).group(1)))   # oldest -> newest
     return [BASE + u for u in res]
 
@@ -149,7 +149,7 @@ def facts(errs=None):
             bits.append(f"{st} {v['tw']}% (avg {v['avg']}%, last year {v['ly']}%)")
         rd = read(r, crop)
         k = MARKET[crop]
-        out.append({"id": f"nass-{crop}-{r['week']}", "src": "USDA NASS", "ts": ts, "url": BASE + "/concern/publications/8336h188j",
+        out.append({"id": f"nass-{crop}-{r['week']}", "src": "USDA NASS", "ts": ts, "url": PUB,
                     "title": f"{NAMES[crop]} {'; '.join(bits)}, week ended {datetime.fromisoformat(r['week']):%b %-d} — USDA Crop Progress",
                     "markets": [k] + (["soymeal", "soyoil"] if k == "soybeans" else []), "bias": {k: {"supportive": "up", "pressure": "down"}.get(rd["lean"], "")},
                     "drivers": ["harvest" if live and live[-1][0] in ("harvested", "planted") else "weather"], "key": {"crop": crop, **(c or {})}})
@@ -160,7 +160,7 @@ def main():
     now = datetime.now(timezone.utc)
     arch = load()
     have = {r["url"] for r in arch.get("reports", [])}
-    urls = listing(5 if ("--backfill" in sys.argv or len(have) < 10) else 1)
+    urls = listing(4 if ("--backfill" in sys.argv or len(have) < 25) else 1)
     new = 0
     for u in urls:
         if u in have:
