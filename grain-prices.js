@@ -54,7 +54,8 @@
   function optionsHTML(k) {
     var O = root.DATA && DATA.optflow && DATA.optflow[k], g = DATA.grains && DATA.grains[k]; if (!O || !O.chains || !O.chains.length || !g) return "";
     /* the desk's IBKR chains first, then CME final-bulletin months to make five option months (weeklies extra) */
-    var CH = O.chains.slice(), have = {}, CM = (g.cme_months && g.cme_months.rows) || [];
+    var TD = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" }), live = function (c) { return !c.expires || c.expires >= TD; };   /* expired option months drop off (owner, Nov 30 2026) */
+    var CH = O.chains.filter(live), have = {}, CM = ((g.cme_months && g.cme_months.rows) || []).filter(live);
     CH.forEach(function (c) { if (!/weekly/i.test(c.chain || "")) have[c.chain] = 1; });
     CM.forEach(function (c) { if (!have[c.chain] && Object.keys(have).length < 5) { have[c.chain] = 1; CH.push(Object.assign({ cme: true }, c)); } });
     var tiles = [], rows = CH.map(function (c) {

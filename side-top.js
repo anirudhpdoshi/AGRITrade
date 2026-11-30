@@ -29,6 +29,16 @@
   function isOn(k) { var b = vis(k); return b ? b.getAttribute("aria-pressed") === "true" || b.classList.contains("on") || b.classList.contains("sel") : active() === k; }
   function active() { var a = doc.querySelector(".tab-panel.active"); return a ? a.id.replace("panel-", "") : ""; }
   function gq(k, c) { try { var Q = DATA.grains[k].quotes[c]; return Q ? { ts: Q.ts, src: (Q.src || "Yahoo").replace(/ \(delayed\)/, ""), fk: "delayed" } : null; } catch (e) { return null; } }
+  /* contract month on the grain tiles (owner, Nov 30 2026): the futures month the price is, and the option month the desk's
+     options read uses (the first unexpired listed month, plus the nearest weekly) */
+  var MON = { F: "Jan", G: "Feb", H: "Mar", J: "Apr", K: "May", M: "Jun", N: "Jul", Q: "Aug", U: "Sep", V: "Oct", X: "Nov", Z: "Dec" };
+  function mon(c) { var m = /([FGHJKMNQUVXZ])(\d{2})$/.exec(c || ""); return m ? MON[m[1]] + " '" + m[2] : ""; }
+  function optMo(k) {
+    try { var td = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" }), C = (DATA.optflow[k].chains || []).filter(function (c) { return c.expires && c.expires >= td; });
+      var m = C.filter(function (c) { return !/weekly/i.test(c.chain || ""); })[0], w = C.filter(function (c) { return /weekly/i.test(c.chain || ""); })[0];
+      var dd = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }); };
+      return m ? "Options " + m.chain.replace("-", " '") + " on " + m.contract + ", expire " + dd(m.expires) + (w ? " · weekly to " + dd(w.expires) : "") : ""; } catch (e) { return ""; }
+  }
   function grain(k) {
     try { var g = DATA.grains[k], f = g.fan, L = +f.intraday[0], A = +f.anchor, c = (g.roll && g.roll[0] && g.roll[0].contract) || ""; if (!isFinite(L)) return null;
       return { k: k, px: L, ch: A ? (L - A) * 100 : null, pct: A ? (L / A - 1) * 100 : null, c: c }; } catch (e) { return null; }
@@ -82,7 +92,7 @@
     var D = root.DATA; if (!D) return "";
     var fx = D.fx || {}, Y = fx.yields_live || {}, x = fx.fxcross || {}, P = fx.policy || {};
     var gr = GR.map(function (q) { var g = grain(q[0]); if (!g) return ""; var c = cls(g.ch);
-      return '<button type="button" class="pb-t pb-btn ' + c + (SELK === q[0] ? " sel" : "") + (root.MKT && MKT.grain && !MKT.grain() ? ' pb-old" data-last="CBOT CLOSED' : "") + '" data-pc="' + q[0] + '" data-ct="' + esc(g.c) + '"' + fma(gq(q[0], g.c)) + ' data-pv="' + g.px + '" title="' + q[1] + " " + esc(g.c) + ' — click for the price chart' + (g.ch == null ? "" : " · " + sg(g.ch, 2, "¢") + " today") + '"><span>' + q[1] + "</span><b>" + nf(g.px, 4) + "</b>" +
+      return '<button type="button" class="pb-t pb-btn ' + c + (SELK === q[0] ? " sel" : "") + (root.MKT && MKT.grain && !MKT.grain() ? ' pb-old" data-last="CBOT CLOSED' : "") + '" data-pc="' + q[0] + '" data-ct="' + esc(g.c) + '" data-opt="' + esc(optMo(q[0])) + '"' + fma(gq(q[0], g.c)) + ' data-pv="' + g.px + '" title="' + q[1] + " futures " + esc(mon(g.c)) + " (" + esc(g.c) + ")" + (optMo(q[0]) ? " · " + esc(optMo(q[0])) : "") + ' — click for the price chart' + (g.ch == null ? "" : " · " + sg(g.ch, 2, "¢") + " today") + '"><span>' + q[1] + ' <u class="pb-mo">' + esc(mon(g.c)) + "</u></span><b>" + nf(g.px, 4) + "</b>" +
         tail(g.ch == null ? "" : chg(c, mv(g.ch, 2, "¢"), sg(g.pct, 2, "%"))) + "</button>"; }).join("");
     var el = doc.getElementById("fx-spot-big"), lv = el ? parseFloat(el.textContent.replace(/[^\d.]/g, "")) : NaN, bsx = root.PRICE_SYNC && PRICE_SYNC.best && PRICE_SYNC.best("CAD=X");
     var spot = isFinite(lv) && lv > 0.5 ? lv : (bsx && bsx.px) || (fx.feed && +fx.feed.mid), ref = fx.spot && +fx.spot.ref, ch = spot && ref ? (spot / ref - 1) * 100 : null, cc = cls(ch);
@@ -170,7 +180,7 @@
       pc = t.querySelector(".pb-pc"), ab = t.querySelector("i"), dir = t.classList.contains("up") ? "up" : t.classList.contains("dn") ? "dn" : "", x = wi(k === "usdcad" ? "usdcad" : k), d = x && x.dec != null ? Math.min(x.dec, 4) : 2;
     var rng = x && x.high != null && x.low != null && !t.classList.contains("pb-old") ? '<span>DAY RANGE <b>' + nf(x.low, d) + " – " + nf(x.high, d) + "</b></span>" : "";
     var h = '<span class="k">ACTIVE</span><b>' + esc(n) + '</b><span class="g">' + esc(gn) + "</span><b>" + esc(v) + "</b>" + (pc ? '<span class="' + dir + '">' + esc(pc.textContent) + "</span>" : "") +
-      (ab && ab.textContent.trim() ? '<span class="' + dir + '">' + esc(ab.textContent) + "</span>" : "") + rng + (t.classList.contains("pb-old") ? "<span>market closed · last session</span>" : "") + fresh(t) +
+      (ab && ab.textContent.trim() ? '<span class="' + dir + '">' + esc(ab.textContent) + "</span>" : "") + rng + (t.getAttribute("data-ct") && /\d{2}$/.test(t.getAttribute("data-ct")) ? '<span>FUT <b>' + esc(mon(t.getAttribute("data-ct"))) + "</b> " + esc(t.getAttribute("data-ct")) + (t.getAttribute("data-opt") ? " · " + esc(t.getAttribute("data-opt").replace(/^Options /, "OPT ")) : "") + "</span>" : "") + (t.classList.contains("pb-old") ? "<span>market closed · last session</span>" : "") + fresh(t) +
       whyHTML(B, k);
     if (E._h !== h) { E.innerHTML = h; E._h = h; }
   }
@@ -358,6 +368,7 @@
     ".pb-tel .wk{color:#d9b46a;letter-spacing:.1em;font-weight:600;margin-right:6px}.pb-tel .wk.br{color:#b9a3f0}.pb-tel .wk.dt{color:#6ed2eb;border:1px solid rgba(110,210,235,.35);border-radius:3px;padding:0 3px;font-size:8.5px}.pb-tel .ws{color:rgba(214,222,235,.45);font-size:9.5px}@keyframes pbWy{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}" +
     ".pb-tel .fr{font-size:8.5px;letter-spacing:.08em;border:1px solid rgba(255,255,255,.14);border-radius:3px;padding:0 3px;color:rgba(214,222,235,.7)}.pb-tel .fr.live{color:#7fd3a8;border-color:rgba(127,211,168,.4)}.pb-tel .fr.bad{color:#f2a19b;border-color:rgba(242,161,155,.45)}" +
     "#pulse-bar .pb-t.pb-stale{opacity:.55;outline:1px dashed rgba(242,161,155,.35);outline-offset:-1px}#pulse-bar .pb-t.pb-sus b{text-decoration:underline dotted rgba(242,161,155,.7)}" +
+    "#pulse-bar .pb-t .pb-mo{text-decoration:none;font-size:8.5px;letter-spacing:.04em;color:#cdb07a;opacity:.85;margin-left:2px;text-transform:none}" +
     ".pb-tel b{color:#e6ebf3;font-weight:600}.pb-tel .g{text-transform:uppercase;letter-spacing:.06em;font-size:9px}.pb-tel .up{color:#7fd3a8}.pb-tel .dn{color:#f2a19b}.pb-tel .r{margin-left:auto;font-size:9.5px}.pb-tel kbd{font:inherit;border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:0 3px;margin:0 1px}" +
     "@media (max-width:760px){#pulse-bar{position:relative;top:auto!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 10px}#pulse-bar::-webkit-scrollbar{display:none}.pb-tel{display:none}}" +
     ".pb-t.pb-dv{border-style:dashed}" +
