@@ -41,7 +41,7 @@
     return ((G && G.wasde) || (C && C.dates) || []).map(function (x) { return String(x).slice(0, 10); }); }
 
   function svg(k, S, w) {
-    var s = st(k), W = 900, H = 330, PL = 56, PR = 14, PT = 14, PB = 64, VH = 34, pw = W - PL - PR, ph = H - PT - PB - VH - 6;
+    var s = st(k), W = 900, H = 330, PL = 56, PR = 78, PT = 14, PB = 64, VH = 34, pw = W - PL - PR, ph = H - PT - PB - VH - 6;
     var a = w[0], b = w[1], n = b - a + 1, M = {};
     MAS.forEach(function (m) { if (s.ma[m[0]]) M[m[0]] = maOf(S, m[0]); });
     var lo = Infinity, hi = -Infinity, vmax = 0;
@@ -65,6 +65,14 @@
       if (pts.length > 1) o += '<polyline fill="none" stroke="' + c + '" stroke-width="1.4" stroke-opacity=".9" points="' + pts.join(" ") + '"/>'; });
     var cp = []; for (i = a; i <= b; i++) cp.push(X(i).toFixed(1) + "," + Y(S[i][4]).toFixed(1));
     o += '<polyline fill="none" stroke="#e6edf5" stroke-width="2" stroke-linejoin="round" points="' + cp.join(" ") + '"/>';
+    /* levels: the visible window's high and low (they follow zoom) */
+    var ih = a, il = a; for (i = a; i <= b; i++) { if (S[i][2] > S[ih][2]) ih = i; if (S[i][3] < S[il][3]) il = i; }
+    [[S[ih][2], "High", ih], [S[il][3], "Low", il]].forEach(function (q) { var yy = Y(q[0]).toFixed(1);
+      o += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--muted)" stroke-opacity=".55" stroke-dasharray="5 4"/><text x="' + (PL + 4) + '" y="' + (q[1] === "High" ? +yy - 4 : +yy + 12) + '" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono">' + q[1] + " " + f4(q[0]) + " · " + esc(dlab(S[q[2]][0])) + "</text>"; });
+    var rl = { x: [], s: [{ n: "Close", c: "#e6edf5", main: 1, v: [] }], lo: lo, hi: hi, T: PT, ph: ph, gx: W - PR + 4, gw: PR - 6, d: 4 };
+    Object.keys(M).forEach(function (q) { rl.s.push({ n: L(+q), c: MAS.filter(function (m) { return m[0] == q; })[0][1], v: [] }); });
+    for (i = a; i <= b; i++) { rl.x.push(+X(i).toFixed(1)); rl.s[0].v.push(S[i][4]); Object.keys(M).forEach(function (q, j) { var v = M[q][i]; rl.s[j + 1].v.push(v == null ? null : +v.toFixed(4)); }); }
+    o = o.replace('class="pxc-svg"', 'class="pxc-svg" data-rl=\'' + esc(JSON.stringify(rl)) + '\'');
     o += '<line class="pxc-x" x1="0" x2="0" y1="' + PT + '" y2="' + (vy0) + '" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><circle class="pxc-d" r="4" fill="#e6edf5" visibility="hidden"/>';
     o += '<rect class="pxc-sel" y="' + PT + '" height="' + (vy0 - PT) + '" fill="rgba(56,182,201,.15)" visibility="hidden"/>';
     o += '<rect class="pxc-hit" x="' + PL + '" y="' + PT + '" width="' + pw + '" height="' + (vy0 - PT) + '" fill="transparent" data-k="' + k + '" data-a="' + a + '" data-b="' + b + '" data-pl="' + PL + '" data-pw="' + pw + '" data-lo="' + lo + '" data-hi="' + hi + '" data-pt="' + PT + '" data-ph="' + ph + '"/>';
@@ -86,7 +94,7 @@
       '<span class="pxc-seg">' + MAS.map(function (m) { return b("ma", m[0], s.ma[m[0]], '<i style="background:' + m[1] + '"></i>' + L(m[0]), m[0] + "-session " + (root.MACORE && MACORE.type() === "ema" ? "exponential" : "simple") + " moving average"); }).join("") + "</span>" + (root.MACORE ? MACORE.toggleHTML() : "") +
       '<span class="pxc-seg">' + b("v", "chart", s.v === "chart", "Chart") + b("v", "table", s.v === "table", "Table") + b("v", "both", s.v === "both", "Both") + "</span>" +
       (s.z ? b("reset", "1", false, "Reset zoom") : "") + "</div>" +
-      '<div class="pxc-sum">' + esc(dlab(first[0], true)) + " → " + esc(dlab(last[0], true)) + " · " + (w[1] - w[0] + 1) + " sessions · close " + f4(first[4]) + " → <b>" + f4(last[4]) + '</b> <span class="' + (ch > 0 ? "up" : ch < 0 ? "dn" : "") + '">(' + (ch > 0 ? "+" : ch < 0 ? "−" : "") + (Math.abs(ch) * 100).toFixed(1) + "¢, " + (ch / first[4] * 100).toFixed(1) + "%)</span></div>" +
+      '<div class="pxc-sum">' + esc(dlab(first[0], true)) + " → " + esc(dlab(last[0], true)) + " · " + (w[1] - w[0] + 1) + " sessions · high " + f4(Math.max.apply(null, S.slice(w[0], w[1] + 1).map(function (r) { return r[2]; }))) + " · low " + f4(Math.min.apply(null, S.slice(w[0], w[1] + 1).map(function (r) { return r[3]; }))) + " · close " + f4(first[4]) + " → <b>" + f4(last[4]) + '</b> <span class="' + (ch > 0 ? "up" : ch < 0 ? "dn" : "") + '">(' + (ch > 0 ? "+" : ch < 0 ? "−" : "") + (Math.abs(ch) * 100).toFixed(1) + "¢, " + (ch / first[4] * 100).toFixed(1) + "%)</span></div>" +
       (s.v !== "table" ? '<div class="pxc-wrap">' + svg(k, S, w) + '<div class="pxc-tip" hidden></div></div>' : "") + (s.v !== "chart" ? table(k, S, w) : "") +
       '<div class="stamp">Source: ' + esc(G.src || "Yahoo Finance") + (con ? ". Bars are the desk's front contract " + esc(con) + " — the same one the σ-fan and tiles use" + (G.spliced_before && G.spliced_before[k] ? "; before " + esc(dlab(G.spliced_before[k], true)) + " the continuous series is ratio-joined (not roll-adjusted)" : "") + "." : ". A continuous series rolls to the next contract at expiry, so it is a reference line, not one tradable contract.") + " Averages: " + (root.MACORE && MACORE.type() === "ema" ? "exponential (EMA)" : "simple (SMA)") + ", computed over the full series. Fetched " +
       esc(new Date(G.asof).toLocaleString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + " ET.</div></div>";
@@ -122,7 +130,7 @@
     if (!r) return;
     var k = r.dataset.k, S = series(k), q = idxAt(r, e), i = q.i, a = +r.dataset.a, b = +r.dataset.b, pl = +r.dataset.pl, pw = +r.dataset.pw, lo = +r.dataset.lo, hi = +r.dataset.hi, pt = +r.dataset.pt, ph = +r.dataset.ph;
     var x = pl + (b === a ? pw / 2 : (i - a) / (b - a) * pw), y = pt + (hi - S[i][4]) / (hi - lo) * ph, svgEl = r.ownerSVGElement;
-    var L = svgEl.querySelector(".pxc-x"), D = svgEl.querySelector(".pxc-d"); L.setAttribute("x1", x); L.setAttribute("x2", x); L.setAttribute("visibility", "visible"); D.setAttribute("cx", x); D.setAttribute("cy", y); D.setAttribute("visibility", "visible");
+    var XL = svgEl.querySelector(".pxc-x"), D = svgEl.querySelector(".pxc-d"); XL.setAttribute("x1", x); XL.setAttribute("x2", x); XL.setAttribute("visibility", "visible"); D.setAttribute("cx", x); D.setAttribute("cy", y); D.setAttribute("visibility", "visible");
     if (drag && drag.r === r) { var sel = svgEl.querySelector(".pxc-sel"), x0 = Math.min(drag.x, q.x), x1 = Math.max(drag.x, q.x); sel.setAttribute("x", x0); sel.setAttribute("width", Math.max(0, x1 - x0)); sel.setAttribute("visibility", "visible"); }
     var s = st(k), rows = '<b>' + esc(dlab(S[i][0], true)) + "</b><br>O " + f4(S[i][1]) + " · H " + f4(S[i][2]) + "<br>L " + f4(S[i][3]) + " · <b>C " + f4(S[i][4]) + "</b>";
     if (i > 0) { var d = S[i][4] - S[i - 1][4]; rows += '<br><span class="' + (d > 0 ? "up" : d < 0 ? "dn" : "") + '">' + (d > 0 ? "+" : d < 0 ? "−" : "") + (Math.abs(d) * 100).toFixed(2) + "¢ (" + (d / S[i - 1][4] * 100).toFixed(2) + "%)</span>"; }
