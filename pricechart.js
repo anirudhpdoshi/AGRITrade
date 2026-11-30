@@ -123,7 +123,7 @@
     var lev = [[P[ih], "High"], [P[il], "Low"]].map(function (q) { var yy = y(q[0][1]).toFixed(1);
       return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" class="pc-lv"/><text x="' + (L + 4) + '" y="' + (q[1] === "High" ? +yy - 4 : +yy + 12) + '" class="pc-lvt">' + q[1] + " " + nf(q[0][1], c.d) + " · " + dl(q[0][0]) + "</text>"; }).join("");
     var rl = { x: P.map(function (p) { return +x(p[0]).toFixed(1); }), s: [{ n: "Last", c: up ? "#3fb97f" : "#ff6b62", main: 1, v: P.map(function (p) { return p[1]; }) }].concat(MAS.map(function (m) { return { n: SL(m[0]), c: m[1], v: M[m[0]].map(function (p) { return p ? p[1] : null; }) }; })),
-      lo: lo, hi: hi, T: T, ph: Hh - T - B, gx: W - R + 4, gw: R - 6, d: c.d };
+      lo: lo, hi: hi, T: T, ph: Hh - T - B, gx: W - R + 4, gw: R - 6, d: c.d, pct: /%|bp/.test(c.u || "") ? 0 : 1 };
     return '<svg viewBox="0 0 ' + W + " " + Hh + '" class="pc-svg xh-off" data-pc-chart="' + k + '" data-rl=\'' + esc(JSON.stringify(rl)) + '\' preserveAspectRatio="none">' + g + xt +
       '<path d="' + area + '" class="pc-area ' + (up ? "up" : "dn") + '"/>' + mal + '<path d="' + path(P) + '" class="pc-px ' + (up ? "up" : "dn") + '"/>' +
       '<circle cx="' + x(last[0]) + '" cy="' + y(last[1]) + '" r="4" class="pc-dot ' + (up ? "up" : "dn") + '"/>' + lev +

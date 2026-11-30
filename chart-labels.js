@@ -30,7 +30,7 @@
     var raw = svg.getAttribute("data-rl");
     if (raw) { try { var J = JSON.parse(raw); } catch (x) { return null; }
       var Y = function (v) { return J.T + (J.hi - v) / (J.hi - J.lo) * J.ph; };
-      return { vb: vb, exact: 1, gx: J.gx, gw: J.gw, d: J.d, pre: J.pre || "", suf: J.suf || "",
+      return { vb: vb, exact: 1, pct: J.pct, gx: J.gx, gw: J.gw, d: J.d, pre: J.pre || "", suf: J.suf || "",
         S: J.s.map(function (s) { return { n: s.n, c: s.c, main: s.main, P: J.x.map(function (x, i) { return s.v[i] == null ? null : [x, Y(s.v[i]), s.v[i]]; }).filter(Boolean) }; }).filter(function (s) { return s.P.length; }) }; }
     /* inferred */
     var lines = [].filter.call(svg.querySelectorAll("polyline,path"), function (e) {
@@ -63,22 +63,21 @@
     var uniq = {}; fits.forEach(function (f) { uniq[f.sig] = f; }); var keys = Object.keys(uniq);
     if (keys.length !== 1) return null;   /* none, or two different axes: can't tell which line belongs to which */
     var F = uniq[keys[0]];
-    return { vb: vb, d: F.d, pre: F.pre, suf: F.suf, gx: null,
+    return { vb: vb, d: F.d, pre: F.pre, suf: F.suf, gx: null, pct: /%|bp/.test(F.suf) ? 0 : 1,
       S: lines.map(function (o, j) { return { n: "", c: colorOf(o.e), main: j === lines.length - 1, P: o.p.map(function (p) { return [p[0], p[1], F.a + F.b * p[1]]; }) }; }) };
   }
 
   function fmt(M, v) { var s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: M.d, maximumFractionDigits: M.d }); return (v < 0 ? "−" : "") + M.pre + s + M.suf; }
   function at(P, x) {   /* the point nearest x (binary search on a sorted run) */
     if (!P.length) return null; var lo = 0, hi = P.length - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (P[m][0] < x) lo = m; else hi = m; }
-    return Math.abs(P[lo][0] - x) <= Math.abs(P[hi][0] - x) ? P[lo] : P[hi]; }
-  function lastOf(P) { return P.length ? P[P.length - 1] : null; }
+    return Math.abs(P[lo][0] - x) <= Math.abs(P[hi][0] - x) ? lo : hi; }
 
   function draw(svg, x) {
     var M = svg._rlm; if (!M) return; var g = svg.querySelector(":scope > g.rl"); if (g) g.remove();
     var vb = M.vb, br = svg.getBoundingClientRect(), sc = vb.width / Math.max(1, br.width), sy = svg.getAttribute("preserveAspectRatio") === "none" ? vb.height / Math.max(1, br.height) : sc;
     var fs = 10.5 * sc, h = 15 * sy, fy = 10.5 * sy;
     g = el("g", { "class": "rl", "pointer-events": "none" });
-    var tags = M.S.map(function (s) { var p = x == null ? lastOf(s.P) : at(s.P, x); return p && { s: s, p: p, y: p[1] }; }).filter(Boolean);
+    var tags = M.S.map(function (s) { var j = x == null ? s.P.length - 1 : at(s.P, x), p = j == null || j < 0 ? null : s.P[j]; return p && { s: s, p: p, y: p[1], q: j > 0 ? s.P[j - 1][2] : null }; }).filter(Boolean);
     if (!tags.length) return;
     /* stack tags so they never overlap; the main series keeps its exact spot when it can */
     tags.sort(function (a, b) { return a.y - b.y; });
@@ -92,6 +91,12 @@
       var tx = el("text", { x: gx + ww / 2, y: t.y + fy * 0.36, "text-anchor": "middle", "font-size": fs, "font-family": "IBM Plex Mono,monospace", "font-weight": t.s.main ? 700 : 600, fill: "#0d1117" });
       if (Math.abs(sy - sc) > 1e-6) tx.setAttribute("transform", "translate(" + (gx + ww / 2) + " " + (t.y + fy * 0.36) + ") scale(" + (1) + " " + (sy / sc) + ") translate(" + -(gx + ww / 2) + " " + -(t.y + fy * 0.36) + ")");
       tx.textContent = txt; g.appendChild(tx);
+      /* % change on the day, beside the main line's tag (rolls with the hover) */
+      if (t.s.main && t.q > 0 && t.p[2] > 0 && M.pct !== 0) { var pc = (t.p[2] - t.q) / Math.abs(t.q) * 100, pt = (pc > 0 ? "+" : pc < 0 ? "−" : "") + Math.abs(pc).toFixed(2) + "%", cw = (pt.length * 6.4 + 10) * sc, cx = gx - cw - 2 * sc;
+        g.appendChild(el("rect", { x: cx, y: t.y - h / 2, width: cw, height: h, rx: 3 * sc, fill: pc > 0 ? "#3fb97f" : pc < 0 ? "#ff6b62" : "#9aa7b4" }));
+        var tp = el("text", { x: cx + cw / 2, y: t.y + fy * 0.36, "text-anchor": "middle", "font-size": fs, "font-family": "IBM Plex Mono,monospace", "font-weight": 700, fill: "#0d1117" });
+        if (Math.abs(sy - sc) > 1e-6) tp.setAttribute("transform", "translate(" + (cx + cw / 2) + " " + (t.y + fy * 0.36) + ") scale(1 " + (sy / sc) + ") translate(" + -(cx + cw / 2) + " " + -(t.y + fy * 0.36) + ")");
+        tp.textContent = pt; g.appendChild(tp); }
     });
     svg.appendChild(g);
   }
