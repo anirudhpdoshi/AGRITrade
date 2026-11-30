@@ -22,11 +22,13 @@
     var D = root.DATA || {}, G = (D.grains || {})[k] || {}, F = G.fan || {}, C = root.CUES, M = C && C.markets && C.markets[k], R = [];
     var px = F.intraday && isFinite(+F.intraday[0]) ? +F.intraday[0] : +F.anchor;
     /* trend: EMA stack on the front contract */
-    var E = [[20, +F.ema20], [50, +F.ema50], [100, +F.ema100]].filter(function (x) { return isFinite(x[1]) && x[1] > 0; });
-    if (M && M.ma && M.ma["200"] != null && (!M.sym || !F.front || M.sym.indexOf(F.front) === 0)) E.push([200, +M.ma["200"]]);
+    var same = M && M.ma && (!M.sym || !F.front || M.sym.indexOf(F.front) === 0), live = same && M.ma["20"] != null;
+    /* same EMAs as the price chart (cue engine, front contract, incl. today's bar); fan settles only if the cue engine is missing */
+    var E = (live ? [20, 50, 100, 200].map(function (n) { return [n, +M.ma[String(n)]]; }) : [[20, +F.ema20], [50, +F.ema50], [100, +F.ema100]].concat(same && M.ma["200"] != null ? [[200, +M.ma["200"]]] : []))
+      .filter(function (x) { return isFinite(x[1]) && x[1] > 0; });
     if (E.length >= 3 && isFinite(px)) {
       var ab = E.filter(function (x) { return px > x[1]; }).length, d = ab >= E.length - 1 ? 1 : ab <= 1 ? -1 : 0;
-      R.push({ k: "Trend", d: d, t: "Price " + f(px) + " is above " + ab + " of " + E.length + " EMAs (" + E.map(function (x) { return x[0] + "D " + f(x[1]); }).join(" · ") + ")", s: "Front contract " + esc(F.front || "") + " · EMAs on settles, the chart adds today's live bar" });
+      R.push({ k: "Trend", d: d, t: "Price " + f(px) + " is above " + ab + " of " + E.length + " EMAs (" + E.map(function (x) { return x[0] + "D " + f(x[1]); }).join(" · ") + ")", s: "Front contract " + esc(F.front || "") + (live ? " · EMAs incl. today, same as the price chart" : " · EMAs on settles") });
     }
     if (M) {
       var p = M.pivots && M.pivots[M.pivots.length - 1];
