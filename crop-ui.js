@@ -138,6 +138,114 @@
     return '<h3 class="cp-sub">Production — change and loss · million bushels, million acres, bu/ac</h3><div class="tbl-scroll"><table class="cp-t cx-pt"><thead><tr><th>Crop</th><th>Yield</th><th>vs 5-yr avg</th><th>Area harv.</th><th>Production</th><th>vs last year</th><th>Latest USDA revision</th><th>Condition: season peak → latest (G/E)</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<div class="note cx-n">Production, yield and area: USDA PSD (FAS), US units; the current year is USDA\'s latest WASDE estimate. "Latest USDA revision" is the change from the previous WASDE. Condition loss is the drop from the season\'s highest good/excellent rating to its latest one (wheat: the winter wheat crop harvested that summer). No yield model or analyst estimate is used.</div>';
   }
+  /* ---------------- the season roller (owner, Nov 30 2026) ----------------
+     One week at a time through this season: the line draws to the roller, a marker carries the value, the band behind it
+     is the range of the five previous seasons and the gold line their average; under the chart, each week's distance
+     from that average. The side panel reads the rolled week: the condition mix (very poor → excellent), where it ranks
+     against the earlier seasons, and its moves. Play replays the season; ← / → step a week. */
+  X.wk = null; var PLAY = null;
+  var RAMP = [["vp", "Very poor", "#8e4a3a"], ["p", "Poor", "#c27a45"], ["f", "Fair", "#cbb06a"], ["g", "Good", "#6fae74"], ["e", "Excellent", "#2f8f6a"]];
+  function model(R, c, m) {
+    var S = seasons(R, c, m), yrs = Object.keys(S).map(Number).sort(function (a, b) { return a - b; }); if (!yrs.length) return null;
+    var cy = yrs[yrs.length - 1], C = S[cy], A = avgLine(R, c, m, S, cy), prior = yrs.filter(function (y) { return y < cy && y >= cy - 5; });
+    var band = C.map(function (p) { var v = prior.map(function (y) { var q = near(S[y], p.d); return q ? q.v : null; }).filter(function (v) { return v != null; }); return v.length >= 2 ? { d: p.d, lo: Math.min.apply(null, v), hi: Math.max.apply(null, v) } : null; }).filter(Boolean);
+    return { S: S, yrs: yrs, cy: cy, C: C, A: A, band: band, prior: prior };
+  }
+  function at(M) { var n = M.C.length; var i = X.wk == null || X.wk >= n ? n - 1 : Math.max(0, X.wk); return i; }
+  function stageSVG(M, c, m) {
+    var C = M.C, i = at(M), cur = C[i], W = 900, H = 330, L = 40, Rt = 54, T = 16, CH = 228, SB = 252, SH = 46;
+    var all = []; [M.cy, M.cy - 1].forEach(function (y) { (M.S[y] || []).forEach(function (p) { all.push(p.d); }); }); M.band.forEach(function (b) { all.push(b.d); });
+    var d0 = Math.min.apply(null, all), d1 = Math.max.apply(null, all);
+    var vals = []; C.forEach(function (p) { vals.push(p.v); }); (M.S[M.cy - 1] || []).forEach(function (p) { vals.push(p.v); }); M.band.forEach(function (b) { vals.push(b.lo, b.hi); }); M.A.forEach(function (a) { vals.push(a.v); });
+    var lo = m === "ge" ? Math.max(0, Math.floor(Math.min.apply(null, vals) / 10) * 10 - 5) : 0, hi = m === "ge" ? Math.min(100, Math.ceil(Math.max.apply(null, vals) / 10) * 10 + 5) : 100;
+    var x = function (d) { return L + (d - d0) / Math.max(1, d1 - d0) * (W - L - Rt); }, y = function (v) { return T + (hi - v) / (hi - lo) * (CH - T); };
+    var pl = function (P, k) { return P.map(function (p) { return x(p.d).toFixed(1) + "," + y(p[k || "v"]).toFixed(1); }).join(" "); };
+    var g = '<defs><linearGradient id="cxFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ed2eb" stop-opacity=".34"/><stop offset="1" stop-color="#6ed2eb" stop-opacity="0"/></linearGradient>' +
+      '<filter id="cxGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+    for (var k = lo; k <= hi; k += (hi - lo > 50 ? 20 : 10)) g += '<line class="cx-g" x1="' + L + '" x2="' + (W - Rt) + '" y1="' + y(k) + '" y2="' + y(k) + '"/><text class="cx-a" x="' + (L - 7) + '" y="' + (y(k) + 3) + '" text-anchor="end">' + k + "%</text>";
+    for (var mo = 0; mo < 12; mo++) { var mm = c === "winter_wheat" ? (mo + 8) % 12 : mo, yy = c === "winter_wheat" && mm >= 8 ? 2020 : 2021, dm = doy(yy + "-" + ("0" + (mm + 1)).slice(-2) + "-01", c);
+      if (dm >= d0 && dm <= d1) g += '<line class="cx-mt" x1="' + x(dm) + '" x2="' + x(dm) + '" y1="' + (SB + SH) + '" y2="' + (SB + SH + 4) + '"/><text class="cx-a" x="' + (x(dm) + 4) + '" y="' + (H - 4) + '">' + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mm] + "</text>"; }
+    /* envelope of the previous five seasons */
+    if (M.band.length > 1) g += '<polygon class="cx-band" points="' + M.band.map(function (b) { return x(b.d).toFixed(1) + "," + y(b.hi).toFixed(1); }).join(" ") + " " + M.band.slice().reverse().map(function (b) { return x(b.d).toFixed(1) + "," + y(b.lo).toFixed(1); }).join(" ") + '"/>';
+    if (M.A.length > 1) g += '<polyline class="cx-l avg" points="' + pl(M.A) + '"/>';
+    var LY = M.S[M.cy - 1]; if (LY && LY.length > 1) g += '<polyline class="cx-l last" points="' + pl(LY) + '"/><text class="cx-yl" x="' + (x(LY[LY.length - 1].d) + 5) + '" y="' + (y(LY[LY.length - 1].v) + 3) + '">' + (M.cy - 1) + "</text>";
+    /* this season: drawn to the roller, the rest as a ghost */
+    var done = C.slice(0, i + 1), rest = C.slice(i);
+    if (rest.length > 1) g += '<polyline class="cx-l ghost" points="' + pl(rest) + '"/>';
+    if (done.length > 1) g += '<polygon fill="url(#cxFill)" points="' + x(done[0].d).toFixed(1) + "," + y(lo) + " " + pl(done) + " " + x(cur.d).toFixed(1) + "," + y(lo) + '"/><polyline class="cx-l cur" points="' + pl(done) + '"/>';
+    done.forEach(function (p) { g += '<circle class="cx-p" cx="' + x(p.d).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="2"/>'; });
+    var a = near(M.A, cur.d), hx = x(cur.d), hy = y(cur.v);
+    g += '<line class="cx-h" x1="' + hx + '" x2="' + hx + '" y1="' + T + '" y2="' + (SB + SH) + '"/>';
+    g += '<circle class="cx-halo" cx="' + hx + '" cy="' + hy + '" r="9"/><circle class="cx-head" cx="' + hx + '" cy="' + hy + '" r="4.6" filter="url(#cxGlow)"/>';
+    var tag = cur.v + "%" + (a ? "  " + sg(Math.round((cur.v - a.v) * 10) / 10) : ""), tw = 14 + tag.length * 6.6, tx = Math.min(hx + 10, W - tw - 4), ty = Math.max(T + 2, hy - 30);
+    g += '<g class="cx-tag"><rect x="' + tx + '" y="' + ty + '" width="' + tw + '" height="20" rx="10"/><text x="' + (tx + tw / 2) + '" y="' + (ty + 14) + '" text-anchor="middle">' + tag + "</text></g>";
+    g += '<text class="cx-yl cur" x="' + (x(C[C.length - 1].d) + 5) + '" y="' + (y(C[C.length - 1].v) + 3) + '">' + M.cy + "</text>";
+    /* above / below the average, every week of this season */
+    var dv = C.map(function (p) { var q = near(M.A, p.d); return q ? { d: p.d, v: p.v - q.v } : null; }), mx = Math.max(4, Math.max.apply(null, dv.filter(Boolean).map(function (z) { return Math.abs(z.v); })));
+    var zc = SB + SH / 2, bw = Math.max(3, Math.min(14, (W - L - Rt) / Math.max(1, C.length) * 0.62));
+    g += '<line class="cx-zero" x1="' + L + '" x2="' + (W - Rt) + '" y1="' + zc + '" y2="' + zc + '"/><text class="cx-a" x="' + (L - 7) + '" y="' + (zc + 3) + '" text-anchor="end">avg</text>';
+    dv.forEach(function (z, j) { if (!z) return; var h = Math.abs(z.v) / mx * (SH / 2 - 2), up = z.v >= 0;
+      g += '<rect class="cx-dv ' + (up ? "up" : "dn") + (j === i ? " on" : j > i ? " fut" : "") + '" x="' + (x(z.d) - bw / 2).toFixed(1) + '" y="' + (up ? zc - h : zc).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="1.5"/>'; });
+    g += '<text class="cx-a" x="' + (W - Rt + 6) + '" y="' + (SB + 9) + '">above</text><text class="cx-a" x="' + (W - Rt + 6) + '" y="' + (SB + SH - 2) + '">below</text>';
+    return '<svg class="cx-svg cx-main" viewBox="0 0 ' + W + " " + H + '" data-d0="' + d0 + '" data-d1="' + d1 + '" data-l="' + L + '" data-r="' + Rt + '" role="img" aria-label="' + esc(NM[c]) + " " + M.cy + ' season, week by week">' + g + "</svg>";
+  }
+  function panel(M, c, m) {
+    var C = M.C, i = at(M), cur = C[i], a = near(M.A, cur.d), ly = near(M.S[M.cy - 1], cur.d), pw = i > 0 ? C[i - 1] : null, r = cur.r;
+    var chip = function (lab, dv, unit) { return dv == null ? "" : '<span class="cx-chip ' + cls(dv) + '"><b>' + sg(Math.round(dv * 10) / 10) + (unit || "") + "</b>" + lab + "</span>"; };
+    var rank = M.yrs.filter(function (y) { return y >= M.cy - 5; }).map(function (y) { var q = near(M.S[y], cur.d); return q ? { y: y, v: q.v } : null; }).filter(Boolean);
+    var lowerSince = null, higherSince = null;
+    for (var y = M.cy - 1; y >= M.cy - 5; y--) { var q = near(M.S[y], cur.d); if (!q) continue; if (lowerSince == null && q.v <= cur.v) lowerSince = y; if (higherSince == null && q.v >= cur.v) higherSince = y; }
+    var sorted = rank.slice().sort(function (p, q) { return q.v - p.v; }), pos = sorted.findIndex(function (z) { return z.y === M.cy; }) + 1;
+    var ctx = rank.length >= 3 ? (pos === rank.length ? (lowerSince ? "Lowest for this week since " + lowerSince : "Lowest for this week in " + rank.length + " seasons") : pos === 1 ? (higherSince ? "Highest for this week since " + higherSince : "Highest for this week in " + rank.length + " seasons") : "Ranks " + pos + " of " + rank.length + " seasons for this week") : "";
+    var mix = "";
+    if (m === "ge" && r.cond[c]) { var K = r.cond[c];
+      mix = '<div class="cx-mix" role="img" aria-label="Condition mix">' + RAMP.map(function (z) { var v = K[z[0]] || 0; return v ? '<span style="flex:' + v + ";background:" + z[2] + '" title="' + z[1] + " " + v + '%">' + (v >= 7 ? v : "") + "</span>" : ""; }).join("") + "</div>" +
+        '<div class="cx-mixl">' + RAMP.map(function (z) { return '<span><i style="background:' + z[2] + '"></i>' + z[1] + "</span>"; }).join("") + "</div>"; }
+    else if (m !== "ge") { var P = r.prog[c] && r.prog[c][m];
+      mix = '<div class="cx-pb">' + [[M.cy + "", cur.v, "cur"], ["5-yr avg", P && P.avg, "avg"], [(M.cy - 1) + "", P && P.ly, "ly"]].map(function (z) { return z[1] == null ? "" : '<div><span>' + z[0] + '</span><em><i class="' + z[2] + '" style="width:' + z[1] + '%"></i></em><b>' + z[1] + "%</b></div>"; }).join("") + "</div>"; }
+    return '<div class="cx-pan"><div class="cx-wk">Week ended ' + dt(cur.w, true) + '</div><div class="cx-big"><b>' + cur.v + "%</b><span>" + (m === "ge" ? "good / excellent" : esc(m)) + "</span></div>" +
+      (ctx ? '<div class="cx-ctx">' + esc(ctx) + "</div>" : "") +
+      '<div class="cx-chips">' + chip(" vs 5-yr avg", a ? cur.v - a.v : null, " pts") + chip(" vs " + (M.cy - 1), ly ? cur.v - ly.v : null, " pts") + chip(" on the week", pw && (cur.d - pw.d) < 10 ? cur.v - pw.v : null, " pts") + "</div>" + mix +
+      '<div class="cx-runs">' + rank.slice().reverse().map(function (z) { return '<span class="' + (z.y === M.cy ? "on" : "") + '"><em>' + z.y + "</em><b>" + z.v + "%</b></span>"; }).join("") + "</div></div>";
+  }
+  function roller(M) {
+    var C = M.C, i = at(M);
+    return '<div class="cx-roll"><button type="button" class="cx-play" data-cpx-play aria-label="' + (PLAY ? "Pause" : "Replay the season") + '">' + (PLAY ? "❚❚" : "▶") + '</button>' +
+      '<button type="button" class="cx-step" data-cpx-step="-1" aria-label="Previous week">‹</button>' +
+      '<div class="cx-track"><input type="range" min="0" max="' + (C.length - 1) + '" value="' + i + '" step="1" data-cpx-wk aria-label="Season week" style="--p:' + (C.length > 1 ? i / (C.length - 1) * 100 : 100) + '%">' +
+      '<div class="cx-ticks">' + C.map(function (p, j) { return '<i class="' + (j <= i ? "on" : "") + '"></i>'; }).join("") + "</div></div>" +
+      '<button type="button" class="cx-step" data-cpx-step="1" aria-label="Next week">›</button><span class="cx-rl">' + dt(C[0].w) + " – " + dt(C[C.length - 1].w) + "</span></div>";
+  }
+  function stageView(R, c, m) {
+    var M = model(R, c, m); if (!M || !M.C.length) return '<div class="note">No weekly series for this crop and measure.</div>';
+    var leg = '<div class="cx-leg"><span><i class="cur"></i>' + M.cy + '</span><span><i class="last"></i>' + (M.cy - 1) + "</span>" + (M.band.length ? '<span><i class="band"></i>range ' + (M.cy - 5) + "–" + (M.cy - 1) + "</span>" : "") +
+      (M.A.length ? '<span><i class="avg"></i>5-yr average' + (m === "ge" ? " (computed: mean of the 5 prior seasons at the same week)" : " (USDA, as published)") + "</span>" : "") + "</div>";
+    return '<div id="cpx-stage" class="cx-stage"><div class="cx-chart">' + stageSVG(M, c, m) + leg + roller(M) + "</div>" + panel(M, c, m) + "</div>";
+  }
+  function paintStage() {
+    var el = doc.getElementById("cpx-stage"); if (!el || !D) { paint(); return; }
+    var t = doc.createElement("div"); t.innerHTML = stageView(D.reports || [], X.c, X.m); el.replaceWith(t.firstChild);
+  }
+  function stop() { if (PLAY) { clearInterval(PLAY); PLAY = null; } }
+  function play() {
+    var M = model(D.reports || [], X.c, X.m); if (!M) return;
+    if (PLAY) { stop(); paintStage(); return; }
+    if (X.wk == null || X.wk >= M.C.length - 1) X.wk = 0;
+    PLAY = setInterval(function () { var n = M.C.length; X.wk = Math.min(n - 1, (X.wk == null ? 0 : X.wk) + 1); if (X.wk >= n - 1) { stop(); } paintStage(); }, 520);
+    paintStage();
+  }
+  doc.addEventListener("input", function (ev) { var t = ev.target; if (!t.matches || !t.matches("[data-cpx-wk]")) return; stop(); X.wk = +t.value; paintStage(); var n = doc.querySelector("[data-cpx-wk]"); if (n) n.focus(); });
+  doc.addEventListener("click", function (ev) {
+    var t = ev.target.closest && ev.target.closest("[data-cpx-play],[data-cpx-step]"); if (!t || !t.closest("#cpx")) return;
+    if (t.hasAttribute("data-cpx-play")) { play(); return; }
+    stop(); var M = model(D.reports || [], X.c, X.m); X.wk = Math.max(0, Math.min(M.C.length - 1, at(M) + (+t.getAttribute("data-cpx-step")))); paintStage();
+  });
+  doc.addEventListener("keydown", function (ev) {
+    if (!doc.getElementById("cpx-stage") || (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") || (ev.target.matches && ev.target.matches("input:not([data-cpx-wk]),textarea"))) return;
+    if (!ev.target.closest || !ev.target.closest("#cpx")) return;
+    ev.preventDefault(); stop(); var M = model(D.reports || [], X.c, X.m); X.wk = Math.max(0, Math.min(M.C.length - 1, at(M) + (ev.key === "ArrowRight" ? 1 : -1))); paintStage();
+    var n = doc.querySelector("[data-cpx-wk]"); if (n) n.focus();
+  });
   function explorer(R) {
     if (!X.c) return "";
     var c = X.c, st = stagesOf(R, c), ms = (R.some(function (r) { return r.cond[c]; }) ? [["ge", "Condition (G/E)"]] : []).concat(st.map(function (s) { return [s, s.charAt(0).toUpperCase() + s.slice(1)]; }));
@@ -148,7 +256,7 @@
     return '<div class="cx" id="cpx"><div class="cx-hd"><b>' + NM[c] + ' — season explorer</b><span class="cx-x" role="button" tabindex="0" data-cpx-close title="Close">×</span></div>' +
       '<div class="cx-tabs">' + ORDER.map(function (k) { return '<button type="button" data-cpx-c="' + k + '" aria-pressed="' + (k === c) + '">' + NM[k] + "</button>"; }).join("") + '<span class="cx-sep"></span>' +
       ms.map(function (x) { return '<button type="button" data-cpx-m="' + x[0] + '" aria-pressed="' + (x[0] === X.m) + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>" +
-      (o ? o.svg + o.leg + readout(o, X.m) + gapN + '<h3 class="cp-sub">' + esc(X.m === "ge" ? "Condition, good/excellent" : X.m.charAt(0).toUpperCase() + X.m.slice(1)) + " — above / below by week</h3>" + abTable(o) : '<div class="note">No weekly series for this crop and measure.</div>') +
+      (o ? stageView(R, c, X.m) + gapN + '<h3 class="cp-sub">' + esc(X.m === "ge" ? "Condition, good/excellent" : X.m.charAt(0).toUpperCase() + X.m.slice(1)) + " — above / below by week</h3>" + abTable(o) : '<div class="note">No weekly series for this crop and measure.</div>') +
       yieldSVG(c) + prodTable(R) + "</div>";
   }
   function html() {
@@ -169,6 +277,7 @@
   function paint() { var B = doc.getElementById("itBody"), P = doc.getElementById("panel-intel"); if (!B || !P || !P.classList.contains("it-on-crop")) return; var h = html(); if (B._cp !== h) { B.innerHTML = h; B._cp = h; } }
   doc.addEventListener("click", function (ev) {
     var t = ev.target.closest && ev.target.closest("[data-cpx-open],[data-cpx-c],[data-cpx-m],[data-cpx-close]"); if (!t || !t.closest("#itBody")) return;
+    if (PLAY) { clearInterval(PLAY); PLAY = null; } X.wk = null;
     if (t.hasAttribute("data-cpx-open")) { X.c = t.getAttribute("data-cpx-open"); X.hover = null; }
     else if (t.hasAttribute("data-cpx-c")) { X.c = t.getAttribute("data-cpx-c"); X.hover = null; }
     else if (t.hasAttribute("data-cpx-m")) { X.m = t.getAttribute("data-cpx-m"); X.hover = null; }
@@ -176,13 +285,12 @@
     xsave(); paint();
     var e = doc.getElementById("cpx"); if (e && t.hasAttribute("data-cpx-open")) e.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  doc.addEventListener("mousemove", function (ev) {
-    var sv = ev.target.closest && ev.target.closest("#cpx .cx-svg:not(.cx-y)"); if (!sv) return;
+  doc.addEventListener("mousemove", function (ev) {   /* hovering the chart moves the roller */
+    var sv = ev.target.closest && ev.target.closest("#cpx .cx-main"); if (!sv || PLAY) return;
     var r = sv.getBoundingClientRect(), vb = 900, px = (ev.clientX - r.left) / r.width * vb, L = +sv.getAttribute("data-l"), Rt = +sv.getAttribute("data-r"), d0 = +sv.getAttribute("data-d0"), d1 = +sv.getAttribute("data-d1");
-    var d = Math.round(d0 + (px - L) / (vb - L - Rt) * (d1 - d0)); d = Math.max(d0, Math.min(d1, d));
-    var o = chartSVG(D.reports || [], X.c, X.m), C = o && o.S[o.cy] ? o.S[o.cy] : [], best = null;
-    Object.keys(o.S).forEach(function (y) { o.S[y].forEach(function (p) { if (!best || Math.abs(p.d - d) < Math.abs(best - d)) best = p.d; }); });
-    if (best != null && best !== X.hover) { X.hover = best; paint(); }
+    var d = d0 + (px - L) / (vb - L - Rt) * (d1 - d0), M = model(D.reports || [], X.c, X.m); if (!M) return;
+    var bi = 0; M.C.forEach(function (p, j) { if (Math.abs(p.d - d) < Math.abs(M.C[bi].d - d)) bi = j; });
+    if (bi !== at(M)) { X.wk = bi; paintStage(); }
   });
   function load() {
     fetch(API, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
@@ -204,6 +312,27 @@
     ".cx-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--faint);margin:4px 0}.cx-leg i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}.cx-leg i.cur{border-color:#6ed2eb}.cx-leg i.last{border-top:2px dashed rgba(214,222,235,.65)}.cx-leg i.old{border-color:rgba(214,222,235,.22)}.cx-leg i.avg{border-top:2px dashed #d9b46a}" +
     ".cx-ro{display:flex;flex-wrap:wrap;gap:12px;font:12px 'IBM Plex Mono',monospace;margin:6px 0;min-height:18px}.cx-ro em{font-style:normal;color:var(--muted)}.cx-ro span.cur b{color:#6ed2eb}.cx-ro span.avg b{color:#d9b46a}.cx-ro small{font-size:10.5px}" +
     ".cx-b{fill:rgba(214,222,235,.18)}.cx-b.cur{fill:rgba(110,210,235,.55)}.cx-bl{fill:var(--muted);font:600 10.5px 'IBM Plex Mono',monospace}.cx-bl.cur{fill:#d6f1f8}.cx-ab2{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;margin:4px 0 6px}.cx-n{font-size:11.5px;margin-top:6px}.cx-pt td:last-child{white-space:nowrap}" +
+    ".cx-stage{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}@media(max-width:900px){.cx-stage{grid-template-columns:1fr}}" +
+    ".cx-main .cx-band{fill:rgba(214,222,235,.07)}.cx-l.ghost{stroke:rgba(110,210,235,.22);stroke-dasharray:2 4}.cx-l.cur{stroke-linejoin:round;stroke-linecap:round}.cx-mt{stroke:rgba(255,255,255,.18)}.cx-zero{stroke:rgba(217,180,106,.45);stroke-dasharray:3 3}" +
+    ".cx-head{fill:#e9fbff;stroke:#6ed2eb;stroke-width:2}.cx-halo{fill:rgba(110,210,235,.16);animation:cxPulse 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes cxPulse{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.1)}}" +
+    ".cx-tag rect{fill:#0f2a33;stroke:rgba(110,210,235,.55)}.cx-tag text{fill:#e9fbff;font:600 11px 'IBM Plex Mono',monospace}.cx-dv.up{fill:#74c99c}.cx-dv.dn{fill:#ec8f88}.cx-dv.fut{opacity:.22}.cx-dv.on{stroke:#fff;stroke-width:1}" +
+    ".cx-leg i.band{height:8px;border:0;background:rgba(214,222,235,.14);border-radius:2px}" +
+    ".cx-roll{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(255,255,255,.02)}" +
+    ".cx-play{width:34px;height:34px;border-radius:50%;border:1px solid rgba(110,210,235,.55);background:radial-gradient(circle at 35% 30%,rgba(110,210,235,.35),rgba(110,210,235,.08));color:#e9fbff;font:600 12px sans-serif;cursor:pointer;flex:0 0 auto}.cx-play:hover{box-shadow:0 0 0 4px rgba(110,210,235,.12)}" +
+    ".cx-step{width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;flex:0 0 auto}.cx-step:hover{color:#fff;border-color:rgba(110,210,235,.5)}" +
+    ".cx-track{position:relative;flex:1;min-width:120px;height:28px}.cx-track input{position:absolute;inset:0;width:100%;margin:0;appearance:none;-webkit-appearance:none;background:transparent;z-index:2;cursor:pointer}" +
+    ".cx-track input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#6ed2eb var(--p),rgba(255,255,255,.1) var(--p))}.cx-track input::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#6ed2eb var(--p),rgba(255,255,255,.1) var(--p))}" +
+    ".cx-track input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#e9fbff;border:3px solid #6ed2eb;box-shadow:0 0 10px rgba(110,210,235,.7)}.cx-track input::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#e9fbff;border:3px solid #6ed2eb}" +
+    ".cx-track input:focus-visible::-webkit-slider-thumb{outline:2px solid #d9b46a}.cx-ticks{position:absolute;left:8px;right:8px;top:19px;display:flex;justify-content:space-between;pointer-events:none}.cx-ticks i{width:2px;height:5px;background:rgba(255,255,255,.15);border-radius:1px}.cx-ticks i.on{background:rgba(110,210,235,.6)}" +
+    ".cx-rl{font:500 11px 'IBM Plex Mono',monospace;color:var(--faint);white-space:nowrap}" +
+    ".cx-pan{border:1px solid rgba(110,210,235,.18);border-radius:12px;padding:14px 14px 12px;background:linear-gradient(180deg,rgba(110,210,235,.06),rgba(110,210,235,0) 60%)}.cx-wk{font-size:12px;color:var(--muted)}" +
+    ".cx-big{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px}#cpx .cx-big b{font:600 44px/1 'IBM Plex Mono',monospace!important;color:#e9fbff!important;letter-spacing:-.02em}.cx-big span{font-size:12px;color:var(--faint)}" +
+    ".cx-ctx{font:500 13px 'IBM Plex Sans',sans-serif;color:#e9d3a2;margin:6px 0 8px}.cx-chips{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.cx-chip{font-size:12px;color:var(--muted)}.cx-chip b{font:600 13px 'IBM Plex Mono',monospace;margin-right:4px}.cx-chip.up b{color:var(--green)}.cx-chip.dn b{color:var(--red)}" +
+    ".cx-mix{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:1px}.cx-mix span{display:flex;align-items:center;justify-content:center;font:600 10.5px 'IBM Plex Mono',monospace;color:rgba(10,14,18,.85);transition:flex .45s ease}" +
+    ".cx-mixl{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:5px;font-size:10.5px;color:var(--faint)}.cx-mixl i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}" +
+    ".cx-pb div{display:grid;grid-template-columns:62px 1fr 40px;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin:4px 0}.cx-pb em{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.cx-pb em i{display:block;height:100%;border-radius:4px;transition:width .45s ease}.cx-pb i.cur{background:#6ed2eb}.cx-pb i.avg{background:#d9b46a}.cx-pb i.ly{background:rgba(214,222,235,.5)}.cx-pb b{font:600 12px 'IBM Plex Mono',monospace;text-align:right;color:var(--ink)}" +
+    ".cx-runs{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}.cx-runs span{display:flex;flex-direction:column;align-items:center;padding:4px 7px;border-radius:7px;border:1px solid rgba(255,255,255,.06);min-width:44px}.cx-runs span.on{border-color:rgba(110,210,235,.55);background:rgba(110,210,235,.08)}.cx-runs em{font-style:normal;font-size:10px;color:var(--faint)}.cx-runs b{font:600 12px 'IBM Plex Mono',monospace}" +
+    "@media (prefers-reduced-motion:reduce){.cx-halo{animation:none}.cx-mix span,.cx-pb em i{transition:none}}" +
     ".cp-sub{font:600 11.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#cdb07a;margin:14px 0 6px}.cp-hist td small{font-size:10.5px;margin-left:3px}.cp-hist td span{display:inline}.cp-hist td .cp-ge2,.cp-hist td .cp-st{display:block;white-space:nowrap}.cp-hist td{text-align:right;vertical-align:top}.cp-st{font-size:11.5px;color:var(--muted)}.cp-fin{font-size:11px;color:var(--faint);margin-top:8px}.cp-gap{font-size:11.5px;margin:-2px 0 6px}.cp-src{margin-top:10px;font-size:11.5px}";
   doc.head.appendChild(css);
   root.CROP_UI = { html: html, paint: paint };
