@@ -32,11 +32,11 @@ UA = {"User-Agent": "Mozilla/5.0 (AGRITrade desk price cues; contact via reposit
 
 # key: (yahoo symbol, name, unit, decimals, divisor, zig-zag threshold %, google-news query)
 U = {
-    "soybeans": ("ZS=F", "Soybeans", "$/bu", 4, 100, 4.0, "soybeans OR soybean futures"),
+    "soybeans": ("ZS=F", "Soybeans", "$/bu", 4, 100, 4.0, "soybeans OR soybean futures OR soybean cargoes OR soybean purchases"),
     "soymeal": ("ZM=F", "Soybean meal", "$/st", 1, 1, 5.0, '"soybean meal" OR soymeal'),
     "soyoil": ("ZL=F", "Soybean oil", "¢/lb", 2, 1, 6.0, '"soybean oil" OR soyoil OR biofuel'),
     "corn": ("ZC=F", "Corn", "$/bu", 4, 100, 4.0, "corn futures OR corn prices OR corn exports"),
-    "wheat": ("ZW=F", "Wheat", "$/bu", 4, 100, 5.0, "wheat futures OR wheat prices OR wheat exports"),
+    "wheat": ("ZW=F", "Wheat", "$/bu", 4, 100, 5.0, "wheat futures OR wheat prices OR wheat exports OR wheat tender OR wheat purchase"),
     "wti": ("CL=F", "WTI crude", "$/bbl", 2, 1, 7.0, "crude oil prices OR OPEC"),
     "usdcad": ("CAD=X", "USD/CAD", "", 4, 1, 1.5, "Canadian dollar OR loonie"),
     "dxy": ("DX-Y.NYB", "US dollar index", "", 2, 1, 1.5, '"dollar index" OR "U.S. dollar"'),
@@ -54,6 +54,7 @@ SITES = [  # top public sources for the grain and oilseed complex
 ]
 DRIVERS = [  # id, label, regex, markets it moves
     ("china", "China demand", r"\bchin(a|ese)\b|beijing|sinograin|cofco", ["soybeans", "soymeal", "soyoil", "corn", "wheat"]),
+    ("tender", "Import tenders & state buying", r"\btenders?\b|gasc|mostakbal|state buyers?|sinograin|cofco|g2g|government-to-government|(bought|buys|purchas\w*|booked) .{0,40}(tonnes|tons|cargoes)|panamax|cargoes", ["wheat", "corn", "soybeans", "soymeal"]),
     ("exports", "US export sales / flash sales", r"exports?\b|export sales|export inspections|flash sale|private exporters|shipments|export demand", ["soybeans", "soymeal", "corn", "wheat"]),
     ("usda", "USDA reports (WASDE, crop progress)", r"\bwasde\b|usda (report|estimate|forecast)|crop progress|supply and demand|ending stocks|acreage report|grain stocks", ["soybeans", "soymeal", "soyoil", "corn", "wheat"]),
     ("samerica", "South America weather & crop", r"brazil|argentin|south americ|mato grosso|safrinha|la ni[nñ]a|el ni[nñ]o|paraguay", ["soybeans", "soymeal", "soyoil", "corn"]),
@@ -254,7 +255,7 @@ def flow(M, H, t):
 
 
 DATAQ = r"(\d[\d,.]*\s*(%|bcf|mmt|mt\b|tonnes|bushels|bu\b|barrels|bbl|million|billion|cents|¢)).*|.*(eia|usda|wasde|cftc|nopa|statcan|cgc|ams|fas|opec|api)\b.*\d"
-FUND = {"china", "exports", "usda", "samerica", "weather", "biofuel", "energy", "blacksea", "trade", "crush", "harvest", "logistics", "metals", "gas"}
+FUND = {"tender", "china", "exports", "usda", "samerica", "weather", "biofuel", "energy", "blacksea", "trade", "crush", "harvest", "logistics", "metals", "gas"}
 
 
 def why(M, H, t):
