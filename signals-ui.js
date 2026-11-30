@@ -66,11 +66,26 @@
     var d = doc.createElement("div"); d.innerHTML = h; var t = d.firstChild; t._h = h;
     if (old) old.replaceWith(t); else { var fan = P.querySelector('[data-src="grains_quote"]'); if (fan) fan.before(t); else P.insertBefore(t, P.firstChild); }
   }
-  function all() { ["corn", "soybeans", "wheat"].forEach(function (k) { try { mount(k); } catch (e) {} }); }
-  if (typeof root.renderGrain === "function") { var _rg = root.renderGrain; root.renderGrain = function (k) { var r = _rg.apply(this, arguments); try { mount(k); } catch (e) {} return r; }; }
+  /* performance strip on each Overview (owner, Nov 30 2026): 52W high / low and 1W … YTD change, from the price chart's history */
+  var PFN = { corn: "Corn", soybeans: "Soybeans", wheat: "Wheat", usdcad: "USD/CAD" };
+  function mountPerf(k, P, before) {
+    if (!P || !root.PRICE_CHART || !PRICE_CHART.perf) return;
+    var h = PRICE_CHART.perf(k); if (!h) { PRICE_CHART.ready && PRICE_CHART.ready(function () { setTimeout(function () { mountPerf(k, P, before); }, 0); }); return; }
+    h = '<div class="tile wide pf-tile" data-pf="' + k + '"><h2>' + PFN[k] + ' — performance <span class="h2note">daily closes + live tile · same contract as the chart · click for the chart</span></h2>' + h + "</div>";
+    var old = P.querySelector('[data-pf="' + k + '"]'); if (old && old._h === h) return;
+    var d = doc.createElement("div"); d.innerHTML = h; var t = d.firstChild; t._h = h;
+    if (old) old.replaceWith(t); else { var b = before && P.querySelector(before); if (b) b.before(t); else P.insertBefore(t, P.firstChild); }
+  }
+  doc.addEventListener("click", function (ev) { var t = ev.target.closest && ev.target.closest("[data-pf]"); if (t && root.PRICE_CHART) PRICE_CHART.open(t.getAttribute("data-pf")); });
+  function all() { ["corn", "soybeans", "wheat"].forEach(function (k) { try { mount(k); mountPerf(k, doc.querySelector("#panel-" + k + ' [data-subpanel="overview"]'), "[data-sg]"); } catch (e) {} });
+    try { mountPerf("usdcad", doc.querySelector('#panel-fx [data-subpanel="overview"]'), null); } catch (e) {} }
+  if (typeof root.renderGrain === "function") { var _rg = root.renderGrain; root.renderGrain = function (k) { var r = _rg.apply(this, arguments); try { mount(k); mountPerf(k, doc.querySelector("#panel-" + k + ' [data-subpanel="overview"]'), "[data-sg]"); } catch (e) {} return r; }; }
+  if (typeof root.renderFX === "function") { var _rf = root.renderFX; root.renderFX = function () { var r = _rf.apply(this, arguments); try { mountPerf("usdcad", doc.querySelector('#panel-fx [data-subpanel="overview"]'), null); } catch (e) {} return r; }; }
+  setInterval(all, 60000);
   root.addEventListener("cues:update", all); setTimeout(all, 500);
   var css = doc.createElement("style");
-  css.textContent = ".sg-top{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin:2px 0 10px}.sg-lean{min-width:190px;padding:10px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025)}" +
+  css.textContent = ".pf-tile{cursor:pointer}.pf-tile .pf{margin:0;max-width:760px}.pf-tile .pf-c{font-size:12.5px;padding:6px 0}.pf-tile .pf-c b{font-size:12.5px}" +
+    ".sg-top{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin:2px 0 10px}.sg-lean{min-width:190px;padding:10px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025)}" +
     ".sg-lean b{display:block;font:600 16px 'IBM Plex Sans',sans-serif;color:var(--ink)}.sg-lean.up b{color:var(--green)}.sg-lean.dn b{color:var(--red)}.sg-lean span{font-size:12px;color:var(--faint)}" +
     ".sg-rng{display:flex;flex-wrap:wrap;gap:8px}.sg-rng>div{padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.06);min-width:120px}.sg-rng span{display:block;font-size:11px;color:var(--faint)}.sg-rng b{font:600 14px 'IBM Plex Mono',monospace}.sg-rng small{display:block;font-size:10.5px;color:var(--faint)}" +
     ".sg-t{width:100%;border-collapse:collapse;font-size:13px}.sg-t td{padding:6px 8px;vertical-align:top}.sg-k{width:120px;color:var(--muted);font-weight:600;white-space:nowrap}.sg-d{width:18px;text-align:center}.sg-s{font-size:11px;color:var(--faint);margin-top:1px}.sg-n{font-size:12px;color:var(--faint);margin-top:8px}";

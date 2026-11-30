@@ -174,6 +174,26 @@
       '<div class="pc-bs"><select data-pcadir="' + k + '"><option value="1">Above</option><option value="-1">Below</option></select><input type="number" step="any" data-pcalv="' + k + '" placeholder="level"><button type="button" data-pcadd="' + k + '">Add</button></div>' +
       L.map(function (a, i) { return '<div class="pc-kv pc-alr' + (a.hit ? " hit" : "") + '"><span>🔔 ' + (a.dir > 0 ? "Above" : "Below") + " " + nf(a.lv, c.d) + (a.hit ? " · hit " + esc(a.hit) : "") + '</span><button type="button" data-pcdel="' + k + "|" + i + '" aria-label="Remove alert">×</button></div>'; }).join("");
   }
+  /* performance grid (owner, Nov 30 2026): 52-week high / low and the change over 1W, 1M, 3M, 6M, 12M and year to date —
+     in the instrument's unit and in %, against the last daily close on or before each date (rates: in basis points) */
+  function perf(k, S) {
+    var c = C[k]; S = S || series(k); if (!c || !S || !S.d || S.d.length < 30) return "";
+    var d = S.d, n = d.length, last = d[n - 1][1], isRate = /%|bp/.test(c.u), now = Date.parse(d[n - 1][0] + "T12:00:00Z");
+    var at = function (t) { for (var j = n - 1; j >= 0; j--) if (Date.parse(d[j][0] + "T12:00:00Z") <= t) return d[j][1]; return null; };
+    var back = function (days, months) { var x = new Date(now); if (months) x.setUTCMonth(x.getUTCMonth() - months); else x.setUTCDate(x.getUTCDate() - days); return at(x.getTime()); };
+    var ytd = at(Date.UTC(new Date(now).getUTCFullYear() - 1, 11, 31, 23));
+    var y1 = d.filter(function (p) { return Date.parse(p[0] + "T12:00:00Z") >= now - 365 * 864e5; }).map(function (p) { return p[1]; });
+    var cell = function (lab, ref) {
+      if (ref == null || !isFinite(ref) || ref === 0) return '<div class="pf-c"><span>' + lab + "</span><b>—</b></div>";
+      var ch = last - ref, up = ch > 0, dn = ch < 0, cl = up ? "up" : dn ? "dn" : "";
+      var abs = isRate ? (ch * (c.u === "%" ? 100 : 1) >= 0 ? "+" : "−") + Math.abs(ch * (c.u === "%" ? 100 : 1)).toFixed(1) + " bp" : (ch >= 0 ? "+" : "−") + nf(Math.abs(ch), c.d);
+      var pc = isRate ? "" : " (" + (ch >= 0 ? "+" : "−") + Math.abs(ch / ref * 100).toFixed(2) + "%)";
+      return '<div class="pf-c"><span>' + lab + '</span><b class="' + cl + '">' + abs + pc + ' <i>' + (up ? "▲" : dn ? "▼" : "•") + "</i></b></div>";
+    };
+    var hl = function (lab, v) { return '<div class="pf-c"><span>' + lab + "</span><b>" + (v == null ? "—" : nf(v, c.d)) + (v != null && !isRate ? ' <small>now ' + Math.abs((last / v - 1) * 100).toFixed(1) + "% " + (last >= v ? "above" : "below") + "</small>" : "") + "</b></div>"; };
+    return '<div class="pf"><div class="pf-col">' + hl("52W high", y1.length ? Math.max.apply(null, y1) : null) + cell("1W change", back(7)) + cell("1M change", back(0, 1)) + cell("3M change", back(0, 3)) + "</div>" +
+      '<div class="pf-col">' + hl("52W low", y1.length ? Math.min.apply(null, y1) : null) + cell("6M change", back(0, 6)) + cell("12M change", back(0, 12)) + cell("YTD change", ytd) + "</div></div>";
+  }
   function stats(k, S) {
     var c = C[k], d = S.d, n = d.length, last = d[n - 1][1], prev = n > 1 ? d[n - 2][1] : null, Lv = live(k);
     var days = (RANGES.filter(function (r) { return r[0] === V.r; })[0] || RANGES[2])[1], t0 = Date.now() - days * 864e5, inR = d.filter(function (p) { return Date.parse(p[0] + "T12:00:00Z") >= t0; });
@@ -184,9 +204,9 @@
     var maRows = MAS.map(function (m) { var v = ma(d, n - 1, m[0]); if (v == null) return ""; var ab = last >= v;
       return '<div class="pc-ma-r ' + (ab ? "ab" : "bl") + '"><i style="background:' + m[1] + '"></i><span>' + UL(m[0]) + "</span><b>" + nf(v, c.d) + "</b><em>" + (ab ? "Above" : "Below") + " · " + mv(last, v) + "</em></div>"; }).join("");
     return '<div class="pc-big ' + (Lv && Lv.dn ? "dn" : Lv && Lv.up ? "up" : "") + '"><span>' + esc(c.n) + ' <small>' + esc(c.u) + "</small></span><b>" + nf(last, c.d) + (c.u === "%" ? "%" : c.u === "bp" ? " bp" : "") + "</b><i>" + esc(Lv ? Lv.chg : (prev != null ? mv(last, prev) : "")) + "</i></div>" +
+      perf(k, S) +
       row(V.r + " change", first != null ? mv(last, first) : "—", first != null ? (last >= first ? "up" : "dn") : "") +
       row(V.r + " high", nf(Math.max.apply(null, rv), c.d)) + row(V.r + " low", nf(Math.min.apply(null, rv), c.d)) +
-      row("52-week high", y1.length ? nf(Math.max.apply(null, y1), c.d) : "—") + row("52-week low", y1.length ? nf(Math.min.apply(null, y1), c.d) : "—") +
       '<div class="pc-sub">Moving averages <small>daily closes</small></div>' + maRows + cashHTML(k, last) + alertHTML(k) + corrHTML(k) +
       '<div class="pc-src">' + esc(S.src) + " · daily closes to " + esc(H.series[c.s].d[H.series[c.s].d.length - 1][0]) + (d[n - 1][2] ? " · last point = live tile value" : "") + "</div>";
   }
@@ -300,6 +320,9 @@
     ".pc-side{border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.02);padding:12px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:calc(var(--strip-h,140px) + 56px)}" +
     ".pc-big{border-radius:9px;padding:9px 10px;border:1px solid var(--line2);display:flex;flex-direction:column;gap:2px;margin-bottom:4px}.pc-big.up{background:rgba(63,185,127,.10);border-color:rgba(63,185,127,.4)}.pc-big.dn{background:rgba(255,107,98,.10);border-color:rgba(255,107,98,.4)}" +
     ".pc-big span{font:600 11px 'IBM Plex Mono',monospace;color:var(--muted);text-transform:uppercase}.pc-big small{text-transform:none;color:var(--faint)}.pc-big b{font:700 24px 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}.pc-big i{font:600 12px 'IBM Plex Mono',monospace;font-style:normal}.pc-big.up i{color:#3fb97f}.pc-big.dn i{color:#ff6b62}" +
+    ".pf{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin:8px 0 10px;padding:8px 10px;border:1px solid rgba(255,255,255,.06);border-radius:9px;background:rgba(255,255,255,.015)}.pf-col{display:flex;flex-direction:column}" +
+    ".pf-c{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11.5px}.pf-c:last-child{border-bottom:0}.pf-c span{color:var(--faint);white-space:nowrap}" +
+    ".pf-c b{font:600 11.5px 'IBM Plex Mono',monospace;text-align:right;white-space:nowrap}.pf-c b.up{color:var(--green)}.pf-c b.dn{color:var(--red)}.pf-c b i{font-style:normal;font-size:10px}.pf-c b small{display:block;font:400 10px 'IBM Plex Sans',sans-serif;color:var(--faint)}" +
     ".pc-kv{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line)}.pc-kv span{color:var(--muted)}.pc-kv b{font:600 12.5px 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}.pc-kv b.up{color:#3fb97f}.pc-kv b.dn{color:#ff6b62}" +
     ".pc-sub{margin-top:6px;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#d9b46a}.pc-sub small{text-transform:none;letter-spacing:0;color:var(--faint);font-weight:400}" +
     ".pc-ma-r{display:grid;grid-template-columns:12px 1fr auto;gap:2px 6px;align-items:center;font-size:12px;padding:3px 0}.pc-ma-r i{width:10px;height:3px;border-radius:2px}.pc-ma-r b{font:600 12px 'IBM Plex Mono',monospace}.pc-ma-r em{grid-column:2/4;font:600 11px 'IBM Plex Mono',monospace;font-style:normal}" +
@@ -315,5 +338,5 @@
     "@media (max-width:1100px){body.pc-open #pc-view{grid-template-columns:1fr}.pc-nav{position:static;flex-direction:row;flex-wrap:wrap}.pc-side{position:static}}" +
     "@media (prefers-reduced-motion:reduce){.pc-link{animation:none}}";
   doc.head.appendChild(st);
-  root.PRICE_CHART = { open: open, close: close };
+  root.PRICE_CHART = { open: open, close: close, perf: function (k) { return H ? perf(k) : ""; }, ready: function (cb) { load(cb); }, has: function (k) { return !!C[k]; } };
 })();
