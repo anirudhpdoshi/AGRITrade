@@ -86,7 +86,7 @@ def parse(txt, url=""):
                           "ge_wk": ge(pw), "ge_yr": ge(py)}
         else:
             n = row(lines, i + 1, r"\d+ States")
-            if n and len(n) >= 4 and None not in n[:4]:
+            if n and len(n) >= 4 and n[2] is not None:   # NA for last year / the average is kept as missing, not dropped
                 prog.setdefault(crop, {})[what] = {"ly": n[0], "lw": n[1], "tw": n[2], "avg": n[3]}
     if not cond and not prog:
         raise ValueError("no crop tables found")
@@ -111,10 +111,10 @@ def read(r, crop):
             s += 1; notes.append(f"condition down {abs(d)} pts on the week — a smaller crop is supportive")
         elif d >= 2:
             s -= 1; notes.append(f"condition up {d} pts on the week — a bigger crop is pressure")
-    live = [(st, v) for st, v in pr.items() if 0 < v["tw"] < 100]
+    live = [(st, v) for st, v in pr.items() if v["tw"] is not None and 0 < v["tw"] < 100]
     if live:
         st, v = max(live, key=lambda x: STAGES.index(x[0]) if x[0] in STAGES else -1)
-        gap = v["tw"] - v["avg"]
+        gap = v["tw"] - v["avg"] if v.get("avg") is not None else 0
         if st in ("harvested", "planted") and abs(gap) >= 5:
             if gap < 0:
                 s += 1 if st == "harvested" else 0
@@ -146,7 +146,7 @@ def facts(errs=None):
         live = sorted(pr.items(), key=lambda x: STAGES.index(x[0]) if x[0] in STAGES else -1)
         if live:
             st, v = live[-1]
-            bits.append(f"{st} {v['tw']}% (avg {v['avg']}%, last year {v['ly']}%)")
+            bits.append(f"{st} {v['tw']}%" + (f" (avg {v['avg']}%" + (f", last year {v['ly']}%)" if v.get("ly") is not None else ")") if v.get("avg") is not None else ""))
         rd = read(r, crop)
         k = MARKET[crop]
         out.append({"id": f"nass-{crop}-{r['week']}", "src": "USDA NASS", "ts": ts, "url": PUB,
@@ -159,6 +159,9 @@ def facts(errs=None):
 def main():
     now = datetime.now(timezone.utc)
     arch = load()
+    PV = 2   # parser version: a change re-reads every archived report
+    if arch.get("v") != PV:
+        arch = {}
     have = {r["url"] for r in arch.get("reports", [])}
     urls = listing(4 if ("--backfill" in sys.argv or len(have) < 25) else 1)
     new = 0
@@ -173,7 +176,7 @@ def main():
     R = sorted({r["released"]: r for r in arch.get("reports", [])}.values(), key=lambda r: r["released"])
     for r in R:
         r["read"] = {c: read(r, c) for c in set(r["cond"]) | set(r["prog"])}
-    body = {"updated_at": now.isoformat(timespec="seconds"), "source": "USDA NASS Crop Progress (ESMIS archive, official report text)",
+    body = {"v": PV, "updated_at": now.isoformat(timespec="seconds"), "source": "USDA NASS Crop Progress (ESMIS archive, official report text)",
             "release_rule": "Mondays 4:00 PM ET, April–November (Tuesday after a Monday holiday)", "reports": R[-60:],
             "method": "Numbers are the report's national rows. The lean is a rule: condition down 2+ pts w/w = supportive, up 2+ = pressure; harvest 5+ pts behind average = supportive short term, ahead = pressure. Inference, not a signal."}
     print(f"{new} new report(s); {len(R)} in archive; latest {R[-1]['released'] if R else '-'}")
