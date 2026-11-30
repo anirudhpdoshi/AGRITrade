@@ -109,6 +109,32 @@ def listing(pages, min_year=None):
     return [BASE + u for u in res]
 
 
+def backfill_urls(min_year, have_dates):
+    """Older seasons: the listing pages name every release (/publication/crop-progress/YYYY-MM-DD); each release page links
+    its own report text. Only releases not yet archived are opened."""
+    slugs, urls = [], []
+    for p in range(80):
+        t = get(PUB + (f"?page={p}" if p else "")).text
+        got = [m for m in re.findall(r'/publication/crop-progress/(\d{4}-\d\d-\d\d(?:-\d)?)"', t) if m not in slugs]
+        if not got:
+            break
+        slugs += got
+        if min(int(g[:4]) for g in got) < min_year:
+            break
+    for sl in slugs:
+        if int(sl[:4]) < min_year or sl[:10] in have_dates:
+            continue
+        try:
+            t = get(PUB + "/" + sl).text
+            m = re.search(r'href="(/sites/default/release-files/[^"]+\.txt)"', t)
+            if m:
+                urls.append(BASE + m.group(1))
+        except Exception as e:
+            print(f"  {sl}: {str(e)[:80]}")
+        time.sleep(0.3)
+    return urls
+
+
 def read(r, crop):
     """Rule-based read of one report for one crop (labelled inference in the UI)."""
     c, pr, notes, s = r["cond"].get(crop), r["prog"].get(crop) or {}, [], 0
@@ -210,7 +236,9 @@ def main():
         arch = {"yields": arch.get("yields"), "usda_est": arch.get("usda_est")}
     have = {r["url"] for r in arch.get("reports", [])}
     cy = now.year
-    urls = listing(1, cy - 5) if ("--backfill" in sys.argv or len(have) < 120) else listing(1)
+    urls = listing(1)
+    if "--backfill" in sys.argv or len(have) < 120:
+        urls += backfill_urls(cy - 5, {r["released"] for r in arch.get("reports", [])} | {u.rsplit("/", 1)[-1] for u in urls})
     new = 0
     for u in urls:
         if u in have:
