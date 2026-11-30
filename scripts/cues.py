@@ -365,7 +365,7 @@ def main():
     H.sort(key=lambda h: h["ts"], reverse=True)
     F, settle = flow(M, H, t)
     W = why(M, H, t)
-    used = sorted({i for k in F for w in F[k].values() for i in w["heads"]} | {i for k in W for v in W[k].values() for i in v} | {i for i, h in enumerate(H) if h.get("data")})
+    used = sorted({i for k in F for w in F[k].values() for i in w["heads"]} | {i for k in W for v in W[k].values() for i in v} | {i for i, h in enumerate(H) if h.get("data") or datetime.fromisoformat(h["ts"]) >= t - timedelta(hours=36)})   # every headline of the last 36 h stays (Desk snapshot)
     remap = {o: n for n, o in enumerate(used)}
     for k in F:
         for w in F[k].values():
