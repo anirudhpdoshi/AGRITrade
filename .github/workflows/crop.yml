@@ -23,3 +23,5 @@ jobs:
       - run: pip install -r scripts/requirements.txt
       - name: Fetch the weekly report, publish crop.json
         run: python scripts/crop.py
+        env:
+          FAS_API_KEY: ${{ secrets.FAS_API_KEY }}

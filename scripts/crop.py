@@ -93,11 +93,18 @@ def parse(txt, url=""):
     return {"released": rel.isoformat(), "week": week.isoformat(), "url": url, "cond": cond, "prog": prog}
 
 
-def listing(pages):
+def listing(pages, min_year=None):
+    """Report text links, oldest -> newest. With min_year, pages back until reports from before that year appear."""
     out = []
-    for p in range(pages):
+    for p in range(pages if min_year is None else 60):
         t = get(PUB + (f"?page={p}" if p else "")).text
-        out += ["/" + u for u in re.findall(r'(sites/default/release-files/\d+/prog\d+[^"]*\.txt)', t)]
+        got = ["/" + u for u in re.findall(r'(sites/default/release-files/\d+/prog\d+[^"]*\.txt)', t)]
+        new = [u for u in got if u not in out]
+        out += new
+        if min_year is not None:
+            yy = [int(m.group(1)) for u in new for m in [re.search(r"prog\d\d(\d\d)", u)] if m]
+            if not new or (yy and min(yy) < min_year % 100):
+                break
     res = sorted(set(out), key=lambda u: int(re.search(r"release-files/(\d+)/", u).group(1)))   # oldest -> newest
     return [BASE + u for u in res]
 
@@ -123,6 +130,45 @@ def read(r, crop):
                 s -= 1 if st == "harvested" else 0
                 notes.append(f"{st} {gap} pts ahead of average" + (" — faster harvest brings hedge selling" if st == "harvested" else ""))
     return {"score": s, "lean": "supportive" if s > 0 else "pressure" if s < 0 else "neutral", "notes": notes}
+
+
+def yields(cy):
+    """US yield, production and harvested area by marketing year (USDA PSD; the current year is USDA's latest estimate)."""
+    key = os.environ.get("FAS_API_KEY", "").strip()
+    if not key:
+        return {}
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import ud_grains as UG
+    except Exception as e:
+        print(f"! yields: {e}"); return {}
+    out = {}
+    for k, code in UG.PSD_CODE.items():
+        rows = []
+        for y in range(cy - 10, cy + 1):
+            try:
+                v = UG._sd_values(k, UG._psd_us(code, y, {"X-Api-Key": key}, k))
+                if v.get("Yield per Acre"):
+                    rows.append({"year": y, "my": f"{y}/{str(y + 1)[2:]}", "yield": v.get("Yield per Acre"), "prod": v.get("Production"), "area": v.get("Area Harvested")})
+            except Exception as e:
+                print(f"  yields {k} {y}: {str(e)[:80]}")
+        if rows:
+            out[k] = rows
+    return out
+
+
+def estimates():
+    """USDA's latest WASDE vs the report before it for the new crop (from the desk's own data.json)."""
+    try:
+        W = json.load(open(os.path.join(ROOT, "data.json"), encoding="utf-8"))["DATA"]["wasde"]
+    except Exception:
+        return {}
+    out = {}
+    for k, w in W.items():
+        rows = {r[0]: r for r in w["new"]["rows"]}
+        out[k] = {"report": w.get("report"), "prior_report": w.get("prior_report"), "my": w["new"]["my"],
+                  **{lab: [rows[n][1], rows[n][2]] for lab, n in (("yield", "Yield per Acre"), ("prod", "Production"), ("area", "Area Harvested"), ("end", "Ending Stocks")) if n in rows}}
+    return out
 
 
 def facts(errs=None):
@@ -159,11 +205,12 @@ def facts(errs=None):
 def main():
     now = datetime.now(timezone.utc)
     arch = load()
-    PV = 2   # parser version: a change re-reads every archived report
+    PV = 3   # parser version: a change re-reads every archived report
     if arch.get("v") != PV:
-        arch = {}
+        arch = {"yields": arch.get("yields"), "usda_est": arch.get("usda_est")}
     have = {r["url"] for r in arch.get("reports", [])}
-    urls = listing(4 if ("--backfill" in sys.argv or len(have) < 25) else 1)
+    cy = now.year
+    urls = listing(1, cy - 5) if ("--backfill" in sys.argv or len(have) < 120) else listing(1)
     new = 0
     for u in urls:
         if u in have:
@@ -173,16 +220,16 @@ def main():
         except Exception as e:
             print(f"! {u}: {e}")
         time.sleep(0.5)
-    R = sorted({r["released"]: r for r in arch.get("reports", [])}.values(), key=lambda r: r["released"])
+    R = sorted({r["released"]: r for r in arch.get("reports", []) if int(r["released"][:4]) >= cy - 6}.values(), key=lambda r: r["released"])
     for r in R:
         r["read"] = {c: read(r, c) for c in set(r["cond"]) | set(r["prog"])}
     body = {"v": PV, "updated_at": now.isoformat(timespec="seconds"), "source": "USDA NASS Crop Progress (ESMIS archive, official report text)",
-            "release_rule": "Mondays 4:00 PM ET, April–November (Tuesday after a Monday holiday)", "reports": R[-60:],
+            "release_rule": "Mondays 4:00 PM ET, April–November (Tuesday after a Monday holiday)", "reports": R, "yields": yields(cy), "usda_est": estimates(),
             "method": "Numbers are the report's national rows. The lean is a rule: condition down 2+ pts w/w = supportive, up 2+ = pressure; harvest 5+ pts behind average = supportive short term, ahead = pressure. Inference, not a signal."}
     print(f"{new} new report(s); {len(R)} in archive; latest {R[-1]['released'] if R else '-'}")
     if "--dry-run" in sys.argv:
         json.dump(body, open("/tmp/crop.json", "w"), indent=1); return
-    if new or not arch.get("reports"):
+    if new or not arch.get("reports") or body["yields"] != arch.get("yields") or body["usda_est"] != arch.get("usda_est"):
         publish(body)
 
 
