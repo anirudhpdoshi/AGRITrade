@@ -76,7 +76,8 @@
       .then(function (j) { H = j; err = ""; busy = false; cb && cb(); }).catch(function () { err = "Price history is not available right now — retrying shortly."; busy = false; cb && cb(); setTimeout(function () { load(paint); }, 30000); });
   }
   function live(k) { var t = doc.querySelector('#pulse-bar [data-pc="' + k + '"]'); if (!t) return null;
-    if (t.classList.contains("pb-old")) return { v: null, chg: "", txt: "", up: false, dn: false, tip: "" };   /* market closed today: no point is added for today */
+    var qts = t.getAttribute("data-ts"), qd = qts ? new Date(qts).toLocaleDateString("en-CA", { timeZone: "America/Toronto" }) : null;
+    if (t.classList.contains("pb-old") && qd !== today()) return { v: null, chg: "", txt: "", up: false, dn: false, tip: "" };   /* no session today (holiday, weekend): no point is added for today */
     var v = parseFloat(t.getAttribute("data-pv")), i = t.querySelector("i"), b = t.querySelector("b");
     return { v: isFinite(v) ? v : null, chg: i ? i.textContent : "", txt: b ? b.textContent : "", up: t.classList.contains("up"), dn: t.classList.contains("dn"), tip: t.getAttribute("title") || "" }; }
   function today() { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" }); }
@@ -84,6 +85,7 @@
     var c = C[k], S = c && c.s && H && H.series && H.series[c.s]; if (!S || !S.d || !S.d.length) return null;
     var d = S.d.slice(), L = live(k), t = today();
     if (L && L.v != null && d.length) { if (d[d.length - 1][0] < t) d.push([t, L.v, 1]); else if (d[d.length - 1][0] === t) d[d.length - 1] = [t, L.v, 1]; }
+    else if (d.length && d[d.length - 1][0] === t && H.updated_at && new Date(H.updated_at).toLocaleString("en-US", { timeZone: "America/Toronto", hour: "numeric", hour12: false }) < 17) d.pop();   /* a morning partial bar is not a close */
     return { d: d, src: S.src, name: S.name, cut: S.spliced_before, con: S.contract };
   }
   var MAC = { d: null, t: "", s: {} };

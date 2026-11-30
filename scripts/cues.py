@@ -109,6 +109,15 @@ def pct(a, b):
     return round((a / b - 1) * 100, 2) if b else None
 
 
+def ema(px, n):
+    """Exponential moving average, seeded with the simple average of the first n closes (same as ma-core.js)."""
+    e = sum(px[:n]) / n
+    k = 2 / (n + 1)
+    for v in px[n:]:
+        e += k * (v - e)
+    return e
+
+
 def zigzag(d, th):
     """Pivots where a move of at least th% began. d: [[date, px]] ascending. The last pivot's move runs to the latest close."""
     if len(d) < 3:
@@ -152,7 +161,7 @@ def market(key):
     def back(n):
         return pct(last, px[-1 - n]) if len(px) > n else None
 
-    ma = {str(n): round(sum(px[-n:]) / n, dec) for n in (20, 50, 100, 200) if len(px) >= n}
+    ma = {str(n): round(ema(px, n), dec) for n in (20, 50, 100, 200) if len(px) >= n}   # EMAs, the desk standard (ma-core.js)
     hi20, lo20 = max(px[-20:]), min(px[-20:])
     piv = zigzag(d[-130:], th)[-4:]
     for p in piv:

@@ -26,7 +26,7 @@
     if (M && M.ma && M.ma["200"] != null && (!M.sym || !F.front || M.sym.indexOf(F.front) === 0)) E.push([200, +M.ma["200"]]);
     if (E.length >= 3 && isFinite(px)) {
       var ab = E.filter(function (x) { return px > x[1]; }).length, d = ab >= E.length - 1 ? 1 : ab <= 1 ? -1 : 0;
-      R.push({ k: "Trend", d: d, t: "Price " + f(px) + " is above " + ab + " of " + E.length + " EMAs (" + E.map(function (x) { return x[0] + "D " + f(x[1]); }).join(" · ") + ")", s: "Front contract " + esc(F.front || "") });
+      R.push({ k: "Trend", d: d, t: "Price " + f(px) + " is above " + ab + " of " + E.length + " EMAs (" + E.map(function (x) { return x[0] + "D " + f(x[1]); }).join(" · ") + ")", s: "Front contract " + esc(F.front || "") + " · EMAs on settles, the chart adds today's live bar" });
     }
     if (M) {
       var p = M.pivots && M.pivots[M.pivots.length - 1];

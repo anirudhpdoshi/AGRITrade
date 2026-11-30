@@ -13,10 +13,27 @@
   function esc(s) { return DeskCore.esc(s); }
   function f4(v) { return v == null ? "—" : "$" + v.toFixed(4).replace(/0{1,2}$/, ""); }
   function dlab(d, long) { var x = new Date(d + "T12:00:00Z"); return x.toLocaleDateString("en-US", long ? { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", timeZone: "UTC" }); }
-  function series(k) { var G = root.DATA && DATA.grain_long; return G && G.series && G.series[k] || null; }
-  var MC = {};
-  function maOf(S, n) { var t = root.MACORE ? MACORE.type() : "sma", key = t + n + ":" + S.length + ":" + S[S.length - 1][0] + ":" + S[0][0]; if (MC[key]) return MC[key];
-    return (MC[key] = root.MACORE ? MACORE.series(S.map(function (r) { return r[4]; }), n) : []); }
+  /* today's bar (owner, Nov 30 2026 audit): the daily bars are fetched once in the morning, so their "today" row is an
+     early partial. It is replaced by the desk's live front-contract quote when that quote is from today (the same price as
+     the tile); otherwise it is dropped — a partial bar is never shown as a close. Cached per (series, quote) pair. */
+  var SC = { src: null, q: null, out: null };
+  function series(k) {
+    var G = root.DATA && DATA.grain_long, S = G && G.series && G.series[k]; if (!S || !S.length) return S || null;
+    var g = DATA.grains && DATA.grains[k], con = G.contract && G.contract[k], Q = g && g.quotes && con && g.quotes[con], td = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+    var qd = Q && Q.ts ? new Date(Q.ts).toLocaleDateString("en-CA", { timeZone: "America/Toronto" }) : null, key = k + ":" + (Q ? Q.ts + Q.px : "") + ":" + S.length;
+    if (SC[k] && SC[k].key === key && SC[k].src === S) return SC[k].out;
+    var out = S.slice(), last = out[out.length - 1];
+    if (last && last[0] === td) out.pop();
+    if (Q && Q.px && qd === td) { var o = last && last[0] === td ? last : null, px = +Q.px;
+      out.push([td, o ? o[1] : px, Math.max(o ? o[2] : px, px), Math.min(o ? o[3] : px, px), px, o ? o[5] : null, 1]); }
+    SC[k] = { key: key, src: S, out: out };
+    return out;
+  }
+  var MC = typeof WeakMap === "function" ? new WeakMap() : null;
+  function maOf(S, n) {   /* cached per series object (each grain has its own), per average type and length — dates alone are shared by all three grains */
+    var t = root.MACORE ? MACORE.type() : "sma", c = MC && MC.get(S); if (!c) { c = {}; if (MC) MC.set(S, c); }
+    var key = t + n + ":" + S.length + ":" + S[S.length - 1][4]; if (c[key]) return c[key];
+    return (c[key] = root.MACORE ? MACORE.series(S.map(function (r) { return r[4]; }), n) : []); }
   function L(n) { return root.MACORE ? MACORE.label(n) : "MA" + n; }
   function win(k, S) { var s = st(k); if (s.z) return [Math.max(0, s.z[0]), Math.min(S.length - 1, s.z[1])];
     var n = RANGES.filter(function (r) { return r[0] === s.r; })[0][1]; return [n ? Math.max(0, S.length - n) : 0, S.length - 1]; }
@@ -56,8 +73,8 @@
   function table(k, S, w) {
     var M20 = maOf(S, 20), M50 = maOf(S, 50), r = [];
     for (var i = w[1]; i >= w[0]; i--) { var c = S[i][4], p = i > 0 ? S[i - 1][4] : null, d = p != null ? c - p : null;
-      r.push("<tr><td>" + esc(dlab(S[i][0], true)) + "</td><td>" + f4(S[i][1]) + "</td><td>" + f4(S[i][2]) + "</td><td>" + f4(S[i][3]) + "</td><td><b>" + f4(c) + '</b></td><td class="' + (d > 0 ? "up" : d < 0 ? "dn" : "") + '">' + (d == null ? "—" : (d > 0 ? "+" : d < 0 ? "−" : "") + (Math.abs(d) * 100).toFixed(2) + "¢") + "</td><td>" + f4(M20[i]) + "</td><td>" + f4(M50[i]) + "</td><td>" + (S[i][5] != null ? S[i][5].toLocaleString("en-US") : "—") + "</td></tr>"); }
-    return '<div class="pxc-tw"><table class="pxc-t"><thead><tr><th>Date</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Change</th><th>' + L(20) + '</th><th>' + L(50) + '</th><th>Volume</th></tr></thead><tbody>' + r.join("") + "</tbody></table></div>";
+      r.push("<tr><td>" + esc(dlab(S[i][0], true)) + "</td><td>" + f4(S[i][1]) + "</td><td>" + f4(S[i][2]) + "</td><td>" + f4(S[i][3]) + "</td><td><b>" + f4(c) + "</b>" + (S[i][6] ? ' <small class="pxc-live" title="live delayed quote, not a settlement">live</small>' : "") + '</td><td class="' + (d > 0 ? "up" : d < 0 ? "dn" : "") + '">' + (d == null ? "—" : (d > 0 ? "+" : d < 0 ? "−" : "") + (Math.abs(d) * 100).toFixed(2) + "¢") + "</td><td>" + f4(M20[i]) + "</td><td>" + f4(M50[i]) + "</td><td>" + (S[i][5] != null ? S[i][5].toLocaleString("en-US") : "—") + "</td></tr>"); }
+    return '<div class="pxc-tw"><table class="pxc-t"><thead><tr><th>Date</th><th>Open</th><th>High</th><th>Low</th><th>Close / last</th><th>Change</th><th>' + L(20) + '</th><th>' + L(50) + '</th><th>Volume</th></tr></thead><tbody>' + r.join("") + "</tbody></table></div>";
   }
   function tileHTML(k) {
     var S = series(k), G = root.DATA && DATA.grain_long; if (!S || S.length < 5) return "";
@@ -84,7 +101,7 @@
   /* after every grain render */
   if (typeof root.renderGrain === "function") { var _rg = root.renderGrain; root.renderGrain = function (k) { var r = _rg.apply(this, arguments); try { mount(k); } catch (e) {} return r; }; }
   setTimeout(function () { ["corn", "wheat", "soybeans"].forEach(function (k) { try { mount(k); } catch (e) {} }); }, 400);
-  root.addEventListener("ma:type", function () { MC = {}; ["corn", "wheat", "soybeans"].forEach(function (k) { try { mount(k); } catch (e) {} }); });
+  root.addEventListener("ma:type", function () { MC = typeof WeakMap === "function" ? new WeakMap() : null; ["corn", "wheat", "soybeans"].forEach(function (k) { try { mount(k); } catch (e) {} }); });
 
   doc.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-pxc]"); if (!b) return;
