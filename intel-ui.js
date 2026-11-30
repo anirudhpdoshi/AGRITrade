@@ -189,7 +189,7 @@
   function tabsHTML() {
     var it = items();
     /* the headline feed runs in the background and lives in the right-hand Feed panel (owner, Nov 22 2026) — not a tab here */
-    var subs = [["swot", "SWOT brief", ""], ["ind", "Official indicators", ((D && D.indicators) || []).length], ["cal", "Release calendar", ((D && D.calendar) || []).length], ["health", "Sources & health", ""], ["guide", "How to read this", ""]];
+    var subs = [["swot", "SWOT brief", ""], ["crop", "Crop progress", ""], ["ind", "Official indicators", ((D && D.indicators) || []).length], ["cal", "Release calendar", ((D && D.calendar) || []).length], ["health", "Sources & health", ""], ["guide", "How to read this", ""]];
     return subs.map(function (x) { return '<button type="button" role="tab" data-isub="' + x[0] + '" aria-selected="' + (V.sub === x[0]) + '"><span>' + x[1] + "</span>" + (x[2] === "" ? "" : ' <span class="n">' + x[2] + "</span>") + "</button>"; }).join("");
   }
   function slicerHTML() {
@@ -340,11 +340,12 @@
   function render() {
     if (!P.querySelector(".it")) P.innerHTML = '<div class="it"><div class="it-tabs" id="itTabs" role="tablist" aria-label="Intelligence reports"></div><div class="it-slicer" id="itSlicer" role="group" aria-label="Category"></div><div class="tile wide" id="itHead"></div><div id="itBody" class="it-main"></div></div>';
     document.getElementById("itTabs").innerHTML = tabsHTML();
-    P.classList.toggle("it-on-swot", V.sub === "swot");   /* one menu for the whole page: SWOT brief + the four reports (owner, Nov 22 2026) */
+    P.classList.toggle("it-on-swot", V.sub === "swot"); P.classList.toggle("it-on-crop", V.sub === "crop");   /* one menu for the whole page: SWOT brief + the four reports (owner, Nov 22 2026) */
     var SL = document.getElementById("itSlicer"); SL.hidden = true; SL.innerHTML = "";
     document.getElementById("itHead").innerHTML = headHTML();
     var B = document.getElementById("itBody");
     if (!D) { B.innerHTML = tier === 4 && err ? '<div class="tile wide"><div class="unreach">⚠ Sorry, we can’t be reached now <small>— the intelligence feed did not load and no copy is saved in this browser yet; retrying every minute</small></div></div>' : '<div class="tile wide"><p class="note">Loading intelligence feed…</p></div>'; return; }
+    if (V.sub === "crop") { B._cp = ""; if (window.CROP_UI) window.CROP_UI.paint(); else B.innerHTML = ""; if (window.MOTION) window.MOTION.scan(); return; }
     B.innerHTML = V.sub === "ind" ? indHTML() : V.sub === "cal" ? calHTML() : V.sub === "health" ? healthHTML() : V.sub === "guide" ? guideHTML() : indHTML();
     if (window.MOTION) window.MOTION.scan();
   }

@@ -168,6 +168,11 @@ def collect(errs):
             out += fn()
         except Exception as e:
             errs["facts:" + name] = str(e)[:140]
+    try:   # USDA NASS weekly Crop Progress (condition + planting / harvest pace)
+        import crop
+        out += crop.facts(errs)
+    except Exception as e:
+        errs["facts:nass-crop"] = str(e)[:140]
     return out
 
 

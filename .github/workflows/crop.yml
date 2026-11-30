@@ -1,0 +1,25 @@
+name: USDA Crop Progress
+# USDA NASS weekly Crop Progress (ESMIS report text) -> crop.json on the `crop` branch.
+# Mondays and Tuesdays 4:05-6:05 pm ET every 15 min (fired by scheduler.yml), daily once, and on demand.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: crop
+  cancel-in-progress: false
+jobs:
+  crop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+      - name: Fetch the weekly report, publish crop.json
+        run: python scripts/crop.py
