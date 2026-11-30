@@ -1,9 +1,9 @@
 """Ad-hoc source diagnostics (no secrets). Output lands on the sec-audit branch as probe.txt."""
-import requests
+import re, requests
 UA = {"User-Agent": "Mozilla/5.0 (AGRITrade desk; contact via repository)"}
-for u in ["https://usda.library.cornell.edu/sites/default/release-files/795995/prog3026.txt", "https://usda.library.cornell.edu/sites/default/release-files/796160/prog4726.txt"]:
-    t = requests.get(u, headers=UA, timeout=40).text
-    i = t.find("Condition - Selected States")
-    print("####", u, len(t)); print(t[i - 60:i + 2600] if i >= 0 else "no condition"); 
-    j = t.find("Condition - Selected States", i + 10); print(t[j - 60:j + 400] if j > 0 else "")
-    print([l for l in t.split("\n") if l and not l.startswith(" ") and ("-" in l and ("States" in l or "Week" in l))][:40])
+t = requests.get("https://usda.library.cornell.edu/concern/publications/8336h188j?locale=en", headers=UA, timeout=40).text
+print(sorted(set(re.findall(r'href="([^"]*(?:page|year|date|release)[^"]*)"', t)))[:40])
+for u in ["https://esmis.nal.usda.gov/publication/crop-progress?page=1", "https://esmis.nal.usda.gov/publication/crop-progress?page=2",
+          "https://esmis.nal.usda.gov/publication/crop-progress/2026-07-27", "https://esmis.nal.usda.gov/publication/crop-progress/2026-06-01"]:
+    r = requests.get(u, headers=UA, timeout=40)
+    print("==", r.status_code, u, sorted(set(re.findall(r'release-files/\d+/prog\d+[^"]*\.txt', r.text)))[:12])
