@@ -208,6 +208,12 @@ def tag(h):
     return h
 
 
+# state tenders and Black Sea shipping are reported first by trade and regional outlets (owner, Nov 30 2026)
+TENDER_SITES = ["world-grain.com", "agricensus.com", "hellenicshippingnews.com", "dawn.com", "brecorder.com", "thedailystar.net", "tbsnews.net",
+                "ukragroconsult.com", "apk-inform.com", "interfax.com", "ukrinform.net", "kyivindependent.com", "agroportal.ua", "grainews.ca"]
+TENDER_Q = ['wheat tender OR "wheat purchase" OR "tonnes of wheat"', '"Black Sea" grain OR Odesa port OR "grain corridor"', 'soybean purchase OR "tonnes of soybeans" OR "corn tender"']
+
+
 def headlines(S, errs):
     seen, out = {}, []
     for key, spec in U.items():
@@ -222,6 +228,16 @@ def headlines(S, errs):
                 except Exception as e:
                     errs["news:" + key] = str(e)[:120]
                 time.sleep(1.2)
+    for q0 in TENDER_Q:
+        q = "(" + q0 + ") (" + " OR ".join("site:" + x for x in TENDER_SITES) + ")"
+        try:
+            for h in rss(S, q, 3):
+                k = re.sub(r"\W+", "", h["title"].lower())[:90]
+                if k and k not in seen:
+                    seen[k] = 1; out.append(tag(h))
+        except Exception as e:
+            errs["news:tenders"] = str(e)[:120]
+        time.sleep(1.2)
     out = [h for h in out if (h["drivers"] or h["markets"]) and not re.search(JUNK, h["title"].lower())]
     out.sort(key=lambda h: h["ts"], reverse=True)
     return out
