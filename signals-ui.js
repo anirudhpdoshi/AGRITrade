@@ -54,7 +54,7 @@
     var rng = F.r5 ? '<div class="sg-rng"><div><span>5 sessions (1σ)</span><b>' + f(F.r5[0]) + " – " + f(F.r5[1]) + "</b></div>" + (F.r10 ? "<div><span>10 sessions (1σ)</span><b>" + f(F.r10[0]) + " – " + f(F.r10[1]) + "</b></div>" : "") +
       (F.put_wall ? "<div><span>Put wall</span><b>" + f(F.put_wall[0], 2) + "</b><small>" + esc(F.put_wall[1]) + " OI</small></div>" : "") + (F.call_wall ? "<div><span>Call wall</span><b>" + f(F.call_wall[0], 2) + "</b><small>" + esc(F.call_wall[1]) + " OI</small></div>" : "") + "</div>" : "";
     var W = (D.grain_long && D.grain_long.wasde || []).filter(function (d) { return d >= new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" }); })[0];
-    return '<div class="tile wide sg" data-sg="' + k + '"><h2>' + NM[k] + ' — forecast &amp; signals <span class="h2note">rule-based from the desk\'s own data · not a trade signal</span></h2>' +
+    return '<div class="tile wide sg" data-sg="' + k + '" data-sec="signals" data-sec-lab="Forecast & signals"><h2>' + NM[k] + ' — forecast &amp; signals <span class="h2note">rule-based from the desk\'s own data · not a trade signal</span></h2>' +
       '<div class="sg-top"><div class="sg-lean ' + lean[1] + '"><b>' + lean[0] + "</b><span>" + up + " of " + cnt.length + " reads lean higher, " + dn + " lower</span></div>" + rng + "</div>" +
       '<table class="sg-t"><tbody>' + R.map(function (r) { return '<tr><td class="sg-k">' + esc(r.k) + '</td><td class="sg-d ' + (r.d > 0 ? "up" : r.d < 0 ? "dn" : "") + '">' + (r.d > 0 ? "▲" : r.d < 0 ? "▼" : "•") + "</td><td>" + esc(r.t) + '<div class="sg-s">' + esc(r.s) + "</div></td></tr>"; }).join("") + "</tbody></table>" +
       (W ? '<div class="sg-n">Next WASDE: ' + dt(W) + ", 12:00 PM ET — ranges above are from current volatility and do not price the report.</div>" : "") + "</div>";
@@ -71,7 +71,7 @@
   function mountPerf(k, P, before) {
     if (!P || !root.PRICE_CHART || !PRICE_CHART.perf) return;
     var h = PRICE_CHART.perf(k); if (!h) { PRICE_CHART.ready && PRICE_CHART.ready(function () { setTimeout(function () { mountPerf(k, P, before); }, 0); }); return; }
-    h = '<div class="tile wide pf-tile" data-pf="' + k + '"><h2>' + PFN[k] + ' — performance <span class="h2note">daily closes + live tile · same contract as the chart · click for the chart</span></h2>' + h + "</div>";
+    h = '<div class="tile wide pf-tile" data-pf="' + k + '" data-sec="perf" data-sec-lab="Performance"><h2>' + PFN[k] + ' — performance <span class="h2note">daily closes + live tile · same contract as the chart · click for the chart</span></h2>' + h + "</div>";
     var old = P.querySelector('[data-pf="' + k + '"]'); if (old && old._h === h) return;
     var d = doc.createElement("div"); d.innerHTML = h; var t = d.firstChild; t._h = h;
     if (old) old.replaceWith(t); else { var b = before && P.querySelector(before); if (b) b.before(t); else P.insertBefore(t, P.firstChild); }
