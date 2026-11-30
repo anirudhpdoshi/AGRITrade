@@ -68,7 +68,7 @@
     /* levels: the visible window's high and low (they follow zoom) */
     var ih = a, il = a; for (i = a; i <= b; i++) { if (S[i][2] > S[ih][2]) ih = i; if (S[i][3] < S[il][3]) il = i; }
     [[S[ih][2], "High", ih], [S[il][3], "Low", il]].forEach(function (q) { var yy = Y(q[0]).toFixed(1);
-      o += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--muted)" stroke-opacity=".55" stroke-dasharray="5 4"/><text x="' + (PL + 4) + '" y="' + (q[1] === "High" ? +yy - 4 : +yy + 12) + '" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono">' + q[1] + " " + f4(q[0]) + " · " + esc(dlab(S[q[2]][0])) + "</text>"; });
+      o += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--muted)" stroke-opacity=".55" stroke-dasharray="5 4"/><text x="' + (W - PR - 4) + '" text-anchor="end" y="' + (q[1] === "High" ? +yy - 4 : +yy + 12) + '" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono">' + q[1] + " " + f4(q[0]) + " · " + esc(dlab(S[q[2]][0])) + "</text>"; });
     var rl = { x: [], s: [{ n: "Close", c: "#e6edf5", main: 1, v: [] }], lo: lo, hi: hi, T: PT, ph: ph, gx: W - PR + 4, gw: PR - 6, d: 4 };
     Object.keys(M).forEach(function (q) { rl.s.push({ n: L(+q), c: MAS.filter(function (m) { return m[0] == q; })[0][1], v: [] }); });
     for (i = a; i <= b; i++) { rl.x.push(+X(i).toFixed(1)); rl.s[0].v.push(S[i][4]); Object.keys(M).forEach(function (q, j) { var v = M[q][i]; rl.s[j + 1].v.push(v == null ? null : +v.toFixed(4)); }); }
