@@ -112,7 +112,7 @@
   var t0 = 0; function soon() { clearTimeout(t0); t0 = setTimeout(scan, 250); }
   new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var n = ms[i].target; if (!(n.closest && n.closest("g.rl"))) { soon(); return; } } })
     .observe(doc.documentElement, { childList: true, subtree: true });
-  setInterval(scan, 2000); root.addEventListener("resize", function () { [].forEach.call(doc.querySelectorAll("svg[viewBox]"), function (s) { s._rl = null; }); soon(); });
+  setInterval(scan, 5000); root.addEventListener("resize", function () { [].forEach.call(doc.querySelectorAll("svg[viewBox]"), function (s) { s._rl = null; }); soon(); });
 
   var cur = null;
   doc.addEventListener("pointermove", function (e) {

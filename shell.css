@@ -197,3 +197,6 @@ body.shell main .tile .tile{background:rgba(255,255,255,.02)!important}
 .pp-why:has(.pp-wt:empty){display:none}
 /* header never overlaps when zoomed: items wrap to a second row instead */
 #app-hd{flex-wrap:wrap;row-gap:8px}.ah-ws{min-width:max-content}.ah-brand,.ah-r{min-width:max-content}.ah-r{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.pp-pin{appearance:none;border:1px solid transparent;background:transparent;font-size:10px;line-height:1;padding:2px 3px;border-radius:5px;cursor:pointer;opacity:0;filter:grayscale(1);transition:opacity .15s}
+.pp-c:hover .pp-pin,.pp-c:focus-within .pp-pin{opacity:.7}.pp-pin.on{opacity:1!important;filter:none;border-color:rgba(232,185,61,.5);background:rgba(232,185,61,.12)}
+.pp-x{margin-left:auto}.pp-pin{margin-left:2px}

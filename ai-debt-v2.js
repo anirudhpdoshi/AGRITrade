@@ -257,9 +257,15 @@
   }
   doc.addEventListener("click", function (ev) { var m = ev.target.closest && ev.target.closest("[data-a2vm]"); if (m) { VM = m.getAttribute("data-a2vm"); try { localStorage.setItem("desk.ad2.vm", VM); } catch (e) {} render(); return; }
     var b = ev.target.closest && ev.target.closest("[data-a2co]"); if (!b) return; SEL = b.getAttribute("data-a2co"); try { localStorage.setItem("desk.ad2.co", SEL); } catch (e) {} render(); });
+  /* load the 800 KB of AI-debt data only when the page is first opened (it used to download on every desk load) */
+  var AP = doc.getElementById("panel-aidebt"), aLoaded = false;
+  function aLoad() { if (aLoaded || !AP || !AP.classList.contains("active")) return; aLoaded = true;
   Promise.all([fetch("ai-debt-enhancement.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
     fetch("ai-debt.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })])
     .then(function (x2) { E = x2[0]; R = x2[1]; render(); }).catch(function (e) { ERR = String(e.message || e); render(); });
+  }
+  if (AP && root.MutationObserver) new MutationObserver(aLoad).observe(AP, { attributes: true, attributeFilter: ["class"] });
+  aLoad(); if (!AP) { aLoaded = true; }
   render();
   root.AIDEBT2 = { render: render };
 })(window);

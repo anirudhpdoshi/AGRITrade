@@ -97,7 +97,14 @@
   setInterval(stTick, 1000);
   function fx(v, d) { return v == null || !isFinite(v) ? "—" : Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function sgn(v, u) { if (v == null || !isFinite(v)) return '<i class="pp-na">—</i>'; return '<i class="' + (v > 0 ? "up" : v < 0 ? "dn" : "") + '">' + (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(u === "bp" ? 1 : 2) + (u === "bp" ? " bp" : "%") + "</i>"; }
-  function modes(k) { var S = root.PRICE_CHART && PRICE_CHART.stats ? PRICE_CHART.stats(k) : null; return { S: S, n: S ? (Object.keys(S.ma).length ? 3 : 2) : 1 }; }
+  var SC = {};
+  function modes(k) { var c = SC[k], now = Date.now(); if (!c || now - c.t > 60000 || (!c.S && now - c.t > 5000)) { var S = root.PRICE_CHART && PRICE_CHART.stats ? PRICE_CHART.stats(k) : null; c = SC[k] = { t: now, S: S }; }
+    return { S: c.S, n: c.S ? (Object.keys(c.S.ma).length ? 3 : 2) : 1 }; }
+  /* auto-rotate (owner, Nov 30 2026): every 30 s each tile moves price → returns → averages, unless pinned (📌) or the pointer is on the panels */
+  var PIN = {}; try { PIN = JSON.parse(localStorage.getItem("desk.pp.pin") || "{}") || {}; } catch (e) {}
+  setInterval(function () { if (doc.hidden || hero.matches(":hover") || hero.contains(doc.activeElement)) return; var B = doc.getElementById("pulse-bar"); if (!B) return;
+    var any = false; [].forEach.call(hero.querySelectorAll(".pp-c[data-ppk]"), function (c) { var k = c.getAttribute("data-ppk"); if (PIN[k]) return; var n = modes(k).n; if (n > 1) { MODE[k] = ((MODE[k] || 0) + 1) % n; any = true; } });
+    if (any) { lastH = ""; paintHero(); } }, 30000);
   function cell(B, k) {
     var t = tileOf(B, k); if (!t) return ""; var x = rd(t), M = modes(k), m = (MODE[k] || 0) % M.n, body;
     if (m === 1) body = '<em class="pp-m">Returns</em><span class="pp-g">' + ["1W", "1M", "3M", "YTD"].map(function (p) { return "<span>" + p + "</span>" + sgn(M.S.r[p], M.S.unit); }).join("") + "</span>";
@@ -106,7 +113,7 @@
     else body = '<b class="pp-v">' + esc(x.v) + '</b><span class="pp-d ' + (x.up > 0 ? "up" : x.up < 0 ? "dn" : "") + '">' + (x.ab ? (/^[−-]/.test(x.ab) ? "▼ " : /^\+/.test(x.ab) ? "▲ " : "") + esc(x.ab) : "&nbsp;") + "</span>" + (x.pc ? '<span class="pp-p ' + (x.up > 0 ? "up" : x.up < 0 ? "dn" : "") + '">(' + esc(x.pc) + ")</span>" : "");
     var dots = M.n > 1 ? '<span class="pp-dots" aria-hidden="true">' + [0, 1, 2].slice(0, M.n).map(function (j) { return "<u" + (j === m ? ' class="on"' : "") + "></u>"; }).join("") + "</span>" : "";
     return '<div class="pp-c' + (x.sel ? " sel" : "") + (x.old ? " old" : "") + '" data-ppk="' + k + '" role="button" tabindex="0" title="' + esc(x.tip) + (M.n > 1 ? " — click: price → returns → averages" : "") + '">' +
-      '<span class="pp-n">' + esc(x.n) + (x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + '<button type="button" class="pp-x u-no" data-ppchart="' + k + '" title="Open the price chart" aria-label="Open the ' + esc(x.n) + ' price chart">↗</button></span>' + (sesOf(k) ? '<span class="pp-st" data-ppst="' + sesOf(k) + '"></span>' : "") + body + dots + "</div>";
+      '<span class="pp-n">' + esc(x.n) + (x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + '<button type="button" class="pp-x u-no" data-ppchart="' + k + '" title="Open the price chart" aria-label="Open the ' + esc(x.n) + ' price chart">↗</button>' + (M.n > 1 ? '<button type="button" class="pp-pin u-no' + (PIN[k] ? " on" : "") + '" data-pppin="' + k + '" title="' + (PIN[k] ? "Pinned — click to let it rotate again" : "Pin: stop this tile rotating every 30 s") + '" aria-pressed="' + !!PIN[k] + '">📌</button>' : "") + '</span>' + (sesOf(k) ? '<span class="pp-st" data-ppst="' + sesOf(k) + '"></span>' : "") + body + dots + "</div>";
   }
   function curve(B) {
     var P = CURVE.map(function (k) { var t = tileOf(B, k); if (!t) return null; var x = rd(t), v = parseFloat(x.v); return isFinite(v) ? [k.replace("ust", ""), v] : null; }).filter(Boolean);
@@ -139,6 +146,7 @@
   }
   function cycle(k) { var M = modes(k); MODE[k] = ((MODE[k] || 0) + 1) % M.n; try { localStorage.setItem("desk.pp.mode", JSON.stringify(MODE)); } catch (e) {} lastH = ""; paintHero(); }
   hero.addEventListener("click", function (e) {
+    var pn = e.target.closest("[data-pppin]"); if (pn) { e.stopPropagation(); var pk = pn.getAttribute("data-pppin"); if (PIN[pk]) delete PIN[pk]; else PIN[pk] = 1; try { localStorage.setItem("desk.pp.pin", JSON.stringify(PIN)); } catch (x2) {} lastH = ""; paintHero(); return; }
     var x = e.target.closest("[data-ppchart]"); if (x) { e.stopPropagation(); var t = doc.querySelector('#pulse-bar .pb-t[data-pc="' + x.getAttribute("data-ppchart") + '"]'); if (t) t.click(); return; }   /* select + open its chart, as the band tile did */
     var c = e.target.closest(".pp-c"); if (c) cycle(c.getAttribute("data-ppk"));
   });
@@ -173,7 +181,9 @@
   root.addEventListener("load", function () { setTimeout(settle, 300); });
   root.addEventListener("desk:unlock", function () { setTimeout(settle, 300); });
   setInterval(clock, 15000);
-  var ht = 0; new MutationObserver(function () { clearTimeout(ht); ht = setTimeout(function () { placeSn(); paintHero(); }, 120); }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  var ht = 0, MO = new MutationObserver(function () { clearTimeout(ht); ht = setTimeout(function () { placeSn(); paintHero(); }, 150); }), obs = {};
+  function watch() { ["pulse-bar", "gnav", "sn"].forEach(function (id) { var e = doc.getElementById(id); if (e && obs[id] !== e) { obs[id] = e; MO.observe(e, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-current"] }); } }); }
+  setInterval(watch, 2000); watch();
   if (root.PRICE_CHART && PRICE_CHART.ready) PRICE_CHART.ready(function () { lastH = ""; paintHero(); });
   /* one left panel (owner, Nov 30 2026): the open menu's pages and sections (shell-nav.js #sn) nest under its rail item */
   var SNI = { corn: "grains", wheat: "grains", soybeans: "grains" };
@@ -195,6 +205,6 @@
       if (r.height >= 18 && r.height <= 42 && t.length >= 2 && t.length <= 30 && !big && !/\b(gl|zoom-x|ph-c|gr-tile|sn-k)\b/.test(b.className)) b.classList.add("u-btn"); else b.classList.add("u-no");
     });
   }
-  setInterval(tagButtons, 1500);
+  var tbT = 0, mm = doc.querySelector("main"); if (mm) new MutationObserver(function () { clearTimeout(tbT); tbT = setTimeout(tagButtons, 400); }).observe(mm, { childList: true, subtree: true }); setTimeout(tagButtons, 800);
   root.SHELL = { settle: settle, hero: paintHero, tag: tagButtons };
 })(window);

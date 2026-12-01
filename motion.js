@@ -161,9 +161,11 @@
     });
     seeded = true;
   }
+  /* clocks, countdowns and ages tick every second and never carry prices: their writes don't trigger a whole-page scan (load/CPU, Nov 30 2026) */
+  var QUIET = "#pc-toasts,#ah-clock,.pp-st,.countdown,.hero-cd,[data-age],.qt-age,[data-brkcd],[data-brkps],[data-cd],.st-cdt,.pb-tel,time,.mn3-tm,.cd,[data-t]";
   function schedule() {                     /* batch bursts of ticks: one scan per frame, at most ~4 per second */
     if (queued) return; queued = true;
-    var wait = Math.max(0, 250 - (Date.now() - lastScan));
+    var wait = Math.max(0, 600 - (Date.now() - lastScan));
     setTimeout(function () { requestAnimationFrame(scan); }, wait);
   }
 
@@ -202,7 +204,7 @@
   ["renderAll", "renderGrain", "renderFX", "setSub"].forEach(wrap);
   window.MOTION = { scan: schedule, now: scan };
   /* every module re-renders on its own clock — watch the page, batch to at most ~4 scans a second */
-  new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) { var t = m[i].target; if (t.nodeType === 3) t = t.parentNode; if (t && t.closest && t.closest("#pc-toasts")) continue; schedule(); return; } })
+  new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) { var t = m[i].target; if (t.nodeType === 3) t = t.parentNode; if (t && t.closest && t.closest(QUIET)) continue; schedule(); return; } })
     .observe(document.body, { childList: true, subtree: true, characterData: true });
   hookCharts(); scan();
 })();

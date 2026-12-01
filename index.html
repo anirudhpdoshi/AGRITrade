@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
 <script>/* one clock for the whole desk (owner, Nov 23 2026): every date/time shown is Eastern Time, whatever the viewer's computer is set to */
-(function(){var Z="America/Toronto",D=Date.prototype;function w(f){return function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=Z;return f.call(this,l||"en-US",o);};}
-D.toLocaleString=w(D.toLocaleString);D.toLocaleTimeString=w(D.toLocaleTimeString);D.toLocaleDateString=w(D.toLocaleDateString);
-var F=Intl.DateTimeFormat;function G(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=Z;return new F(l||"en-US",o);}G.prototype=F.prototype;G.supportedLocalesOf=F.supportedLocalesOf;try{Intl.DateTimeFormat=G;}catch(e){}})();</script>
+(function(){var Z="America/Toronto",D=Date.prototype,F=Intl.DateTimeFormat,C={},N=0;
+/* formatters are cached (load speed, Nov 30 2026): building an Intl formatter on every date call was a top CPU cost */
+function fmt(l,o){var k=(l||"en-US")+"|"+JSON.stringify(o);var f=C[k];if(!f){if(++N>400){C={};N=0;}f=C[k]=new F(l||"en-US",o);}return f;}
+var DT={year:"numeric",month:"numeric",day:"numeric"},TM={hour:"numeric",minute:"numeric",second:"numeric"},HAS=/^(weekday|era|year|month|day|hour|minute|second|dayPeriod|fractionalSecondDigits|timeStyle|dateStyle)$/;
+function w(def){return function(l,o){if(isNaN(this.getTime()))return "Invalid Date";o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=Z;var any=false;for(var x in o)if(HAS.test(x)){any=true;break;}if(!any)Object.assign(o,def);return fmt(l,o).format(this);};}
+D.toLocaleString=w(Object.assign({},DT,TM));D.toLocaleTimeString=w(TM);D.toLocaleDateString=w(DT);
+function G(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=Z;return fmt(l,o);}G.prototype=F.prototype;G.supportedLocalesOf=F.supportedLocalesOf;try{Intl.DateTimeFormat=G;}catch(e){}})();</script>
 <script>try{if(localStorage.getItem("desk.theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}
 /* desk zoom (− / % / + in the header): applied before first paint so the page never jumps */
 /* no saved choice = Auto: scale with the screen so big monitors get bigger tiles and type (≤2000px wide stays 100%) */
@@ -17,14 +21,20 @@ try{var dz=+localStorage.getItem("desk.zoom"),az=!(dz>=0.6&&dz<=2),z=az?DESK_AUT
 window.fetch=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";if(s.indexOf("https://api.github.com/")!==0)return F.apply(this,arguments);
 var now=Date.now()/1000,live=/\/live\.json\?ref=live/.test(s);if(B.left!=null&&now<B.reset&&B.left<=(live?1:15))return Promise.reject(new Error("api budget held"));
 return F.apply(this,arguments).then(function(r){var l=r.headers.get("X-RateLimit-Remaining"),t=r.headers.get("X-RateLimit-Reset");if(l!=null){B.left=+l;B.reset=+t||0;}return r;});};})();</script>
+<script>/* load speed (owner, Nov 30 2026): two modules asking for the same JSON at the same moment share one download.
+   Same URL (cache-buster ?t= ignored), plain GET without conditional headers, within 4 s → one request, each caller gets its own copy. */
+(function(){var F=window.fetch;if(!F)return;var M={};
+window.fetch=function(u,o){var s=typeof u==="string"?u:"";if(!s||!/\.json(\?|$)|contents\/[^?]+\.json/.test(s)||(o&&o.method&&o.method!=="GET")||(o&&o.headers&&(o.headers["If-None-Match"]||o.headers["if-none-match"])))return F.apply(this,arguments);
+var k=s.replace(/([?&])(t|_)=\d+&?/,"$1").replace(/[?&]$/,"")+"|"+JSON.stringify(o&&o.headers||{}),now=Date.now(),h=M[k];
+if(h&&now-h.t<4000)return h.p.then(function(r){return r.clone();});
+var p=F.apply(this,arguments);M[k]={t:now,p:p};p.catch(function(){delete M[k];});return p.then(function(r){return r.clone();});};})();</script>
 <script>/* plain price digits until motion.js (loaded async) installs the ticket formatter; a render before it must not throw */
 window.QTFMT=window.QTFMT||function(v,d){v=+v;return isFinite(v)?'<span class="qt-a">'+v.toLocaleString("en-US",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})+"</span>":"";};</script>
 <script>
 /* Always load the newest page: GitHub Pages caches pages ~10 min, so every open is re-requested
    with a unique stamp (bypasses CDN + browser cache), then the address bar is cleaned up. */
-(function(){try{var u=new URL(location.href),f=+u.searchParams.get("fresh")||0;
-if(Date.now()-f>60000){u.searchParams.set("fresh",Date.now());location.replace(u.toString());return;}
-u.searchParams.delete("fresh");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}catch(e){}})();
+/* (Nov 30 2026) no forced second page load any more — it doubled every open; version.json (below) reloads when a new build is out */
+(function(){try{var u=new URL(location.href);if(u.searchParams.has("fresh")){u.searchParams.delete("fresh");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);}}catch(e){}})();
 </script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -352,7 +362,7 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script>(function(){var f=document.createElement("script");f.src="glossary.js?v="+Date.now();document.body.appendChild(f);})();</script>
 <script src="grain-prices.js?v=20261130a"></script>
 <script src="ma-core.js?v=20261129a"></script>
-<script src="chart-labels.js?v=20261130d" defer></script>
+<script src="chart-labels.js?v=20261130e" defer></script>
 <script src="ma-signal.js?v=20261121q"></script>
 <script src="grains-ui.js?v=20261114a"></script>
 <script src="volcone.js?v=20261123a"></script>
@@ -420,7 +430,7 @@ window.DESK_RL=RL;})();</script>
 <link rel="stylesheet" href="ui-protocol.css?v=20261122a">
 <link rel="stylesheet" href="ui-polish.css?v=20261123a">
 <link rel="stylesheet" href="soft.css?v=20261130e">
-<link rel="stylesheet" href="shell.css?v=20261130l">
-<script src="shell.js?v=20261130h"></script>
+<link rel="stylesheet" href="shell.css?v=20261130m">
+<script src="shell.js?v=20261130i"></script>
 </body>
 </html>

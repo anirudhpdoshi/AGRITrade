@@ -399,8 +399,14 @@
   function openRailState() {
     return [].map.call(document.querySelectorAll("details.rail-card"), function (d) { return d.open; });
   }
+  var dataInFlight = null, dataOkAt = 0;
   function pollData(force) {
     if ((document.hidden && !force) || window.DESK_LOCKED) return Promise.resolve();
+    if (dataInFlight) return dataInFlight;                              /* boot + unlock + visibility used to fetch the 1.8 MB file 2–3× at once */
+    if (!force && Date.now() - dataOkAt < 15000) return Promise.resolve();
+    return (dataInFlight = pollData1().then(function (x) { dataInFlight = null; if (x !== "err") dataOkAt = Date.now(); return x; }));
+  }
+  function pollData1() {
     return fetch("data.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
       .then(function (j) {
