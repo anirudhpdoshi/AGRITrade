@@ -49,7 +49,7 @@
     "table.ue-t th button{appearance:none;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:0}" +
     "table.ue-t th button.on{color:var(--ink)}table.ue-t tbody tr{cursor:pointer}table.ue-t tbody tr:hover td{background:rgba(255,255,255,.025)}" +
     "table.ue-t tr.on td{background:rgba(56,182,201,.08)}table.ue-t tr.on td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}" +
-    ".ue-sym{font-weight:700;color:var(--ink)}.ue-nm{display:block;font-family:'Libre Franklin',sans-serif;font-size:11.5px;color:var(--faint);max-width:200px;overflow:hidden;text-overflow:ellipsis}" +
+    ".ue-sym{font-weight:700;color:var(--ink)}.ue-nm{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:11.5px;color:var(--faint);max-width:200px;overflow:hidden;text-overflow:ellipsis}" +
     ".ue-rng{position:relative;display:inline-block;width:86px;height:4px;border-radius:2px;background:var(--line2);vertical-align:middle}" +
     ".ue-rng i{position:absolute;top:-3px;width:2px;height:10px;background:var(--ink);border-radius:1px}" +
     ".ue-sec{text-align:left;font-family:inherit;font-size:12.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis}" +
@@ -144,7 +144,7 @@
     ".ut-detail{border:1px solid #3d5a80;background:var(--panel);border-radius:10px;padding:12px 14px;margin:-2px 0 10px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}" +
     "table.hm{border-collapse:separate;border-spacing:2px;width:100%}table.hm th{font-size:10.5px;padding:4px 6px;text-align:center}table.hm th:first-child{text-align:left}" +
     "table.hm td{font-family:'IBM Plex Mono',monospace;font-size:12px;text-align:center;padding:7px 4px;border:0;border-radius:4px;cursor:pointer;color:var(--ink);min-width:58px}" +
-    "table.hm td.mo{text-align:left;font-family:'Libre Franklin',sans-serif;color:var(--muted);background:none;cursor:default;min-width:44px}" +
+    "table.hm td.mo{text-align:left;font-family:'IBM Plex Sans',sans-serif;color:var(--muted);background:none;cursor:default;min-width:44px}" +
     "table.hm td.na{background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 4px,transparent 4px 8px);color:var(--faint);cursor:default}" +
     "table.hm td.sel{outline:2px solid var(--ink);outline-offset:-2px}table.hm tr.tot td{font-weight:700;border-top:1px solid var(--line2)}" +
     "table.hm .gap{width:10px;min-width:10px;background:none;cursor:default}table.hm td.ytd{opacity:.8}" +

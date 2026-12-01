@@ -159,6 +159,7 @@
     var B = doc.getElementById("pulse-bar");
     /* the band sits above the menu and is frozen at the very top; the menu freezes right under it (live.js sizes --strip-h from the band) */
     if (!B) { B = doc.createElement("div"); B.id = "pulse-bar"; B.className = "no-nf no-tx"; B.setAttribute("aria-label", "Market pulse"); }
+    var gf = doc.getElementById("app-frame"); if (gf && gf.contains(g)) g = gf;   /* shell.js frame: the band sits above the rail + page */
     if (B.nextSibling !== g) g.parentNode.insertBefore(B, g);
     var h = bar(); if (B._h !== h) { B.innerHTML = '<div class="pb-tel" aria-live="polite"></div>' + h; B._h = h; decorate(B); }
   }

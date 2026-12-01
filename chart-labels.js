@@ -30,7 +30,7 @@
     var raw = svg.getAttribute("data-rl");
     if (raw) { try { var J = JSON.parse(raw); } catch (x) { return null; }
       var Y = function (v) { return J.T + (J.hi - v) / (J.hi - J.lo) * J.ph; };
-      return { vb: vb, exact: 1, pct: J.pct, gx: J.gx, gw: J.gw, d: J.d, pre: J.pre || "", suf: J.suf || "",
+      return { vb: vb, exact: 1, pct: J.pct, pl: J.pl, gx: J.gx, gw: J.gw, d: J.d, pre: J.pre || "", suf: J.suf || "",
         S: J.s.map(function (s) { return { n: s.n, c: s.c, main: s.main, P: J.x.map(function (x, i) { return s.v[i] == null ? null : [x, Y(s.v[i]), s.v[i]]; }).filter(Boolean) }; }).filter(function (s) { return s.P.length; }) }; }
     /* inferred */
     var lines = [].filter.call(svg.querySelectorAll("polyline,path"), function (e) {
@@ -92,7 +92,7 @@
       if (Math.abs(sy - sc) > 1e-6) tx.setAttribute("transform", "translate(" + (gx + ww / 2) + " " + (t.y + fy * 0.36) + ") scale(" + (1) + " " + (sy / sc) + ") translate(" + -(gx + ww / 2) + " " + -(t.y + fy * 0.36) + ")");
       tx.textContent = txt; g.appendChild(tx);
       /* % change on the day, beside the main line's tag (rolls with the hover) */
-      if (t.s.main && t.q > 0 && t.p[2] > 0 && M.pct !== 0) { var pc = (t.p[2] - t.q) / Math.abs(t.q) * 100, pt = (pc > 0 ? "+" : pc < 0 ? "−" : "") + Math.abs(pc).toFixed(2) + "%", cw = (pt.length * 6.4 + 10) * sc, cx = gx - cw - 2 * sc;
+      if (t.s.main && t.q > 0 && t.p[2] > 0 && M.pct !== 0) { var pc = M.pl != null && t.p === t.s.P[t.s.P.length - 1] ? M.pl : (t.p[2] - t.q) / Math.abs(t.q) * 100, pt = (pc > 0 ? "+" : pc < 0 ? "−" : "") + Math.abs(pc).toFixed(2) + "%", cw = (pt.length * 6.4 + 10) * sc, cx = gx - cw - 2 * sc;
         g.appendChild(el("rect", { x: cx, y: t.y - h / 2, width: cw, height: h, rx: 3 * sc, fill: pc > 0 ? "#3fb97f" : pc < 0 ? "#ff6b62" : "#9aa7b4" }));
         var tp = el("text", { x: cx + cw / 2, y: t.y + fy * 0.36, "text-anchor": "middle", "font-size": fs, "font-family": "IBM Plex Mono,monospace", "font-weight": 700, fill: "#0d1117" });
         if (Math.abs(sy - sc) > 1e-6) tp.setAttribute("transform", "translate(" + (cx + cw / 2) + " " + (t.y + fy * 0.36) + ") scale(1 " + (sy / sc) + ") translate(" + -(cx + cw / 2) + " " + -(t.y + fy * 0.36) + ")");

@@ -122,7 +122,7 @@
   var css = document.createElement("style");
   css.textContent = ".gl{appearance:none;display:inline-grid;place-items:center;width:14px;height:14px;margin:0 2px 0 3px;padding:0;border-radius:50%;border:1px solid #3d6a86;background:transparent;color:#7dd8e6;font:italic 700 9.5px Georgia,serif;line-height:1;cursor:help;vertical-align:1px;text-transform:none;letter-spacing:0}" +
     ".gl:hover,.gl:focus-visible{background:#13304a;outline:none}" +
-    ".gl-tip{position:absolute;z-index:90;display:none;background:#0f1d2c;border:1px solid #2f6a80;border-radius:8px;padding:9px 11px;font:13px/1.45 'Libre Franklin',system-ui,sans-serif;color:#dbe4ee;box-shadow:0 8px 28px rgba(0,0,0,.5);text-transform:none;letter-spacing:0;font-weight:400}" +
+    ".gl-tip{position:absolute;z-index:90;display:none;background:#0f1d2c;border:1px solid #2f6a80;border-radius:8px;padding:9px 11px;font:13px/1.45 'IBM Plex Sans',system-ui,sans-serif;color:#dbe4ee;box-shadow:0 8px 28px rgba(0,0,0,.5);text-transform:none;letter-spacing:0;font-weight:400}" +
     ".gl-tip b{display:block;color:#7dd8e6;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}";
   document.head.appendChild(css);
   window.GLOSSARY = { terms: G, scan: scan };

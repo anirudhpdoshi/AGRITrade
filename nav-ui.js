@@ -40,13 +40,15 @@
 
   /* the group bar */
   var bar = doc.createElement("div"); bar.id = "gnav"; bar.className = "gnav"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Desk sections");
-  bar.innerHTML = '<button type="button" class="ws-btn" id="ws-btn" aria-haspopup="true" aria-expanded="false" title="Switch workspace"><span class="ws-l">Markets</span><i>▾</i></button><span class="ws-sep"></span>' +
+  bar.innerHTML = '<div class="ws-btn ws-seg" id="ws-btn" role="group" aria-label="Workspace">' + WS.map(function (w) { return '<button type="button" class="ws-s" data-ws="' + w[0] + '" aria-pressed="false" title="' + w[3] + '">' + w[1] + "</button>"; }).join("") + '</div><span class="ws-sep"></span>' +
     G.map(function (g) { return '<button type="button" class="gnav-b" data-gnav="' + g[0] + '" title="' + g[3] + '">' + g[1] + "</button>"; }).join("") +
     '<div class="ws-pop" id="ws-pop" hidden role="menu">' + WS.map(function (w) { return '<button type="button" class="ws-o" role="menuitem" data-ws="' + w[0] + '"><b>' + w[1] + '</b><span>' + w[3] + "</span></button>"; }).join("") + "</div>";
   var wsBtn = bar.querySelector("#ws-btn"), wsPop = bar.querySelector("#ws-pop");
   doc.body.appendChild(wsPop);   /* outside the menu bar, which scrolls sideways and would clip it */
   function wsOpen(on) { if (on) { var r = wsBtn.getBoundingClientRect(); wsPop.style.left = Math.max(8, r.left) + "px"; wsPop.style.top = (r.bottom + 6) + "px"; } wsPop.hidden = !on; wsBtn.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { var c = wsPop.querySelector(".ws-o.on") || wsPop.querySelector(".ws-o"); if (c) c.focus(); } }
-  wsBtn.addEventListener("click", function (ev) { ev.stopPropagation(); wsOpen(wsPop.hidden); });
+  /* the three workspaces are always visible (owner Nov 30 2026) — one click, no dropdown */
+  wsBtn.addEventListener("click", function (ev) { var s = ev.target.closest(".ws-s"); if (!s) return; ev.stopPropagation(); var w = WS.filter(function (x) { return x[0] === s.getAttribute("data-ws"); })[0];
+    var g = WSL[w[0]] && w[2].indexOf(WSL[w[0]]) >= 0 ? WSL[w[0]] : w[2][0], gb = bar.querySelector('.gnav-b[data-gnav="' + g + '"]'); if (gb) gb.click(); });
   /* the selector picks a workspace only; its pages live in the row beside it (one entry point per page, owner Nov 29 2026) */
   var WSL = {}; try { WSL = JSON.parse(localStorage.getItem("desk.ws.last") || "{}"); } catch (e) {}
   wsPop.addEventListener("click", function (ev) {
@@ -93,7 +95,7 @@
       b.classList.toggle("md-dot", (any("md-dot") || (id === "usm" && !!(root.ELOCK && ELOCK.hasFresh())))); b.classList.toggle("tab-today", any("tab-today"));
       var ttl = kids.map(function (k) { var e = btn(k); return e && e.title; }).filter(Boolean).join(" · "); b.title = ttl ? (G.filter(function (x) { return x[0] === id; })[0][3] + " — " + ttl) : G.filter(function (x) { return x[0] === id; })[0][3];
     });
-    var W = wsOf(g); wsBtn.querySelector(".ws-l").textContent = W[1];
+    var W = wsOf(g); [].forEach.call(wsBtn.querySelectorAll(".ws-s"), function (s) { s.setAttribute("aria-pressed", s.getAttribute("data-ws") === W[0] ? "true" : "false"); });
     [].forEach.call(bar.querySelectorAll(".gnav-b[data-gnav]"), function (b) { b.classList.toggle("ws-off", W[2].indexOf(b.getAttribute("data-gnav")) < 0); });
     var act = bar.querySelector('.gnav-b[data-gnav="' + g + '"]');   /* keep the active page visible in a narrow row */
     if (act && bar.scrollWidth > bar.clientWidth) { var br = bar.getBoundingClientRect(), ar = act.getBoundingClientRect(), po = bar.querySelector(".po-b"), padR = po && po.offsetWidth ? po.offsetWidth + 12 : 12;
@@ -138,7 +140,7 @@
   function dock() {
     var hb = doc.querySelector("header.topbar"); if (!hb) return;
     var rc = bar.querySelector(".rc-btn") || bar.querySelector(".po-view");
-    ["dzSw", "themeSw"].forEach(function (id) { var e = doc.getElementById(id); if (e && (e.parentNode !== bar || (rc && e.compareDocumentPosition(rc) & 2))) { e.classList.add("gn-dock"); bar.insertBefore(e, rc || null); } });
+    ["dzSw", "themeSw"].forEach(function (id) { var e = doc.getElementById(id); if (e && !(e.closest && e.closest("#app-hd")) && (e.parentNode !== bar || (rc && e.compareDocumentPosition(rc) & 2))) { e.classList.add("gn-dock"); bar.insertBefore(e, rc || null); } });
     var left = [].filter.call(hb.children, function (c) { return getComputedStyle(c).display !== "none"; }).length;
     hb.classList.toggle("tb-empty", !left);
   }
@@ -158,6 +160,10 @@
     ".ws-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;appearance:none;border:1px solid rgba(110,210,235,.35);background:rgba(110,210,235,.07);color:#d6f1f8;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:7px 11px;border-radius:7px;cursor:pointer}" +
     "#gnav>.ws-btn{position:sticky;left:0;z-index:3;background:#0b1a21;box-shadow:8px 0 10px var(--bg,#070b11)}" +
     ".ws-btn i{font-style:normal;opacity:.7;font-size:10px}.ws-btn:hover,.ws-btn[aria-expanded=true]{background:rgba(110,210,235,.14);border-color:rgba(110,210,235,.6)}" +
+    ".ws-seg{display:inline-flex;gap:2px;padding:2px!important;text-transform:none!important;letter-spacing:0!important;cursor:default!important}" +
+    ".ws-s{appearance:none;border:0;background:transparent;color:var(--muted);font:600 13px 'IBM Plex Sans',sans-serif;padding:6px 13px;border-radius:6px;cursor:pointer;white-space:nowrap}" +
+    ".ws-s:hover{color:var(--ink);background:rgba(110,210,235,.08)}.ws-s[aria-pressed=true]{color:#d6f1f8;background:rgba(110,210,235,.2);box-shadow:inset 0 0 0 1px rgba(110,210,235,.45)}" +
+    ".ws-s:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}" +
     ".ws-sep{flex:0 0 1px;align-self:stretch;margin:4px 6px;background:rgba(255,255,255,.08)}" +
     ".ws-pop{position:fixed;z-index:200;width:min(340px,calc(100vw - 24px));padding:6px;background:#0c121a;border:1px solid rgba(255,255,255,.09);border-radius:11px;box-shadow:0 18px 48px rgba(0,0,0,.55)}" +
     ".ws-o{display:block;width:100%;appearance:none;text-align:left;border:1px solid transparent;background:transparent;color:#dfe6ef;padding:9px 12px;border-radius:8px;cursor:pointer}" +

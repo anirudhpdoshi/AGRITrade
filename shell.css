@@ -1,0 +1,94 @@
+/* shell.css — one look across the desk (owner mockup, Nov 30 2026). Loaded last; scoped to body.shell. */
+:root{--s-bg:#060a0f;--s-card:#0c131c;--s-card2:#101a26;--s-line:rgba(255,255,255,.075);--s-up:#34d27b;--s-dn:#ff5a5a;--s-acc:#34d27b;--s-ink:#eef3f9;--s-mut:#9fb0c3}
+body.shell{background:radial-gradient(1200px 500px at 70% -200px,rgba(52,210,123,.07),transparent 70%),var(--s-bg);font-family:"IBM Plex Sans",system-ui,sans-serif}
+
+/* ---- header ---- */
+#app-hd{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:18px;padding:10px 18px;background:linear-gradient(180deg,rgba(10,17,25,.97),rgba(7,11,16,.94));border-bottom:1px solid var(--s-line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ah-brand{display:flex;align-items:center;gap:10px;text-decoration:none!important;flex:0 0 auto}
+.ah-n{display:flex;flex-wrap:wrap;align-items:baseline;line-height:1}
+.ah-n b{font:700 24px "IBM Plex Sans",sans-serif;color:#fff;letter-spacing:-.01em}.ah-n i{font:700 24px "IBM Plex Sans",sans-serif;font-style:normal;color:var(--s-acc);letter-spacing:-.01em}
+.ah-n small{flex:0 0 100%;font:500 11px "IBM Plex Sans",sans-serif;color:var(--s-mut);margin-top:4px;letter-spacing:.02em}
+.ah-ws{flex:1 1 auto;display:flex;justify-content:center;min-width:0}
+#app-hd .ws-seg{position:static!important;box-shadow:none!important;background:transparent!important;border:0!important;gap:8px;padding:0!important}
+#app-hd .ws-s{display:inline-flex;align-items:center;gap:9px;font:600 15px "IBM Plex Sans",sans-serif;padding:10px 18px;border-radius:12px;color:var(--s-mut);border:1px solid transparent}
+#app-hd .ws-s:hover{color:var(--s-ink);background:rgba(255,255,255,.04)}
+#app-hd .ws-s[aria-pressed=true]{color:#effff5;background:linear-gradient(180deg,rgba(52,210,123,.24),rgba(52,210,123,.07));border-color:rgba(52,210,123,.55);box-shadow:0 0 22px -8px rgba(52,210,123,.7)}
+.ah-r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.ah-clock{display:inline-flex;align-items:center;gap:8px;font:600 12.5px "IBM Plex Sans",sans-serif;color:#d9e3ee;padding:7px 12px;border:1px solid var(--s-line);border-radius:999px;background:rgba(255,255,255,.03);white-space:pre}
+.ah-clock u{width:8px;height:8px;border-radius:50%;background:var(--s-up);box-shadow:0 0 0 3px rgba(52,210,123,.18)}.ah-clock.off u{background:#8f9db3;box-shadow:none}
+#app-hd .gn-dock,#app-hd .dz-sw,#app-hd .theme-sw,#app-hd .rc-btn,#app-hd .po-b{position:static!important;margin:0!important;box-shadow:none!important;flex:0 0 auto}
+#app-hd svg{flex:0 0 auto}.ah-brand>svg{width:34px!important;height:34px!important}#app-hd .ws-s svg{width:17px!important;height:17px!important}
+body.shell #gnav>.po-b{margin:8px 0 0!important;align-self:stretch;text-align:center;font-size:12px!important}
+.ph-i svg{width:30px!important;height:30px!important}.ph-sp{flex:0 0 auto}body.shell #gnav .gi svg{width:18px!important;height:18px!important}
+@media (max-width:1100px){.ah-n small{display:none}#app-hd .ws-s{padding:8px 12px;font-size:14px}.ah-clock{display:none}}
+@media (max-width:760px){#app-hd{flex-wrap:wrap;gap:8px 12px}.ah-ws{order:3;flex:0 0 100%;justify-content:flex-start;overflow-x:auto}.ah-r{margin-left:auto}}
+
+/* ---- hero cards (part of the Market pulse band) ---- */
+#pb-hero{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:14px 16px 8px}
+@media (max-width:1100px){#pb-hero{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ph-c{container-type:inline-size}
+#pb-hero:empty{display:none}
+.ph-in{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,104px);align-items:center;gap:8px 12px}
+.ph-c{appearance:none;display:block;text-align:left;font:inherit;color:var(--s-ink);cursor:pointer;min-height:92px;padding:14px 16px;border-radius:16px;border:1px solid var(--s-line);
+  background:linear-gradient(135deg,var(--s-card2),var(--s-card));transition:transform .15s,box-shadow .15s,border-color .15s}
+.ph-c:hover{transform:translateY(-2px)}
+@container (max-width:250px){.ph-in{grid-template-columns:34px minmax(0,1fr)!important}.ph-in .ph-sp{grid-column:1/-1;height:30px}.ph-in .ph-i{width:34px;height:34px}.ph-in .ph-v{font-size:20px}.ph-in .ph-n small{display:none}}
+.ph-c.up{border-color:rgba(52,210,123,.38);background:linear-gradient(135deg,rgba(52,210,123,.13),var(--s-card) 62%);box-shadow:0 10px 28px -18px rgba(52,210,123,.75)}
+.ph-c.dn{border-color:rgba(255,90,90,.38);background:linear-gradient(135deg,rgba(255,90,90,.13),var(--s-card) 62%);box-shadow:0 10px 28px -18px rgba(255,90,90,.75)}
+.ph-c.sel{outline:2px solid #6ed2eb;outline-offset:1px}.ph-c.old{filter:saturate(.45);opacity:.85}
+.ph-c:focus-visible{outline:2px solid #6ed2eb;outline-offset:2px}
+.ph-i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--s-line)}
+.ph-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ph-n{font:600 13px "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#d3dde8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-n small{font:500 11.5px "IBM Plex Mono",monospace;letter-spacing:0;text-transform:none;color:var(--s-mut)}
+.ph-old{font:600 9.5px "IBM Plex Mono",monospace;font-style:normal;letter-spacing:.04em;color:#e3c14d;border:1px solid rgba(227,193,77,.4);border-radius:4px;padding:0 4px;margin-left:4px;text-transform:uppercase}
+.ph-v{font:700 23px/1.1 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.ph-d{font:600 13px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--s-mut)}
+.ph-c.up .ph-d{color:var(--s-up)}.ph-c.dn .ph-d{color:var(--s-dn)}
+.ph-sp{width:100%;height:46px;display:block}
+@media (max-width:700px){#pb-hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}.ph-sp{display:none}.ph-i{display:none}.ph-v{font-size:20px}.ph-c{grid-template-columns:1fr;min-height:0;padding:10px 12px}}
+
+/* the band keeps every other market; the hero ones are shown above */
+body.shell #pulse-bar{position:relative;top:auto;margin:0 16px;border:1px solid var(--s-line);border-radius:16px;background:linear-gradient(180deg,var(--s-card2),var(--s-card));padding:8px 14px 10px;box-shadow:none}
+body.shell #pulse-bar .pb-t[data-pc=corn],body.shell #pulse-bar .pb-t[data-pc=soybeans],body.shell #pulse-bar .pb-t[data-pc=wheat],body.shell #pulse-bar .pb-t[data-pc=usdcad],body.shell #pulse-bar .pb-t[data-pc=wti],body.shell #pulse-bar .pb-t[data-pc=gold]{display:none}
+body.shell #pulse-bar .pb-t{padding:4px 8px;border-radius:9px}
+body.shell #pulse-bar .pb-t span{font-size:10px;color:rgba(222,230,240,.78)}body.shell #pulse-bar .pb-t b{font-size:14px}body.shell #pulse-bar .pb-t i,body.shell #pulse-bar .pb-t .pb-pc{font-size:10.5px}
+body.shell #pulse-bar .pb-g>em{font-size:10.5px}body.shell .pb-tel{font-size:11.5px;color:rgba(222,230,240,.75)}body.shell .pb-tel .wy a{color:#eef3f9}
+
+/* ---- frame: page rail | page ---- */
+#app-frame{display:grid;grid-template-columns:212px minmax(0,1fr);gap:16px;padding:14px 16px 0;align-items:start}
+body.shell #app-frame #gnav{position:sticky!important;top:76px!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;width:auto!important;max-width:none!important;margin:0!important;padding:10px!important;
+  border:1px solid var(--s-line)!important;border-radius:18px!important;background:linear-gradient(180deg,var(--s-card2),var(--s-card))!important;overflow:visible!important;max-height:calc(100vh - 92px);overflow-y:auto!important;box-shadow:none!important;flex-wrap:nowrap!important}
+body.shell #app-frame #gnav>.gnav-b{display:flex;align-items:center;gap:12px;width:100%;text-align:left;white-space:normal;padding:11px 14px!important;border-radius:11px!important;font:600 14px/1.25 "IBM Plex Sans",sans-serif!important;color:var(--s-mut)!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
+body.shell #app-frame #gnav>.gnav-b.ws-off{display:none!important}
+body.shell #app-frame #gnav>.gnav-b:hover{color:var(--s-ink)!important;background:rgba(255,255,255,.04)!important}
+body.shell #app-frame #gnav>.gnav-b[aria-current=page]{color:#effff5!important;background:linear-gradient(90deg,rgba(52,210,123,.22),rgba(52,210,123,.05))!important;border-color:rgba(52,210,123,.4)!important;box-shadow:inset 3px 0 0 var(--s-acc)!important}
+body.shell #gnav .gi{display:inline-grid;place-items:center;flex:0 0 auto;color:inherit}
+body.shell #gnav .ws-sep{display:none}
+#app-page{min-width:0}
+body.shell #app-page>main{max-width:none;margin:0;padding:0 0 30px}
+body.shell #app-page>footer.foot{max-width:none;margin:0;padding-left:0;padding-right:0}
+@media (max-width:1400px){#app-frame{grid-template-columns:66px minmax(0,1fr)}body.shell #app-frame #gnav>.gnav-b{font-size:0!important;justify-content:center;padding:11px 0!important}body.shell #app-frame #gnav>.gnav-b.md-dot:after{top:6px;right:8px}}
+@media (max-width:900px){#app-frame{grid-template-columns:minmax(0,1fr);padding-top:10px}body.shell #app-frame #gnav{position:relative!important;top:auto!important;flex-direction:row!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none}
+  body.shell #app-frame #gnav>.gnav-b{width:auto;flex:0 0 auto;font-size:13px!important;padding:8px 12px!important;white-space:nowrap}}
+
+/* ---- section chips → tabs ---- */
+body.shell #gsub{gap:4px;border-bottom:1px solid var(--s-line);padding:0 0 0;margin:0 0 14px;background:transparent;border-radius:0}
+body.shell #gsub .gsub-b{font:600 14px "IBM Plex Sans",sans-serif!important;color:var(--s-mut)!important;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:10px 14px!important;box-shadow:none!important}
+body.shell #gsub .gsub-b[aria-pressed=true]{color:#fff!important;border-bottom-color:var(--s-acc)!important}
+
+/* ---- cards and type: same everywhere ---- */
+body.shell main .tile{border-radius:16px!important;border-color:var(--s-line)!important;box-shadow:0 14px 34px -26px rgba(0,0,0,.95)}
+body.shell main h2{font-family:"IBM Plex Sans",sans-serif!important;font-size:17px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;color:#f1f5fa!important}
+body.shell main h3{font-family:"IBM Plex Sans",sans-serif!important;font-size:14.5px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+body.shell main .u-btn{font-family:"IBM Plex Sans",sans-serif!important;font-size:13px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;border-radius:9px!important;min-height:30px;padding:5px 12px!important;line-height:1.2!important}
+body.shell main .u-btn[aria-pressed=true],body.shell main .u-btn[aria-selected=true],body.shell main .u-btn.on,body.shell main .u-btn.active,body.shell main .u-btn.sel{background:rgba(52,210,123,.16)!important;color:#effff5!important;border-color:rgba(52,210,123,.55)!important}
+
+/* right pane: nothing runs past its card */
+.st-cd>*{min-width:0}.st-evl span{min-width:0}.st-cdn{word-break:break-word}
+body.shell .fr-drawer{background:linear-gradient(180deg,#0b121b,#080d13)!important;border-left:1px solid var(--s-line)}
+
+/* light theme: crisper text (the light look is the dark one inverted) */
+html[data-theme="light"]{filter:invert(.96) hue-rotate(180deg)!important}
+html[data-theme="light"]{--muted:#c9d3df;--faint:#b3bfcd}
+html[data-theme="light"] .ph-i svg,html[data-theme="light"] .ah-brand svg{filter:invert(1) hue-rotate(180deg)}

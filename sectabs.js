@@ -113,7 +113,7 @@
   });
   var css = doc.createElement("style");
   css.textContent = ".st-nav{display:flex;flex-wrap:wrap;gap:0 4px;border-bottom:1px solid var(--line,#1a1a1a);margin:4px 0 14px}" +
-    ".st-b{all:unset;cursor:pointer;padding:8px 12px 9px;font:500 13.5px 'Libre Franklin',system-ui,sans-serif;color:#8f9db3;border-bottom:1px solid transparent;margin-bottom:-1px;white-space:nowrap}" +
+    ".st-b{all:unset;cursor:pointer;padding:8px 12px 9px;font:500 13.5px 'IBM Plex Sans',system-ui,sans-serif;color:#8f9db3;border-bottom:1px solid transparent;margin-bottom:-1px;white-space:nowrap}" +
     ".st-b:hover{color:#fff}.st-b[aria-selected=true]{color:#d9b46a;border-bottom-color:#d9b46a}.st-b:focus-visible{outline:2px solid #38b6c9}" +
     ".st-off{display:none!important}" +
     "body.fxo .st-nav{border-bottom-color:#1a1a1a}" +
