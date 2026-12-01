@@ -164,19 +164,39 @@
     return '<section class="dk-s"><div class="dk-sg"><b>Energy</b>' + tile("wti", "WTI crude", "wti", 2) + tile("brent", "Brent", "brent", 2) + wld("heatoil", "Diesel (ULSD)", 4) + tile("natgas", "Natural gas", "natgas", 3) + prop + "</div>" +
       '<div class="dk-sg"><b>Metals</b>' + tile("gold", "Gold", "gold", 1) + tile("silver", "Silver", "silver", 3) + wld("copper", "Copper", 4) + tile("platinum", "Platinum", "platinum", 1) + "</div></section>";
   }
+  /* ---------- K · Breakouts window (owner, Dec 1 2026): fixed on Desk, refreshes with the scanner feed ---------- */
+  var KF = [["all", "All"], ["index", "Indices"], ["fx", "FX"], ["watch", "Watchlist"], ["sp100", "S&P 100"]], KC = { index: "Index", fx: "FX", watch: "Watch", sp100: "S&P 100" };
+  try { V.k = localStorage.getItem("desk.dk.kf") || "all"; } catch (e) { V.k = "all"; }
+  function qK() {
+    var D = root.BREAKOUTS && BREAKOUTS.data ? BREAKOUTS.data() : null, E = D && D.events ? D.events : null;
+    var et = function (t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
+    var head = '<header><h3>Breakouts <small>' + (D && D.session ? "session " + esc(D.session) + " · " : "") + (E ? E.length + (E.length >= 600 ? "+" : "") + " signals" : "loading") + "</small></h3>" +
+      '<span class="dk-kf" role="group" aria-label="Breakouts filter">' + KF.map(function (f) { return '<button type="button" class="u-no" data-dkkf="' + f[0] + '" aria-pressed="' + (V.k === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</span>" +
+      '<button type="button" class="dk-l u-no" data-dkbk="1">Open scanner ↗</button></header>';
+    if (!E) return '<section class="dk-q dk-k">' + head + '<p class="note" style="padding:10px 12px">Waiting for the breakout scanner feed.</p></section>';
+    var R = E.filter(function (x) { return V.k === "all" || x.c === V.k; }).slice().sort(function (a, b) { return Date.parse(b.t) - Date.parse(a.t); }).slice(0, 40), now = Date.now();
+    var rows = R.map(function (x) { var t = Date.parse(x.t), d = x.dir > 0 ? "up" : x.dir < 0 ? "dn" : "";
+      return '<tr' + (now - t < 9e5 ? ' class="nw"' : "") + '><td class="m">' + et(t) + " ET</td><td><b>" + esc(x.n || x.s) + '</b></td><td class="c"><span class="dk-kc">' + esc(KC[x.c] || x.c || "") + '</span></td><td class="tx ' + d + '">' + (x.dir > 0 ? "▲ " : x.dir < 0 ? "▼ " : "") + esc(x.txt) +
+        '</td><td class="r m">' + (x.px != null ? nf(x.px, x.px < 20 ? 4 : 2) : "—") + '</td><td class="r m ' + cls(x.pct) + '">' + (x.pct != null ? sg(x.pct, 2, "%") : "—") + "</td></tr>"; }).join("");
+    return '<section class="dk-q dk-k">' + head + '<div class="dk-kw"><table class="dk-kt no-tx no-nf"><colgroup><col style="width:112px"><col style="width:18%"><col class="c" style="width:86px"><col><col style="width:110px"><col style="width:80px"></colgroup>' +
+      '<thead><tr><th>Time</th><th>Market</th><th class="c">Class</th><th>Signal</th><th class="r">Price</th><th class="r">Day %</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="6">No signals in this filter for the session.</td></tr>') + "</tbody></table></div></section>";
+  }
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk">' + qA() + qB() + qC() + strip() + "</div>";   /* no wire panel on Desk: the full wire & events live in Intel and the side feed on other tabs */
-    if (h === lastH) return; var w = P.querySelector(".dk-w"), sc = w ? w.scrollTop : 0;
-    P.innerHTML = h; lastH = h; var w2 = P.querySelector(".dk-w"); if (w2) w2.scrollTop = sc;
+    var h = '<div class="dk">' + qA() + qB() + qC() + strip() + qK() + "</div>";   /* the live feed sits in the right-hand pane */
+    if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
+    P.innerHTML = h; lastH = h; var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();
   }
-  function tick() { [].forEach.call(P.querySelectorAll("[data-dkcd]"), function (e) { var t = +e.getAttribute("data-dkcd"), v = cd(t); if (e.textContent !== v) e.textContent = v; }); }
+  function tick() { [].forEach.call(doc.querySelectorAll("[data-dkcd]"), function (e) { var t = +e.getAttribute("data-dkcd"), v = cd(t); if (e.textContent !== v) e.textContent = v; }); }
   P.addEventListener("click", function (e) {
     var g = e.target.closest("[data-dkgo]"); if (g) { e.stopPropagation(); if (root.SHELL) SHELL.go(g.getAttribute("data-dkgo")); return; }
     var g7 = e.target.closest("[data-dkg7]"); if (g7) { GX = g7.getAttribute("data-dkg7") === "1"; try { localStorage.setItem("desk.dk.g7", GX ? "1" : "0"); } catch (x) {} lastH = ""; paint(); return; }
     var ct = e.target.closest("[data-dkct]"); if (ct) { e.stopPropagation(); var gk = ct.getAttribute("data-dkct"), gb = doc.querySelector('#gnav .gnav-b[data-gnav="grains"]'); if (gb) gb.click(); if (root.DESK_NAV) setTimeout(function () { DESK_NAV.go(gk, "prices", "grains"); }, 60); return; }
+    var kf = e.target.closest("[data-dkkf]"); if (kf) { V.k = kf.getAttribute("data-dkkf"); try { localStorage.setItem("desk.dk.kf", V.k); } catch (x) {} lastH = ""; paint(); return; }
+    if (e.target.closest("[data-dkbk]")) { var bb = doc.querySelector('#gnav .gnav-b[data-gnav="breakouts"]'); if (bb) bb.click(); return; }
     var f = e.target.closest("[data-dkf]"); if (f) { V.f = f.getAttribute("data-dkf"); save(); lastH = ""; paint(); return; }
     var c = e.target.closest("[data-dkch]"); if (c) { var t = T(c.getAttribute("data-dkch")); if (t) t.click(); return; }
     if (e.target.closest("a")) return;
@@ -185,5 +205,12 @@
   P.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-dkm]")) { e.preventDefault(); e.target.click(); } });
   if (root.MutationObserver) new MutationObserver(function () { lastH = ""; paint(); }).observe(P, { attributes: true, attributeFilter: ["class"] });
   setInterval(paint, 3000); setInterval(tick, 1000);
-  root.DESK_HOME = { paint: paint };
+  /* the same grains panel (Front only / Expand 7M) heads the Grains and Intel menus */
+  doc.addEventListener("click", function (e) {
+    var H = e.target.closest && e.target.closest(".dk-hero"); if (!H) return;
+    var g7 = e.target.closest("[data-dkg7]"); if (g7) { GX = g7.getAttribute("data-dkg7") === "1"; try { localStorage.setItem("desk.dk.g7", GX ? "1" : "0"); } catch (x) {} lastH = ""; if (root.SHELL) SHELL.hero(); return; }
+    var ct = e.target.closest("[data-dkct]"); if (ct) { e.stopPropagation(); if (root.DESK_NAV) DESK_NAV.go(ct.getAttribute("data-dkct"), "prices", "grains"); return; }
+    var g = e.target.closest("[data-dkgo]"); if (g) { e.stopPropagation(); if (root.DESK_NAV) DESK_NAV.go(g.getAttribute("data-dkgo"), "overview", "grains"); }
+  });
+  root.DESK_HOME = { paint: paint, grains: qB };
 })(window);

@@ -108,7 +108,7 @@
   /* World Markets quotes (world.json): session high/low for the range bar, and the markets the band does not carry */
   function wq(id) { try { var D = root.WORLD && WORLD._data(); return D && D.instruments.filter(function (x) { return x.id === id; })[0] || null; } catch (e) { return null; } }
   var WM = { spx: "spx", ixic: "ixic", dji: "dji", rut: "rut", vix: "vix", usdcad: "usdcad", dxy: "dxy", gold: "gold", silver: "silver", platinum: "platinum", palladium: "palladium", wti: "wti", brent: "brent", natgas: "natgas", corn: "corn", soybeans: "soy", wheat: "wheat" };
-  var WN = { eurusd: ["EUR/USD", 4, "fx"], usdjpy: ["USD/JPY", 2, "fx"], ndx: ["Nasdaq 100", 2, "us"], heatoil: ["Diesel (ULSD)", 4, "fut"], copper: ["Copper", 4, "fut"] };
+  var WN = { eurusd: ["EUR/USD", 4, "fx"], usdjpy: ["USD/JPY", 2, "fx"], gbpusd: ["GBP/USD", 4, "fx"], usdinr: ["USD/INR", 2, "fx"], ndx: ["Nasdaq 100", 2, "us"], heatoil: ["Diesel (ULSD)", 4, "fut"], copper: ["Copper", 4, "fut"] };
   function rbar(k, last) {   /* only when World Markets quotes the same contract the tile shows (prices within 0.3%) */
     var w = WM[k] && wq(WM[k]); if (!w || w.low == null || w.high == null || w.last == null || !(w.high > w.low)) return "";
     var sc = /^(corn|soybeans|wheat)$/.test(k) ? 0.01 : 1, lo = w.low * sc, hi = w.high * sc; if (!isFinite(last) || Math.abs(w.last * sc - last) / last > 0.003) return "";
@@ -150,15 +150,24 @@
   function gspark(k) { var P = root.PRICE_CHART && PRICE_CHART.spark ? PRICE_CHART.spark(k, 30) : null; if (!P || P.length < 3) return "";
     var up = P[P.length - 1] >= P[0], lo = Math.min.apply(null, P), hi = Math.max.apply(null, P), W = 90, H = 26, r = hi - lo || 1;
     return '<svg class="pp-sp ' + (up ? "up" : "dn") + '" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + P.map(function (v, i) { return (i / (P.length - 1) * W).toFixed(1) + "," + (2 + (hi - v) / r * (H - 4)).toFixed(1); }).join(" ") + '"/></svg>'; }
+  var FXG = [["fx", "FX Rates", ["usdcad", "dxy", "w:eurusd", "w:usdjpy", "w:gbpusd", "w:usdinr"], "usdcad", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>'],
+    ["en", "Crude Oil", ["wti", "brent", "wcs", "brentwti"], "wti", '<path d="M12 3c4 5.5 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6.5 6-12z"/>']];
+  var WSP = { desk: "desk", corn: "grains", soybeans: "grains", wheat: "grains", positioning: "grains", fx: "fx", indices: "eqd", world: "eqd", treasury: "eqd", aidebt: "eqd", macro: "macro",
+    overview: "intel", policy: "intel", intel: "intel", usm: "intel", events: "intel", breakouts: "tools", health: "tools" };
+  function wsNow() { var a = doc.querySelector(".tab-panel.active"); return a ? WSP[a.id.replace("panel-", "")] || "desk" : "desk"; }
   var lastH = "";
   function paintHero() {
     var B = doc.getElementById("pulse-bar"); if (!B || !B.querySelector(".pb-t")) return;
     if (hero.parentNode !== B.parentNode || hero.nextSibling !== B) B.parentNode.insertBefore(hero, B);
-    var h = why(B) + '<div class="pp-row">' + GRP.map(function (g) {
+    /* relevance per menu (owner, Dec 1 2026): Desk carries everything on its own page; every other menu shows only its markets */
+    var ws = wsNow(), G = ws === "fx" ? FXG : ws === "eqd" ? GRP.filter(function (g) { return g[0] === "eq" || g[0] === "mt"; }) : ws === "desk" ? GRP : [];
+    if (ws === "grains" || ws === "intel") { var gh = root.DESK_HOME && DESK_HOME.grains ? DESK_HOME.grains() : "";
+      var h0 = why(B) + (gh ? '<div class="dk dk-hero">' + gh + "</div>" : ""); if (h0 !== lastH) { hero.innerHTML = h0; lastH = h0; stTick(); } return; }
+    var h = why(B) + '<div class="pp-row">' + G.map(function (g) {
       var cells = g[2].map(function (k) { return cell(B, k); }).join(""); if (!cells) return "";
       return '<section class="pp-g pp-' + g[0] + '"><header><span class="pp-ic">' + svg(g[4], 16) + "</span><h3>" + g[1] + '</h3><span class="pp-sw" title="' + esc((rd(tileOf(B, g[3]) || B).n || "") + " · last 30 sessions") + '">' + gspark(g[3]) + "</span></header><div class=\"pp-cs\">" + cells + "</div></section>"; }).join("") + "</div>";
     var rc = RATES.map(function (k) { return cell(B, k); }).join(""), cv = CURVE.concat(["s2s10s"]).map(function (k) { return cell(B, k); }).join("");
-    if (rc || cv) h += '<section class="pp-g pp-rt"><header><span class="pp-ic">' + svg('<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.5 9.5h.01M14.5 14.5h.01"/>', 16) + "</span><h3>Rates &amp; Yield Curves</h3></header>" +
+    if ((rc || cv) && (ws === "desk" || ws === "eqd" || ws === "macro")) h += '<section class="pp-g pp-rt"><header><span class="pp-ic">' + svg('<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.5 9.5h.01M14.5 14.5h.01"/>', 16) + "</span><h3>Rates &amp; Yield Curves</h3></header>" +
       '<div class="pp-rtb"><div class="pp-cs pp-rc">' + rc + '</div><div class="pp-ust"><div class="pp-sub">US Treasury yield curve</div><div class="pp-cs">' + cv + "</div></div>" + curve(B) + "</div></section>";
     if (h !== lastH) { var f = doc.activeElement && hero.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-ppk") : null; hero.innerHTML = h; lastH = h; stTick(); if (f) { var e = hero.querySelector('[data-ppk="' + f + '"]'); if (e) e.focus(); } }
   }
@@ -297,7 +306,8 @@
     if (GSW._h !== h) { GSW.innerHTML = h; GSW._h = h; }
   }
   function onDesk() { var a = doc.querySelector(".tab-panel.active"), id = a ? a.id.replace("panel-", "") : "", gr = /^(corn|soybeans|wheat)$/.test(id);
-    doc.body.classList.toggle("on-desk", id === "desk"); doc.body.classList.toggle("on-grains", gr); gsw(gr, id); brk(); }
+    doc.body.classList.toggle("on-desk", id === "desk"); doc.body.classList.toggle("on-grains", gr); gsw(gr, id); brk(); var w = wsNow(); if (w !== LWS) { LWS = w; paintHero(); } }
+  var LWS = "";
   /* Breakouts as a header trigger (Tools pill folds into it): live count of today's events */
   function brk() { var R = doc.getElementById("ah-r"), hp = doc.getElementById("ah-hp"); if (!R || !hp) return; var e = doc.getElementById("ah-bk");
     if (!e) { e = doc.createElement("button"); e.type = "button"; e.id = "ah-bk"; e.className = "ah-hp u-no bk"; e.title = "Breakouts scanner (B)"; e.addEventListener("click", function () { var b = doc.querySelector('#gnav .gnav-b[data-gnav="breakouts"]'); if (b) b.click(); }); R.insertBefore(e, hp); }
@@ -307,7 +317,7 @@
   function land() { var done = false; try { done = sessionStorage.getItem("desk.landed") === "1"; } catch (e) {} if (done) return;
     var b = doc.querySelector('#gnav .gnav-b[data-gnav="desk"]'); if (!b) { setTimeout(land, 300); return; } b.click(); try { sessionStorage.setItem("desk.landed", "1"); } catch (e) {} }
   root.addEventListener("load", function () { setTimeout(land, 1500); }); if (doc.readyState === "complete") setTimeout(land, 1500);
-  root.SHELL = { settle: settle, hero: paintHero, tag: tagButtons, status: stText, tick: stTick, go: goKey, modes: modes, palette: palette };
+  root.SHELL = { settle: settle, hero: function () { lastH = ""; paintHero(); }, ws: wsNow, tag: tagButtons, status: stText, tick: stTick, go: goKey, modes: modes, palette: palette };
 })(window);
 /* grain overview in two columns (owner terminal brief, Nov 30 2026): with every section shown, the chart, forecast fan,
    performance and seasonality run down a 65% column and the KPI dashboard, evidence, insight, volatility cone and Ask Claude
