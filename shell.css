@@ -175,3 +175,9 @@ body.shell #pulse-bar{display:none!important}
 /* middle body: the same card surface as the market panels */
 body.shell main .tile,body.shell.fxo main .tile{background:linear-gradient(180deg,#0e1620,#0a1017)!important;border:1px solid var(--s-line)!important;border-radius:12px!important}
 body.shell main .tile .tile{background:rgba(255,255,255,.02)!important}
+.pp-st{display:inline-flex;align-items:center;gap:5px;font:600 9.5px/1.3 "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:var(--s-mut);min-height:12px}
+.pp-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.pp-st.open{color:var(--s-up)}.pp-st.open::before{box-shadow:0 0 0 2px rgba(52,210,123,.2);animation:ppSt 2s ease-in-out infinite}.pp-st.shut{color:#8f9db3}.pp-st.shut::before{background:transparent;border:1.5px solid currentColor;width:5px;height:5px}
+@keyframes ppSt{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){.pp-st.open::before{animation:none}}
+.pp-st{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:flex;text-transform:none!important;letter-spacing:0!important;font-size:10.5px!important}.pp-st.open:not(:empty){}
+.pp-c{overflow:hidden}

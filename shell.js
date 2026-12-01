@@ -73,6 +73,28 @@
     var mo = (nm.match(/[A-Z][a-z]{2} '\d\d/) || [""])[0]; nm = nm.replace(mo, "").replace(/\s*[+−-]?\d[\d.,]*%\s*$/, "").trim();
     return { n: nm, mo: mo, v: v, ab: ab, pc: pc, up: t.classList.contains("up") ? 1 : t.classList.contains("dn") ? -1 : 0, old: t.classList.contains("pb-old"), sel: t.classList.contains("sel"), tip: t.getAttribute("title") || nm };
   }
+  /* trading session per tile (MKT in desk-main.js: regular hours + exchange holidays, ET) */
+  var SES = { corn: "grain", soybeans: "grain", wheat: "grain", usdcad: "fx", spx: "us", ixic: "us", dji: "us", rut: "us", vix: "us", fed: null, boc: null };
+  var SESN = { grain: "CBOT grains", fx: "FX market", fut: "CME Globex futures", us: "US stock market", bond: "Treasury / bond market" };
+  function sesOf(k) { return k in SES ? SES[k] : /^ust|s2s10s|ca2y|usca2y/.test(k) ? "bond" : "fut"; }
+  var NX = {};
+  function nextFlip(ty) {   /* when the session next opens / closes: 15-minute steps, then to the minute; cached a minute */
+    var c = NX[ty], now = Date.now(); if (c && now < c.at && now - c.made < 60000) return c;
+    var f = MKT[ty], open = !!f(now), t = now, lim = now + 5 * 864e5;
+    while (t < lim && !!f(t) === open) t += 9e5;
+    if (t >= lim) return (NX[ty] = { open: open, at: Infinity, made: now });
+    var lo = t - 9e5; while (lo < t && !!f(lo + 6e4) === open) lo += 6e4;
+    return (NX[ty] = { open: open, at: Math.ceil((lo + 6e4) / 6e4) * 6e4, made: now });
+  }
+  function dur(ms) { var s = Math.max(0, Math.round(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return d ? d + "d " + h + "h" : h ? h + "h " + ("0" + m).slice(-2) + "m" : m + "m " + ("0" + x).slice(-2) + "s"; }
+  function stText(ty) {
+    if (!ty || !root.MKT || !MKT[ty]) return null; var n = nextFlip(ty), left = n.at - Date.now(), at = isFinite(n.at) ? new Date(n.at).toLocaleString("en-US", { timeZone: "America/Toronto", weekday: "short", hour: "numeric", minute: "2-digit" }) + " ET" : "";
+    if (n.open) return ["open", left < 36e5 ? "Closes " + dur(left) : "Open", SESN[ty] + " open" + (at ? " · closes " + at : "")];
+    return ["shut", "Opens " + dur(left), SESN[ty] + " closed" + (at ? " · opens " + at : "") + " (regular hours, exchange holidays)"];
+  }
+  function stTick() { [].forEach.call(hero.querySelectorAll("[data-ppst]"), function (e) { var r = stText(e.getAttribute("data-ppst")); if (!r) return; e.className = "pp-st " + r[0]; e.title = r[2]; if (e.textContent !== r[1]) e.textContent = r[1]; }); }
+  setInterval(stTick, 1000);
   function fx(v, d) { return v == null || !isFinite(v) ? "—" : Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function sgn(v, u) { if (v == null || !isFinite(v)) return '<i class="pp-na">—</i>'; return '<i class="' + (v > 0 ? "up" : v < 0 ? "dn" : "") + '">' + (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(u === "bp" ? 1 : 2) + (u === "bp" ? " bp" : "%") + "</i>"; }
   function modes(k) { var S = root.PRICE_CHART && PRICE_CHART.stats ? PRICE_CHART.stats(k) : null; return { S: S, n: S ? (Object.keys(S.ma).length ? 3 : 2) : 1 }; }
@@ -84,7 +106,7 @@
     else body = '<b class="pp-v">' + esc(x.v) + '</b><span class="pp-d ' + (x.up > 0 ? "up" : x.up < 0 ? "dn" : "") + '">' + (x.ab ? (/^[−-]/.test(x.ab) ? "▼ " : /^\+/.test(x.ab) ? "▲ " : "") + esc(x.ab) : "&nbsp;") + "</span>" + (x.pc ? '<span class="pp-p ' + (x.up > 0 ? "up" : x.up < 0 ? "dn" : "") + '">(' + esc(x.pc) + ")</span>" : "");
     var dots = M.n > 1 ? '<span class="pp-dots" aria-hidden="true">' + [0, 1, 2].slice(0, M.n).map(function (j) { return "<u" + (j === m ? ' class="on"' : "") + "></u>"; }).join("") + "</span>" : "";
     return '<div class="pp-c' + (x.sel ? " sel" : "") + (x.old ? " old" : "") + '" data-ppk="' + k + '" role="button" tabindex="0" title="' + esc(x.tip) + (M.n > 1 ? " — click: price → returns → averages" : "") + '">' +
-      '<span class="pp-n">' + esc(x.n) + (x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + '<button type="button" class="pp-x u-no" data-ppchart="' + k + '" title="Open the price chart" aria-label="Open the ' + esc(x.n) + ' price chart">↗</button></span>' + body + dots + "</div>";
+      '<span class="pp-n">' + esc(x.n) + (x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + '<button type="button" class="pp-x u-no" data-ppchart="' + k + '" title="Open the price chart" aria-label="Open the ' + esc(x.n) + ' price chart">↗</button></span>' + (sesOf(k) ? '<span class="pp-st" data-ppst="' + sesOf(k) + '"></span>' : "") + body + dots + "</div>";
   }
   function curve(B) {
     var P = CURVE.map(function (k) { var t = tileOf(B, k); if (!t) return null; var x = rd(t), v = parseFloat(x.v); return isFinite(v) ? [k.replace("ust", ""), v] : null; }).filter(Boolean);
@@ -113,7 +135,7 @@
     var rc = RATES.map(function (k) { return cell(B, k); }).join(""), cv = CURVE.concat(["s2s10s"]).map(function (k) { return cell(B, k); }).join("");
     if (rc || cv) h += '<section class="pp-g pp-rt"><header><span class="pp-ic">' + svg('<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.5 9.5h.01M14.5 14.5h.01"/>', 16) + "</span><h3>Rates &amp; Yield Curves</h3></header>" +
       '<div class="pp-rtb"><div class="pp-cs pp-rc">' + rc + '</div><div class="pp-ust"><div class="pp-sub">US Treasury yield curve</div><div class="pp-cs">' + cv + "</div></div>" + curve(B) + "</div></section>";
-    if (h !== lastH) { var f = doc.activeElement && hero.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-ppk") : null; hero.innerHTML = h; lastH = h; if (f) { var e = hero.querySelector('[data-ppk="' + f + '"]'); if (e) e.focus(); } }
+    if (h !== lastH) { var f = doc.activeElement && hero.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-ppk") : null; hero.innerHTML = h; lastH = h; stTick(); if (f) { var e = hero.querySelector('[data-ppk="' + f + '"]'); if (e) e.focus(); } }
   }
   function cycle(k) { var M = modes(k); MODE[k] = ((MODE[k] || 0) + 1) % M.n; try { localStorage.setItem("desk.pp.mode", JSON.stringify(MODE)); } catch (e) {} lastH = ""; paintHero(); }
   hero.addEventListener("click", function (e) {
