@@ -346,5 +346,16 @@
     "@media (max-width:1100px){body.pc-open #pc-view{grid-template-columns:1fr}.pc-nav{position:static;flex-direction:row;flex-wrap:wrap}.pc-side{position:static}}" +
     "@media (prefers-reduced-motion:reduce){.pc-link{animation:none}}";
   doc.head.appendChild(st);
-  root.PRICE_CHART = { spark: function (k, n) { var q = H && C[k] ? series(k) : null; return q ? q.d.slice(-(n || 30)).map(function (r) { return +r[1]; }) : null; }, open: open, close: close, perf: function (k) { return H ? perf(k) : ""; }, ready: function (cb) { load(cb); }, has: function (k) { return !!C[k]; } };
+  /* returns and averages for a pulse tile (shell.js cycles price → returns → averages on click); nothing without history */
+  function stats(k) {
+    var c = C[k], q = H && c ? series(k) : null; if (!q || q.d.length < 25) return null;
+    var d = q.d, n = d.length, last = +d[n - 1][1], ld = d[n - 1][0], rate = /%|bp/.test(c.u || "");
+    var at = function (days) { var t = new Date(Date.parse(ld + "T00:00:00Z") - days * 864e5).toISOString().slice(0, 10), j = n - 1; while (j >= 0 && d[j][0] > t) j--; return j >= 0 ? +d[j][1] : null; };
+    var ys = ld.slice(0, 4) + "-01-01", jy = n - 1; while (jy >= 0 && d[jy][0] >= ys) jy--;
+    var ch = function (p) { return p == null || !isFinite(p) || (!rate && !p) ? null : rate ? (c.u === "bp" ? last - p : (last - p) * 100) : (last / p - 1) * 100; };
+    var V = d.map(function (r) { return +r[1]; }), ma = {}, T = root.MACORE ? MACORE.type() : "sma";
+    [20, 50, 200].forEach(function (m) { if (n < m) return; var S = root.MACORE ? MACORE.series(V, m) : null, v = S ? S[S.length - 1] : V.slice(-m).reduce(function (a, b) { return a + b; }, 0) / m; if (v != null && isFinite(v)) ma[m] = v; });
+    return { last: last, rate: rate, unit: rate ? "bp" : "%", d: c.d, r: { "1W": ch(at(7)), "1M": ch(at(30)), "3M": ch(at(91)), "YTD": ch(jy >= 0 ? +d[jy][1] : null) }, ma: ma, mt: T === "ema" ? "EMA" : "SMA", asof: ld };
+  }
+  root.PRICE_CHART = { stats: function (k) { return stats(k); }, spark: function (k, n) { var q = H && C[k] ? series(k) : null; return q ? q.d.slice(-(n || 30)).map(function (r) { return +r[1]; }) : null; }, open: open, close: close, perf: function (k) { return H ? perf(k) : ""; }, ready: function (cb) { load(cb); }, has: function (k) { return !!C[k]; } };
 })();

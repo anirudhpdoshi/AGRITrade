@@ -46,7 +46,7 @@
   }
 
   /* ---------- hero cards ---------- */
-  var hero = doc.createElement("div"); hero.id = "pb-hero"; hero.setAttribute("aria-label", "Key markets");
+  var hero = doc.createElement("div"); hero.id = "pb-hero"; hero.className = "pp no-nf no-tx"; hero.setAttribute("aria-label", "Market pulse");
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function spark(k, up) {
     var P = root.PRICE_CHART && PRICE_CHART.spark ? PRICE_CHART.spark(k, 30) : null; if (!P || P.length < 3) return "";
@@ -56,26 +56,71 @@
     return '<svg class="ph-sp" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c + '" stop-opacity=".35"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></linearGradient></defs>' +
       '<polygon points="0,' + H + " " + pts.join(" ") + " " + W + "," + H + '" fill="url(#' + id + ')"/><polyline points="' + pts.join(" ") + '" fill="none" stroke="' + c + '" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
   }
+  /* ---------- market panels (owner mockup, Nov 30 2026): the pulse band shown as grouped cards ----------
+     Every number is read from the band's own tiles (#pulse-bar stays the data source, hidden). Click a market to cycle
+     price → returns (1W/1M/3M/YTD) → moving averages → price; ↗ opens its price chart. */
+  var GRP = [
+    ["ag", "Agriculture & FX", ["corn", "soybeans", "wheat", "usdcad", "dxy"], "corn", '<path d="M12 21V8M12 8c0-3 2-5 4-5 0 3-2 5-4 5zM12 8c0-3-2-5-4-5 0 3 2 5 4 5zM12 14c0-2.5 2-4.5 4.5-4.5 0 2.5-2 4.5-4.5 4.5zM12 14c0-2.5-2-4.5-4.5-4.5 0 2.5 2 4.5 4.5 4.5z"/>'],
+    ["en", "Energy", ["wti", "brent", "wcs", "natgas", "brentwti"], "wti", '<path d="M12 3c4 5.5 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6.5 6-12z"/>'],
+    ["eq", "Equities & Risk", ["spx", "ixic", "dji", "rut", "vix", "cugold"], "spx", '<path d="M4 20V14M9 20V9M14 20v-6M19 20V5M3 20h18"/>'],
+    ["mt", "Precious Metals", ["gold", "silver", "platinum", "palladium"], "gold", '<path d="M3 20l2.5-6h7l2.5 6zM12 20l2.5-6h7l2.5 6zM7.5 13l2.5-6h7l2.5 6z"/>']];
+  var RATES = ["fed", "boc", "ca2y", "usca2y"], CURVE = ["ust3M", "ust1Y", "ust2Y", "ust5Y", "ust10Y", "ust20Y", "ust30Y"];
+  var MODE = {}; try { MODE = JSON.parse(localStorage.getItem("desk.pp.mode") || "{}") || {}; } catch (e) {}
+  function tileOf(B, k) { return B.querySelector('.pb-t[data-pc="' + k + '"]'); }
+  function rd(t) {
+    var nm = ((t.querySelector("span") || {}).textContent || "").trim(), v = ((t.querySelector("b") || {}).textContent || "").trim();
+    var ab = ((t.querySelector("i") || {}).textContent || "").replace(/^[▲▼]\s*/, "").trim(), pc = ((t.querySelector(".pb-pc") || {}).textContent || "").trim();
+    var mo = (nm.match(/[A-Z][a-z]{2} '\d\d/) || [""])[0]; nm = nm.replace(mo, "").replace(/\s*[+−-]?\d[\d.,]*%\s*$/, "").trim();
+    return { n: nm, mo: mo, v: v, ab: ab, pc: pc, up: t.classList.contains("up") ? 1 : t.classList.contains("dn") ? -1 : 0, old: t.classList.contains("pb-old"), sel: t.classList.contains("sel"), tip: t.getAttribute("title") || nm };
+  }
+  function fx(v, d) { return v == null || !isFinite(v) ? "—" : Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function sgn(v, u) { if (v == null || !isFinite(v)) return '<i class="pp-na">—</i>'; return '<i class="' + (v > 0 ? "up" : v < 0 ? "dn" : "") + '">' + (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(u === "bp" ? 1 : 2) + (u === "bp" ? " bp" : "%") + "</i>"; }
+  function modes(k) { var S = root.PRICE_CHART && PRICE_CHART.stats ? PRICE_CHART.stats(k) : null; return { S: S, n: S ? (Object.keys(S.ma).length ? 3 : 2) : 1 }; }
+  function cell(B, k) {
+    var t = tileOf(B, k); if (!t) return ""; var x = rd(t), M = modes(k), m = (MODE[k] || 0) % M.n, body;
+    if (m === 1) body = '<em class="pp-m">Returns</em><span class="pp-g">' + ["1W", "1M", "3M", "YTD"].map(function (p) { return "<span>" + p + "</span>" + sgn(M.S.r[p], M.S.unit); }).join("") + "</span>";
+    else if (m === 2) body = '<em class="pp-m">' + M.S.mt + " vs last</em><span class=\"pp-g\">" + Object.keys(M.S.ma).map(function (n) { var v = M.S.ma[n], up = M.S.last >= v;
+      return "<span>" + n + "D</span><i class=\"" + (up ? "up" : "dn") + '" title="' + n + "-day " + M.S.mt + " " + fx(v, M.S.d) + " · last " + (up ? "above" : "below") + '">' + (up ? "▲ " : "▼ ") + fx(v, M.S.d) + "</i>"; }).join("") + "</span>";
+    else body = '<b class="pp-v">' + esc(x.v) + '</b><span class="pp-d ' + (x.up > 0 ? "up" : x.up < 0 ? "dn" : "") + '">' + (x.ab ? (/^[−-]/.test(x.ab) ? "▼ " : /^\+/.test(x.ab) ? "▲ " : "") + esc(x.ab) : "&nbsp;") + "</span>" + (x.pc ? '<span class="pp-p ' + (x.up > 0 ? "up" : x.up < 0 ? "dn" : "") + '">(' + esc(x.pc) + ")</span>" : "");
+    var dots = M.n > 1 ? '<span class="pp-dots" aria-hidden="true">' + [0, 1, 2].slice(0, M.n).map(function (j) { return "<u" + (j === m ? ' class="on"' : "") + "></u>"; }).join("") + "</span>" : "";
+    return '<div class="pp-c' + (x.sel ? " sel" : "") + (x.old ? " old" : "") + '" data-ppk="' + k + '" role="button" tabindex="0" title="' + esc(x.tip) + (M.n > 1 ? " — click: price → returns → averages" : "") + '">' +
+      '<span class="pp-n">' + esc(x.n) + (x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + '<button type="button" class="pp-x u-no" data-ppchart="' + k + '" title="Open the price chart" aria-label="Open the ' + esc(x.n) + ' price chart">↗</button></span>' + body + dots + "</div>";
+  }
+  function curve(B) {
+    var P = CURVE.map(function (k) { var t = tileOf(B, k); if (!t) return null; var x = rd(t), v = parseFloat(x.v); return isFinite(v) ? [k.replace("ust", ""), v] : null; }).filter(Boolean);
+    if (P.length < 3) return "";
+    var lo = Math.min.apply(null, P.map(function (p) { return p[1]; })), hi = Math.max.apply(null, P.map(function (p) { return p[1]; })), W = 220, H = 84, L = 30, R = 6, T = 8, Bm = 18, r = (hi - lo) || 0.1;
+    lo -= r * 0.15; hi += r * 0.15; r = hi - lo;
+    var X = function (i) { return L + i * (W - L - R) / (P.length - 1); }, Y = function (v) { return T + (hi - v) / r * (H - T - Bm); };
+    var g = ""; for (var j = 0; j <= 2; j++) { var v = lo + r * j / 2; g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="pp-gl"/><text x="' + (L - 4) + '" y="' + (Y(v) + 3).toFixed(1) + '" class="pp-yl">' + v.toFixed(1) + "%</text>"; }
+    var pts = P.map(function (p, i) { return X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ");
+    return '<svg class="pp-cv" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="US Treasury yield curve now">' + g + '<polyline points="' + pts + '" class="pp-cl"/>' +
+      P.map(function (p, i) { return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="2.6" class="pp-cd"><title>' + p[0] + " " + p[1].toFixed(3) + "%</title></circle><text x=\"" + X(i).toFixed(1) + '" y="' + (H - 4) + '" class="pp-xl">' + p[0] + "</text>"; }).join("") + "</svg>";
+  }
+  function why(B) { var t = B.querySelector(".pb-tel"); if (!t) return ""; var w = t.querySelector(".wy"), fr = t.querySelector(".fr");
+    var wh = ""; if (w) { var cl = w.cloneNode(true); [].forEach.call(cl.querySelectorAll(".wk:not(.br):not(.dt)"), function (e) { if (/^WHY/i.test(e.textContent.trim())) e.remove(); }); wh = cl.innerHTML; }
+    return '<div class="pp-why"><b>WHY</b><span class="pp-wt">' + wh + "</span>" + (fr ? '<span class="pp-fr ' + esc(fr.className.replace("fr", "")) + '">' + esc(fr.textContent) + "</span>" : "") + "</div>"; }
+  function gspark(k) { var P = root.PRICE_CHART && PRICE_CHART.spark ? PRICE_CHART.spark(k, 30) : null; if (!P || P.length < 3) return "";
+    var up = P[P.length - 1] >= P[0], lo = Math.min.apply(null, P), hi = Math.max.apply(null, P), W = 90, H = 26, r = hi - lo || 1;
+    return '<svg class="pp-sp ' + (up ? "up" : "dn") + '" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + P.map(function (v, i) { return (i / (P.length - 1) * W).toFixed(1) + "," + (2 + (hi - v) / r * (H - 4)).toFixed(1); }).join(" ") + '"/></svg>'; }
   var lastH = "";
   function paintHero() {
-    var B = doc.getElementById("pulse-bar"); if (!B) return;
+    var B = doc.getElementById("pulse-bar"); if (!B || !B.querySelector(".pb-t")) return;
     if (hero.parentNode !== B.parentNode || hero.nextSibling !== B) B.parentNode.insertBefore(hero, B);
-    var h = HERO.map(function (q) {
-      var t = B.querySelector('.pb-t[data-pc="' + q[0] + '"]'); if (!t) return "";
-      var nm = (t.querySelector("span") || {}).textContent || q[1], mo = (nm.match(/[A-Z][a-z]{2} '\d\d/) || [""])[0];
-      var v = (t.querySelector("b") || {}).textContent || "", ab = (t.querySelector("i") || {}).textContent || "", pc = (t.querySelector(".pb-pc") || {}).textContent || "";
-      var up = t.classList.contains("up") ? true : t.classList.contains("dn") ? false : null, old = t.classList.contains("pb-old"), sel = t.classList.contains("sel");
-      ab = ab.replace(/^[▲▼]\s*/, "").trim(); var line = ab && pc ? ab + " (" + pc + ")" : ab || pc;
-      return '<button type="button" class="ph-c ' + (up == null ? "flat" : up ? "up" : "dn") + (old ? " old" : "") + (sel ? " sel" : "") + '" data-hk="' + q[0] + '" title="' + esc(t.getAttribute("title") || q[1]) + '">' +
-        '<span class="ph-in"><span class="ph-i">' + (HI[q[0]] || "") + '</span><span class="ph-t"><span class="ph-n">' + esc(q[1]) + (mo ? " <small>" + esc(mo) + "</small>" : "") + (old ? ' <em class="ph-old">' + esc((t.getAttribute("data-last") || "last session").replace(/^LAST · /, "Last · ")) + "</em>" : "") + "</span>" +
-        '<b class="ph-v">' + esc(v) + '</b><span class="ph-d">' + (up == null ? "" : up ? "▲ " : "▼ ") + esc(line) + "</span></span>" + spark(q[0], up) + "</span></button>";
-    }).join("");
-    if (h !== lastH) { hero.innerHTML = h; lastH = h; }
+    var h = why(B) + '<div class="pp-row">' + GRP.map(function (g) {
+      var cells = g[2].map(function (k) { return cell(B, k); }).join(""); if (!cells) return "";
+      return '<section class="pp-g pp-' + g[0] + '"><header><span class="pp-ic">' + svg(g[4], 16) + "</span><h3>" + g[1] + '</h3><span class="pp-sw" title="' + esc((rd(tileOf(B, g[3]) || B).n || "") + " · last 30 sessions") + '">' + gspark(g[3]) + "</span></header><div class=\"pp-cs\">" + cells + "</div></section>"; }).join("") + "</div>";
+    var rc = RATES.map(function (k) { return cell(B, k); }).join(""), cv = CURVE.concat(["s2s10s"]).map(function (k) { return cell(B, k); }).join("");
+    if (rc || cv) h += '<section class="pp-g pp-rt"><header><span class="pp-ic">' + svg('<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.5 9.5h.01M14.5 14.5h.01"/>', 16) + "</span><h3>Rates &amp; Yield Curves</h3></header>" +
+      '<div class="pp-rtb"><div class="pp-cs pp-rc">' + rc + '</div><div class="pp-ust"><div class="pp-sub">US Treasury yield curve</div><div class="pp-cs">' + cv + "</div></div>" + curve(B) + "</div></section>";
+    if (h !== lastH) { var f = doc.activeElement && hero.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-ppk") : null; hero.innerHTML = h; lastH = h; if (f) { var e = hero.querySelector('[data-ppk="' + f + '"]'); if (e) e.focus(); } }
   }
+  function cycle(k) { var M = modes(k); MODE[k] = ((MODE[k] || 0) + 1) % M.n; try { localStorage.setItem("desk.pp.mode", JSON.stringify(MODE)); } catch (e) {} lastH = ""; paintHero(); }
   hero.addEventListener("click", function (e) {
-    var c = e.target.closest(".ph-c"); if (!c) return;
-    var t = doc.querySelector('#pulse-bar .pb-t[data-pc="' + c.getAttribute("data-hk") + '"]'); if (t) t.click();   /* same action as the band tile: select + open its chart */
+    var x = e.target.closest("[data-ppchart]"); if (x) { e.stopPropagation(); var t = doc.querySelector('#pulse-bar .pb-t[data-pc="' + x.getAttribute("data-ppchart") + '"]'); if (t) t.click(); return; }   /* select + open its chart, as the band tile did */
+    var c = e.target.closest(".pp-c"); if (c) cycle(c.getAttribute("data-ppk"));
   });
+  hero.addEventListener("keydown", function (e) { var c = (e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("pp-c") ? e.target : null; if (c) { e.preventDefault(); cycle(c.getAttribute("data-ppk")); } });
 
   /* ---------- frame: header on top, page rail on the left ---------- */
   var frame = null;
