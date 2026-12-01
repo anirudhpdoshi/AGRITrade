@@ -107,5 +107,5 @@
     ".hl-tlr td{padding:0 8px 6px;border-bottom:1px solid var(--line)}.hl-tl summary{cursor:pointer;color:#38b6c9;font-size:12px}.hl-tlt{margin:4px 0;background:rgba(255,255,255,.02)}.hl-tlt{width:auto;min-width:60%}.hl-tlt td,.hl-tlt th{padding:4px 12px;text-align:left!important;white-space:nowrap}" +
     "@media (max-width:700px){.hl-t{display:block;overflow-x:auto;white-space:nowrap}}";
   document.head.appendChild(css);
-  window.HEALTH = { load: load, render: render };
+  window.HEALTH = { load: load, render: render, data: function () { return H; } };
 })();

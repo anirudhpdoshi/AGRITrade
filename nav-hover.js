@@ -17,6 +17,7 @@
       ["fx", "rates", "Rates, policy & energy", "Fed and BoC pricing, CORRA strip, oil and energy"],
       ["fx", "fwd", "Forward rates", "Forward points and outright forwards"],
       ["fx", "metals", "Mineral exports", "Canada's metal & mineral exports by segment, prices, FX impact"]],
+    desk: [["desk", null, "Desk", "Live landing screen: US markets, grains, FX & rates, wire, breakouts, events"]],
     positioning: [["positioning", null, "Positioning / OI", "Open interest, CFTC funds, options walls and volatility — corn, wheat, soybeans, USD/CAD"]],
     macro: [["macro", "dash", "Dashboard", "US · Canada macro table and surprises"], ["macro", "cpi", "CPI deep dive", "Inflation components, US + Canada"],
       ["macro", "cycle", "Cycle & Fed policy", "Growth, jobs map, policy path"], ["macro", "trade", "Trade & fiscal", ""], ["macro", "rel", "Releases & consensus", ""]],

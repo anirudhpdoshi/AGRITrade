@@ -118,7 +118,7 @@
   doc.addEventListener("pointermove", function (e) {
     var svg = e.target.closest && e.target.closest("svg[viewBox]");
     if (cur && cur !== svg) { draw(cur, null); cur = null; }
-    if (!svg) return; if (!svg._rl) try { setup(svg); } catch (x) {}
+    if (!svg || svg.closest(".rl-off")) return; if (!svg._rl) try { setup(svg); } catch (x) {}
     if (!svg._rlm) return; var m = svg.getScreenCTM(); if (!m) return;
     var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(m.inverse());
     var S = svg._rlm.S, x0 = Infinity, x1 = -Infinity; S.forEach(function (s) { if (s.P.length) { x0 = Math.min(x0, s.P[0][0]); x1 = Math.max(x1, s.P[s.P.length - 1][0]); } });

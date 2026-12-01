@@ -6,6 +6,7 @@
   if (!tabs || doc.getElementById("gnav")) return;
   var GRAINS = ["corn", "wheat", "soybeans"];
   var G = [   /* id, label, child tab ids (first = default), hint — one button per page; a workspace shows its own (owner, Nov 29 2026) */
+    ["desk", "Desk", ["desk"], "Live landing screen: US markets, grains, FX & rates, wire, breakouts and events"],
     ["grains", "Grains & Oilseeds", ["grains"], "Corn · Soybeans · Wheat — price tiles open each report"],
     ["positioning", "Positioning", ["positioning"], "Open interest, CFTC funds, options, volatility"],
     ["fx", "USD/CAD", ["fx"], "Spot, forecast, forwards, yield spreads, rates, CFTC CAD, mineral exports"],
@@ -22,9 +23,14 @@
     ["breakouts", "Breakouts", ["breakouts"], "Live stream: day highs/lows, 52-week, moving-average breaks"],
     ["health", "System Health", ["health"], "Data, API and scheduler health"]
   ];
-  var WS = [["markets", "Markets", ["grains", "positioning", "fx", "macro", "world", "indices", "treasury"], "Prices, curves, positioning, FX and macro"],
-    ["intel", "Intelligence", ["events", "intel", "overview", "policy", "usm", "aidebt"], "Releases, why prices moved, policy and company results"],
-    ["tools", "Tools", ["breakouts", "health"], "Live price breaks and data health"]];
+  /* terminal IA (owner brief, Nov 30 2026): seven top tabs, keys 1–7; Positioning sits with Grains, Treasury and AI Debt with equities */
+  var WS = [["desk", "Desk", ["desk"], "Live landing screen — US markets, grains, FX & rates, wire and events"],
+    ["grains", "Grains", ["grains", "positioning"], "Corn · Soybeans · Wheat reports, positioning, roll & carry"],
+    ["fx", "FX & Rates", ["fx"], "USD/CAD spot, forwards, yield spreads, rates & policy, CAD positioning"],
+    ["eqd", "Equities & Debt", ["indices", "world", "treasury", "aidebt"], "US indices, world markets, US Treasury debt, AI debt"],
+    ["macro", "Macro", ["macro"], "US + Canada indicators: dashboard, CPI, cycle & Fed, trade, releases"],
+    ["intel", "Intel", ["overview", "policy", "intel", "usm", "events"], "Briefing, central banks, crop progress & SWOT, earnings, events"],
+    ["tools", "Tools", ["breakouts", "health"], "Breakout scanner and system health"]];
   function wsOf(g) { for (var i = 0; i < WS.length; i++) if (WS[i][2].indexOf(g) >= 0) return WS[i]; return WS[0]; }
   var LAST = {}; try { LAST = JSON.parse(localStorage.getItem("desk.gnav") || "{}") || {}; } catch (e) {}
   function save() { try { localStorage.setItem("desk.gnav", JSON.stringify(LAST)); } catch (e) {} }
