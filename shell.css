@@ -99,3 +99,20 @@ html[data-theme="light"] .ph-i svg,html[data-theme="light"] .ah-brand svg{filter
 @container (max-width:250px){.ph-in .ph-d{font-size:11.5px;white-space:normal}.ph-in .ph-n{font-size:12px}}
 body.shell #app-frame #gnav>.gnav-b{position:relative}
 @media (max-width:1400px){body.shell #gnav .brk-n{position:absolute;top:3px;right:3px;margin:0;font-size:9px!important;padding:0 4px}}
+/* one left panel: the open menu's pages and sections sit under its rail item (shell-nav #sn moved into the rail) */
+body.shell #gnav #sn{display:none}
+@media (min-width:1021px){
+ body.shell.sn:not(.sn-solo) #gnav #sn{display:flex!important;flex-direction:column;gap:2px;position:static!important;max-height:none!important;overflow:visible!important;grid-column:auto!important;grid-row:auto!important;padding:4px 0 8px 10px!important;margin:2px 0 6px 18px;border-left:1px solid rgba(52,210,123,.3);view-transition-name:none}
+ body.shell.sn main{grid-template-columns:minmax(0,1fr)!important}body.shell.sn main>*{grid-column:1/-1!important}
+ body.shell #gnav #sn .sn-h{display:none}
+ body.shell #gnav #sn .sn-keys{gap:2px}body.shell #gnav #sn .sn-g{margin:1px 0 3px 8px;padding-left:8px;gap:1px}
+ body.shell #gnav #sn .sn-k{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;background:transparent!important;border:0!important;border-radius:8px!important;padding:6px 9px!important;color:var(--s-mut)!important;box-shadow:none!important;transform:none!important;cursor:pointer}
+ body.shell #gnav #sn .sn-k:hover{color:var(--s-ink)!important;background:rgba(255,255,255,.04)!important}
+ body.shell #gnav #sn .sn-l{font:600 13px/1.3 "IBM Plex Sans",sans-serif!important}body.shell #gnav #sn .sn-n{font:500 11px/1.3 "IBM Plex Sans",sans-serif!important;color:#6f7f92!important}
+ body.shell #gnav #sn .sn-p{flex-direction:row;align-items:center;gap:8px}body.shell #gnav #sn .sn-p::before{content:"";flex:0 0 15px;width:15px;height:15px;background:currentColor}
+ body.shell #gnav #sn .sn-t .sn-l{font-size:12.5px!important;font-weight:500!important}
+ body.shell #gnav #sn .sn-k[aria-current=page]{color:#effff5!important;background:rgba(52,210,123,.12)!important;box-shadow:inset 2px 0 0 var(--s-acc)!important}
+ body.shell #gnav #sn .sn-classic{all:unset;cursor:pointer;margin:6px 0 0 9px;font:500 11.5px "IBM Plex Sans",sans-serif;color:#6f7f92}body.shell #gnav #sn .sn-classic:hover{color:var(--s-ink)}
+ body.shell.sn:not(.sn-solo) #app-frame{grid-template-columns:248px minmax(0,1fr)}
+ body.shell.sn:not(.sn-solo) #app-frame #gnav>.gnav-b{font-size:14px!important;justify-content:flex-start!important;padding:11px 14px!important}
+}

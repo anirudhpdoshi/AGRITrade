@@ -99,15 +99,27 @@
       G.parentNode.insertBefore(frame, G); frame.appendChild(G); frame.appendChild(page);
       [].slice.call(doc.querySelectorAll("body > nav.tabs, body > #gsub, body > #grains-head, body > main, body > footer.foot")).forEach(function (e) { page.appendChild(e); });
     }
-    paintHero(); clock();
+    placeSn(); paintHero(); clock();
   }
   function boot() { settle(); var n = 0, iv = setInterval(function () { settle(); if (++n > 20) clearInterval(iv); }, 500); }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
   root.addEventListener("load", function () { setTimeout(settle, 300); });
   root.addEventListener("desk:unlock", function () { setTimeout(settle, 300); });
   setInterval(clock, 15000);
-  var ht = 0; new MutationObserver(function () { clearTimeout(ht); ht = setTimeout(paintHero, 120); }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  var ht = 0; new MutationObserver(function () { clearTimeout(ht); ht = setTimeout(function () { placeSn(); paintHero(); }, 120); }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   if (root.PRICE_CHART && PRICE_CHART.ready) PRICE_CHART.ready(function () { lastH = ""; paintHero(); });
+  /* one left panel (owner, Nov 30 2026): the open menu's pages and sections (shell-nav.js #sn) nest under its rail item */
+  var SNI = { corn: "grains", wheat: "grains", soybeans: "grains" };
+  function placeSn() {
+    var G = doc.getElementById("gnav"), sn = doc.getElementById("sn"); if (!G || !sn) return;
+    var act = G.querySelector(".gnav-b[aria-current=page]");
+    if (act && sn.previousElementSibling !== act) act.parentNode.insertBefore(sn, act.nextSibling);
+    if (!placeSn.css) { placeSn.css = 1; var st = doc.createElement("style"), r = "";
+      Object.keys(IC).concat(Object.keys(SNI)).forEach(function (k) { var ic = IC[SNI[k] || k]; if (!ic) return;
+        var u = "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ic + "</svg>") + "\")";
+        r += 'body.shell #gnav #sn .sn-p[data-snp="' + k + '"]::before{-webkit-mask:' + u + " center/15px no-repeat;mask:" + u + " center/15px no-repeat}"; });
+      st.textContent = r; doc.head.appendChild(st); }
+  }
   /* uniform controls: every small text button in a page gets the same size, font and on-state */
   function tagButtons() {
     [].forEach.call(doc.querySelectorAll("main button:not(.u-btn):not(.u-no)"), function (b) {
