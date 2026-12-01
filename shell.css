@@ -116,3 +116,18 @@ body.shell #gnav #sn{display:none}
  body.shell.sn:not(.sn-solo) #app-frame{grid-template-columns:248px minmax(0,1fr)}
  body.shell.sn:not(.sn-solo) #app-frame #gnav>.gnav-b{font-size:14px!important;justify-content:flex-start!important;padding:11px 14px!important}
 }
+/* selectors on top, the page body full width (owner, Nov 30 2026): Macro countries + data labels, Policy central banks, World market groups */
+body.shell .mn2-lay,body.shell .pi-lay,body.shell .wm-lay{grid-template-columns:minmax(0,1fr)!important}
+body.shell .mn2-left,body.shell .pi-left,body.shell .wm-left{position:static!important;top:auto!important}
+body.shell .mn2-left{flex-direction:row!important;flex-wrap:wrap;align-items:stretch;gap:10px}
+body.shell .mn2-left .gr-col-h,body.shell .pi-left .gr-col-h,body.shell .wm-left .gr-col-h{flex:0 0 100%;margin:0!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;color:var(--s-mut)!important}
+body.shell .mn2-ct{flex:0 1 320px;padding:10px 14px!important}
+body.shell .mn2-g{grid-template-columns:minmax(0,1fr)!important}
+body.shell .mn2-list{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px!important;padding:8px 10px!important}
+body.shell .mn2-lh{margin:0 2px 0 8px!important;white-space:nowrap}body.shell .mn2-lh:first-child{margin-left:0!important}
+body.shell .mn2-it{border:1px solid var(--s-line)!important;border-radius:999px!important;padding:5px 12px!important;gap:8px!important}
+body.shell .mn2-it.on{border-color:rgba(52,210,123,.55)!important;background:rgba(52,210,123,.12)!important;color:#effff5!important}
+body.shell .mn2-key{flex:0 0 100%;margin:2px 0 0!important}
+body.shell .pi-left .pi-strip{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important;gap:10px}
+body.shell #panel-world .wm-left,body.shell .wm-left{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;overflow:visible!important;gap:6px!important}
+body.shell .wm-left>*:not(.gr-col-h){flex:0 1 auto;width:auto!important}
