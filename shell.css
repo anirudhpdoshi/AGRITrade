@@ -181,3 +181,19 @@ body.shell main .tile .tile{background:rgba(255,255,255,.02)!important}
 @keyframes ppSt{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){.pp-st.open::before{animation:none}}
 .pp-st{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:flex;text-transform:none!important;letter-spacing:0!important;font-size:10.5px!important}.pp-st.open:not(:empty){}
 .pp-c{overflow:hidden}
+/* zoom-proof panels: a market cell never gets narrower than its content; cells wrap inside the panel instead of overlapping */
+.pp-cs{grid-auto-flow:row!important;grid-template-columns:repeat(auto-fit,minmax(122px,1fr))!important;grid-auto-columns:auto!important;gap:1px;background:var(--s-line)}
+.pp-cs>.pp-c{border:0!important;background:#0c131b;box-shadow:none}
+.pp-cs>.pp-c.sel{box-shadow:inset 0 0 0 1.5px #6ed2eb}
+.pp-ust .pp-cs{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))!important}
+.pp-rc{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important}.pp-rc .pp-c{border:0!important}
+.pp-row>.pp-g{flex:1 1 500px}.pp-row>.pp-g:has(.pp-c:nth-child(5)){flex-basis:620px}.pp-row>.pp-g:has(.pp-c:nth-child(6)){flex-basis:740px}
+.pp-v,.pp-d,.pp-p,.pp-n{overflow:hidden;text-overflow:ellipsis}
+.pp-c .pp-g{min-width:0}.pp-c .pp-g i{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.pp-cs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}}
+.pp-cs{gap:0!important;background:transparent!important}
+.pp-cs>.pp-c{background:transparent;box-shadow:1px 0 0 var(--s-line),0 1px 0 var(--s-line)}
+.pp-cs>.pp-c.sel{box-shadow:inset 0 0 0 1.5px #6ed2eb}
+.pp-why:has(.pp-wt:empty){display:none}
+/* header never overlaps when zoomed: items wrap to a second row instead */
+#app-hd{flex-wrap:wrap;row-gap:8px}.ah-ws{min-width:max-content}.ah-brand,.ah-r{min-width:max-content}.ah-r{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
