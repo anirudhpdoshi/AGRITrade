@@ -3533,7 +3533,7 @@ function buildSecNav(panel){
   if(!sub) return;
   var rules=(SECG[panel==='fx'||panel==='macro'?panel:'grain']||{})[sub.getAttribute('data-subpanel')]||[], groups={}, order=[];
   var og=sub.querySelector(':scope>.kb-guide'); if(og) og.remove();
-  [].forEach.call(sub.children, function(t){
+  [].forEach.call(sub.querySelectorAll(':scope>:not(.gl-col),:scope>.gl-col>*'), function(t){   /* grain overview columns (shell.js) are wrappers, not sections */
     if(/geo-head|prow-h|prow-top/.test(t.className)){ t.setAttribute('data-sec','*'); return; }
     var h=t.querySelector('h2,h3'), hc=h&&h.cloneNode(true); if(hc) [].forEach.call(hc.querySelectorAll('.age-pill,button'),function(x){x.remove();}); var txt=t.className+' '+(t.getAttribute('data-src')||'')+' '+(t.id||'')+' '+(hc?hc.textContent:'');
     var hit=null; for(var i=0;i<rules.length;i++){ if(rules[i][2].test(txt)){ hit=rules[i]; break; } }

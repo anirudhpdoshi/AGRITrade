@@ -290,3 +290,27 @@
   root.addEventListener("load", function () { setTimeout(land, 1500); }); if (doc.readyState === "complete") setTimeout(land, 1500);
   root.SHELL = { settle: settle, hero: paintHero, tag: tagButtons, status: stText, tick: stTick, go: goKey, modes: modes, palette: palette };
 })(window);
+/* grain overview in two columns (owner terminal brief, Nov 30 2026): with every section shown, the chart, forecast fan,
+   performance and seasonality run down a 65% column and the KPI dashboard, evidence, insight, volatility cone and Ask Claude
+   down a 35% column; the five-number KPI strip spans both. One section chosen = the single column as before. */
+(function (root) {
+  "use strict";
+  var doc = root.document, RIGHT = { evidence: 1, insight: 1, cone: 1, ask: 1 }, t = 0;
+  function colOf(el) { var s = el.getAttribute("data-sec"); if (el.classList.contains("kpi-strip")) return null; if (RIGHT[s]) return "r"; return "l"; }
+  function lay() {
+    ["corn", "wheat", "soybeans"].forEach(function (g) {
+      var S = doc.querySelector("#panel-" + g + ' [data-subpanel="overview"]'); if (!S) return;
+      var L = S.querySelector(":scope > .gl-l"), R = S.querySelector(":scope > .gl-r");
+      if (!L) { L = doc.createElement("div"); L.className = "gl-col gl-l"; S.appendChild(L); }
+      if (!R) { R = doc.createElement("div"); R.className = "gl-col gl-r"; S.appendChild(R); }
+      [L, R].forEach(function (c) { if (c.hasAttribute("data-sec")) { c.removeAttribute("data-sec"); c.removeAttribute("data-sec-lab"); } c.classList.remove("st-off"); });
+      [].slice.call(S.children).forEach(function (el) { if (el === L || el === R || !el.getAttribute("data-sec") || el.classList.contains("st-nav")) return; var c = colOf(el); if (c) (c === "l" ? L : R).appendChild(el); });
+      if (S.lastElementChild !== R) { S.appendChild(L); S.appendChild(R); }
+      var tiles = S.querySelectorAll(".gl-col > [data-sec]"), all = tiles.length && ![].some.call(S.querySelectorAll("[data-sec]"), function (e) { return e.classList.contains("st-off") && !e.classList.contains("st-nav"); });
+      S.classList.toggle("gl-on", !!all);
+    });
+  }
+  function soon() { clearTimeout(t); t = setTimeout(lay, 120); }
+  ["corn", "wheat", "soybeans"].forEach(function (g) { var P = doc.getElementById("panel-" + g); if (P && root.MutationObserver) new MutationObserver(soon).observe(P, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); });
+  root.addEventListener("load", soon); setTimeout(lay, 1500);
+})(window);

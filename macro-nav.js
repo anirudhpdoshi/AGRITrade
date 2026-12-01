@@ -257,10 +257,16 @@
       return '<button type="button" class="st-b" data-mn2g="' + g[0] + '" aria-selected="' + (S.g === g[0]) + '">' + g[1] + (t ? '<i class="mn2-dot"></i>' : "") + "</button>"; }).join("") + "</div>";
     var main = "";
     if (!deep) {
-      var IT = items(S.c, S.g), sel = IT.filter(function (x) { return x.m.key === S.k[S.c + S.g]; })[0] || IT[0];
+      /* cycle filter (owner terminal brief, Nov 30 2026): Leading · Coincident · Lagging narrows the data points shown */
+      var TF = S.tf || "all", tagOf = function (x) { return CLS[x.m.key] || (/policy/.test(x.m.key) ? "pol" : "coin"); }, IT0 = items(S.c, S.g), cnt = { lead: 0, coin: 0, lag: 0 };
+      IT0.forEach(function (x) { var t = tagOf(x); if (cnt[t] != null) cnt[t]++; });
+      var IT = TF === "all" ? IT0 : IT0.filter(function (x) { return tagOf(x) === TF; }); if (!IT.length) IT = IT0;
+      var sel = IT.filter(function (x) { return x.m.key === S.k[S.c + S.g]; })[0] || IT[0];
+      var fbar = '<div class="mn2-tf" role="group" aria-label="Cycle filter"><span>Cycle</span>' + [["all", "All", IT0.length], ["lead", "Leading", cnt.lead], ["coin", "Coincident", cnt.coin], ["lag", "Lagging", cnt.lag]].map(function (f) {
+        return '<button type="button" data-mn2tf="' + f[0] + '" aria-pressed="' + (TF === f[0]) + '"' + (f[0] !== "all" && !f[2] ? " disabled" : "") + ">" + f[1] + " <small>" + f[2] + "</small></button>"; }).join("") + (TF !== "all" && IT === IT0 ? '<em>none tagged ' + TF + " here — showing all</em>" : "") + "</div>";
       var byT = {}; IT.forEach(function (x) { var t = S.g === "main" ? "main" : (CLS[x.m.key] || (/policy/.test(x.m.key) ? "pol" : "coin")); (byT[t] = byT[t] || []).push(x); });
       var TL = { main: "Headline", lead: "Leading", coin: "Coincident", lag: "Lagging", pol: "Policy" };
-      main = '<div class="mn2-g"><nav class="mn2-list" aria-label="Data points">' + Object.keys(byT).map(function (t) {
+            main = fbar + '<div class="mn2-g"><nav class="mn2-list" aria-label="Data points">'  + Object.keys(byT).map(function (t) {
         return '<div class="mn2-lh">' + TL[t] + "</div>" + byT[t].map(function (x) { return '<button type="button" class="mn2-it' + (x === sel ? " on" : "") + '" data-mn2k="' + x.m.key + '"><span>' + esc(x.m.name) + "</span>" +
           (x.today ? '<i class="mn2-dot' + (x.out ? "" : " due") + '" title="' + (x.out ? "Released today" : "Due today " + (x.due ? hm(x.due) : "")) + '"></i>' : "") + "</button>"; }).join(""); }).join("") +
         '<div class="mn2-key"><i class="mn2-dot"></i> out today <i class="mn2-dot due"></i> due today</div></nav>' +
@@ -275,7 +281,8 @@
     var t = ev.target.closest ? ev.target : null; if (!t) return;
     var b = t.closest("[data-mn2c]"); if (b) { S.c = b.getAttribute("data-mn2c"); save(); render(); return; }
     b = t.closest("[data-mn2g]"); if (b) { S.g = b.getAttribute("data-mn2g"); save(); render(); return; }
-    b = t.closest("[data-mn2k]"); if (b) { S.k[S.c + S.g] = b.getAttribute("data-mn2k"); save(); render(); return; }
+    b = t.closest("[data-mn2tf]"); if (b) { S.tf = b.getAttribute("data-mn2tf"); save(); render(); return; }
+        b = t.closest("[data-mn2k]"); if (b) { S.k[S.c + S.g] = b.getAttribute("data-mn2k"); save(); render(); return; }
     b = t.closest("[data-mn2r]"); if (b) { S.r = b.getAttribute("data-mn2r"); save(); render(); return; }
     b = t.closest("[data-mn2v]"); if (b) { S.v = b.getAttribute("data-mn2v"); save(); render(); return; }
     b = t.closest("[data-mn2hist]"); if (b && root.openMacroDetail) { openMacroDetail(b.getAttribute("data-mn2hist")); }
@@ -285,7 +292,10 @@
   setInterval(function () { if (P.classList.contains("active")) render(); }, 60000);
   render();
   var css = doc.createElement("style");
-  css.textContent = ".mn2-hide{display:none!important}.mn2-lay{display:grid;grid-template-columns:262px minmax(0,1fr);gap:14px;align-items:start;margin-bottom:14px}" +
+  css.textContent = ".mn2-tf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 8px}.mn2-tf>span{font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8f9db3;margin-right:4px}" +
+    ".mn2-tf button{appearance:none;font:600 12.5px 'IBM Plex Sans',sans-serif;color:#c9d4e2;background:transparent;border:1px solid #1f2a3a;border-radius:999px;padding:4px 12px;cursor:pointer}.mn2-tf button small{color:#8f9db3;font-weight:500;margin-left:3px}" +
+    ".mn2-tf button[aria-pressed=true]{color:#effff5;background:rgba(52,210,123,.14);border-color:rgba(52,210,123,.55)}.mn2-tf button:disabled{opacity:.4;cursor:default}.mn2-tf em{font-size:12px;color:#e8b93d;font-style:normal}" +
+    ".mn2-hide{display:none!important}.mn2-lay{display:grid;grid-template-columns:262px minmax(0,1fr);gap:14px;align-items:start;margin-bottom:14px}" +
     ".mn2-left{display:flex;flex-direction:column;gap:10px;position:sticky;top:calc(var(--strip-h,40px) + 64px)}.mn2-left .gr-col-h{font-size:15px;font-weight:600;color:#e8eef4;margin:6px 0 0}" +
     ".mn2-ct{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:4px;border:1px solid #1f2a3a;border-radius:10px;padding:14px;background:#0c121c}" +
     ".mn2-ct.on{border-color:#d9b46a;box-shadow:0 0 0 1px #d9b46a55,0 0 18px #d9b46a1f}.mn2-ct .gr-selb{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#0b0f16;background:#d9b46a;border-radius:4px;padding:1px 6px;position:absolute;top:-8px;left:50%;transform:translateX(-50%)}" +

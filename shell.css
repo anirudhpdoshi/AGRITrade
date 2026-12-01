@@ -270,3 +270,12 @@ body.on-desk #pb-hero .pp-row,body.on-desk #pb-hero .pp-rt{display:none}
 #panel-desk .dk-w li b{font:600 12px "IBM Plex Sans",sans-serif;letter-spacing:0}#panel-desk .dk-ne div i{font:400 12.5px "IBM Plex Sans",sans-serif}
 .dk-fl li{grid-template-columns:64px minmax(0,1fr) 62px minmax(0,1.5fr)}
 @media (max-width:700px){.dk-a .dk-cs,.dk-b .dk-cs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* grain overview: 65 / 35 columns when every section is shown */
+.gl-col{display:contents}
+body.shell main{container-type:inline-size;container-name:page}
+@container page (min-width:900px){
+ [data-subpanel="overview"].gl-on{display:grid!important;grid-template-columns:minmax(0,65fr) minmax(0,35fr);gap:14px;align-items:start;grid-column:1/-1!important;min-width:0}
+ [data-subpanel="overview"].gl-on>*:not(.gl-col){grid-column:1/-1;min-width:0}
+ [data-subpanel="overview"].gl-on>.gl-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+ [data-subpanel="overview"].gl-on>.gl-col>.tile{margin:0!important;width:auto!important;max-width:none!important}
+}
