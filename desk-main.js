@@ -2848,10 +2848,11 @@ function grainSubnavHTML(key){
   var live=grainTilesHTML(key);
   return subnavHTML(key, [
     {id:'overview', label:'Overview', ev:nextOf(all, function(e){ return e.kind==='wasde'||e.kind==='contract'||e.kind==='ca'; })||nextOf(all)},
-    {id:'deriv', label:'Derivatives', ev:nextOf(us, function(e){ return e.kind==='contract'||e.kind==='cftc'; })},
+    {id:'deriv', label:'Open Interest & Positioning', ev:nextOf(us, function(e){ return e.kind==='contract'||e.kind==='cftc'; })},
     {id:'inputs', label:'Input Costs', ev:inputsNextEvent()},
     {id:'fund', label:'Fundamentals '+({us:'USDA',on:'Ontario',ca:'Canada',br:'Brazil',world:'World'}[geo]||'USDA'), ev:(geo==='ca'||geo==='on')?nextOf(ca):nextOf(us, function(e){ return e.kind==='usda'||e.kind==='wasde'; })},
-    {id:'prices', label:'Prices', ev:nextOf(us, function(e){ return e.kind==='contract'; })}
+    {id:'prices', label:'Curve, Roll & Options', ev:nextOf(us, function(e){ return e.kind==='contract'; })},
+    {id:'gintel', label:'Grain Intelligence', ev:nextOf(us, function(e){ return e.kind==='usda'||e.kind==='wasde'; })}
   ], live);
 }
 function renderGrain(key){ try{ oiSanitize(DATA); }catch(e){} 
@@ -2892,7 +2893,7 @@ function renderGrain(key){ try{ oiSanitize(DATA); }catch(e){}
   var gb=function(v,l){ return '<button data-dash="'+key+'" data-k="fgeo" data-v="'+v+'" aria-pressed="'+(geo===v)+'">'+l+'</button>'; };
   var FH='<div class="tile wide geo-head"><div class="tile-head"><h2>'+meta.name+' fundamentals <span class="h2note">— pick a geography</span></h2><span class="toggle" role="group">'+gb('us',flag('us',11)+' US · USDA / WASDE')+gb('ca',flag('ca',11)+' CANADA · STATCAN')+gb('on',flag('ca',11)+' ONTARIO')+gb('br',(window.WORLD&&WORLD.flag?WORLD.flag('br',11):'')+' BRAZIL \u00b7 CONAB')+gb('world',(window.WORLD&&WORLD.flag?WORLD.flag('xx',11):'')+' WORLD \u00b7 USDA')+'</span></div></div>';
   FU=(geo==='br'||geo==='world')?FH+cropCompareHTML(key)+(window.GG?GG.exportsHTML(key)+GG.html(key,geo):'<div class="tile wide"><p class="note">Loading global grain data\u2026</p></div>'):FH+cropCompareHTML(key)+(window.GG&&window.SUB&&SUB[key]==='fund'?GG.exportsHTML(key):'<div class="tile wide"><h2>Export comparison <span class="h2note">\u2014 US \u00b7 Canada \u00b7 Brazil</span></h2><p class="note">Loads when Fundamentals is open\u2026</p></div>')+(geo==='us'?FU:canadaTileHTML(key,true)+canadaChartsHTML(key)+caCalendarHTML());
-  html+=subWrap(key,'overview',OV)+subWrap(key,'deriv',DV)+subWrap(key,'fund',FU)+subWrap(key,'inputs',inputsHTML(key))+subWrap(key,'prices',(window.GPRICES?GPRICES.html(key):'<div class="tile wide"><p class="note">Loading forward months…</p></div>'));
+  html+=subWrap(key,'overview',OV)+subWrap(key,'deriv',DV)+subWrap(key,'fund',FU)+subWrap(key,'inputs',inputsHTML(key))+subWrap(key,'prices',(window.GPRICES?GPRICES.html(key):'<div class="tile wide"><p class="note">Loading forward months…</p></div>'))+subWrap(key,'gintel','<div class="tile wide gi-tile" data-gi="'+key+'"><h2>Grain intelligence</h2><p class="note">Loading…</p></div>');
   /* no right rail on the grain pages (owner, Nov 23 2026): Insights & Activity, Alerts, the USDA/Canada calendar card and the
      news card are gone; the page takes the full width. Events and News keep their own menus. */
   html+='</div></div>';

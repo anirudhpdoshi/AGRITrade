@@ -229,7 +229,8 @@
   var GO = { corn: ["corn", "overview", "grains"], soybeans: ["soybeans", "overview", "grains"], wheat: ["wheat", "overview", "grains"], usdcad: ["fx", null, "fx"], dxy: ["fx", null, "fx"],
     ca2y: ["fx", null, "fx"], usca2y: ["fx", null, "fx"], fed: ["policy", null, "policy"], boc: ["policy", null, "policy"], brief: ["briefing", null, "overview"],
     spx: ["indices", null, "indices"], ixic: ["indices", null, "indices"], dji: ["indices", null, "indices"], rut: ["indices", null, "indices"], vix: ["indices", null, "indices"] };
-  function goKey(k) { var g = GO[k] || (/^ust|s2s10s/.test(k) ? ["world", null, "world"] : ["world", null, "world"]);
+  GO.treasury = ["treasury", null, "treasury"]; GO.world = ["world", null, "world"]; GO["fx:ysm"] = ["fx", "ysm", "fx"];
+  function goKey(k) { if (!GO[k] && /^fx:/.test(k)) k = "usdcad"; var g = GO[k] || (/^ust|s2s10s/.test(k) ? ["world", null, "world"] : ["world", null, "world"]);
     var b = doc.querySelector('#gnav .gnav-b[data-gnav="' + g[2] + '"]'); if (b) b.click();
     if (root.DESK_NAV) setTimeout(function () { DESK_NAV.go(g[0], g[1], g[2]); }, 60); root.scrollTo({ top: 0, behavior: "smooth" }); }
 
@@ -283,7 +284,25 @@
   setTimeout(function () { healthPill(); hLoad(); }, 4000); setInterval(hLoad, 600000); setInterval(healthPill, 15000);
 
   /* ---------- Desk is the landing screen of every new visit; on Desk the market panels fold to the WHY strip ---------- */
-  function onDesk() { var a = doc.querySelector(".tab-panel.active"); doc.body.classList.toggle("on-desk", !!a && a.id === "panel-desk"); }
+  /* Grains isolation (owner brief, Dec 1 2026): on Corn / Soybeans / Wheat only grain markets show, with a sticky commodity
+     switcher that keeps the section you are on */
+  var GSW = null;
+  function gsw(on, cur) {
+    if (!GSW) { GSW = doc.createElement("div"); GSW.id = "gsw"; GSW.setAttribute("role", "group"); GSW.setAttribute("aria-label", "Commodity");
+      GSW.addEventListener("click", function (e) { var b = e.target.closest("[data-gsw]"); if (!b) return; var k = b.getAttribute("data-gsw"), a = doc.querySelector(".tab-panel.active"), sb = a && a.querySelector('.subbtn[aria-selected="true"]');
+        if (root.DESK_NAV) DESK_NAV.go(k, sb ? sb.getAttribute("data-sub") : "overview", "grains"); }); }
+    var pg = doc.getElementById("app-page"), m = pg && pg.querySelector("main"); if (pg && m && GSW.parentNode !== pg) pg.insertBefore(GSW, m);
+    GSW.hidden = !on; if (!on) return;
+    var h = [["corn", "Corn", "ZC"], ["soybeans", "Soybeans", "ZS"], ["wheat", "Wheat", "ZW"]].map(function (g) { return '<button type="button" class="u-no" data-gsw="' + g[0] + '" aria-pressed="' + (cur === g[0]) + '">' + g[1] + " <small>(" + g[2] + ")</small></button>"; }).join("");
+    if (GSW._h !== h) { GSW.innerHTML = h; GSW._h = h; }
+  }
+  function onDesk() { var a = doc.querySelector(".tab-panel.active"), id = a ? a.id.replace("panel-", "") : "", gr = /^(corn|soybeans|wheat)$/.test(id);
+    doc.body.classList.toggle("on-desk", id === "desk"); doc.body.classList.toggle("on-grains", gr); gsw(gr, id); brk(); }
+  /* Breakouts as a header trigger (Tools pill folds into it): live count of today's events */
+  function brk() { var R = doc.getElementById("ah-r"), hp = doc.getElementById("ah-hp"); if (!R || !hp) return; var e = doc.getElementById("ah-bk");
+    if (!e) { e = doc.createElement("button"); e.type = "button"; e.id = "ah-bk"; e.className = "ah-hp u-no bk"; e.title = "Breakouts scanner (B)"; e.addEventListener("click", function () { var b = doc.querySelector('#gnav .gnav-b[data-gnav="breakouts"]'); if (b) b.click(); }); R.insertBefore(e, hp); }
+    var D = root.BREAKOUTS && BREAKOUTS.data && BREAKOUTS.data(), n = D && D.events ? D.events.length : null, h = "⚡ BREAKOUTS" + (n != null ? " <b>" + n + (n >= 600 ? "+" : "") + "</b>" : "");
+    if (e._h !== h) { e.innerHTML = h; e._h = h; } }
   setInterval(onDesk, 500);
   function land() { var done = false; try { done = sessionStorage.getItem("desk.landed") === "1"; } catch (e) {} if (done) return;
     var b = doc.querySelector('#gnav .gnav-b[data-gnav="desk"]'); if (!b) { setTimeout(land, 300); return; } b.click(); try { sessionStorage.setItem("desk.landed", "1"); } catch (e) {} }

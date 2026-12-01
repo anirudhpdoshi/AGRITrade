@@ -73,3 +73,44 @@
   doc.head.appendChild(css);
   root.GRAIN_MONTHS = { mount: mount, months: months };
 })(window);
+/* Grains › Grain Intelligence (owner brief, Dec 1 2026): the agri wire filtered to this grain, its USDA calendar, and where
+   crop progress lives. Headlines come from the desk's feed (EVENTS feed via FEEDRAIL) — tagged by the feed's own grain tags. */
+(function (root) {
+  "use strict";
+  var doc = root.document, NM = { corn: "Corn", soybeans: "Soybeans", wheat: "Wheat" };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function hm(t) { return new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+  function cal(k) {
+    var now = Date.now(), L = [];
+    try { for (var d = 0; d < 30; d++) (EVENTS.on(now + d * 864e5) || []).forEach(function (e) { var lb = String(e.label || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      if (e.t > now && /WASDE|USDA|Crop Progress|Export Sales|Export Inspections|Grain Stocks|Acreage|Crop Production|CFTC|Prospective|Plantings|StatCan|CONAB/i.test(lb) && !/refresh|desk/i.test(lb) && !L.some(function (x) { return x.lb === lb && x.t === e.t; })) L.push({ t: e.t, lb: lb }); }); } catch (e) {}
+    return L.sort(function (a, b) { return a.t - b.t; }).slice(0, 8);
+  }
+  function html(k) {
+    var FR = root.FEEDRAIL, F = FR && FR.feed ? FR.feed() : [];
+    var W = F.filter(function (m) { var t = FR.tagsOf(m); return t[k] && m.t <= Date.now() + 6e4; }).map(function (m) { var it = FR.itemOf(m); return { t: m.t, src: it.src, url: it.url, txt: it.txt }; });
+    if (FR && FR.intelRows) FR.intelRows(14).forEach(function (r) { if (r.crops.indexOf(NM[k]) >= 0) W.push({ t: r.t, src: r.src, url: r.url, txt: r.txt, v: r.verified }); });
+    var sn = {}; W = W.filter(function (m) { var x = (m.txt || "").toLowerCase().slice(0, 60); if (!x || sn[x]) return false; sn[x] = 1; return true; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 25);
+    var C = cal(k);
+    return '<h2>' + NM[k] + ' intelligence <small>wire filtered to ' + NM[k].toLowerCase() + " · USDA &amp; CFTC calendar</small></h2>" +
+      '<div class="gi-g"><section><h3>Agri wire — ' + NM[k] + "</h3>" + (W.length ? '<ul class="gi-w">' + W.map(function (it) {
+        return "<li><time>" + hm(it.t) + "</time><b>" + esc(it.src) + (it.v ? " ✓" : "") + "</b><span>" + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.txt) + "</a>" : esc(it.txt)) + "</span></li>"; }).join("") + "</ul>" : '<p class="note">No ' + NM[k].toLowerCase() + "-tagged items in the feed yet.</p>") + "</section>" +
+      '<section><h3>Coming up</h3>' + (C.length ? '<ul class="gi-c">' + C.map(function (e) { return "<li><time>" + hm(e.t) + "</time><span>" + esc(e.lb) + "</span></li>"; }).join("") + "</ul>" : '<p class="note">Nothing in the loaded calendar.</p>') +
+      '<h3>Crop progress</h3><p class="note">USDA weekly condition, stage roller, yields and production for ' + NM[k].toLowerCase() + ' live in Intel.</p><button type="button" class="gi-b" data-gicrop="1">Open crop progress ↗</button>' +
+      '<button type="button" class="gi-b" data-gisnap="1">Desk snapshot ↗</button></section></div>';
+  }
+  function paint() { [].forEach.call(doc.querySelectorAll(".gi-tile[data-gi]"), function (T) { if (!T.offsetParent) return; var h = html(T.getAttribute("data-gi")); if (T._h !== h) { T.innerHTML = h; T._h = h; } }); }
+  doc.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-gicrop],[data-gisnap]"); if (!b) return;
+    var gb = doc.querySelector('#gnav .gnav-b[data-gnav="intel"]'); if (gb) gb.click();
+    setTimeout(function () { var s = doc.querySelector(b.hasAttribute("data-gicrop") ? '[data-isub="crop"]' : '[data-isub="snap"]'); if (s) s.click(); }, 400);
+  });
+  setInterval(paint, 5000); root.addEventListener("load", function () { setTimeout(paint, 1500); });
+  ["corn", "soybeans", "wheat"].forEach(function (k) { var P = doc.getElementById("panel-" + k); if (P && root.MutationObserver) new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (!(m[i].target.closest && m[i].target.closest(".gi-tile"))) { setTimeout(paint, 100); return; } }).observe(P, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); });
+  var css = doc.createElement("style");
+  css.textContent = ".gi-tile h2 small{font:500 12px 'IBM Plex Sans',sans-serif;color:var(--muted);margin-left:8px}.gi-g{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.gi-g{grid-template-columns:1fr}}" +
+    ".gi-g h3{margin:4px 0 8px}.gi-w,.gi-c{list-style:none;margin:0 0 10px;padding:0}.gi-w li,.gi-c li{display:grid;grid-template-columns:110px minmax(0,auto) minmax(0,1fr);gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}" +
+    ".gi-c li{grid-template-columns:110px minmax(0,1fr)}.gi-w time,.gi-c time{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--muted)}.gi-w b{font-weight:600;white-space:nowrap}.gi-w a{color:inherit;text-decoration:none}.gi-w a:hover{text-decoration:underline}" +
+    ".gi-b{appearance:none;font:600 12.5px 'IBM Plex Sans',sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;margin:0 6px 6px 0}.gi-b:hover{border-color:#6ed2eb}";
+  doc.head.appendChild(css);
+})(window);

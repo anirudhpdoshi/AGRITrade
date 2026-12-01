@@ -295,3 +295,26 @@ body.shell main{container-type:inline-size;container-name:page}
 .dk-gnote{font-size:11px;color:var(--s-mut);margin:6px 14px 10px}
 .dk-ghl{min-width:0!important;width:30%}.dk-ghl .dk-rg{grid-template-columns:1fr 1fr;grid-template-areas:"b b" "l h";row-gap:3px}.dk-ghl .dk-rg>span:first-child{grid-area:l}.dk-ghl .dk-rg>i{grid-area:b}.dk-ghl .dk-rg>span:last-child{grid-area:h;text-align:right}
 #panel-desk .dk-gt th{width:1%}
+/* ===== Dec 1 2026 brief ===== */
+/* Tools folds into the header triggers (Breakouts + Feeds health) */
+#app-hd .ws-s[data-ws=tools]{display:none}
+.ah-hp.bk{color:#e8b93d;border-color:rgba(232,185,61,.4)}.ah-hp.bk b{font-weight:700;color:#fff;margin-left:2px}
+/* Desk: no side feed pane */
+body.on-desk .fr-drawer,body.on-desk .fr-dbtn{display:none!important}
+body.on-desk.fr-push{padding-right:0!important}
+/* Grains: only grain markets in the panels */
+body.on-grains #pb-hero .pp-row>.pp-g:not(.pp-ag),body.on-grains #pb-hero .pp-rt{display:none}
+body.on-grains #pb-hero .pp-ag .pp-c:not([data-ppk=corn]):not([data-ppk=soybeans]):not([data-ppk=wheat]){display:none}
+body.on-grains #pb-hero .pp-ag{flex:1 1 100%}body.on-grains #pb-hero .pp-ag>header h3{font-size:0!important}body.on-grains #pb-hero .pp-ag>header h3::after{content:"Grains & Oilseeds";font-size:12.5px}
+#gsw{position:sticky;top:64px;z-index:20;display:flex;gap:6px;padding:8px 0 10px;margin:0 0 6px;background:linear-gradient(180deg,var(--s-bg) 80%,transparent)}#gsw[hidden]{display:none}
+#gsw button{appearance:none;font:700 13px "IBM Plex Sans",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--s-mut);background:#0c131c;border:1px solid var(--s-line);border-radius:9px;padding:8px 16px;cursor:pointer}
+#gsw button small{font:500 11px "IBM Plex Mono",monospace;text-transform:none}#gsw button:hover{color:#fff}#gsw button[aria-pressed=true]{color:#effff5;background:rgba(52,210,123,.16);border-color:rgba(52,210,123,.55);box-shadow:inset 0 -2px 0 var(--s-acc)}
+/* Desk FX, bonds & curves: full width, three columns */
+.dk-c3{grid-column:1/-1}
+.dk-fxw3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,1.3fr);flex:1}
+.dk-fxw3>*{border-right:1px solid var(--s-line);min-width:0}.dk-fxw3>*:last-child{border-right:0}
+.dk-fxw3 .dk-yc{border-top:0;margin:0}.dk-sub{font:700 10.5px "IBM Plex Sans",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#2ec4b6;padding:8px 12px 0}
+.dk-fl li[data-dkgo]{cursor:pointer}.dk-fl li[data-dkgo]:hover{background:rgba(255,255,255,.03)}
+.dk-si .dk-rg{margin-top:3px;font-size:9.5px}
+@media (max-width:1250px){.dk-fxw3{grid-template-columns:repeat(2,minmax(0,1fr))}.dk-fxw3>*{border-bottom:1px solid var(--s-line)}}
+@media (max-width:700px){.dk-fxw3{grid-template-columns:minmax(0,1fr)}}
