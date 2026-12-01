@@ -1,4 +1,4 @@
-/* desk-ui.js — DESK, the landing screen (owner terminal brief, Nov 30 2026).
+/* desk-ui.js — DESK, the landing screen (owner terminal brief, Nov 30 2026; category sections of glass tiles, Dec 1 2026).
    Four quadrants + a secondary strip, every number read from data already on the desk — nothing estimated:
    A US markets & volatility · S&P 500, Nasdaq, Dow, VIX — price/change from the Market pulse band, session high/low from
      World Markets (world.json), market state from the exchange session clock (MKT).
@@ -51,18 +51,7 @@
   function dots(k) { var M = root.SHELL && SHELL.modes ? SHELL.modes(k) : { n: 1 }; if (M.n < 2) return ""; var m = (V.mode[k] || 0) % M.n;
     return '<span class="pp-dots">' + [0, 1, 2].slice(0, M.n).map(function (j) { return "<u" + (j === m ? ' class="on"' : "") + "></u>"; }).join("") + "</span>"; }
 
-  /* ---------- A · US markets ---------- */
   var USM = [["spx", "spx", "S&P 500"], [null, "ndx", "Nasdaq 100"], ["dji", "dji", "Dow Jones"], ["vix", "vix", "VIX"]];
-  function qA() {
-    return '<section class="dk-q dk-a"><header><h3>US Markets &amp; Volatility</h3><button type="button" class="dk-l u-no" data-dkgo="spx">US Indices ↗</button></header><div class="dk-cs">' + USM.map(function (q) {
-      var x = q[0] ? rd(T(q[0])) : null, w = W(q[1]);
-      if (!x && w && w.last != null) x = { v: nf(w.last, 2), ab: w.chg != null ? sg(w.chg, 2) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, tip: w.name + " · " + (w.provider || "World Markets") };
-      if (!x) return ""; var key = q[0] || q[1];
-      var price = '<b class="dk-v">' + esc(x.v) + '</b><span class="dk-d ' + cls(x.up) + '">' + (x.ab ? arrow(x.ab) + esc(x.ab) : "") + (x.pc ? " (" + esc(x.pc) + ")" : "") + "</span>" +
-        (w && w.session_date && w.low != null ? range(+w.low, +w.high, num(x.v), q[0] === "vix" ? 2 : 2) : "");
-      return '<div class="dk-c" data-dkm="' + key + '" role="button" tabindex="0" title="' + esc(x.tip) + '"><div class="dk-h"><button type="button" class="dk-t u-no" data-dkgo="' + (q[0] || "spx") + '">' + q[2] + "</button>" + st("us") + "</div>" + modeBody(key, price) + dots(key) + "</div>";
-    }).join("") + "</div></section>";
-  }
   /* ---------- B · Grains ---------- */
   var GR = [["corn", "corn", "Corn", "ZC"], ["soybeans", "soy", "Soybeans", "ZS"], ["wheat", "wheat", "Wheat", "ZW"]];
   function nextUSDA() {
@@ -116,46 +105,8 @@
     return '<div class="dk-yc rl-off"><div class="dk-yh"><b>Yield curves</b><span><i class="us"></i>US <i class="ca"></i>Canada · solid ' + esc(a.d) + ' · dashed ' + esc(b.d) + '</span></div><svg viewBox="0 0 ' + Wd + " " + Hh + '" role="img" aria-label="US and Canada yield curves now and a month ago">' + g +
       line(b, "us", "yc-us", 1) + line(b, "ca", "yc-ca", 1) + line(a, "us", "yc-us") + line(a, "ca", "yc-ca") + "</svg></div>";
   }
-  /* FX · bonds & rates · yield curves (owner brief, Dec 1 2026) — full width, three columns */
+  /* session high/low from World Markets only when it quotes the same level as the desk */
   function hlw(id, last, tol) { var w = W(id); if (!w || w.low == null || w.high == null || !(w.high > w.low) || !isFinite(last) || Math.abs(w.last - last) > tol) return null; return [+w.low, +w.high]; }
-  function qC() {
-    var x = rd(T("usdcad")), w = W("usdcad"), F = root.DATA && DATA.fx && DATA.fx.feed || {};
-    var hero = x ? '<div class="dk-fx dk-c" data-dkm="usdcad" role="button" tabindex="0"><div class="dk-h"><button type="button" class="dk-t u-no" data-dkgo="usdcad">USD/CAD</button>' + st("fx") + "</div>" +
-      modeBody("usdcad", '<b class="dk-v">' + esc(x.v) + '</b><span class="dk-d ' + cls(x.up) + '">' + (x.ab ? arrow(x.ab) + esc(x.ab) : "") + (x.pc ? " (" + esc(x.pc) + ")" : "") + "</span>" +
-        (F.bid != null && F.ask != null ? '<span class="dk-ba">Bid <b>' + nf(F.bid, 5) + "</b> · Ask <b>" + nf(F.ask, 5) + "</b></span>" : '<span class="dk-ba" title="' + esc(F.source || "") + '">Mid quote — no dealable bid/ask on the feed</span>') +
-        (w && w.low != null ? range(+w.low, +w.high, num(x.v), 4) : "")) + dots("usdcad") + "</div>" : "";
-    var fx = [["dxy", null, "DXY", 2], [null, "eurusd", "EUR/USD", 4], [null, "usdjpy", "USD/JPY", 2], [null, "gbpusd", "GBP/USD", 4], [null, "usdinr", "USD/INR", 2]].map(function (q) {
-      var t = q[0] ? rd(T(q[0])) : null, ww = q[1] ? W(q[1]) : W("dxy"); if (!t && !(ww && ww.last != null)) return "";
-      var v = t ? t.v : nf(ww.last, q[3]), pc = t ? t.pc : ww.pct != null ? sg(ww.pct, 2, "%") : "", u = t ? t.up : ww.pct > 0 ? 1 : ww.pct < 0 ? -1 : 0, lv = t ? num(t.v) : ww.last;
-      var hl = ww && ww.low != null && ww.high > ww.low && Math.abs(ww.last - lv) / lv < 0.003 ? [ww.low, ww.high] : null;
-      var mk = q[0] && mn(q[0]) > 1 ? q[0] : null, go = q[0] || "fx:" + q[1];
-      if (mk && mcur(mk)) return '<li class="dk-rm" data-dkm="' + mk + '"><span><button type="button" class="dk-rn u-no" data-dkgo="' + go + '">' + q[2] + "</button></span>" + mrow(mk) + "</li>";
-      return '<li ' + (mk ? 'class="dk-rm" data-dkm="' + mk + '" title="Click: price → returns → averages"><span><button type="button" class="dk-rn u-no" data-dkgo="' + go + '">' + q[2] + "</button>" : 'data-dkgo="' + go + '" title="Open FX &amp; Rates"><span>' + q[2]) + "</span><b>" + esc(v) + '</b><i class="' + (u > 0 ? "up" : u < 0 ? "dn" : "") + '">' + esc(pc) + "</i><em>" + (hl ? nf(hl[0], q[3]) + " – " + nf(hl[1], q[3]) : "") + "</em></li>"; }).join("");
-    /* bonds: the band's own yields (pulse tiles) so the desk shows one number per instrument; session range from World Markets when it agrees */
-    var yv = function (k, i) { var t = rd(T(k)); if (!t) return null; var p = t.v.split("/"), a = t.ab.split("/"), u = function (L, x) { x = (x || "").trim(); var m = /(%|\s?bp)$/.exec((L[L.length - 1] || "").trim()); return x && m && !/(%|bp)$/.test(x) ? x + m[1] : x; }; return { v: u(p, p[i] || p[0]), ab: u(a, a[i] || a[0]), tip: t.tip }; };
-    var BD = [["US 2Y", yv("ust2Y"), "us2y", "treasury", "ust2Y"], ["US 10Y", yv("ust10Y"), "us10y", "treasury", "ust10Y"], ["US 30Y", yv("ust30Y"), "us30y", "treasury", "ust30Y"],
-      ["CA 2Y", yv("ca2y", 0), "ca2y", "ysm", "ca2y"], ["CA 10Y", yv("ca2y", 1), "ca10y", "ysm"], ["US–CA 2Y", yv("usca2y", 0), "usca2y", "ysm", "usca2y"], ["US–CA 10Y", yv("usca2y", 1), "usca10y", "ysm"]].map(function (r) {
-      if (!r[1]) return ""; var mk = r[4] && mn(r[4]) > 1 ? r[4] : null, go = r[3] === "treasury" ? "treasury" : "fx:ysm";
-      if (mk && mcur(mk)) return '<li class="dk-rm" data-dkm="' + mk + '"><span><button type="button" class="dk-rn u-no" data-dkgo="' + go + '">' + r[0] + "</button></span>" + mrow(mk) + "</li>"; var lv = num(r[1].v), hl = hlw(r[2], lv, /usca/.test(r[2]) ? 1.5 : 0.015), bp = /^[+−-]/.test(r[1].ab) ? r[1].ab : "";
-      return '<li ' + (mk ? 'class="dk-rm" data-dkm="' + mk + '" title="' + esc(r[1].tip || r[0]) + ' · click: yield → changes → averages"><span><button type="button" class="dk-rn u-no" data-dkgo="' + go + '">' + r[0] + "</button>" : 'data-dkgo="' + go + '" title="' + esc(r[1].tip || r[0]) + '"><span>' + r[0]) + "</span><b>" + esc(r[1].v) + '</b><i class="' + (/^\+/.test(bp) ? "up" : /^[−-]/.test(bp) ? "dn" : "") + '">' + esc(bp) + "</i><em>" + (hl ? nf(hl[0], /usca/.test(r[2]) ? 1 : 3) + " – " + nf(hl[1], /usca/.test(r[2]) ? 1 : 3) : "") + "</em></li>"; }).join("");
-    return '<section class="dk-q dk-c3"><header><h3>FX, Bonds &amp; Yield Curves</h3><button type="button" class="dk-l u-no" data-dkgo="usdcad">FX &amp; Rates ↗</button></header><div class="dk-fxw3">' + hero +
-      '<div class="dk-fxr"><div class="dk-sub">FX</div><ul class="dk-fl"><li class="hd"><span></span><b>Last</b><i>Chg</i><em>Session</em></li>' + fx + "</ul></div>" +
-      '<div class="dk-fxr"><div class="dk-sub">Bonds &amp; rates</div><ul class="dk-fl"><li class="hd"><span></span><b>Yield</b><i>Chg</i><em>Session</em></li>' + BD + "</ul></div>" + curves() + "</div></section>";
-  }
-  /* ---------- secondary strip: energy · metals ---------- */
-  /* energy & metals: full-width strip, price · change · session range; propane is FRED's weekly Mont Belvieu spot (dated) */
-  function strip() {
-    var item = function (lab, v, chg, pc, up, hl, d, tip, ch) {
-      var price = "<b>" + v + '</b><i class="' + (up > 0 ? "up" : up < 0 ? "dn" : "") + '">' + (chg ? esc(chg) + " " : "") + (pc ? "(" + esc(pc) + ")" : "") + "</i>" + (hl ? range(hl[0], hl[1], num(v), d) : "");
-      if (ch && mn(ch) > 1) return '<div class="dk-si dk-rm" data-dkm="' + ch + '" role="button" tabindex="0" title="' + esc(tip) + ' · click: price → returns → averages"><span><button type="button" class="dk-rn u-no" data-dkch="' + ch + '" title="Open the price chart">' + esc(lab) + " ↗</button></span>" + (mcur(ch) ? mrow(ch) : price) + dots(ch) + "</div>";
-      return '<button type="button" class="dk-si u-no"' + (ch ? ' data-dkch="' + ch + '"' : ' data-dkgo="world"') + ' title="' + esc(tip) + '"><span>' + esc(lab) + "</span>" + price + "</button>"; };
-    var tile = function (k, lab, wid, d) { var x = rd(T(k)); if (!x) return ""; var lv = num(x.v), hl = wid ? (function () { var w = W(wid); return w && w.low != null && w.high > w.low && Math.abs(w.last - lv) / lv < 0.003 ? [w.low, w.high] : null; })() : null;
-      return item(lab || x.n, esc(x.v), x.ab, x.pc, x.up, hl, d, x.tip + " — click for the price chart", k); };
-    var wld = function (id, lab, d) { var w = W(id); if (!w || w.last == null) return ""; return item(lab, nf(w.last, d), w.chg != null ? sg(w.chg, d) : "", w.pct != null ? sg(w.pct, 2, "%") : "", w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, w.high > w.low ? [w.low, w.high] : null, d, w.name + " · World Markets", null); };
-    var prop = (function () { try { var S = DATA.inputs.series.propane, P = S.pts, a = P[P.length - 1], b = P[P.length - 2]; return item("Propane (wkly)", "$" + nf(a[1], 3), b ? sg(a[1] - b[1], 3) : "", b ? sg((a[1] / b[1] - 1) * 100, 2, "%") : "", b ? (a[1] > b[1] ? 1 : a[1] < b[1] ? -1 : 0) : 0, null, 3, S.label + " · " + S.src + " · week of " + a[0] + " (weekly, not live)", null); } catch (e) { return ""; } })();
-    return '<section class="dk-s"><div class="dk-sg"><b>Energy</b>' + tile("wti", "WTI crude", "wti", 2) + tile("brent", "Brent", "brent", 2) + wld("heatoil", "Diesel (ULSD)", 4) + tile("natgas", "Natural gas", "natgas", 3) + prop + "</div>" +
-      '<div class="dk-sg"><b>Metals</b>' + tile("gold", "Gold", "gold", 1) + tile("silver", "Silver", "silver", 3) + wld("copper", "Copper", 4) + tile("platinum", "Platinum", "platinum", 1) + "</div></section>";
-  }
   /* ---------- K · Breakouts window (owner, Dec 1 2026): fixed on Desk, refreshes with the scanner feed ---------- */
   var KF = [["all", "All"], ["index", "Indices"], ["fx", "FX"], ["watch", "Watchlist"], ["sp100", "S&P 100"]], KC = { index: "Index", fx: "FX", watch: "Watch", sp100: "S&P 100" };
   try { V.k = localStorage.getItem("desk.dk.kf") || "all"; } catch (e) { V.k = "all"; }
@@ -174,10 +125,64 @@
       '<thead><tr><th>Time</th><th>Market</th><th class="c">Class</th><th>Signal</th><th class="r">Price</th><th class="r">Day %</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="6">No signals in this filter for the session.</td></tr>') + "</tbody></table></div></section>";
   }
+  /* ---------- Desk as category sections of glass tiles (owner, Dec 1 2026) ----------
+     Grains → US indices → Energy → Metals → FX → Bonds & curves → Breakouts. One tile per market: name (opens its page or chart),
+     session state, price · change · session range; a click on the tile cycles price → returns → averages where history exists. */
+  function card(o) {
+    var k = o.k && mn(o.k) > 1 ? o.k : null, dir = o.up || (/^[−-]/.test(o.ab || o.pc || "") ? -1 : /^\+/.test(o.ab || o.pc || "") ? 1 : 0);   /* the tile wears its move: green up, red down, blue unchanged */
+    var price = '<b class="dk-v">' + o.v + '</b><span class="dk-d ' + cls(o.up) + '">' + (o.ab ? arrow(o.ab) + esc(o.ab) : "") + (o.pc ? " (" + esc(o.pc) + ")" : "") + "</span>" + (o.extra || "") + (o.hl ? range(o.hl[0], o.hl[1], num(o.v), o.d) : "");
+    var nm = o.ch ? '<button type="button" class="dk-t u-no" data-dkch="' + o.ch + '" title="Open the price chart">' + esc(o.lab) + " ↗</button>" : '<button type="button" class="dk-t u-no" data-dkgo="' + esc(o.go) + '" title="Open its page">' + esc(o.lab) + " ↗</button>";
+    return '<div class="dk-c dk-gc ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (k ? " dk-rm" : "") + '"' + (k ? ' data-dkm="' + k + '" role="button" tabindex="0"' : "") + ' title="' + esc((o.tip || o.lab) + (k ? " · click: price → returns → averages" : "")) + '">' +
+      '<div class="dk-h">' + nm + st(o.sty) + "</div>" + (o.sub || "") + (k ? modeBody(k, price) : price) + (k ? dots(k) : "") + "</div>";
+  }
+  function sec(id, title, link, body, head) { return '<section class="dk-q dk-sec dk-' + id + '"><header><h3>' + title + "</h3>" + (head || "") + (link || "") + '</header><div class="dk-tiles">' + body + "</div></section>"; }
+  function tk(k, lab, wid, d, sty, go) { var x = rd(T(k)); if (!x) return ""; var lv = num(x.v), w = wid ? W(wid) : null, hl = w && w.low != null && w.high > w.low && Math.abs(w.last - lv) / lv < 0.003 ? [w.low, w.high] : null;
+    return card({ k: k, lab: lab || x.n, ch: go ? null : k, go: go, sty: sty, v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: d, tip: x.tip }); }
+  function tw(id, lab, d, sty, go) { var w = W(id); if (!w || w.last == null) return "";
+    return card({ lab: lab, go: go || "world", sty: sty, v: nf(w.last, d), ab: w.chg != null ? sg(w.chg, d) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, hl: w.high > w.low ? [w.low, w.high] : null, d: d, tip: w.name + " · World Markets" }); }
+  function sGrains() {
+    if (GX) return qB().replace('class="dk-q dk-b', 'class="dk-q dk-sec dk-gr7 dk-b');
+    var D = root.DATA && DATA.grains || {}, nu = nextUSDA(), GM = root.GRAIN_MONTHS && GRAIN_MONTHS.months;
+    var head = '<span class="dk-tg" role="group" aria-label="Grains view"><button type="button" class="u-no" data-dkg7="0" aria-pressed="true">Front only</button><button type="button" class="u-no" data-dkg7="1" aria-pressed="false">Expand 7M ▾</button></span>' +
+      (nu ? '<span class="dk-nx" title="' + esc(nu.lb) + '"><span class="key-pill">★ Key</span> Next USDA: <b>' + esc(nu.lb.replace(/^USDA\s*/i, "")) + '</b> <span data-dkcd="' + nu.t + '">' + cd(nu.t) + "</span></span>" : "");
+    var body = GR.map(function (q) { var x = rd(T(q[0])), w = W(q[1]), g = D[q[0]] || {}, L = GM ? GM(q[0]) : [], front = (g.roll && g.roll[0] && g.roll[0].contract) || (L[0] && L[0].c) || "";
+      if (!x) return ""; var last = num(x.v), same = w && w.last != null && Math.abs(w.last / 100 - last) < 0.0026, hl = same && w.low != null ? [w.low / 100, w.high / 100] : null;
+      return card({ k: q[0], lab: q[2], go: q[0], sty: "grain", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: 4, tip: x.tip,
+        sub: '<button type="button" class="dk-cc u-no" data-dkct="' + q[0] + '" title="' + esc(front) + ' — prices &amp; options chain">' + esc(front) + (x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + "</button>" }); }).join("");
+    return sec("grs", 'Grains &amp; Oilseeds <small>front month</small>', "", body, head);
+  }
+  function sIdx() {
+    var body = USM.map(function (q) { var x = q[0] ? rd(T(q[0])) : null, w = W(q[1]);
+      if (!x && w && w.last != null) x = { v: nf(w.last, 2), ab: w.chg != null ? sg(w.chg, 2) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, tip: w.name + " · " + (w.provider || "World Markets") };
+      if (!x) return ""; return card({ k: q[0] || q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, tip: x.tip }); }).join("");
+    return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="spx">US Indices ↗</button>', body);
+  }
+  function sEnergy() {
+    var prop = (function () { try { var S = DATA.inputs.series.propane, Pp = S.pts, a = Pp[Pp.length - 1], b = Pp[Pp.length - 2];
+      return card({ lab: "Propane (weekly)", go: "world", v: "$" + nf(a[1], 3), ab: b ? sg(a[1] - b[1], 3) : "", pc: b ? sg((a[1] / b[1] - 1) * 100, 2, "%") : "", up: b ? (a[1] > b[1] ? 1 : a[1] < b[1] ? -1 : 0) : 0, tip: S.label + " · " + S.src + " · week of " + a[0] + " (weekly, not live)",
+        extra: '<span class="dk-ba">week of ' + esc(a[0]) + "</span>" }); } catch (e) { return ""; } })();
+    return sec("en", "Energy", '<button type="button" class="dk-l u-no" data-dkgo="world">World Markets ↗</button>', tk("wti", "WTI crude", "wti", 2, "fut") + tk("brent", "Brent", "brent", 2, "fut") + tw("heatoil", "Diesel (ULSD)", 4, "fut") + tk("natgas", "Natural gas", "natgas", 3, "fut") + prop);
+  }
+  function sMetals() { return sec("mt", "Metals", '<button type="button" class="dk-l u-no" data-dkgo="world">World Markets ↗</button>', tk("gold", "Gold", "gold", 1, "fut") + tk("silver", "Silver", "silver", 3, "fut") + tk("platinum", "Platinum", "platinum", 1, "fut") + tw("copper", "Copper", 4, "fut")); }
+  function sFX() {
+    var x = rd(T("usdcad")), w = W("usdcad"), F = root.DATA && DATA.fx && DATA.fx.feed || {};
+    var cad = x ? card({ k: "usdcad", lab: "USD/CAD", go: "usdcad", sty: "fx", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.low != null ? [+w.low, +w.high] : null, d: 4, tip: x.tip,
+      extra: F.bid != null && F.ask != null ? '<span class="dk-ba">Bid <b>' + nf(F.bid, 5) + "</b> · Ask <b>" + nf(F.ask, 5) + "</b></span>" : "" }) : "";
+    return sec("fxs", "FX", '<button type="button" class="dk-l u-no" data-dkgo="usdcad">FX &amp; Rates ↗</button>', cad + tk("dxy", "DXY", "dxy", 2, "fx", "usdcad") + tw("eurusd", "EUR/USD", 4, "fx", "fx:eurusd") + tw("usdjpy", "USD/JPY", 2, "fx", "fx:eurusd") + tw("gbpusd", "GBP/USD", 4, "fx", "fx:eurusd") + tw("usdinr", "USD/INR", 2, "fx", "fx:eurusd"));
+  }
+  function sBonds() {
+    var yv = function (k, i) { var t = rd(T(k)); if (!t) return null; var p = t.v.split("/"), a = t.ab.split("/"), u = function (L, x) { x = (x || "").trim(); var m = /(%|\s?bp)$/.exec((L[L.length - 1] || "").trim()); return x && m && !/(%|bp)$/.test(x) ? x + m[1] : x; }; return { v: u(p, p[i] || p[0]), ab: u(a, a[i] || a[0]), tip: t.tip }; };
+    var BD = [["US 2Y", yv("ust2Y"), "us2y", "treasury", "ust2Y"], ["US 10Y", yv("ust10Y"), "us10y", "treasury", "ust10Y"], ["US 30Y", yv("ust30Y"), "us30y", "treasury", "ust30Y"],
+      ["CA 2Y", yv("ca2y", 0), "ca2y", "fx:ysm", "ca2y"], ["CA 10Y", yv("ca2y", 1), "ca10y", "fx:ysm"], ["US–CA 2Y", yv("usca2y", 0), "usca2y", "fx:ysm", "usca2y"], ["US–CA 10Y", yv("usca2y", 1), "usca10y", "fx:ysm"]].map(function (r) {
+      if (!r[1]) return ""; var sp = /usca/.test(r[2]), lv = num(r[1].v), hl = hlw(r[2], lv, sp ? 1.5 : 0.015), bp = /^[+−-]/.test(r[1].ab) ? r[1].ab : "";
+      return card({ k: r[4], lab: r[0], go: r[3], sty: "bond", v: esc(r[1].v), ab: bp, up: /^\+/.test(bp) ? 1 : /^[−-]/.test(bp) ? -1 : 0, hl: hl, d: sp ? 1 : 3, tip: r[1].tip || r[0] }); }).join("");
+    var cv = curves();
+    return sec("bd", "Bonds &amp; Yield Curves", '<button type="button" class="dk-l u-no" data-dkgo="treasury">US Treasury ↗</button>', BD + (cv ? '<div class="dk-gc dk-gcv">' + cv + "</div>" : ""));
+  }
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk">' + qA() + qB() + qC() + strip() + qK() + "</div>";   /* the live feed sits in the right-hand pane */
+    var h = '<div class="dk dk-v2">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + qK() + "</div>";   /* the live feed sits in the right-hand pane */
     if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
     P.innerHTML = h; lastH = h; var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();
