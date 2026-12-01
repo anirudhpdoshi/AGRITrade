@@ -96,3 +96,6 @@ html[data-theme="light"] .ph-i svg,html[data-theme="light"] .ah-brand svg{filter
 @media (max-width:1540px){body.fr-push .ah-clock{display:none}body.fr-push .ah-n small{display:none}body.fr-push #app-hd .ws-s{padding:8px 11px;font-size:14px}body.fr-push #pb-hero{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1300px){body.fr-push #app-hd{flex-wrap:wrap;row-gap:8px}body.fr-push .ah-ws{order:3;flex:0 0 100%;justify-content:flex-start}body.fr-push .ah-r{margin-left:auto}}
 @media (max-width:760px){#pb-hero{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@container (max-width:250px){.ph-in .ph-d{font-size:11.5px;white-space:normal}.ph-in .ph-n{font-size:12px}}
+body.shell #app-frame #gnav>.gnav-b{position:relative}
+@media (max-width:1400px){body.shell #gnav .brk-n{position:absolute;top:3px;right:3px;margin:0;font-size:9px!important;padding:0 4px}}
