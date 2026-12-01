@@ -66,7 +66,9 @@
     });
     var nav = S.querySelector(":scope > .st-nav");
     if (groups.length < (S.getAttribute("data-subpanel") === "prices" ? 2 : 3)) { if (nav) nav.remove(); groups.forEach(function (g) { g.els.forEach(function (el) { el.classList.remove("st-off"); }); }); return; }
-    var cur = SAVED[key]; if (cur == null && key === "grain.overview") cur = "all";   /* terminal layout: the overview opens with every section, in two columns */
+    /* (owner, Nov 30 2026) the grain overview opens on the option-months board; other sections stay one click away in the menu */
+    try { if (!localStorage.getItem("desk.gm.v1")) { localStorage.setItem("desk.gm.v1", "1"); SAVED["grain.overview"] = "months"; save(); } } catch (e) {}
+    var cur = SAVED[key]; if (cur == null && key === "grain.overview") cur = "months";   /* terminal layout: the overview opens with every section, in two columns */
     if (cur !== "all" && !by[cur]) cur = groups[0].id;
     var html = groups.map(function (g) { return '<button type="button" class="st-b" data-stk="' + pid + "|" + key + "|" + g.id + '" aria-selected="' + (g.id === cur) + '">' + esc(g.lab) + "</button>"; }).join("") +
       '<button type="button" class="st-b st-all" data-stk="' + pid + "|" + key + '|all" aria-selected="' + (cur === "all") + '">All</button>';

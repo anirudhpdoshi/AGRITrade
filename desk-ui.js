@@ -67,16 +67,33 @@
       if (e.t > now && /WASDE|USDA|Crop Progress|Export Sales|Export Inspections|Grain Stocks|Acreage|Crop Production|Prospective Plantings/i.test(lb) && !/refresh|desk|server/i.test(lb) && (!best || e.t < best.t)) best = { t: e.t, lb: lb, hi: e.high || e.impact === "High" }; }); } catch (e) {}
     return best;
   }
+  /* compact front-month strip; EXPAND 7M unfolds seven contract months per commodity, row by row (owner, Nov 30 2026) */
+  var GX = false; try { GX = localStorage.getItem("desk.dk.g7") === "1"; } catch (e) {}
   function qB() {
-    var D = root.DATA && DATA.grains || {}, nu = nextUSDA();
-    return '<section class="dk-q dk-b"><header><h3>Grains &amp; Oilseeds <small>front contract</small></h3>' + (nu ? '<span class="dk-nx" title="' + esc(nu.lb) + '">Next USDA: <b>' + esc(nu.lb.replace(/^USDA\s*/i, "")) + '</b> <span data-dkcd="' + nu.t + '">' + cd(nu.t) + "</span></span>" : "") + '</header><div class="dk-cs">' + GR.map(function (q) {
-      var x = rd(T(q[0])), w = W(q[1]), g = D[q[0]] || {}, k = g.cftc_stats && g.cftc_stats.kpi; if (!x) return "";
-      var last = num(x.v), same = w && w.last != null && Math.abs(w.last / 100 - last) < 0.0026;   /* World Markets quotes cents; same contract only */
-      var mm = k && k.net != null ? '<span class="dk-mm ' + cls(k.net) + '" title="CFTC managed money net, report of ' + esc(k.date || "") + (k.d1 != null ? " · week change " + sg(k.d1 / 1000, 1, "k") : "") + '">MM ' + sg(k.net / 1000, 1, "k") + (k.d1 != null ? ' <i class="' + cls(k.d1) + '">' + sg(k.d1 / 1000, 1, "k") + " w/w</i>" : "") + "</span>" : "";
-      var price = '<b class="dk-v">' + esc(x.v) + '</b><span class="dk-d ' + cls(x.up) + '">' + (x.ab ? arrow(x.ab) + esc(x.ab) : "") + (x.pc ? " (" + esc(x.pc) + ")" : "") + "</span>" +
-        (same && w.low != null ? range(+w.low / 100, +w.high / 100, last, 4) : "") + mm;
-      return '<div class="dk-c" data-dkm="' + q[0] + '" role="button" tabindex="0" title="' + esc(x.tip) + '"><div class="dk-h"><button type="button" class="dk-t u-no" data-dkgo="' + q[0] + '">' + q[2] + " <small>(" + q[3] + (x.mo ? " · " + esc(x.mo) : "") + ")</small></button>" + st("grain") + "</div>" + modeBody(q[0], price) + dots(q[0]) + "</div>";
-    }).join("") + "</div></section>";
+    var D = root.DATA && DATA.grains || {}, nu = nextUSDA(), GM = root.GRAIN_MONTHS && GRAIN_MONTHS.months;
+    var head = '<header><h3>Grains &amp; Oilseeds <small>' + (GX ? "seven contract months" : "front month") + "</small></h3>" +
+      '<span class="dk-tg" role="group" aria-label="Grains view"><button type="button" class="u-no" data-dkg7="0" aria-pressed="' + !GX + '">Front only</button><button type="button" class="u-no" data-dkg7="1" aria-pressed="' + GX + '">Expand 7M ▾</button></span>' +
+      (nu ? '<span class="dk-nx" title="' + esc(nu.lb) + '">Next USDA: <b>' + esc(nu.lb.replace(/^USDA\s*/i, "")) + '</b> <span data-dkcd="' + nu.t + '">' + cd(nu.t) + "</span></span>" : "") + "</header>";
+    var rows = GR.map(function (q) {
+      var x = rd(T(q[0])), w = W(q[1]), g = D[q[0]] || {}, L = GM ? GM(q[0]) : [], front = (g.roll && g.roll[0] && g.roll[0].contract) || (L[0] && L[0].c) || "";
+      if (!x && !L.length) return "";
+      var last = x ? num(x.v) : L[0].px, same = w && w.last != null && Math.abs(w.last / 100 - last) < 0.0026, hl = same && w.low != null ? [w.low / 100, w.high / 100] : null;
+      var name = '<button type="button" class="dk-gn u-no" data-dkgo="' + q[0] + '" title="Open the ' + q[2] + ' page">' + q[2] + " ↗</button>";
+      if (!GX) return '<tr class="dk-gr">' + "<th>" + name + "</th>" +
+        '<td><button type="button" class="dk-cc u-no" data-dkct="' + q[0] + '" title="' + esc(front) + ' — prices &amp; options chain">' + esc(front) + (x && x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + "</button>" + st("grain") + "</td>" +
+        '<td class="r"><b class="dk-gp">' + (x ? esc(x.v) : "$" + last.toFixed(4)) + "</b></td>" +
+        '<td class="r ' + (x ? cls(x.up) : "") + '">' + (x && x.ab ? arrow(x.ab) + esc(x.ab) : "—") + (x && x.pc ? "<br><small>" + esc(x.pc) + "</small>" : "") + "</td>" +
+        '<td class="dk-ghl">' + (hl ? range(hl[0], hl[1], last, 4) : '<span class="dk-na" title="World Markets is not quoting this contract right now">session range n/a</span>') + "</td></tr>";
+      /* expanded: the desk's front contract first (its live tile), then the next months on the curve */
+      return '<tr class="dk-gr x"><th>' + name + "</th>" + L.slice(0, 7).map(function (m, i) {
+        var isF = m.c === front, px = isF && x ? last : m.px, chg = isF && x ? x.ab : (m.ch == null ? "" : (m.ch > 0 ? "+" : m.ch < 0 ? "−" : "") + Math.abs(m.ch).toFixed(2) + "¢"), up = isF && x ? x.up : m.ch > 0 ? 1 : m.ch < 0 ? -1 : 0;
+        var pc = isF && x && x.pc ? num(x.pc) : m.prev ? ((px / m.prev - 1) * 100) : null;
+        return '<td class="dk-gm' + (isF ? " fr" : "") + '" title="' + esc(m.c + " · " + (isF && x ? "delayed tile price" : m.when) + (m.exp ? " · options expire " + m.exp : "")) + '"><button type="button" class="dk-cc u-no" data-dkct="' + q[0] + '">' + esc(m.c) + " <small>" + esc(m.m) + "</small></button>" +
+          '<b class="dk-gp">$' + px.toFixed(4) + '</b><span class="' + cls(up) + '">' + (chg ? arrow(chg) + esc(chg) : "—") + (pc != null ? " <small>(" + sg(pc, 2, "%") + ")</small>" : "") + "</span>" +
+          (isF && hl ? '<span class="dk-mh">L ' + nf(hl[0], 4) + " · H " + nf(hl[1], 4) + "</span>" : '<span class="dk-mh">' + esc(isF && x ? "front · live tile" : m.when) + "</span>") + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    return '<section class="dk-q dk-b' + (GX ? " gx" : "") + '">' + head + '<div class="dk-gw"><table class="dk-gt no-tx no-nf"><tbody>' + rows + "</tbody></table></div>" +
+      (GX ? '<p class="dk-gnote">Front = the desk’s delayed live quote; later months = today’s delayed quote where the desk has one, else the last settle. Session high/low is shown only where a feed quotes that exact contract.</p>' : "") + "</section>";
   }
   /* ---------- C · FX & rates ---------- */
   function curves() {
@@ -146,6 +163,8 @@
   function tick() { [].forEach.call(P.querySelectorAll("[data-dkcd]"), function (e) { var t = +e.getAttribute("data-dkcd"), v = cd(t); if (e.textContent !== v) e.textContent = v; }); }
   P.addEventListener("click", function (e) {
     var g = e.target.closest("[data-dkgo]"); if (g) { e.stopPropagation(); if (root.SHELL) SHELL.go(g.getAttribute("data-dkgo")); return; }
+    var g7 = e.target.closest("[data-dkg7]"); if (g7) { GX = g7.getAttribute("data-dkg7") === "1"; try { localStorage.setItem("desk.dk.g7", GX ? "1" : "0"); } catch (x) {} lastH = ""; paint(); return; }
+    var ct = e.target.closest("[data-dkct]"); if (ct) { e.stopPropagation(); var gk = ct.getAttribute("data-dkct"), gb = doc.querySelector('#gnav .gnav-b[data-gnav="grains"]'); if (gb) gb.click(); if (root.DESK_NAV) setTimeout(function () { DESK_NAV.go(gk, "prices", "grains"); }, 60); return; }
     var f = e.target.closest("[data-dkf]"); if (f) { V.f = f.getAttribute("data-dkf"); save(); lastH = ""; paint(); return; }
     var c = e.target.closest("[data-dkch]"); if (c) { var t = T(c.getAttribute("data-dkch")); if (t) t.click(); return; }
     if (e.target.closest("a")) return;

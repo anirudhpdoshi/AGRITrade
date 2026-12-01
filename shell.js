@@ -296,7 +296,7 @@
 (function (root) {
   "use strict";
   var doc = root.document, RIGHT = { evidence: 1, insight: 1, cone: 1, ask: 1 }, t = 0;
-  function colOf(el) { var s = el.getAttribute("data-sec"); if (el.classList.contains("kpi-strip")) return null; if (RIGHT[s]) return "r"; return "l"; }
+  function colOf(el) { var s = el.getAttribute("data-sec"); if (el.classList.contains("kpi-strip") || el.classList.contains("gm-tile")) return null; if (RIGHT[s]) return "r"; return "l"; }
   function lay() {
     ["corn", "wheat", "soybeans"].forEach(function (g) {
       var S = doc.querySelector("#panel-" + g + ' [data-subpanel="overview"]'); if (!S) return;

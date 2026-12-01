@@ -39,8 +39,22 @@
       var dd = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }); };
       return m ? "Options " + m.chain.replace("-", " '") + " on " + m.contract + ", expire " + dd(m.expires) + (w ? " · weekly to " + dd(w.expires) : "") : ""; } catch (e) { return ""; }
   }
+  /* change basis (Nov 30 2026): CBOT's evening session (from 7pm CT / 8pm ET) belongs to the next trading day, so its change is
+     against the settle published that afternoon — the fan's anchor can still be the day before. Picks the latest settle on file
+     dated before the quote's trading day; falls back to the anchor. */
+  function sessDay(ts) { var d = ts ? new Date(ts) : new Date(), p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", hourCycle: "h23" }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var day = p.year + "-" + p.month + "-" + p.day; if (+p.hour >= 20) { var n = new Date(day + "T12:00:00Z"); n.setUTCDate(n.getUTCDate() + 1); while (n.getUTCDay() === 0 || n.getUTCDay() === 6) n.setUTCDate(n.getUTCDate() + 1); day = n.toISOString().slice(0, 10); } return day; }
+  function settleBase(g, c, ts, A, ad) {
+    var sd = sessDay(ts), best = A && ad && ad < sd ? [ad, A] : null;
+    (g.curve || []).concat(g.roll || []).forEach(function (r) { if (r.contract !== c) return;
+      if (r.settle != null && r.settle_date && r.settle_date < sd && (!best || r.settle_date > best[0])) best = [r.settle_date, +r.settle];
+      else if (r.prev != null && r.settle_date && r.settle_date >= sd && !best) best = ["", +r.prev]; });
+    return best ? best[1] : A;
+  }
+  root.GRAIN_BASE = { sessDay: sessDay, settleBase: settleBase };
   function grain(k) {
     try { var g = DATA.grains[k], f = g.fan, L = +f.intraday[0], A = +f.anchor, c = (g.roll && g.roll[0] && g.roll[0].contract) || ""; if (!isFinite(L)) return null;
+      A = settleBase(g, c, f.intraday_ts, A, f.settle_date);
       return { k: k, px: L, ch: A ? (L - A) * 100 : null, pct: A ? (L / A - 1) * 100 : null, c: c }; } catch (e) { return null; }
   }
   function pulse() {
