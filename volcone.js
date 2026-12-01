@@ -330,7 +330,7 @@
     var old = U.querySelector(".vcone-ix"), m = model(IXSEL);
     if (!m) { if (old) old.remove(); return; }
     var w = doc.createElement("div"); w.innerHTML = tileHTML(IXSEL); var t = w.firstChild;
-    if (old) old.replaceWith(t); else { var first = U.querySelector(".usm-card"); if (first) first.after(t); else U.appendChild(t); }
+    if (old) { if (old.classList.contains("st-off")) t.classList.add("st-off"); [].forEach.call(S.querySelectorAll(".vcone-tile"), function (o) { if (o !== old) o.remove(); }); old.replaceWith(t); } else { var first = U.querySelector(".usm-card"); if (first) first.after(t); else U.appendChild(t); }
     LAST[IXSEL] = m.px;
   }
   var obs = null;
@@ -345,9 +345,9 @@
     /* USD/CAD: the Expected move & forecast card (fxforecast.js, owner Nov 23 2026) replaces the cone on FX › Overview */
     if (k === "fx" && root.FXF) { root.FXF.mount(); return; }
     var P = doc.getElementById("panel-" + k), S = P && P.querySelector('[data-subpanel="overview"]'); if (!S) return;
-    var old = S.querySelector(":scope > .vcone-tile"), h = tileHTML(k); if (!h) { if (old) old.remove(); return; }
+    var old = S.querySelector(".vcone-tile"), h = tileHTML(k);   /* may sit in an overview column (shell.js) */ if (!h) { if (old) old.remove(); return; }
     var w = doc.createElement("div"); w.innerHTML = h; var t = w.firstChild;
-    if (old) old.replaceWith(t); else { var first = [].filter.call(S.children, function (c) { return c.classList.contains("tile") && !/kpi-strip|dash-head/.test(c.className); })[0]; S.insertBefore(t, first || null); }
+    if (old) { if (old.classList.contains("st-off")) t.classList.add("st-off"); [].forEach.call(S.querySelectorAll(".vcone-tile"), function (o) { if (o !== old) o.remove(); }); old.replaceWith(t); } else { var first = [].filter.call(S.children, function (c) { return c.classList.contains("tile") && !/kpi-strip|dash-head/.test(c.className); })[0]; S.insertBefore(t, first || null); }
     var m = model(k); LAST[k] = m ? m.px : null;
   }
   var LAST = {};

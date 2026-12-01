@@ -16,9 +16,9 @@ body.shell{background:radial-gradient(1200px 500px at 70% -200px,rgba(52,210,123
 .ah-r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .ah-clock{display:inline-flex;align-items:center;gap:8px;font:600 12.5px "IBM Plex Sans",sans-serif;color:#d9e3ee;padding:7px 12px;border:1px solid var(--s-line);border-radius:999px;background:rgba(255,255,255,.03);white-space:pre}
 .ah-clock u{width:8px;height:8px;border-radius:50%;background:var(--s-up);box-shadow:0 0 0 3px rgba(52,210,123,.18)}.ah-clock.off u{background:#8f9db3;box-shadow:none}
-#app-hd .gn-dock,#app-hd .dz-sw,#app-hd .theme-sw,#app-hd .rc-btn,#app-hd .po-b{position:static!important;margin:0!important;box-shadow:none!important;flex:0 0 auto}
+#app-hd .gn-dock,#app-hd .dz-sw,#app-hd .theme-sw,#app-hd .rc-btn{position:static!important;margin:0!important;box-shadow:none!important;flex:0 0 auto}
 #app-hd svg{flex:0 0 auto}.ah-brand>svg{width:34px!important;height:34px!important}#app-hd .ws-s svg{width:17px!important;height:17px!important}
-body.shell #gnav>.po-b{margin:8px 0 0!important;align-self:stretch;text-align:center;font-size:12px!important}
+
 .ph-i svg{width:30px!important;height:30px!important}.ph-sp{flex:0 0 auto}body.shell #gnav .gi svg{width:18px!important;height:18px!important}
 @media (max-width:1100px){.ah-n small{display:none}#app-hd .ws-s{padding:8px 12px;font-size:14px}.ah-clock{display:none}}
 @media (max-width:760px){#app-hd{flex-wrap:wrap;gap:8px 12px}.ah-ws{order:3;flex:0 0 100%;justify-content:flex-start;overflow-x:auto}.ah-r{margin-left:auto}}
@@ -328,3 +328,9 @@ body.shell main{container-type:inline-size;container-name:page}
 .dk-s{grid-template-columns:minmax(0,1fr)}.dk-si{flex:1 1 150px}
 /* Desk has no side menu (owner, Dec 1 2026): the page takes the full width */
 body.on-desk #app-frame{grid-template-columns:minmax(0,1fr)!important}body.on-desk #app-frame>#gnav{display:none!important}
+/* key grain reports: one marker everywhere */
+.key-pill{display:inline-block;font:700 9.5px "IBM Plex Sans",sans-serif!important;letter-spacing:.05em;text-transform:uppercase;color:#5c3a00!important;background:#ffd166!important;border-radius:4px;padding:1px 5px;vertical-align:1px;white-space:nowrap}
+.sb-key{color:#ffd166;font-weight:700}
+tr.evkey td{background:rgba(255,209,102,.07)}tr.evkey .evev{font-weight:600}
+.gi-c li.gi-k{background:rgba(255,209,102,.08);border-radius:6px}.gi-c li.gi-k span{font-weight:600}
+#app-hd .rc-btn{appearance:none;background:transparent;border:1px solid rgba(232,185,61,.45);color:#e8b93d;border-radius:9px;padding:6px 12px;font:600 12px "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap}#app-hd .rc-btn:hover,#app-hd .rc-btn[aria-pressed=true]{background:rgba(232,185,61,.12)}

@@ -9,7 +9,7 @@ var DT={year:"numeric",month:"numeric",day:"numeric"},TM={hour:"numeric",minute:
 function w(def){return function(l,o){if(isNaN(this.getTime()))return "Invalid Date";o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=Z;var any=false;for(var x in o)if(HAS.test(x)){any=true;break;}if(!any)Object.assign(o,def);return fmt(l,o).format(this);};}
 D.toLocaleString=w(Object.assign({},DT,TM));D.toLocaleTimeString=w(TM);D.toLocaleDateString=w(DT);
 function G(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=Z;return fmt(l,o);}G.prototype=F.prototype;G.supportedLocalesOf=F.supportedLocalesOf;try{Intl.DateTimeFormat=G;}catch(e){}})();</script>
-<script>try{if(localStorage.getItem("desk.theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}
+<script>try{if(!localStorage.getItem("desk.theme.v2")){localStorage.setItem("desk.theme.v2","1");localStorage.setItem("desk.theme","light");}if(localStorage.getItem("desk.theme")!=="dark")document.documentElement.setAttribute("data-theme","light");}catch(e){document.documentElement.setAttribute("data-theme","light");}
 /* desk zoom (− / % / + in the header): applied before first paint so the page never jumps */
 /* no saved choice = Auto: scale with the screen so big monitors get bigger tiles and type (≤2000px wide stays 100%) */
 window.DESK_AUTOZ=function(){var w=window.innerWidth||1;return w<=2000?1:Math.min(2,Math.max(1,Math.round(w/1700/0.05)*0.05));};
@@ -40,7 +40,7 @@ window.QTFMT=window.QTFMT||function(v,d){v=+v;return isFinite(v)?'<span class="q
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
-<script src="core.js?v=20261113a"></script>
+<script src="core.js?v=20261201a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
@@ -262,7 +262,7 @@ var NEWS = {"corn":[["2026-10-21 15:30 UTC","apnews.com","In Honduras, hard hit 
 <script src="spread-chart.js?v=20261118a"></script>
 <script src="ysm.js?v=20261119y"></script>
 <script src="regions-ui.js?v=20261118d"></script>
-<script src="desk-main.js?v=20261201a"></script>
+<script src="desk-main.js?v=20261201x"></script>
 <script>
 /* new-version check: the publish step stamps DESK_BUILD; when a newer build is live, offer a one-click reload */
 window.DESK_BUILD="dev";
@@ -358,7 +358,7 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script>(function(){var f=document.createElement("script");f.src="fwd.js?v="+Date.now();document.body.appendChild(f);})();</script>
 <script>(function(){var f=document.createElement("script");f.src="world-ui.js?v=20261119g"+Date.now();document.body.appendChild(f);})();</script>
 <script>(function(){var f=document.createElement("script");f.src="gg-ui.js?v="+Date.now();document.body.appendChild(f);})();</script>
-<script>(function(){var f=document.createElement("script");f.src="events-ui.js?v=20261119p"+Date.now();document.body.appendChild(f);})();</script>
+<script>(function(){var f=document.createElement("script");f.src="events-ui.js?v=20261201x"+Date.now();document.body.appendChild(f);})();</script>
 <script>(function(){var f=document.createElement("script");f.src="intel-ui.js?v="+Date.now();document.body.appendChild(f);})();</script>
 <script>(function(){var f=document.createElement("script");f.src="briefing-ui.js?v="+Date.now();document.body.appendChild(f);})();</script>
 <script>(function(){var f=document.createElement("script");f.src="glossary.js?v="+Date.now();document.body.appendChild(f);})();</script>
@@ -367,28 +367,26 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script src="chart-labels.js?v=20261130f" defer></script>
 <script src="ma-signal.js?v=20261121q"></script>
 <script src="grains-ui.js?v=20261114a"></script>
-<script src="volcone.js?v=20261123a"></script>
+<script src="volcone.js?v=20261201x"></script>
 <script src="fxforecast.js?v=20261123c"></script>
-<script src="sectabs.js?v=20261130c"></script>
+<script src="sectabs.js?v=20261201x"></script>
 <script src="breakouts-ui.js?v=20261130b"></script>
 <script src="price-sync.js?v=20261117a"></script>
 <script src="history-nav.js?v=20261119a"></script>
-<script src="popout.js?v=20261119a"></script>
 <script src="tx-period.js?v=20261119a"></script>
 <script src="rows-ui.js?v=20261113a"></script>
-<script src="obs-ui.js?v=20261130c"></script>
+<script src="obs-ui.js?v=20261201x"></script>
 <script src="swot-ui.js?v=20261110z"></script>
 <script src="cues-ui.js?v=20261129b"></script>
 <script src="crop-ui.js?v=20261130f"></script>
 <script src="snapshot-ui.js?v=20261130a"></script>
 <script src="tabs-ui.js?v=20261110c"></script>
-<script src="side-top.js?v=20261130w"></script>
+<script src="side-top.js?v=20261201x"></script>
 <script src="pricechart.js?v=20261130j"></script>
 <script>(function(){var f=document.createElement("script");f.src="feed-rail.js?v="+Date.now();document.body.appendChild(f);})();</script>
-<script src="recap.js?v=1"></script>
+<script src="recap.js?v=20261201x"></script>
 <script src="zoom.js?v=1"></script>
 <script src="gamma-ui.js?v=20261123x"></script>
-<script src="crosshair.js?v=20261123a"></script>
 <script src="chain-ui.js?v=20261123p"></script>
 <script src="gex-ui.js?v=20261123x"></script>
 <script>(function(){var f=document.createElement("script");f.src="optflow-ui.js?v="+Date.now();document.body.appendChild(f);})();</script>
@@ -399,9 +397,9 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script src="narrative-ui.js?v=20261110a"></script>
 <script src="macro-table.js?v=20261110a"></script>
 <script src="macro-nav.js?v=20261130a"></script>
-<script src="nav-ui.js?v=20261130t"></script>
-<script src="nav-hover.js?v=20261201a"></script>
-<script src="shell-nav.js?v=20261123c"></script>
+<script src="nav-ui.js?v=20261201x"></script>
+<script src="nav-hover.js?v=20261201x"></script>
+<script src="shell-nav.js?v=20261201x"></script>
 <script src="usm-cal.js?v=20261110a"></script>
 <script src="usm-nav.js?v=20261119v"></script>
 <script src="earn-lock.js?v=20261110a"></script>
@@ -430,11 +428,11 @@ window.DESK_RL=RL;})();</script>
 <script src="steady.js?v=1"></script>
 <script>(function(){var s=document.createElement("script");s.src="live.js?v="+Date.now();document.body.appendChild(s);})();</script>
 <link rel="stylesheet" href="ui-protocol.css?v=20261122a">
-<link rel="stylesheet" href="ui-polish.css?v=20261123a">
+<link rel="stylesheet" href="ui-polish.css?v=20261201x">
 <link rel="stylesheet" href="soft.css?v=20261130e">
-<link rel="stylesheet" href="shell.css?v=20261201c">
-<script src="shell.js?v=20261201c"></script>
-<script src="grain-months.js?v=20261201b"></script>
-<script src="desk-ui.js?v=20261201b"></script>
+<link rel="stylesheet" href="shell.css?v=20261201x">
+<script src="shell.js?v=20261201x"></script>
+<script src="grain-months.js?v=20261201x"></script>
+<script src="desk-ui.js?v=20261201x"></script>
 </body>
 </html>

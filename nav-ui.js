@@ -104,7 +104,7 @@
     var W = wsOf(g); [].forEach.call(wsBtn.querySelectorAll(".ws-s"), function (s) { s.setAttribute("aria-pressed", s.getAttribute("data-ws") === W[0] ? "true" : "false"); });
     [].forEach.call(bar.querySelectorAll(".gnav-b[data-gnav]"), function (b) { b.classList.toggle("ws-off", W[2].indexOf(b.getAttribute("data-gnav")) < 0); });
     var act = bar.querySelector('.gnav-b[data-gnav="' + g + '"]');   /* keep the active page visible in a narrow row */
-    if (act && bar.scrollWidth > bar.clientWidth) { var br = bar.getBoundingClientRect(), ar = act.getBoundingClientRect(), po = bar.querySelector(".po-b"), padR = po && po.offsetWidth ? po.offsetWidth + 12 : 12;
+    if (act && bar.scrollWidth > bar.clientWidth) { var br = bar.getBoundingClientRect(), ar = act.getBoundingClientRect(), padR = 12;
       if (ar.right > br.right - padR) bar.scrollLeft += ar.right - br.right + padR; else if (ar.left < br.left + wsBtn.offsetWidth + 24) bar.scrollLeft -= br.left + wsBtn.offsetWidth + 24 - ar.left; }
     [].forEach.call(wsPop.querySelectorAll("[data-ws]"), function (b) { b.classList.toggle("on", b.getAttribute("data-ws") === W[0]); });
     if (g && WSL[W[0]] !== g) { WSL[W[0]] = g; try { localStorage.setItem("desk.ws.last", JSON.stringify(WSL)); } catch (e) {} }
@@ -145,7 +145,7 @@
   /* cleaner header (owner, Nov 29 2026): zoom and Dark/Light move into the menu bar's right end; the empty top row goes */
   function dock() {
     var hb = doc.querySelector("header.topbar"); if (!hb) return;
-    var rc = bar.querySelector(".rc-btn") || bar.querySelector(".po-view");
+    var rc = bar.querySelector(".rc-btn");
     ["dzSw", "themeSw"].forEach(function (id) { var e = doc.getElementById(id); if (e && !(e.closest && e.closest("#app-hd")) && (e.parentNode !== bar || (rc && e.compareDocumentPosition(rc) & 2))) { e.classList.add("gn-dock"); bar.insertBefore(e, rc || null); } });
     var left = [].filter.call(hb.children, function (c) { return getComputedStyle(c).display !== "none"; }).length;
     hb.classList.toggle("tb-empty", !left);
@@ -175,9 +175,9 @@
     ".ws-o{display:block;width:100%;appearance:none;text-align:left;border:1px solid transparent;background:transparent;color:#dfe6ef;padding:9px 12px;border-radius:8px;cursor:pointer}" +
     ".ws-o b{display:block;font:600 11.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#cdb07a}.ws-o span{display:block;margin-top:3px;font:400 12px 'IBM Plex Sans',sans-serif;color:var(--faint,#8592a6);line-height:1.4}" +
     ".ws-o:hover,.ws-o:focus-visible{background:rgba(110,210,235,.08);outline:none}.ws-o.on{border-color:rgba(110,210,235,.45);background:rgba(110,210,235,.06)}.ws-o.on b{color:#d6f1f8}" +
-    "#gnav>.po-b{background:var(--bg,#070b11)!important;box-shadow:-10px 0 10px var(--bg,#070b11)}@media (max-width:760px){#gnav>.po-b.po-view{display:none!important}}" +
+    
     "#gnav .gn-dock{position:static!important;top:auto!important;right:auto!important;flex:0 0 auto;margin:0 0 0 6px!important;float:none!important;align-self:center;transform:none;zoom:.84}" +
-    "#gnav>.gnav-b{padding-left:9px!important;padding-right:9px!important;font-size:13px!important}#gnav>.po-b.po-view{font-size:0!important;padding:5px 9px!important}#gnav>.po-b.po-view::first-letter{font-size:13px}" +
+    "#gnav>.gnav-b{padding-left:9px!important;padding-right:9px!important;font-size:13px!important}" +
     "header.topbar.tb-empty{display:none!important}" +
     "#gnav>.dz-sw.gn-dock{margin-left:auto!important}#gnav>.rc-btn{position:static!important;box-shadow:none!important;padding:4px 10px!important}#gnav>.gn-dock~.rc-btn{margin-left:8px!important}" +
     "nav.tabs.gnav-sub .tab-btn.gnav-off{display:none!important}nav.tabs.gnav-sub.gnav-empty{display:none}" +

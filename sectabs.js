@@ -64,6 +64,8 @@
       if (!by[id]) { by[id] = { id: id, lab: lab, els: [] }; groups.push(by[id]); }
       by[id].els.push(el);
     });
+    if (key === "grain.overview") { var PO = ["months", "chart", "cone", "snap", "signals", "perf", "season", "evidence", "insight", "ask"], rk = function (g) { var i = PO.indexOf(g.id); return i < 0 ? 99 : i; };   /* owner priority, Dec 1 2026 */
+      groups.sort(function (a, b) { return rk(a) - rk(b); }); }
     var nav = S.querySelector(":scope > .st-nav");
     if (groups.length < (S.getAttribute("data-subpanel") === "prices" ? 2 : 3)) { if (nav) nav.remove(); groups.forEach(function (g) { g.els.forEach(function (el) { el.classList.remove("st-off"); }); }); return; }
     /* (owner, Nov 30 2026) the grain overview opens on the option-months board; other sections stay one click away in the menu */
@@ -97,7 +99,10 @@
     new MutationObserver(function () {
       if (late[p]) return;
       var S = P.querySelector("[data-subpanel].on"); if (!S) return;
-      var stray = [].some.call(S.children, function (el) { return el.classList.contains("tile") && !el.getAttribute("data-sec"); });
+      var nav = S.querySelector(":scope > .st-nav .st-b[aria-selected=true]"), cur = nav ? nav.getAttribute("data-stk").split("|")[2] : null;
+      var stray = [].some.call(S.querySelectorAll(":scope > *, :scope > .gl-col > *"), function (el) { var id = el.getAttribute("data-sec");
+        if (el.classList.contains("tile") && !id) return true;   /* untagged late card */
+        return cur && id && id !== "*" && !el.classList.contains("st-nav") && !el.classList.contains("gl-col") && el.classList.contains("st-off") !== (cur !== "all" && id !== cur); });   /* a re-drawn card lost its section state */
       if (!stray) return;
       late[p] = 1; setTimeout(function () { late[p] = 0; try { if (root.buildSecNav) root.buildSecNav(p); else buildSub(p); } catch (e) {} }, 80);
     }).observe(P, { childList: true, subtree: true });

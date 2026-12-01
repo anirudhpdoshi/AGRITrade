@@ -153,7 +153,7 @@
     return best;
   }
   /* calendar view (owner redesign): importance H/M/L, US + Canada only, one category filter, free-text search */
-  function imp(e) { if (e.impact) return e.impact[0]; if (e.kind === "wasde" || e.kind === "contract") return "H"; if (/^(usda|cftc|ca|earn|energy)$/.test(e.kind)) return "M";
+  function imp(e) { if (DeskCore.keyReport(e)) return "H"; if (e.impact) return e.impact[0]; if (e.kind === "wasde" || e.kind === "contract") return "H"; if (/^(usda|cftc|ca|earn|energy)$/.test(e.kind)) return "M";
     if (e.kind === "cb") return e.high ? "H" : "M"; if (e.kind === "leg" || e.kind === "market") return e.high ? "M" : "L"; return "L"; }
   function ccIn(e) { var c = ccOf(e); return !c || c === "us" || c === "ca"; }
   function pass(e) { var c = ccOf(e); return ccIn(e) && (!c || V.ccs[c] !== false) && (V.cat === "all" || groupOf(e) === V.cat) && V.imp[imp(e)] !== false &&
@@ -182,9 +182,9 @@
     var k = relKey(e), m = k && k.macro && window.mfind ? mfind(k.macro) : null, act = actualOf(e, LD), I = imp(e), cc = ccOf(e);
     var prev = e.prev || (m && LD && LD.at && m.prior != null && window.mval ? mval(m, m.prior) : "");
     var open = V.open === e.id, ctry = cc === "ca" ? "Canada" : cc === "us" ? "United States" : "—";
-    var h = '<tr class="evr st-' + st + (e.high ? " hi" : "") + (rt ? " rel-today" : "") + (open ? " open" : "") + (m ? " evmac" : "") + '" data-evopen="' + esc(e.id) + '"' + (m ? ' data-evmacro="' + esc(m.key) + '" title="Open ' + esc(m.name) + ' on the Macro tab — chart, table and full history"' : "") + ' tabindex="0" aria-expanded="' + open + '">' +
+    var KY = DeskCore.keyReport(e), h = '<tr class="evr st-' + st + (e.high || KY ? " hi" : "") + (KY ? " evkey" : "") + (rt ? " rel-today" : "") + (open ? " open" : "") + (m ? " evmac" : "") + '" data-evopen="' + esc(e.id) + '"' + (m ? ' data-evmacro="' + esc(m.key) + '" title="Open ' + esc(m.name) + ' on the Macro tab — chart, table and full history"' : "") + ' tabindex="0" aria-expanded="' + open + '">' +
       '<td class="evtm">' + hm(e.t) + "</td><td class=\"evcc\">" + (cc && window.flag ? window.flag(cc, 13) + " " : "") + ctry + '</td><td><span class="evimp i' + I + '">' + IMPN[I] + "</span></td>" +
-      '<td class="evev">' + (rt ? '<span class="rt-pill">RELEASED TODAY</span> ' : "") + esc(e.label.replace(/^(USD|CAD) /, "")) + " " + chip(e) + "</td>" +
+      '<td class="evev">' + (rt ? '<span class="rt-pill">RELEASED TODAY</span> ' : "") + (KY ? '<span class="key-pill" title="Key grain report">★ Key</span> ' : "") + esc(e.label.replace(/^(USD|CAD) /, "")) + " " + chip(e) + "</td>" +
       '<td class="evn">' + esc(act) + '</td><td class="evn">' + esc(e.fc || "") + '</td><td class="evn">' + esc(prev) + '</td><td class="evst">' + stat + see + "</td></tr>";
     if (open) h += '<tr class="evx-row"><td colspan="8">' + expand(e, LD, m) + "</td></tr>";
     return h;

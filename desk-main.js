@@ -1539,7 +1539,7 @@ function subnavHTML(panel, tabs, liveHTML){
     var e=t.ev;
     return '<button class="subbtn" role="tab" style="--tc:'+((typeof SUBTHEME!=='undefined'&&SUBTHEME[t.id])||'#38b6c9')+'" data-sub="'+t.id+'" data-subp="'+panel+'" aria-selected="'+(SUB[panel]===t.id)+'">'+
       '<span class="sb-name">'+t.label+'</span>'+
-      (e?'<span class="sb-ev">'+esc(e.label)+'</span><span class="sb-cd"><span class="countdown" data-t="'+e.t+'" data-fmt="hms">'+hmsText(e.t-now)+'</span><span class="sb-date"> · '+etLabel(e.t,true)+'</span></span>':'<span class="sb-ev">No scheduled event</span><span class="sb-cd">&nbsp;</span>')+
+      (e?'<span class="sb-ev">'+(DeskCore.keyReport(e)?'<b class="sb-key" title="Key grain report">★</b> ':'')+esc(e.label)+'</span><span class="sb-cd"><span class="countdown" data-t="'+e.t+'" data-fmt="hms">'+hmsText(e.t-now)+'</span><span class="sb-date"> · '+etLabel(e.t,true)+'</span></span>':'<span class="sb-ev">No scheduled event</span><span class="sb-cd">&nbsp;</span>')+
     '</button>'; }).join('')+'</div></div>';
 }
 function setSub(panel, id){
@@ -2848,11 +2848,11 @@ function grainSubnavHTML(key){
   var live=grainTilesHTML(key);
   return subnavHTML(key, [
     {id:'overview', label:'Overview', ev:nextOf(all, function(e){ return e.kind==='wasde'||e.kind==='contract'||e.kind==='ca'; })||nextOf(all)},
+    {id:'prices', label:'Futures, Options & Roll', ev:nextOf(us, function(e){ return e.kind==='contract'; })},
     {id:'deriv', label:'Open Interest & Positioning', ev:nextOf(us, function(e){ return e.kind==='contract'||e.kind==='cftc'; })},
-    {id:'inputs', label:'Input Costs', ev:inputsNextEvent()},
+    {id:'gintel', label:'Grain Intelligence', ev:nextOf(us, function(e){ return e.kind==='usda'||e.kind==='wasde'; })},
     {id:'fund', label:'Fundamentals '+({us:'USDA',on:'Ontario',ca:'Canada',br:'Brazil',world:'World'}[geo]||'USDA'), ev:(geo==='ca'||geo==='on')?nextOf(ca):nextOf(us, function(e){ return e.kind==='usda'||e.kind==='wasde'; })},
-    {id:'prices', label:'Curve, Roll & Options', ev:nextOf(us, function(e){ return e.kind==='contract'; })},
-    {id:'gintel', label:'Grain Intelligence', ev:nextOf(us, function(e){ return e.kind==='usda'||e.kind==='wasde'; })}
+    {id:'inputs', label:'Input Costs', ev:inputsNextEvent()}
   ], live);
 }
 function renderGrain(key){ try{ oiSanitize(DATA); }catch(e){} 
@@ -2865,18 +2865,18 @@ function renderGrain(key){ try{ oiSanitize(DATA); }catch(e){}
   FU+=wasdeTableHTML(key)+exportTileHTML(key)+destTileHTML(key);
   /* insight + curve (both computed from the data) */
   OV+='<div class="tile wide" data-src="model"><h2>Insight</h2><p class="read">'+grainInsight(key)+'</p><div class="stamp">Above / below uses the latest delayed price and re-checks every refresh. EMAs are exponential averages of completed daily settles with today’s bar taken at the live price, as charting platforms draw them. Generated from the current settles, options and CFTC data</div></div>';
-  DV+=positioningKpiHTML(key)+cockpitHTML(key)+volTermHTML(key)+grainSpreadsHTML(key).replace('class="tile"','class="tile wide"');
-  if(window.SPREADC) DV+=SPREADC.tile(key);   /* calendar-spread charts: front roll + next roll, 9-day EMA, high/low (spread-chart.js) */
-  /* positioning (toggle target) */
+  /* order (owner, Dec 1 2026): options & open interest, then roll and spreads, then the cockpit, volatility, flow and CFTC */
+  DV+=positioningKpiHTML(key);
   DV+='<div class="tile wide" data-src="options" id="pos-'+key+'">'+positioningHTML(key)+'</div>';
-  /* OI chart (toggle target) */
   DV+='<div class="tile wide" data-src="options" id="oi-'+key+'">'+oiTileHTML(key)+'</div>';
-  /* rollover — full card replication */
-  DV+=flowTileHTML(key)+rollTileHTML(key);
+  DV+=rollTileHTML(key)+grainSpreadsHTML(key).replace('class="tile"','class="tile wide"');
+  if(window.SPREADC) DV+=SPREADC.tile(key);   /* calendar-spread charts: front roll + next roll, 9-day EMA, high/low (spread-chart.js) */
+  DV+=cockpitHTML(key)+volTermHTML(key);
   /* skew */
   DV+='<div class="tile wide" data-src="options"><h2>IV skew <span class="h2note">— liquid side · ±2σ window</span></h2>'+ skewSVG(g, meta)+
     '<div class="legend"><span><span class="sw" style="background:var(--put)"></span>Puts below futures</span><span><span class="sw" style="background:var(--call)"></span>Calls at/above futures</span></div>'+
     '<div class="stamp">'+(f.iv_note?esc(f.iv_note):'Per-strike theoretical IV'+(f.iv_as_of?', as of '+esc(fmtDate(f.iv_as_of)):''))+' · window = futures ± 2× the 10-day σ · market-implied, not a prediction</div></div>';
+  DV+=flowTileHTML(key);
   /* CFTC */
   DV+='<div class="tile wide" data-src="cftc_grains"><h2>CFTC managed money <span class="h2note">— weekly, latest verified · every bar labeled, trend line across the weekly nets</span></h2>'+
     '<div class="big" style="color:'+(last.net>=0?'var(--green)':'var(--red)')+'">'+(last.net>=0?'+':'−')+fmt(Math.abs(last.net))+' <span style="font-size:14px;color:var(--muted)">net contracts</span></div>'+
@@ -3440,8 +3440,8 @@ document.querySelector('main').addEventListener('click', function(ev){
 /* ================= LEFT SECTION NAVIGATOR (groups the cards of each sub-tab) ================= */
 var SECG={
   grain:{
-    overview:[['months','Option months',/gm-tile/],['snap','Snapshot & KPIs',/kpi-strip|dash-head/],['perf','Performance',/pf-tile/],['signals','Forecast & signals',/\bsg\b/],['evidence','Evidence',/\bnr\b|what the evidence says/i],['cone','Volatility cone',/vcone-tile/],['chart','Price chart',/\bpxc\b/],['season','Seasonality',/ssn-tile/],['insight','Insight',/\bInsight\b/],['ask','Ask Claude',/ask-tile/]],
-    deriv:[['chain','Options chain',/oc-tile/],['cockpit','Derivatives cockpit',/kpi-strip/],['pos','Positioning KPIs',/poskpi|ckwrap/],['cftc','CFTC managed money',/cftc_grains/],['opt','Options data',/Options positioning|Open-interest change/],['vol','Volatility & skew',/Volatility|IV skew/],['optflow','Options flow & expirations',/of-tile|Options flow &amp; expirations|Options flow & expirations/],['flow','Position flow signal',/fl-tile|Position flow/],['spc','Spread charts',/spc-tile/],['carry','Carry & roll',/tr-tile|Curve & calendar|Futures roll/],['oi','Open interest by strike',/\boi-(corn|wheat|soybeans)\b/]],
+    overview:[['months','Option months',/gm-tile/],['chart','Futures price chart',/\bpxc\b/],['cone','Volatility cone',/vcone-tile/],['snap','Snapshot & KPIs',/kpi-strip|dash-head/],['signals','Forecast & signals',/\bsg\b/],['perf','Performance',/pf-tile/],['season','Seasonality',/ssn-tile/],['evidence','Evidence',/\bnr\b|what the evidence says/i],['insight','Insight',/\bInsight\b/],['ask','Ask Claude',/ask-tile/]],
+    deriv:[['chain','Options chain',/oc-tile/],['pos','Positioning KPIs',/poskpi|ckwrap/],['opt','Options data',/Options positioning|Open-interest change/],['oi','Open interest by strike',/\boi-(corn|wheat|soybeans)\b/],['carry','Carry & roll',/tr-tile|Curve & calendar|Futures roll/],['spc','Spread charts',/spc-tile/],['cockpit','Derivatives cockpit',/kpi-strip/],['vol','Volatility & skew',/Volatility|IV skew/],['optflow','Options flow & expirations',/of-tile|Options flow &amp; expirations|Options flow & expirations/],['flow','Position flow signal',/fl-tile|Position flow/],['cftc','CFTC managed money',/cftc_grains/]],
     fund:[['cmp','Crop-year comparison',/Crop-year comparison/],['xcmp','Export comparison',/Export comparison/],['wmap','World map',/production map/i],['wdet','Country detail',/ detail /],['wprod','Top producers',/Top producers/],['wexp','Top exporters',/Top exporters/],['brsurvey','CONAB survey',/CONAB crop survey/],['brsd','Brazil supply & demand',/Brazil (soybean )?supply/i],['brvs','CONAB vs USDA',/CONAB vs USDA/],['brexp','Brazil exports',/exports \u2014 actual|exports — actual/],['brl','USD/BRL',/USD\/BRL/],['sd','Supply & demand (WASDE)',/supply & demand/i],['dest','Export destinations',/Export destinations/i],['exp','Export sales',/Export Sales/i],['cal','Agri calendar',/agri calendar/i],['caprod','Production & farm prices',/production by crop year|farm price/i],['ca','Canada / Ontario stats',/Canada|Ontario/]],
     inputs:[['cost','Input cost summary',/input costs/i],['paths','Price paths & events',/price paths/i]]
   },

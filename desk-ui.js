@@ -73,7 +73,7 @@
     var D = root.DATA && DATA.grains || {}, nu = nextUSDA(), GM = root.GRAIN_MONTHS && GRAIN_MONTHS.months;
     var head = '<header><h3>Grains &amp; Oilseeds <small>' + (GX ? "seven contract months" : "front month") + "</small></h3>" +
       '<span class="dk-tg" role="group" aria-label="Grains view"><button type="button" class="u-no" data-dkg7="0" aria-pressed="' + !GX + '">Front only</button><button type="button" class="u-no" data-dkg7="1" aria-pressed="' + GX + '">Expand 7M ▾</button></span>' +
-      (nu ? '<span class="dk-nx" title="' + esc(nu.lb) + '">Next USDA: <b>' + esc(nu.lb.replace(/^USDA\s*/i, "")) + '</b> <span data-dkcd="' + nu.t + '">' + cd(nu.t) + "</span></span>" : "") + "</header>";
+      (nu ? '<span class="dk-nx" title="' + esc(nu.lb) + '"><span class="key-pill">★ Key</span> Next USDA: <b>' + esc(nu.lb.replace(/^USDA\s*/i, "")) + '</b> <span data-dkcd="' + nu.t + '">' + cd(nu.t) + "</span></span>" : "") + "</header>";
     var rows = GR.map(function (q) {
       var x = rd(T(q[0])), w = W(q[1]), g = D[q[0]] || {}, L = GM ? GM(q[0]) : [], front = (g.roll && g.roll[0] && g.roll[0].contract) || (L[0] && L[0].c) || "";
       if (!x && !L.length) return "";

@@ -325,7 +325,9 @@
    down a 35% column; the five-number KPI strip spans both. One section chosen = the single column as before. */
 (function (root) {
   "use strict";
-  var doc = root.document, RIGHT = { evidence: 1, insight: 1, cone: 1, ask: 1 }, t = 0;
+  var doc = root.document, RIGHT = { snap: 1, evidence: 1, insight: 1, ask: 1 }, t = 0;
+  /* priority (owner, Dec 1 2026): futures chart and volatility cone lead the wide column; KPIs lead the narrow one */
+  var PRI = ["chart", "cone", "signals", "perf", "season", "snap", "evidence", "insight", "ask"];
   function colOf(el) { var s = el.getAttribute("data-sec"); if (el.classList.contains("kpi-strip") || el.classList.contains("gm-tile")) return null; if (RIGHT[s]) return "r"; return "l"; }
   function lay() {
     ["corn", "wheat", "soybeans"].forEach(function (g) {
@@ -335,6 +337,8 @@
       if (!R) { R = doc.createElement("div"); R.className = "gl-col gl-r"; S.appendChild(R); }
       [L, R].forEach(function (c) { if (c.hasAttribute("data-sec")) { c.removeAttribute("data-sec"); c.removeAttribute("data-sec-lab"); } c.classList.remove("st-off"); });
       [].slice.call(S.children).forEach(function (el) { if (el === L || el === R || !el.getAttribute("data-sec") || el.classList.contains("st-nav")) return; var c = colOf(el); if (c) (c === "l" ? L : R).appendChild(el); });
+      [L, R].forEach(function (c) { var K = [].slice.call(c.children), rk = function (e) { var i = PRI.indexOf(e.getAttribute("data-sec")); return i < 0 ? 99 : i; };
+        var sorted = K.slice().sort(function (a, b) { return rk(a) - rk(b) || K.indexOf(a) - K.indexOf(b); }); if (sorted.some(function (e, i) { return e !== K[i]; })) sorted.forEach(function (e) { c.appendChild(e); }); });
       if (S.lastElementChild !== R) { S.appendChild(L); S.appendChild(R); }
       var tiles = S.querySelectorAll(".gl-col > [data-sec]"), all = tiles.length && ![].some.call(S.querySelectorAll("[data-sec]"), function (e) { return e.classList.contains("st-off") && !e.classList.contains("st-nav"); });
       S.classList.toggle("gl-on", !!all);

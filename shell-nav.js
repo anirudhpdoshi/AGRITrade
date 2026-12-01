@@ -2,7 +2,7 @@
    No side panel when a menu has a single page and no sections (owner, Nov 23 2026).
    Click a top-menu item and the desk re-flows: the Execution Tiles quote column glides up into a one-line ribbon above the
    page, and the menu's pages and sections drop in as a left panel, key by key (piano-style stagger). Works for every top
-   menu. "Classic layout" at the foot of the panel puts the old layout back; the choice is remembered.
+   menu. The side layout is the only layout.
    Also the one navigation path for menu clicks (DESK_NAV.go): a newer click cancels an older one, and a section is chosen
    only once its page is on screen — the old fixed timers could land on the wrong page or a blank section.
    Desktop only (≥ 1021 px); phones keep the existing top rows. */
@@ -11,7 +11,7 @@
   if (!gbar || !main) return;
   var GR = ["corn", "wheat", "soybeans"], KEY = "desk.sn", MQ = root.matchMedia("(min-width:1021px)");
   var L3 = ".pos-tabs,.it-tabs,.pi-nav,.w-tabs,.mon-tabs,.mn2-tabs,.st-nav,.ix-nav";
-  var ON = false; try { ON = localStorage.getItem(KEY) === "1"; } catch (e) {}
+  var ON = true;   /* the side layout is the only layout (owner, Dec 1 2026: "Classic layout" removed) */
   var RM = root.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function txt(el) { return el ? el.textContent.replace(/\s+/g, " ").trim() : ""; }
@@ -88,8 +88,7 @@
         h += '<div class="sn-g">' + rowBtns.map(function (rb, j) { return key(i++, "sn-t", 'data-snt="' + j + '"', esc(txt(rb)), "", rb.getAttribute("aria-selected") === "true" || rb.getAttribute("aria-pressed") === "true" || rb.classList.contains("on") || rb.classList.contains("active")); }).join("") + "</div>";
       }
     });
-    var html = '<div class="sn-h"><span>' + esc(gl || g) + '</span><i></i></div><div class="sn-keys">' + h + "</div>" +
-      '<button type="button" class="sn-classic" data-snoff title="Put the quotes back on the left and the sections back on top">⇤ Classic layout</button>';
+    var html = '<div class="sn-h"><span>' + esc(gl || g) + '</span><i></i></div><div class="sn-keys">' + h + "</div>";
     /* a menu with one page and no sections (Events, …) has nothing to choose: no side panel, the page takes the full width */
     doc.body.classList.toggle("sn-solo", i <= 1);
     var sig = html.replace(/ style="--i:\d+"/g, "");
@@ -98,8 +97,7 @@
     lastG = g;
   }
   nav.addEventListener("click", function (ev) {
-    var k = ev.target.closest(".sn-k, [data-snoff]"); if (!k) return;
-    if (k.hasAttribute("data-snoff")) { setOn(false, true); return; }
+    var k = ev.target.closest(".sn-k"); if (!k) return;
     k.classList.add("sn-press"); setTimeout(function () { k.classList.remove("sn-press"); }, 180);
     if (k.hasAttribute("data-snp")) { go(k.getAttribute("data-snp"), null, null); return; }
     if (k.hasAttribute("data-sns")) { var q = k.getAttribute("data-sns").split("|"); go(q[0], q[1]); return; }
@@ -174,7 +172,6 @@
     "#sn.sn-play .sn-k{animation:snKey .5s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i) * 38ms)}#sn.sn-play .sn-h{animation:snHead .35s ease-out both}" +
     "@keyframes snKey{0%{opacity:0;transform:translateX(-22px) scaleY(.5)}55%{opacity:1;transform:translateX(3px) scaleY(1.06)}78%{transform:translateX(-1px) scaleY(.97)}100%{opacity:1;transform:none}}" +
     "@keyframes snHead{0%{opacity:0;letter-spacing:.3em}100%{opacity:1}}" +
-    "#sn .sn-classic{all:unset;cursor:pointer;margin-top:10px;padding:6px 10px;font:600 11.5px 'IBM Plex Sans',sans-serif;color:#7d8aa0;border:1px dashed #2a3442;border-radius:999px;align-self:flex-start}#sn .sn-classic:hover{color:#d9b46a;border-color:#d9b46a}" +
     "html[data-theme=light] #sn .sn-k{background:#fff;border-color:#d8dee6;border-left-color:#c3ccd8;box-shadow:0 2px 0 #e3e8ef}html[data-theme=light] #sn .sn-l{color:#18222e}html[data-theme=light] #sn .sn-k[aria-current=page]{background:#fff8ea;border-left-color:#b8862b}html[data-theme=light] #sn .sn-k[aria-current=page] .sn-l{color:#8a5f12}" +
     /* view transition: the quotes glide from the left column to the top, the panel slides in */
     "::view-transition-group(sn-quotes){animation-duration:.6s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}::view-transition-group(sn-panel){animation-duration:.45s}" +

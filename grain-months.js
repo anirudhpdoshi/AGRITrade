@@ -95,7 +95,7 @@
     return '<h2>' + NM[k] + ' intelligence <small>wire filtered to ' + NM[k].toLowerCase() + " · USDA &amp; CFTC calendar</small></h2>" +
       '<div class="gi-g"><section><h3>Agri wire — ' + NM[k] + "</h3>" + (W.length ? '<ul class="gi-w">' + W.map(function (it) {
         return "<li><time>" + hm(it.t) + "</time><b>" + esc(it.src) + (it.v ? " ✓" : "") + "</b><span>" + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.txt) + "</a>" : esc(it.txt)) + "</span></li>"; }).join("") + "</ul>" : '<p class="note">No ' + NM[k].toLowerCase() + "-tagged items in the feed yet.</p>") + "</section>" +
-      '<section><h3>Coming up</h3>' + (C.length ? '<ul class="gi-c">' + C.map(function (e) { return "<li><time>" + hm(e.t) + "</time><span>" + esc(e.lb) + "</span></li>"; }).join("") + "</ul>" : '<p class="note">Nothing in the loaded calendar.</p>') +
+      '<section><h3>Coming up</h3>' + (C.length ? '<ul class="gi-c">' + C.map(function (e) { var K = DeskCore.keyReport(e); return "<li" + (K ? ' class="gi-k"' : "") + "><time>" + hm(e.t) + "</time><span>" + (K ? '<span class="key-pill">★ Key</span> ' : "") + esc(e.lb) + "</span></li>"; }).join("") + "</ul>" : '<p class="note">Nothing in the loaded calendar.</p>') +
       '<h3>Crop progress</h3><p class="note">USDA weekly condition, stage roller, yields and production for ' + NM[k].toLowerCase() + ' live in Intel.</p><button type="button" class="gi-b" data-gicrop="1">Open crop progress ↗</button>' +
       '<button type="button" class="gi-b" data-gisnap="1">Desk snapshot ↗</button></section></div>';
   }
