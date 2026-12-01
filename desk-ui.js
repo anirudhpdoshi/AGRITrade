@@ -44,6 +44,10 @@
     if (m === 2) return '<em class="pp-m">' + M.S.mt + ' vs last</em><span class="dk-g">' + Object.keys(M.S.ma).map(function (n) { var v = M.S.ma[n], up = M.S.last >= v; return "<span>" + n + 'D</span><i class="' + (up ? "up" : "dn") + '">' + (up ? "▲ " : "▼ ") + nf(v, M.S.d) + "</i>"; }).join("") + "</span>";
     return priceHTML;
   }
+  function mn(k) { return root.SHELL && SHELL.modes ? SHELL.modes(k).n : 1; }
+  function mcur(k) { var n = mn(k); return n > 1 ? (V.mode[k] || 0) % n : 0; }
+  /* the same three views for list rows (owner, Dec 1 2026): returns or averages replace the row's figures, in one line */
+  function mrow(k) { return '<span class="dk-mi">' + modeBody(k, "").replace(/<span>([^<]*)<\/span>(<i[^>]*>[^<]*<\/i>)/g, '<u class="dk-pr"><span>$1</span>$2</u>') + "</span>"; }
   function dots(k) { var M = root.SHELL && SHELL.modes ? SHELL.modes(k) : { n: 1 }; if (M.n < 2) return ""; var m = (V.mode[k] || 0) % M.n;
     return '<span class="pp-dots">' + [0, 1, 2].slice(0, M.n).map(function (j) { return "<u" + (j === m ? ' class="on"' : "") + "></u>"; }).join("") + "</span>"; }
 
@@ -79,7 +83,10 @@
       if (!x && !L.length) return "";
       var last = x ? num(x.v) : L[0].px, same = w && w.last != null && Math.abs(w.last / 100 - last) < 0.0026, hl = same && w.low != null ? [w.low / 100, w.high / 100] : null;
       var name = '<button type="button" class="dk-gn u-no" data-dkgo="' + q[0] + '" title="Open the ' + q[2] + ' page">' + q[2] + " ↗</button>";
-      if (!GX) return '<tr class="dk-gr">' + "<th>" + name + "</th>" +
+      if (!GX && mcur(q[0])) return '<tr class="dk-gr dk-rm" data-dkm="' + q[0] + '" title="Click: price → returns → averages">' + "<th>" + name + "</th>" +
+        '<td><button type="button" class="dk-cc u-no" data-dkct="' + q[0] + '" title="' + esc(front) + ' — prices &amp; options chain">' + esc(front) + (x && x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + "</button></td>" +
+        '<td colspan="3">' + mrow(q[0]) + dots(q[0]) + "</td></tr>";
+      if (!GX) return '<tr class="dk-gr' + (mn(q[0]) > 1 ? ' dk-rm" data-dkm="' + q[0] + '" title="Click: price → returns → averages' : "") + '">' + "<th>" + name + "</th>" +
         '<td><button type="button" class="dk-cc u-no" data-dkct="' + q[0] + '" title="' + esc(front) + ' — prices &amp; options chain">' + esc(front) + (x && x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + "</button>" + st("grain") + "</td>" +
         '<td class="r"><b class="dk-gp">' + (x ? esc(x.v) : "$" + last.toFixed(4)) + "</b></td>" +
         '<td class="r ' + (x ? cls(x.up) : "") + '">' + (x && x.ab ? arrow(x.ab) + esc(x.ab) : "—") + (x && x.pc ? "<br><small>" + esc(x.pc) + "</small>" : "") + "</td>" +
@@ -121,42 +128,27 @@
       var t = q[0] ? rd(T(q[0])) : null, ww = q[1] ? W(q[1]) : W("dxy"); if (!t && !(ww && ww.last != null)) return "";
       var v = t ? t.v : nf(ww.last, q[3]), pc = t ? t.pc : ww.pct != null ? sg(ww.pct, 2, "%") : "", u = t ? t.up : ww.pct > 0 ? 1 : ww.pct < 0 ? -1 : 0, lv = t ? num(t.v) : ww.last;
       var hl = ww && ww.low != null && ww.high > ww.low && Math.abs(ww.last - lv) / lv < 0.003 ? [ww.low, ww.high] : null;
-      return '<li data-dkgo="' + (q[0] || "fx:" + q[1]) + '" title="Open FX &amp; Rates"><span>' + q[2] + "</span><b>" + esc(v) + '</b><i class="' + (u > 0 ? "up" : u < 0 ? "dn" : "") + '">' + esc(pc) + "</i><em>" + (hl ? nf(hl[0], q[3]) + " – " + nf(hl[1], q[3]) : "") + "</em></li>"; }).join("");
+      var mk = q[0] && mn(q[0]) > 1 ? q[0] : null, go = q[0] || "fx:" + q[1];
+      if (mk && mcur(mk)) return '<li class="dk-rm" data-dkm="' + mk + '"><span><button type="button" class="dk-rn u-no" data-dkgo="' + go + '">' + q[2] + "</button></span>" + mrow(mk) + "</li>";
+      return '<li ' + (mk ? 'class="dk-rm" data-dkm="' + mk + '" title="Click: price → returns → averages"><span><button type="button" class="dk-rn u-no" data-dkgo="' + go + '">' + q[2] + "</button>" : 'data-dkgo="' + go + '" title="Open FX &amp; Rates"><span>' + q[2]) + "</span><b>" + esc(v) + '</b><i class="' + (u > 0 ? "up" : u < 0 ? "dn" : "") + '">' + esc(pc) + "</i><em>" + (hl ? nf(hl[0], q[3]) + " – " + nf(hl[1], q[3]) : "") + "</em></li>"; }).join("");
     /* bonds: the band's own yields (pulse tiles) so the desk shows one number per instrument; session range from World Markets when it agrees */
     var yv = function (k, i) { var t = rd(T(k)); if (!t) return null; var p = t.v.split("/"), a = t.ab.split("/"), u = function (L, x) { x = (x || "").trim(); var m = /(%|\s?bp)$/.exec((L[L.length - 1] || "").trim()); return x && m && !/(%|bp)$/.test(x) ? x + m[1] : x; }; return { v: u(p, p[i] || p[0]), ab: u(a, a[i] || a[0]), tip: t.tip }; };
-    var BD = [["US 2Y", yv("ust2Y"), "us2y", "treasury"], ["US 10Y", yv("ust10Y"), "us10y", "treasury"], ["US 30Y", yv("ust30Y"), "us30y", "treasury"],
-      ["CA 2Y", yv("ca2y", 0), "ca2y", "ysm"], ["CA 10Y", yv("ca2y", 1), "ca10y", "ysm"], ["US–CA 2Y", yv("usca2y", 0), "usca2y", "ysm"], ["US–CA 10Y", yv("usca2y", 1), "usca10y", "ysm"]].map(function (r) {
-      if (!r[1]) return ""; var lv = num(r[1].v), hl = hlw(r[2], lv, /usca/.test(r[2]) ? 1.5 : 0.015), bp = /^[+−-]/.test(r[1].ab) ? r[1].ab : "";
-      return '<li data-dkgo="' + (r[3] === "treasury" ? "treasury" : "fx:ysm") + '" title="' + esc(r[1].tip || r[0]) + '"><span>' + r[0] + "</span><b>" + esc(r[1].v) + '</b><i class="' + (/^\+/.test(bp) ? "up" : /^[−-]/.test(bp) ? "dn" : "") + '">' + esc(bp) + "</i><em>" + (hl ? nf(hl[0], /usca/.test(r[2]) ? 1 : 3) + " – " + nf(hl[1], /usca/.test(r[2]) ? 1 : 3) : "") + "</em></li>"; }).join("");
+    var BD = [["US 2Y", yv("ust2Y"), "us2y", "treasury", "ust2Y"], ["US 10Y", yv("ust10Y"), "us10y", "treasury", "ust10Y"], ["US 30Y", yv("ust30Y"), "us30y", "treasury", "ust30Y"],
+      ["CA 2Y", yv("ca2y", 0), "ca2y", "ysm", "ca2y"], ["CA 10Y", yv("ca2y", 1), "ca10y", "ysm"], ["US–CA 2Y", yv("usca2y", 0), "usca2y", "ysm", "usca2y"], ["US–CA 10Y", yv("usca2y", 1), "usca10y", "ysm"]].map(function (r) {
+      if (!r[1]) return ""; var mk = r[4] && mn(r[4]) > 1 ? r[4] : null, go = r[3] === "treasury" ? "treasury" : "fx:ysm";
+      if (mk && mcur(mk)) return '<li class="dk-rm" data-dkm="' + mk + '"><span><button type="button" class="dk-rn u-no" data-dkgo="' + go + '">' + r[0] + "</button></span>" + mrow(mk) + "</li>"; var lv = num(r[1].v), hl = hlw(r[2], lv, /usca/.test(r[2]) ? 1.5 : 0.015), bp = /^[+−-]/.test(r[1].ab) ? r[1].ab : "";
+      return '<li ' + (mk ? 'class="dk-rm" data-dkm="' + mk + '" title="' + esc(r[1].tip || r[0]) + ' · click: yield → changes → averages"><span><button type="button" class="dk-rn u-no" data-dkgo="' + go + '">' + r[0] + "</button>" : 'data-dkgo="' + go + '" title="' + esc(r[1].tip || r[0]) + '"><span>' + r[0]) + "</span><b>" + esc(r[1].v) + '</b><i class="' + (/^\+/.test(bp) ? "up" : /^[−-]/.test(bp) ? "dn" : "") + '">' + esc(bp) + "</i><em>" + (hl ? nf(hl[0], /usca/.test(r[2]) ? 1 : 3) + " – " + nf(hl[1], /usca/.test(r[2]) ? 1 : 3) : "") + "</em></li>"; }).join("");
     return '<section class="dk-q dk-c3"><header><h3>FX, Bonds &amp; Yield Curves</h3><button type="button" class="dk-l u-no" data-dkgo="usdcad">FX &amp; Rates ↗</button></header><div class="dk-fxw3">' + hero +
       '<div class="dk-fxr"><div class="dk-sub">FX</div><ul class="dk-fl"><li class="hd"><span></span><b>Last</b><i>Chg</i><em>Session</em></li>' + fx + "</ul></div>" +
       '<div class="dk-fxr"><div class="dk-sub">Bonds &amp; rates</div><ul class="dk-fl"><li class="hd"><span></span><b>Yield</b><i>Chg</i><em>Session</em></li>' + BD + "</ul></div>" + curves() + "</div></section>";
   }
-  /* ---------- D · wire, breakouts, events ---------- */
-  function evNext(n) {
-    var now = Date.now(), L = [], seen = {};
-    try { for (var d = 0; d < 10; d++) (EVENTS.on(now + d * 864e5) || []).forEach(function (e) { var lb = String(e.label || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-      if (!(e.t > now) || !lb || /refresh|on the desk|session opens|session closes|settlement|grains (open|close)|hard exit|desk rule/i.test(lb) || seen[lb + e.t]) return; seen[lb + e.t] = 1; L.push({ t: e.t, lb: lb, hi: !!e.high || e.impact === "High" }); }); } catch (e) {}
-    L.sort(function (a, b) { return a.t - b.t; }); var hi = L.filter(function (e) { return e.hi; }); return (hi.length >= n ? hi : L).slice(0, n);
-  }
-  function qD() {
-    var F = V.f, rows = "";
-    if (F === "brk") { var B = root.BREAKOUTS && BREAKOUTS.data(), E = (B && B.events || []).slice().sort(function (a, b) { return a.t < b.t ? 1 : -1; }).slice(0, 14);
-      rows = E.length ? E.map(function (e) { return '<li class="' + (e.dir > 0 ? "up" : "dn") + '"><time>' + hm(e.t) + "</time><b>" + esc(BREAKOUTS.name ? BREAKOUTS.name(e) : e.n) + "</b><span>" + esc(String(e.txt).replace(/ — provisional until the close/, " (provisional)")) + "</span></li>"; }).join("") : '<li class="none">No breakout events yet today.</li>'; }
-    else if (F === "ev") { rows = evNext(10).map(function (e) { return '<li class="' + (e.hi ? "hi" : "") + '"><time>' + new Date(e.t).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) + '</time><b data-dkcd="' + e.t + '">' + cd(e.t) + "</b><span>" + esc(e.lb) + "</span></li>"; }).join("") || '<li class="none">Nothing scheduled in the loaded calendar.</li>'; }
-    else { var FR = root.FEEDRAIL, L = FR && FR.feed ? FR.feed() : [];
-      if (F === "agri") L = L.filter(function (m) { var t = FR.tagsOf(m); return t.corn || t.wheat || t.soybeans; });
-      L = L.filter(function (m) { return m.t <= Date.now() + 6e4; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 14);
-      rows = L.length ? L.map(function (m) { var it = FR.itemOf(m); return '<li><time>' + hm(m.t) + "</time><b>" + esc(it.src) + "</b><span>" + (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.txt) + "</a>" : esc(it.txt)) + "</span></li>"; }).join("") : '<li class="none">No items in the feed yet.</li>'; }
-    var nx = evNext(3);
-    return '<section class="dk-q dk-d"><header><h3>Live Wire, Breakouts &amp; Events</h3><span class="dk-pills" role="group" aria-label="Filter">' + [["all", "All"], ["agri", "Agri intel"], ["brk", "Breakouts"], ["ev", "Events"]].map(function (x) {
-        return '<button type="button" class="u-no" data-dkf="' + x[0] + '" aria-pressed="' + (F === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</span></header>" +
-      '<ul class="dk-w">' + rows + "</ul>" + (nx.length && F !== "ev" ? '<div class="dk-ne"><b>Next high-impact</b>' + nx.map(function (e) { return '<div><span data-dkcd="' + e.t + '">' + cd(e.t) + "</span><i>" + esc(e.lb) + "</i></div>"; }).join("") + "</div>" : "") + "</section>";
-  }
   /* ---------- secondary strip: energy · metals ---------- */
   /* energy & metals: full-width strip, price · change · session range; propane is FRED's weekly Mont Belvieu spot (dated) */
   function strip() {
-    var item = function (lab, v, chg, pc, up, hl, d, tip, ch) { return '<button type="button" class="dk-si u-no"' + (ch ? ' data-dkch="' + ch + '"' : ' data-dkgo="world"') + ' title="' + esc(tip) + '"><span>' + esc(lab) + "</span><b>" + v + '</b><i class="' + (up > 0 ? "up" : up < 0 ? "dn" : "") + '">' + (chg ? esc(chg) + " " : "") + (pc ? "(" + esc(pc) + ")" : "") + "</i>" + (hl ? range(hl[0], hl[1], num(v), d) : "") + "</button>"; };
+    var item = function (lab, v, chg, pc, up, hl, d, tip, ch) {
+      var price = "<b>" + v + '</b><i class="' + (up > 0 ? "up" : up < 0 ? "dn" : "") + '">' + (chg ? esc(chg) + " " : "") + (pc ? "(" + esc(pc) + ")" : "") + "</i>" + (hl ? range(hl[0], hl[1], num(v), d) : "");
+      if (ch && mn(ch) > 1) return '<div class="dk-si dk-rm" data-dkm="' + ch + '" role="button" tabindex="0" title="' + esc(tip) + ' · click: price → returns → averages"><span><button type="button" class="dk-rn u-no" data-dkch="' + ch + '" title="Open the price chart">' + esc(lab) + " ↗</button></span>" + (mcur(ch) ? mrow(ch) : price) + dots(ch) + "</div>";
+      return '<button type="button" class="dk-si u-no"' + (ch ? ' data-dkch="' + ch + '"' : ' data-dkgo="world"') + ' title="' + esc(tip) + '"><span>' + esc(lab) + "</span>" + price + "</button>"; };
     var tile = function (k, lab, wid, d) { var x = rd(T(k)); if (!x) return ""; var lv = num(x.v), hl = wid ? (function () { var w = W(wid); return w && w.low != null && w.high > w.low && Math.abs(w.last - lv) / lv < 0.003 ? [w.low, w.high] : null; })() : null;
       return item(lab || x.n, esc(x.v), x.ab, x.pc, x.up, hl, d, x.tip + " — click for the price chart", k); };
     var wld = function (id, lab, d) { var w = W(id); if (!w || w.last == null) return ""; return item(lab, nf(w.last, d), w.chg != null ? sg(w.chg, d) : "", w.pct != null ? sg(w.pct, 2, "%") : "", w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, w.high > w.low ? [w.low, w.high] : null, d, w.name + " · World Markets", null); };
@@ -197,7 +189,6 @@
     var ct = e.target.closest("[data-dkct]"); if (ct) { e.stopPropagation(); var gk = ct.getAttribute("data-dkct"), gb = doc.querySelector('#gnav .gnav-b[data-gnav="grains"]'); if (gb) gb.click(); if (root.DESK_NAV) setTimeout(function () { DESK_NAV.go(gk, "prices", "grains"); }, 60); return; }
     var kf = e.target.closest("[data-dkkf]"); if (kf) { V.k = kf.getAttribute("data-dkkf"); try { localStorage.setItem("desk.dk.kf", V.k); } catch (x) {} lastH = ""; paint(); return; }
     if (e.target.closest("[data-dkbk]")) { var bb = doc.querySelector('#gnav .gnav-b[data-gnav="breakouts"]'); if (bb) bb.click(); return; }
-    var f = e.target.closest("[data-dkf]"); if (f) { V.f = f.getAttribute("data-dkf"); save(); lastH = ""; paint(); return; }
     var c = e.target.closest("[data-dkch]"); if (c) { var t = T(c.getAttribute("data-dkch")); if (t) t.click(); return; }
     if (e.target.closest("a")) return;
     var m = e.target.closest("[data-dkm]"); if (m) { var k = m.getAttribute("data-dkm"), n = root.SHELL && SHELL.modes ? SHELL.modes(k).n : 1; if (n > 1) { V.mode[k] = ((V.mode[k] || 0) + 1) % n; save(); lastH = ""; paint(); } }
@@ -210,7 +201,8 @@
     var H = e.target.closest && e.target.closest(".dk-hero"); if (!H) return;
     var g7 = e.target.closest("[data-dkg7]"); if (g7) { GX = g7.getAttribute("data-dkg7") === "1"; try { localStorage.setItem("desk.dk.g7", GX ? "1" : "0"); } catch (x) {} lastH = ""; if (root.SHELL) SHELL.hero(); return; }
     var ct = e.target.closest("[data-dkct]"); if (ct) { e.stopPropagation(); if (root.DESK_NAV) DESK_NAV.go(ct.getAttribute("data-dkct"), "prices", "grains"); return; }
-    var g = e.target.closest("[data-dkgo]"); if (g) { e.stopPropagation(); if (root.DESK_NAV) DESK_NAV.go(g.getAttribute("data-dkgo"), "overview", "grains"); }
+    var g = e.target.closest("[data-dkgo]"); if (g) { e.stopPropagation(); if (root.DESK_NAV) DESK_NAV.go(g.getAttribute("data-dkgo"), "overview", "grains"); return; }
+    var m = e.target.closest("[data-dkm]"); if (m) { var k = m.getAttribute("data-dkm"), n = mn(k); if (n > 1) { V.mode[k] = ((V.mode[k] || 0) + 1) % n; save(); lastH = ""; if (root.SHELL) SHELL.hero(); } }
   });
   root.DESK_HOME = { paint: paint, grains: qB };
 })(window);
