@@ -7,7 +7,9 @@ D.toLocaleString=w(D.toLocaleString);D.toLocaleTimeString=w(D.toLocaleTimeString
 var F=Intl.DateTimeFormat;function G(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=Z;return new F(l||"en-US",o);}G.prototype=F.prototype;G.supportedLocalesOf=F.supportedLocalesOf;try{Intl.DateTimeFormat=G;}catch(e){}})();</script>
 <script>try{if(localStorage.getItem("desk.theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}
 /* desk zoom (− / % / + in the header): applied before first paint so the page never jumps */
-try{var dz=+localStorage.getItem("desk.zoom");if(dz>=0.6&&dz<=1.3&&dz!==1)document.documentElement.style.zoom=dz;}catch(e){}</script>
+/* no saved choice = Auto: scale with the screen so big monitors get bigger tiles and type (≤2000px wide stays 100%) */
+window.DESK_AUTOZ=function(){var w=window.innerWidth||1;return w<=2000?1:Math.min(2,Math.max(1,Math.round(w/1700/0.05)*0.05));};
+try{var dz=+localStorage.getItem("desk.zoom"),az=!(dz>=0.6&&dz<=2),z=az?DESK_AUTOZ():dz;document.documentElement.dataset.dzAuto=az?"1":"";if(z!==1)document.documentElement.style.zoom=z;}catch(e){}</script>
 <script>/* GitHub API budget guard: browsers get 60 unauthenticated api.github.com calls an hour per IP. Every module reads its
    JSON there first and falls back to the raw CDN (up to ~5 min stale). This tracks the remaining budget from GitHub's own
    headers and, when it runs low, sends the slower feeds straight to their raw fallback so the live price feed keeps the API. */
@@ -309,15 +311,18 @@ document.addEventListener('click', function(e){ var a=e.target.closest&&e.target
 })();
 </script>
 <script>
-(function(){ /* desk zoom: 60%–130%, remembered per browser */
-  var L=[0.6,0.7,0.75,0.8,0.85,0.9,1,1.1,1.2,1.3], sw=document.getElementById("dzSw"); if(!sw) return;
-  function cur(){ var z=parseFloat(document.documentElement.style.zoom)||1; return z; }
-  function paint(){ var z=cur(), v=sw.querySelector(".dz-v"); v.textContent=Math.round(z*100)+"%";
+(function(){ /* desk zoom: Auto (fits the screen) or a chosen 60%–200%, remembered per browser */
+  var L=[0.6,0.7,0.75,0.8,0.85,0.9,1,1.1,1.2,1.3,1.4,1.5,1.6,1.8,2], sw=document.getElementById("dzSw"), R=document.documentElement; if(!sw) return;
+  function cur(){ var z=parseFloat(R.style.zoom)||1; return z; }
+  function auto(){ return R.dataset.dzAuto==="1"; }
+  function paint(){ var z=cur(), v=sw.querySelector(".dz-v"); v.textContent=(auto()?"Auto ":"")+Math.round(z*100)+"%"; v.title=auto()?"Sized to this screen — use − / + to fix a size":"Back to Auto (sized to this screen)";
     sw.querySelector('[data-dz="-1"]').disabled=z<=L[0]+1e-9; sw.querySelector('[data-dz="1"]').disabled=z>=L[L.length-1]-1e-9; }
-  function set(z){ document.documentElement.style.zoom=z===1?"":z; try{ if(z===1) localStorage.removeItem("desk.zoom"); else localStorage.setItem("desk.zoom", z); }catch(e){} paint();
-    try{ window.dispatchEvent(new Event("resize")); }catch(e){} }
+  function apply(z){ R.style.zoom=z===1?"":z; paint(); try{ window.dispatchEvent(new Event("resize")); }catch(e){} }
+  function set(z){ R.dataset.dzAuto=""; try{ localStorage.setItem("desk.zoom", z); }catch(e){} apply(z); }
+  function goAuto(){ R.dataset.dzAuto="1"; try{ localStorage.removeItem("desk.zoom"); }catch(e){} apply(window.DESK_AUTOZ()); }
+  var rt=0; window.addEventListener("resize", function(e){ if(!e.isTrusted||!auto()) return; clearTimeout(rt); rt=setTimeout(function(){ var z=window.DESK_AUTOZ(); if(Math.abs(z-cur())>1e-9) apply(z); },200); });
   sw.addEventListener("click", function(ev){ var b=ev.target.closest("[data-dz]"); if(!b) return; var d=+b.getAttribute("data-dz"), z=cur();
-    if(d===0){ set(1); return; }
+    if(d===0){ goAuto(); return; }
     var i=L.reduce(function(best,x,j){ return Math.abs(x-z)<Math.abs(L[best]-z)?j:best; },0);
     set(L[Math.max(0,Math.min(L.length-1,i+d))]); });
   paint();
@@ -365,7 +370,7 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script src="crop-ui.js?v=20261130f"></script>
 <script src="snapshot-ui.js?v=20261130a"></script>
 <script src="tabs-ui.js?v=20261110c"></script>
-<script src="side-top.js?v=20261130a"></script>
+<script src="side-top.js?v=20261130z"></script>
 <script src="pricechart.js?v=20261130g"></script>
 <script>(function(){var f=document.createElement("script");f.src="feed-rail.js?v="+Date.now();document.body.appendChild(f);})();</script>
 <script src="recap.js?v=1"></script>
