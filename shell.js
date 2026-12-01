@@ -152,6 +152,7 @@
     return '<svg class="pp-sp ' + (up ? "up" : "dn") + '" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + P.map(function (v, i) { return (i / (P.length - 1) * W).toFixed(1) + "," + (2 + (hi - v) / r * (H - 4)).toFixed(1); }).join(" ") + '"/></svg>'; }
   var FXG = [["fx", "FX Rates", ["usdcad", "dxy", "w:eurusd", "w:usdjpy", "w:gbpusd", "w:usdinr"], "usdcad", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>'],
     ["en", "Crude Oil", ["wti", "brent", "wcs", "brentwti"], "wti", '<path d="M12 3c4 5.5 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6.5 6-12z"/>']];
+  var EQG = [["eq", "Equities & Volatility", ["spx", "w:ndx", "ixic", "dji", "rut", "vix"], "spx", '<path d="M4 20V14M9 20V9M14 20v-6M19 20V5M3 20h18"/>']];
   var WSP = { desk: "desk", corn: "grains", soybeans: "grains", wheat: "grains", positioning: "grains", fx: "fx", indices: "eqd", world: "eqd", treasury: "eqd", aidebt: "eqd", macro: "macro",
     overview: "intel", policy: "intel", intel: "intel", usm: "intel", events: "intel", breakouts: "tools", health: "tools" };
   function wsNow() { var a = doc.querySelector(".tab-panel.active"); return a ? WSP[a.id.replace("panel-", "")] || "desk" : "desk"; }
@@ -160,14 +161,14 @@
     var B = doc.getElementById("pulse-bar"); if (!B || !B.querySelector(".pb-t")) return;
     if (hero.parentNode !== B.parentNode || hero.nextSibling !== B) B.parentNode.insertBefore(hero, B);
     /* relevance per menu (owner, Dec 1 2026): Desk carries everything on its own page; every other menu shows only its markets */
-    var ws = wsNow(), G = ws === "fx" ? FXG : ws === "eqd" ? GRP.filter(function (g) { return g[0] === "eq" || g[0] === "mt"; }) : ws === "desk" ? GRP : [];
-    if (ws === "grains" || ws === "intel") { var gh = root.DESK_HOME && DESK_HOME.grains ? DESK_HOME.grains() : "";
+    var ws = wsNow(), G = ws === "fx" ? FXG : ws === "eqd" ? EQG : ws === "desk" ? GRP : [];
+    if (ws === "grains") { var gh = root.DESK_HOME && DESK_HOME.grains ? DESK_HOME.grains() : "";
       var h0 = why(B) + (gh ? '<div class="dk dk-hero">' + gh + "</div>" : ""); if (h0 !== lastH) { hero.innerHTML = h0; lastH = h0; stTick(); } return; }
     var h = why(B) + '<div class="pp-row">' + G.map(function (g) {
       var cells = g[2].map(function (k) { return cell(B, k); }).join(""); if (!cells) return "";
       return '<section class="pp-g pp-' + g[0] + '"><header><span class="pp-ic">' + svg(g[4], 16) + "</span><h3>" + g[1] + '</h3><span class="pp-sw" title="' + esc((rd(tileOf(B, g[3]) || B).n || "") + " · last 30 sessions") + '">' + gspark(g[3]) + "</span></header><div class=\"pp-cs\">" + cells + "</div></section>"; }).join("") + "</div>";
-    var rc = RATES.map(function (k) { return cell(B, k); }).join(""), cv = CURVE.concat(["s2s10s"]).map(function (k) { return cell(B, k); }).join("");
-    if ((rc || cv) && (ws === "desk" || ws === "eqd" || ws === "macro")) h += '<section class="pp-g pp-rt"><header><span class="pp-ic">' + svg('<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.5 9.5h.01M14.5 14.5h.01"/>', 16) + "</span><h3>Rates &amp; Yield Curves</h3></header>" +
+    var rc = RATES.filter(function (k) { return ws !== "macro" || (k !== "fed" && k !== "boc"); }).map(function (k) { return cell(B, k); }).join(""), cv = CURVE.concat(["s2s10s"]).map(function (k) { return cell(B, k); }).join("");
+    if ((rc || cv) && (ws === "desk" || ws === "macro")) h += '<section class="pp-g pp-rt"><header><span class="pp-ic">' + svg('<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.5 9.5h.01M14.5 14.5h.01"/>', 16) + "</span><h3>" + (ws === "macro" ? "Bonds &amp; Yield Curves" : "Rates &amp; Yield Curves") + "</h3></header>" +
       '<div class="pp-rtb"><div class="pp-cs pp-rc">' + rc + '</div><div class="pp-ust"><div class="pp-sub">US Treasury yield curve</div><div class="pp-cs">' + cv + "</div></div>" + curve(B) + "</div></section>";
     if (h !== lastH) { var f = doc.activeElement && hero.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-ppk") : null; hero.innerHTML = h; lastH = h; stTick(); if (f) { var e = hero.querySelector('[data-ppk="' + f + '"]'); if (e) e.focus(); } }
   }

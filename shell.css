@@ -326,3 +326,5 @@ body.shell main{container-type:inline-size;container-name:page}
 .dk-kf{display:flex;gap:4px;margin-left:auto}.dk-kf button{appearance:none;font:600 11px "IBM Plex Sans",sans-serif;color:var(--s-mut);background:transparent;border:1px solid var(--s-line);border-radius:6px;padding:3px 9px;cursor:pointer}.dk-kf button[aria-pressed=true]{color:#fff;border-color:rgba(232,185,61,.55);background:rgba(232,185,61,.12)}
 @media (max-width:900px){.dk-kt col.c,.dk-kt .c{display:none}}
 .dk-s{grid-template-columns:minmax(0,1fr)}.dk-si{flex:1 1 150px}
+/* Desk has no side menu (owner, Dec 1 2026): the page takes the full width */
+body.on-desk #app-frame{grid-template-columns:minmax(0,1fr)!important}body.on-desk #app-frame>#gnav{display:none!important}
