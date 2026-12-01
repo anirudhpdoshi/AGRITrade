@@ -80,18 +80,22 @@
   var NX = {};
   function nextFlip(ty) {   /* when the session next opens / closes: 15-minute steps, then to the minute; cached a minute */
     var c = NX[ty], now = Date.now(); if (c && now < c.at && now - c.made < 60000) return c;
-    var f = MKT[ty], open = !!f(now), t = now, lim = now + 5 * 864e5;
+    var f = MKT[ty], open = !!f(now), t0 = Math.floor(now / 6e4) * 6e4, t = t0 + 6e4, lim = now + 8 * 864e5;
     while (t < lim && !!f(t) === open) t += 9e5;
     if (t >= lim) return (NX[ty] = { open: open, at: Infinity, made: now });
-    var lo = t - 9e5; while (lo < t && !!f(lo + 6e4) === open) lo += 6e4;
-    return (NX[ty] = { open: open, at: Math.ceil((lo + 6e4) / 6e4) * 6e4, made: now });
+    var x = Math.max(t0 + 6e4, t - 9e5 + 6e4); while (x < t && !!f(x) === open) x += 6e4;   /* first whole minute in the new state */
+    return (NX[ty] = { open: open, at: x, made: now });
   }
   function dur(ms) { var s = Math.max(0, Math.round(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
     return d ? d + "d " + h + "h" : h ? h + "h " + ("0" + m).slice(-2) + "m" : m + "m " + ("0" + x).slice(-2) + "s"; }
-  function stText(ty) {
-    if (!ty || !root.MKT || !MKT[ty]) return null; var n = nextFlip(ty), left = n.at - Date.now(), at = isFinite(n.at) ? new Date(n.at).toLocaleString("en-US", { timeZone: "America/Toronto", weekday: "short", hour: "numeric", minute: "2-digit" }) + " ET" : "";
-    if (n.open) return [left < 36e5 ? "open soon" : "open", left < 36e5 ? "Closes " + dur(left) : "Open", SESN[ty] + " open" + (at ? " · closes " + at : "")];
-    return ["shut", "Opens " + dur(left), SESN[ty] + " closed" + (at ? " · opens " + at : "") + " (regular hours, exchange holidays)"];
+  function stText(ty) {   /* open → green dot; closed → countdown to the next open and when; holiday → named (market-hours.js) */
+    if (!ty || !root.MKT || !MKT[ty]) return null; var now = Date.now(), n = nextFlip(ty), left = n.at - now, fin = isFinite(n.at);
+    var day = function (t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }); };
+    if (n.open) { var ec = MKT.early && MKT.early(ty, now), soon = left < 36e5, eTxt = ec ? (ec.halt ? "halts " : "early close ") + day(n.at).replace(/^\w+ /, "") : "";
+      return [soon ? "open soon" : "open", soon ? "Closes in " + dur(left) : "Open" + (ec ? " · " + eTxt : ""), SESN[ty] + " open" + (fin ? " · closes " + day(n.at) + " ET" : "") + (ec ? " · " + ec.n + " schedule" : "")]; }
+    var hol = MKT.holiday && MKT.holiday(ty, now, fin ? n.at : now);
+    if (hol) return ["hol", "Holiday · " + hol.n + (fin ? " · opens " + (left < 864e5 ? "in " + dur(left) : day(n.at)) : ""), SESN[ty] + " closed for " + hol.n + (fin ? " · opens " + day(n.at) + " ET" : "") + " (exchange holiday calendar)"];
+    return ["shut", "Opens in " + (fin ? dur(left) + " · " + day(n.at) : "—"), SESN[ty] + " closed" + (fin ? " · opens " + day(n.at) + " ET" : "") + " (regular hours and exchange holidays, ET)"];
   }
   function stTick() { [].forEach.call(doc.querySelectorAll("[data-ppst]"), function (e) { var r = stText(e.getAttribute("data-ppst")); if (!r) return; e.className = "pp-st " + r[0]; e.title = r[2]; if (e.textContent !== r[1]) e.textContent = r[1]; }); }
   setInterval(stTick, 1000);

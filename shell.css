@@ -372,3 +372,8 @@ tr.evkey td{background:rgba(255,209,102,.07)}tr.evkey .evev{font-weight:600}
 .dk-gc{background:linear-gradient(155deg,rgba(var(--tc),.16),rgba(var(--tc),.04) 55%,rgba(255,255,255,.03))!important;border-color:rgba(var(--tc),.38)!important;border-top:2px solid rgba(var(--tc),.85)!important}
 .dk-gc.dk-rm:hover,.dk-gc:hover{background:linear-gradient(155deg,rgba(var(--tc),.22),rgba(var(--tc),.06) 55%,rgba(255,255,255,.04))!important;border-color:rgba(var(--tc),.6)!important}
 .dk-gc.dk-gcv{--tc:177,140,255}
+/* session status everywhere (owner, Dec 1 2026): green dot open · hollow dot + countdown closed · red holiday marker */
+.pp-st.hol{color:#ff7a72!important;font-weight:700!important}
+.pp-st.hol::before{content:"";width:7px;height:7px;border-radius:2px;background:#ff5a52;box-shadow:0 0 0 2px rgba(255,90,82,.22);animation:none}
+.dk-gc .dk-h{flex-direction:column;align-items:flex-start}.dk-gc .pp-st{order:-1;margin-bottom:2px}
+.dk-gc .pp-st{white-space:normal!important;overflow:visible}
