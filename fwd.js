@@ -6,7 +6,8 @@
      T = actual days from the spot date to the value date ÷ 365 (both inputs are government yields quoted on a
          365-day basis: US Treasury CMT bond-equivalent yields, Government of Canada T-bill mid / benchmark yields).
    Spot date = T+1 business day (USD/CAD convention). Value date = spot date + tenor: weeks add days; months/years use the
-   end-of-month rule and modified-following (Sat/Sun only — bank holidays are not in the calendar).
+   end-of-month rule and modified-following on the joint New York + Toronto calendar (weekends and bank holidays).
+   Extra short legs: 10D (spot + 10 days, following) and EOM (last good day of the spot month — the month-end roll).
    Rate at T = linear interpolation in years between that currency's curve nodes, flat beyond the first/last node.
    These are theoretical covered-interest-parity forwards — NOT traded forward points and not executable quotes. */
 (function (root) {
@@ -14,14 +15,36 @@
   /* 1W, 2W, then every month out to 24M (12M = 1Y, 24M = 2Y) — 26 forward legs; the table adds spot on top = 27 rows */
   var TENORS = [["1W", "W", 1], ["2W", "W", 2]];
   for (var mo = 1; mo <= 24; mo++) TENORS.push([mo === 12 ? "1Y" : mo === 24 ? "2Y" : mo + "M", "M", mo]);
+  TENORS.push(["10D", "D", 10], ["EOM", "E", 0]);   /* appended so the standard legs keep their places; views sort by value date */
   var NODE_YEARS = { "0D": 0, "1M": 1 / 12, "2M": 2 / 12, "3M": 0.25, "4M": 4 / 12, "6M": 0.5, "1Y": 1, "2Y": 2, "3Y": 3, "5Y": 5, "7Y": 7, "10Y": 10 };
   var DAY = 86400000;
 
   function utc(y, m, d) { return new Date(Date.UTC(y, m - 1, d)); }
   function isWeekend(d) { var w = d.getUTCDay(); return w === 0 || w === 6; }
   function addDays(d, n) { return new Date(d.getTime() + n * DAY); }
-  function following(d) { while (isWeekend(d)) d = addDays(d, 1); return d; }
-  function modFollowing(d) { var f = following(d); if (f.getUTCMonth() !== d.getUTCMonth()) { f = d; while (isWeekend(f)) f = addDays(f, -1); } return f; }
+  /* USD/CAD settles in both centres: a value date must be a business day in New York and in Toronto */
+  var HOL = {};
+  function nth(y, m, dow, n) { var d = new Date(Date.UTC(y, m - 1, 1)), off = (dow - d.getUTCDay() + 7) % 7; return Date.UTC(y, m - 1, 1 + off + 7 * (n - 1)); }
+  function lastDow(y, m, dow) { var d = new Date(Date.UTC(y, m, 0)), off = (d.getUTCDay() - dow + 7) % 7; return d.getTime() - off * DAY; }
+  function easter(y) { var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31);
+    return Date.UTC(y, mo - 1, ((h + l - 7 * m + 114) % 31) + 1); }
+  function holidays(y) {
+    if (HOL[y]) return HOL[y]; var S = {}, add = function (t) { S[new Date(t).toISOString().slice(0, 10)] = 1; };
+    var us = function (m, d) { var t = Date.UTC(y, m - 1, d), w = new Date(t).getUTCDay(); add(w === 0 ? t + DAY : t); };          /* Sunday -> Monday */
+    var ca = function (m, d) { var t = Date.UTC(y, m - 1, d), w = new Date(t).getUTCDay(); add(w === 0 ? t + DAY : w === 6 ? t + 2 * DAY : t); };   /* weekend -> Monday */
+    us(1, 1); ca(1, 1); add(nth(y, 1, 1, 3)); add(nth(y, 2, 1, 3)); add(easter(y) - 2 * DAY);
+    var v = Date.UTC(y, 4, 24); while (new Date(v).getUTCDay() !== 1) v -= DAY; add(v);   /* Victoria Day: Monday on or before May 24 */
+    add(lastDow(y, 5, 1)); if (y >= 2022) us(6, 19); ca(7, 1); us(7, 4); add(nth(y, 8, 1, 1)); add(nth(y, 9, 1, 1)); if (y >= 2021) ca(9, 30);
+    add(nth(y, 10, 1, 2)); us(11, 11); ca(11, 11); add(nth(y, 11, 4, 4)); us(12, 25);
+    var x = Date.UTC(y, 11, 25), w = new Date(x).getUTCDay();   /* Christmas + Boxing Day, observed together */
+    if (w === 6) { add(x + 2 * DAY); add(x + 3 * DAY); } else if (w === 5) { add(x); add(x + 3 * DAY); } else if (w === 0) { add(x + DAY); add(x + 2 * DAY); } else { add(x); add(x + DAY); }
+    return (HOL[y] = S);
+  }
+  function isBiz(d) { return !isWeekend(d) && !holidays(d.getUTCFullYear())[d.toISOString().slice(0, 10)]; }
+  function following(d) { while (!isBiz(d)) d = addDays(d, 1); return d; }
+  function modFollowing(d) { var f = following(d); if (f.getUTCMonth() !== d.getUTCMonth()) { f = d; while (!isBiz(f)) f = addDays(f, -1); } return f; }
+  function monthEnd(d) { var e = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)); while (!isBiz(e)) e = addDays(e, -1); return e; }
   function addMonths(d, n) {                       /* end-of-month rule: Jan 31 + 1M -> Feb 28/29, never Mar 3 */
     var y = d.getUTCFullYear(), m = d.getUTCMonth() + n, day = d.getUTCDate();
     var ty = y + Math.floor(m / 12), tm = ((m % 12) + 12) % 12, last = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
@@ -30,6 +53,8 @@
   function spotDate(trade) { var d = addDays(trade, 1); return following(d); }   /* USD/CAD spot = T+1 */
   function valueDate(spot, unit, n) {
     if (unit === "W") return following(addDays(spot, 7 * n));
+    if (unit === "D") return following(addDays(spot, n));
+    if (unit === "E") { var e = monthEnd(spot); return e > spot ? e : monthEnd(addDays(e, 7)); }   /* spot already at month-end: next month's */
     return modFollowing(addMonths(spot, unit === "M" ? n : 12 * n));
   }
   function rateAt(nodes, T) {                      /* nodes: {label: pct}; linear in years, flat extrapolation */
@@ -64,7 +89,7 @@
     });
     return out;
   }
-  var core = { TENORS: TENORS, NODE_YEARS: NODE_YEARS, price: price, rateAt: rateAt, df: df, spotDate: spotDate, valueDate: valueDate, addMonths: addMonths, utc: utc };
+  var core = { isBiz: isBiz, holidays: holidays, TENORS: TENORS, NODE_YEARS: NODE_YEARS, price: price, rateAt: rateAt, df: df, spotDate: spotDate, valueDate: valueDate, addMonths: addMonths, utc: utc };
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
 
   /* ===================================== live component (browser only) ===================================== */
@@ -267,7 +292,8 @@
     });
     var tb = S.built.box.querySelector(".fwd-t tbody"), rows = S.built.rows.slice(), idx = {};
     res.legs.forEach(function (l, i) { idx[l.t] = l; });
-    if (S.sort !== "date") rows.sort(function (a, b) { var A = idx[a.t], B = idx[b.t]; if (!A || A.F == null) return 1; if (!B || B.F == null) return -1; return S.sort === "pts" ? A.pts - B.pts : A.F - B.F; });
+    if (S.sort === "date") rows.sort(function (a, b) { var A = idx[a.t], B = idx[b.t]; return (A ? +A.vd : 0) - (B ? +B.vd : 0); });
+    else rows.sort(function (a, b) { var A = idx[a.t], B = idx[b.t]; if (!A || A.F == null) return 1; if (!B || B.F == null) return -1; return S.sort === "pts" ? A.pts - B.pts : A.F - B.F; });
     rows.forEach(function (r) { tb.appendChild(r.tr); });
     if (window.BTIPS && S.tid) window.BTIPS[S.tid] = res.legs.map(function (l) {
       if (l.F == null) return '<div class="bt-h">' + l.t + ' forward</div><div>Unavailable — ' + (res.reason || "rate input missing for this tenor") + '.</div>';
@@ -458,7 +484,8 @@
     /* inverse: every outright and spot is 1 ÷ rate (USD per CAD); points are re-measured on that basis, so their sign flips */
     var iv = function (x) { return INV && x ? 1 / x : x; }, S0 = iv(res.spot);
     var sp = document.getElementById("fxmx-spot"); if (sp) sp.textContent = res.spot ? S0.toFixed(5) : "—";
-    var L = (res.legs || []).filter(function (l) { return /^(\d+M|1Y|2Y)$/.test(l.t); });   /* all 24 months: 1M … 24M */
+    var L = (res.legs || []).filter(function (l) { return /^(1W|10D|EOM|\d+M|1Y|2Y)$/.test(l.t); })   /* 1W, 10D, month-end, then 1M … 24M */
+      .sort(function (a, b) { return a.vd - b.vd; });
     var mx = Math.max.apply(null, L.map(function (l) { return Math.abs(l.pts || 0); }).concat([1]));
     var y1 = L.filter(function (l) { return l.t === "2Y"; })[0], e12 = document.getElementById("fxmx-12");
     var ptsOf = function (l) { return INV ? (1 / l.F - 1 / res.spot) * 1e4 : l.pts; };
