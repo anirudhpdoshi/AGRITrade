@@ -172,3 +172,6 @@ body.shell #pulse-bar{display:none!important}
 @media (max-width:480px){.pp-cs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pp-rc{grid-auto-flow:row!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.pp-rc .pp-c{min-height:64px;border-left:0;border-top:1px solid var(--s-line)}.pp-rc .pp-c:nth-child(-n+2){border-top:0}.pp-rc .pp-c:nth-child(even){border-left:1px solid var(--s-line)}.pp-rc .pp-v{font-size:16px}
 .pp-rtb{grid-template-columns:minmax(0,4fr) minmax(0,8fr) minmax(180px,230px)}
+/* middle body: the same card surface as the market panels */
+body.shell main .tile,body.shell.fxo main .tile{background:linear-gradient(180deg,#0e1620,#0a1017)!important;border:1px solid var(--s-line)!important;border-radius:12px!important}
+body.shell main .tile .tile{background:rgba(255,255,255,.02)!important}
