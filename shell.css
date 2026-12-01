@@ -92,3 +92,7 @@ body.shell .fr-drawer{background:linear-gradient(180deg,#0b121b,#080d13)!importa
 html[data-theme="light"]{filter:invert(.96) hue-rotate(180deg)!important}
 html[data-theme="light"]{--muted:#c9d3df;--faint:#b3bfcd}
 html[data-theme="light"] .ph-i svg,html[data-theme="light"] .ah-brand svg{filter:invert(1) hue-rotate(180deg)}
+/* the feed pane takes width: size the header and cards to what is left */
+@media (max-width:1540px){body.fr-push .ah-clock{display:none}body.fr-push .ah-n small{display:none}body.fr-push #app-hd .ws-s{padding:8px 11px;font-size:14px}body.fr-push #pb-hero{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1300px){body.fr-push #app-hd{flex-wrap:wrap;row-gap:8px}body.fr-push .ah-ws{order:3;flex:0 0 100%;justify-content:flex-start}body.fr-push .ah-r{margin-left:auto}}
+@media (max-width:760px){#pb-hero{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
