@@ -22,6 +22,7 @@
     ["policy", "Policy", ["policy"], "Central banks: Fed, BoC and others — statements, minutes, votes, read-aloud"],
     ["india", "India Markets", ["india"], "NSE & BSE indices: pulse, index radar, sector strength, fresh highs & lows"],
     ["aidebt", "AI Debt", ["aidebt"], "AI-company debt raises, Jan 2021 – Nov 2026"],
+    ["top6", "TOP 6", ["top6"], "Canada's six largest banks: forward guidance vs actuals, revisions, commentary, audit trail"],
     ["breakouts", "Breakouts", ["breakouts"], "Live stream: day highs/lows, 52-week, moving-average breaks"],
     ["health", "System Health", ["health"], "Data, API and scheduler health"]
   ];
@@ -32,6 +33,7 @@
     /* Equities & Debt broken into its own top menus (owner, Dec 2 2026) */
     ["usx", "US Markets", ["usx", "indices"], "US indices: pulse, index radar, sectors, breakouts · US indices weekly monitor"],
     ["earn", "Earnings", ["usm"], "Search a company — its earnings and financial analysis"],
+    ["top6", "TOP 6", ["top6"], "Canada's six largest banks — forward guidance & management outlook, compared"],
     ["world", "World", ["world"], "World markets: every venue, sessions, markets, alerts"],
     ["treasury", "Treasury", ["treasury"], "US government debt — borrowing, maturity & refinancing risk"],
     ["aidebt", "AI Debt", ["aidebt"], "AI-company debt raises, Jan 2021 – Nov 2026"],

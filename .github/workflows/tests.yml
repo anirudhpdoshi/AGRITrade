@@ -25,6 +25,7 @@ jobs:
       - run: python tests/test_world.py
       - run: python tests/test_oaba.py
       - run: python tests/test_ixchain.py
+      - run: python tests/test_top6.py
       - run: python tests/test_india_flows.py
       - run: python tests/test_global_grains.py
       - run: python tests/test_intel.py
