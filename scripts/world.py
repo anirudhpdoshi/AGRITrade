@@ -274,6 +274,58 @@ def _quote_prev_close(sym):
         return None
 
 
+REPLAY_HOURS = 3   # Desk replay mode (owner, Dec 2 2026): the last 3 hours of real 5-minute bars, stepped one bar per 5 s on screen
+
+
+def recent_bars(it, last_ts):
+    """[[epoch seconds, close], …] for the real 5-minute bars of the last REPLAY_HOURS up to the latest bar (none if no intraday)."""
+    if it is None or not len(it):
+        return []
+    cut = last_ts - timedelta(hours=REPLAY_HOURS)
+    out = []
+    for x, c in zip(it.index.to_pydatetime(), it["Close"].astype(float)):
+        xu = x.astimezone(timezone.utc)
+        if xu >= cut and c == c:
+            out.append([int(xu.timestamp()), round(float(c), 6)])
+    return out
+
+
+def grain_front_bars(root, now_utc):
+    """The Desk's grain tiles quote one exact contract (the desk front, e.g. ZCH27), not Yahoo's continuous ZC=F, so replay
+    bars come from that contract's own symbol (ZCH27.CBT); its previous close is the desk's official settle."""
+    try:
+        D = json.load(open(os.path.join(root, "data.json"), encoding="utf-8")); D = D.get("DATA", D)
+    except Exception as e:
+        print("  grain fronts: no data.json", e); return {}
+    want = {}
+    for g in ("corn", "soybeans", "wheat"):
+        G = (D.get("grains") or {}).get(g) or {}
+        roll = G.get("roll") or []
+        if roll and roll[0].get("contract"):
+            want[g] = {"contract": roll[0]["contract"], "prev": roll[0].get("settle"), "settle_date": roll[0].get("settle_date")}
+    if not want:
+        return {}
+    syms = [v["contract"] + ".CBT" for v in want.values()]
+    try:
+        intra = yf().download(syms, period="5d", interval="5m", group_by="ticker", auto_adjust=False, progress=False, threads=True, prepost=False)
+    except Exception as e:
+        print("  grain fronts:", e); return {}
+    out = {}
+    for g, v in want.items():
+        sym = v["contract"] + ".CBT"
+        try:
+            it = intra[sym].dropna(subset=["Close"]) if sym in intra.columns.get_level_values(0) else None
+            if it is None or not len(it):
+                continue
+            last_ts = it.index[-1].to_pydatetime().astimezone(timezone.utc)
+            if now_utc - last_ts > timedelta(days=4):
+                continue
+            out[g] = {**v, "sym": sym, "bars": recent_bars(it, last_ts)}
+        except Exception as e:
+            print("  grain front", g, e)
+    return out
+
+
 def fetch_yahoo(universe, now_utc):
     """Batch daily (1y) + intraday (5m, 5d) bars; returns {id: record} and a list of failed symbols.
     Symbols that return nothing are retried with their verified alternates (u['alts'])."""
@@ -351,7 +403,8 @@ def _fetch_batch(universe, now_utc):
             recs[u["id"]] = {**u, "provider": "Yahoo Finance (delayed)", "roll": roll, "last": last, "prev_close": prev_close, "open": o, "high": h, "low": l,
                              "chg": last - prev_close, "pct": pct(last, prev_close), "pct_open": pct(last, o) if o else None,
                              "ts": last_ts.isoformat(), "session_date": sess.isoformat(), "w52": w, "ma": mab,
-                             "spark": [round(float(x), 6) for x in list(d["Close"].astype(float))[-30:]]}
+                             "spark": [round(float(x), 6) for x in list(d["Close"].astype(float))[-30:]],
+                             "bars": recent_bars(it, last_ts)}
         except Exception as e:
             failed.append({"id": u["id"], "sym": u["sym"], "error": f"{type(e).__name__}: {str(e)[:120]}"})
     # validation (owner, Nov 29 2026 audit item 2): a one-session move beyond what that market does is flagged, not hidden -
@@ -597,6 +650,7 @@ def main():
                        "bases": ["prev_close", "session_open"], "stale_after_min_when_open": STALE_MIN_OPEN},
         "exchanges": EXCHANGES,
         "instruments": [{k: v for k, v in r.items() if k not in ("fresh",)} for r in recs.values()],
+        "grain_bars": grain_front_bars(root, now),
         "alerts": alerts, "new_alerts": len(new_events), "closes": closes, "state": state,
         "health": {"ok": len(recs), "expected": len(UNIVERSE) + len(YIELDS) + 2, "failed": failed, "gaps": GAPS,
                    "webhook": "configured" if os.environ.get("WORLD_ALERT_WEBHOOK", "").strip() else "not configured"},
