@@ -23026,7 +23026,7 @@
   },
   "meta": {
    "built_at": "2026-10-22T14:28:00-04:00",
-   "updated_at": "2026-12-02T09:15:27-05:00",
+   "updated_at": "2026-12-02T09:28:32-05:00",
    "updated_by": "GitHub Action refresh",
    "asof": {
     "fx_spot": "2026-12-02T09:15:00-05:00",
@@ -23062,7 +23062,8 @@
     "ust_dashboard": "2026-12-02T06:00:28-05:00",
     "options_final": "2026-12-01T10:55:53-05:00",
     "spread_monitor": "2026-11-30T17:00:00-04:00",
-    "us_states": "2026-12-02T07:30:28-05:00"
+    "us_states": "2026-12-02T07:30:28-05:00",
+    "oaba": "2026-12-02T09:28:32-05:00"
    },
    "sources": {
     "news": "Google News RSS search, refreshed every 15 min",
@@ -23073,46 +23074,10 @@
    },
    "last_run": {
     "ok": [
-     "seasonality_track",
-     "expired_track",
-     "policy_watch",
-     "fx_spot",
-     "fx_alpha",
-     "fx_closes",
-     "yields",
-     "spread_monitor",
-     "us_states",
-     "cftc_fx",
-     "cftc_grains",
-     "grains_quote",
-     "yields_live",
-     "energy",
-     "crosses",
-     "calendar",
-     "fed_odds",
-     "releases",
-     "macro",
-     "cpi_detail",
-     "grain_long",
-     "release_hist",
-     "macro_parts",
-     "settles",
-     "spreads",
-     "exports",
-     "wasde",
-     "ca_calendar",
-     "sd_hist",
-     "inputs",
-     "ext",
-     "fx_model",
-     "optflow",
-     "ust",
-     "ust_dashboard"
+     "oaba"
     ],
-    "failed": [
-     "news"
-    ],
-    "at": "2026-12-02T09:15:27-05:00"
+    "failed": [],
+    "at": "2026-12-02T09:28:32-05:00"
    },
    "releases_checked": "2026-12-02T06:30:29-05:00",
    "exports_checked": "2026-12-02T03:27:12-05:00",
@@ -23212,9 +23177,7 @@
     "us_ism": "RuntimeError: ISM release list not readable",
     "us_ism_svc": "RuntimeError: ISM release list not readable"
    },
-   "last_errors": {
-    "news": "HTTPError: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=corn+futures+OR+CBOT+corn+OR+corn+exports+when%3A3d&hl=en-CA&gl=CA&ceid=CA:en"
-   }
+   "oaba_checked": "2026-12-02T09:28:32-05:00"
   },
   "macro": [
    {
@@ -129078,6 +129041,113 @@
     }
    ],
    "src": "https://fiscaldata.treasury.gov/release-calendar/"
+  },
+  "oaba": {
+   "events": [
+    {
+     "d": "2026-12-10",
+     "end": "2026-12-11",
+     "title": "OABA Annual Meeting & Convention",
+     "loc": "Mississauga",
+     "url": "https://oaba.on.ca/uploads/2VZhN2026RegPkgXX.pdf"
+    },
+    {
+     "d": "2027-01-28",
+     "end": "2027-01-28",
+     "title": "OABA 5th Annual Bonspiel",
+     "loc": "Elora"
+    },
+    {
+     "d": "2027-06-13",
+     "end": "2027-06-15",
+     "title": "OABA Summer Conference",
+     "loc": "Huntsville"
+    },
+    {
+     "d": "2027-07-13",
+     "end": "2027-07-13",
+     "title": "OABA Eastern Ontario Golf Day",
+     "loc": "Lansdowne"
+    },
+    {
+     "d": "2027-07-21",
+     "end": "2027-07-21",
+     "title": "OABA Western Ontario Golf Day",
+     "loc": "Woodstock"
+    },
+    {
+     "d": "2027-09-21",
+     "end": "2027-09-21",
+     "title": "OABA Fall Classic Golf Tournament",
+     "loc": "Waterloo"
+    }
+   ],
+   "undated": [
+    {
+     "year": 2026,
+     "title": "2026 Health & Safety Training Schedule",
+     "url": "https://oaba.on.ca/uploads/GMRYHACUTE2026.pdf"
+    },
+    {
+     "year": 2027,
+     "title": "OABA Leadership Development Program",
+     "loc": "Guelph",
+     "url": "https://oaba.on.ca/uploads/8ZwIm2027Brochure.pdf"
+    }
+   ],
+   "docs": [
+    {
+     "title": "2025 Annual Report",
+     "note": "OABA Annual Report",
+     "url": "https://oaba.on.ca/newsFiles/1765205476--OABA_2025AR.pdf",
+     "posted": "2025-12-08"
+    },
+    {
+     "title": "Updated Economic Impact Study of the Ontario Agri Business Industry",
+     "note": "January 2023",
+     "url": "https://oaba.on.ca/newsFiles/1684936079--Economic_Study_-_2023.pdf",
+     "posted": "2023-05-24"
+    },
+    {
+     "title": "Corporate Rates at the Hilton Meadowvale",
+     "note": "OABA members receive an additional 15% off the best available daily rate.",
+     "url": "https://oaba.on.ca/newsFiles/1463670863--OABA_Corporate_Rates_at_the_Hilton_Meadowvale.pdf",
+     "posted": "2016-05-19"
+    },
+    {
+     "title": "Truck Drivers Handbook",
+     "note": "An updated version of the OABA Truck Drivers Handbook is available for purchase.",
+     "url": "https://oaba.on.ca/newsFiles/1418332221--Handbook_insert-order_form_2014.pdf",
+     "posted": "2014-12-11"
+    },
+    {
+     "title": "Controlling Grain Dust Fires & Explosions",
+     "note": "for grain elevators & feed mills",
+     "url": "https://oaba.on.ca/newsFiles/1374153207--controlling_grain_dust_fires_and_explosions.doc",
+     "posted": "2013-07-18"
+    },
+    {
+     "title": "Preventing Contamination of Commercial Grain Deliveries",
+     "note": "PowerPoint Presentation for grain growers",
+     "url": "https://oaba.on.ca/newsFiles/1294411244--Contamination_of_Commercial_Grain_Deliveries_with_Treated_Seed_97.ppt",
+     "posted": "2011-01-07"
+    },
+    {
+     "title": "Treated Seed Checklist",
+     "note": "For use in the preventation of contamination of commercial grain deliveries",
+     "url": "https://oaba.on.ca/newsFiles/1294411357--treated_seed_checklist_final.pdf",
+     "posted": "2011-01-07"
+    },
+    {
+     "title": "Zero Tolerance Signs",
+     "note": "highly visable signs to inform customers you have Zero Tolerance for treated seed occurring in grain.",
+     "url": "https://oaba.on.ca/newsFiles/1221685054--Sample_only.pdf",
+     "posted": "2008-09-17"
+    }
+   ],
+   "checked": "2026-12-02T09:28:32-05:00",
+   "src": "Ontario Agri Business Association — oaba.on.ca (Key Dates, Quick Links)",
+   "url": "https://oaba.on.ca/key-dates.php"
   }
  },
  "NEWS": {
