@@ -707,7 +707,7 @@ function rollDays(R, tid){
     var c=t.closest('[data-rday]'); if(c){ var a=c.getAttribute('data-rday').split(':'); lit(a[0],a[1]); var g=document.querySelector('.btip[data-tid="'+a[0]+'"][data-i="'+a[1]+'"]'); if(g&&typeof btShow==='function'&&!BTPIN){ clearTimeout(BTT); btShow(g,false); } return; }
     var g2=t.closest('.btip'); if(g2) lit(g2.getAttribute('data-tid'), g2.getAttribute('data-i')); });
   /* start each strip scrolled to the latest day */
-  new MutationObserver(function(){ document.querySelectorAll('.rd-sc:not([data-sc])').forEach(function(x){ x.setAttribute('data-sc','1'); requestAnimationFrame(function(){ x.scrollLeft=x.scrollWidth; setTimeout(function(){ x.scrollLeft=x.scrollWidth; },300); }); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  var RDP=0; new MutationObserver(function(){ if(RDP) return; RDP=1; requestAnimationFrame(function(){ RDP=0; document.querySelectorAll('.rd-sc:not([data-sc])').forEach(function(x){ x.setAttribute('data-sc','1'); requestAnimationFrame(function(){ x.scrollLeft=x.scrollWidth; setTimeout(function(){ x.scrollLeft=x.scrollWidth; },300); }); }); }); }).observe(document.documentElement,{childList:true,subtree:true});
 })();
 
 /* Rollover: embedded base series + daily rows from data.json (DATA.rolls_add[key] = [[MM-DD, frontOI, defOI, frontSettle, defSettle, source]]).

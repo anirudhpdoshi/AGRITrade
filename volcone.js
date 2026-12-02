@@ -305,7 +305,7 @@
     var svg = draw(m), L2 = logHits(m);
     if (m.ix) return ixTile(m, svg, L2);
     var evs = Object.keys(m.ratios || {}).filter(function (x) { return m.ratios[x]; }).map(function (x) { return x + " days move " + m.ratios[x].r.toFixed(2) + "× a normal day (" + m.ratios[x].n + " reports in the history)"; }).join("; ");
-    return '<div class="tile wide vcone-tile" data-vck="' + k + '" data-src="' + (m.fx ? "fx_spot" : "grains_quote") + '"><h2>Volatility cone <span class="h2note">— ' + NAME[k] + ": dual cone (settle vs live), event-stepped ±1–3σ, " + (m.fx ? "key levels" : "OI walls, gamma regime") + ", CFTC price line</span></h2>" +
+    return '<div class="tile wide vcone-tile" data-sec="cone" data-sec-lab="Volatility cone" data-vck="' + k + '" data-src="' + (m.fx ? "fx_spot" : "grains_quote") + '"><h2>Volatility cone <span class="h2note">— ' + NAME[k] + ": dual cone (settle vs live), event-stepped ±1–3σ, " + (m.fx ? "key levels" : "OI walls, gamma regime") + ", CFTC price line</span></h2>" +
       head(m) + (m.read ? '<p class="vc-read"><b>Level check</b> ' + esc(m.read) + "</p>" : "") + '<div class="vc-wrap">' + rail(m, L2) + '<div class="vc-main">' + svg + "</div></div>" + '<div class="vc-ruler">' + ruler(m) + "</div>" +
       '<div class="stamp">Cones = price × e<sup>±kσ√V</sup>, σ from the ' + esc(m.volLab) + "; amber wireframe from the " + esc(m.settleLab) + ", cyan fan from the latest tick — market-implied ranges, not forecasts" +
       (evs ? " · event steps measured from this market’s closes: " + esc(evs) : m.fx ? " · no event-day history for USD/CAD, so its gates are marked but not stepped" : "") +

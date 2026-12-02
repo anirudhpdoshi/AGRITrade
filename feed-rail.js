@@ -186,6 +186,7 @@
       dbtn.addEventListener("click", function () { setOpen(!drawer.classList.contains("open")); });
     }
     if (!drawer._init) { drawer._init = 1; var o = null; try { o = localStorage.getItem("desk.feedOpen"); } catch (e) {} setOpen(o == null ? innerWidth >= 1280 : o === "1" && innerWidth >= 1000); }
+    if (drawer.getAttribute("data-ctx") !== ctx && drawer._h === html) drawer.setAttribute("data-ctx", ctx);   /* same feed on the new page: no rebuild (owner Dec 2: page switches lagged) */
     if (force || drawer._h !== html || drawer.getAttribute("data-ctx") !== ctx) { var sc = drawer.querySelector(".fr-list"), top = sc ? sc.scrollTop : 0;
       if (!drawer.querySelector(".fr-body")) { drawer.innerHTML = '<button class="fr-close" type="button" aria-label="Contract feed" title="Contract the feed">⟩</button><div class="fr-top"></div><div class="fr-body"></div>'; if (window.SIDE_TOP) setTimeout(SIDE_TOP.paint, 0); }
       drawer.querySelector(".fr-body").innerHTML = html; drawer._h = html; drawer.setAttribute("data-ctx", ctx);
@@ -219,7 +220,7 @@
     var b = e.target.closest && e.target.closest("[data-frf]"); if (b) { e.preventDefault(); e.stopPropagation(); pick[tab()] = b.getAttribute("data-frf"); paint(true); return; }
     var md = e.target.closest && e.target.closest("[data-frmode]"); if (md) { e.preventDefault(); e.stopPropagation(); ONLY = md.getAttribute("data-frmode") === "1"; try { localStorage.setItem("desk.feedall", ONLY ? "0" : "1"); } catch (x) {} paint(true); return; }
     if (e.target.closest && e.target.closest(".fr-close")) { setOpen(false); return; }
-    if (e.target.closest && e.target.closest(".tab-btn")) setTimeout(function () { paint(true); }, 60);
+    if (e.target.closest && e.target.closest(".tab-btn")) setTimeout(function () { paint(false); }, 60);
   }, true);
   setInterval(watch, 1000); setTimeout(watch, 800);
 

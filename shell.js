@@ -306,7 +306,7 @@
   function gsw(on, cur) {
     if (!GSW) { GSW = doc.createElement("div"); GSW.id = "gsw"; GSW.setAttribute("role", "group"); GSW.setAttribute("aria-label", "Commodity");
       GSW.addEventListener("click", function (e) { var b = e.target.closest("[data-gsw]"); if (!b) return; var k = b.getAttribute("data-gsw"), a = doc.querySelector(".tab-panel.active"), sb = a && a.querySelector('.subbtn[aria-selected="true"]');
-        if (root.DESK_NAV) DESK_NAV.go(k, sb ? sb.getAttribute("data-sub") : "overview", "grains"); }); }
+        if (root.DESK_NAV) DESK_NAV.go(k, sb ? sb.getAttribute("data-sub") : "overview", "grains", true); }); }
     var pg = doc.getElementById("app-page"), m = pg && pg.querySelector("main"); if (pg && m && GSW.parentNode !== pg) pg.insertBefore(GSW, m);
     GSW.hidden = !on; if (!on) return;
     var h = [["corn", "Corn", "ZC"], ["soybeans", "Soybeans", "ZS"], ["wheat", "Wheat", "ZW"]].map(function (g) { return '<button type="button" class="u-no" data-gsw="' + g[0] + '" aria-pressed="' + (cur === g[0]) + '">' + g[1] + " <small>(" + g[2] + ")</small></button>"; }).join("");
@@ -351,6 +351,10 @@
     });
   }
   function soon() { clearTimeout(t); t = setTimeout(lay, 120); }
-  ["corn", "wheat", "soybeans"].forEach(function (g) { var P = doc.getElementById("panel-" + g); if (P && root.MutationObserver) new MutationObserver(soon).observe(P, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); });
+  /* lay out in the observer itself (before the browser paints) so a re-drawn overview never shows a one-frame layout and then
+     jumps; its own moves are discarded from the queue (owner Dec 2: commodity switch on the cone must be smooth) */
+  var OBS = [];
+  function now() { if (lay.busy) return; lay.busy = 1; try { lay(); } catch (e) {} OBS.forEach(function (o) { o.takeRecords(); }); lay.busy = 0; }
+  ["corn", "wheat", "soybeans"].forEach(function (g) { var P = doc.getElementById("panel-" + g); if (P && root.MutationObserver) { var o = new MutationObserver(now); OBS.push(o); o.observe(P, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); } });
   root.addEventListener("load", soon); setTimeout(lay, 1500);
 })(window);

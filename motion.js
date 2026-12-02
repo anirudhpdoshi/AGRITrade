@@ -139,7 +139,8 @@
       if (seeded && !FEED[id] && li.offsetParent !== null && !RM) { li.classList.add("fs-tick"); setTimeout(function () { li.classList.remove("fs-tick"); }, 700); }
       FEED[id] = 1; });
     /* 5 gradual state change in signal tiles */
-    document.querySelectorAll(".tile").forEach(function (tile) {
+    var AP = document.querySelector(".tab-panel.active") || document;   /* signal tiles and alerts: only the page on screen is scanned (owner Dec 2: page-switch lag) */
+    AP.querySelectorAll(".tile").forEach(function (tile) {
       var h = tile.querySelector("h2"); if (!h || !SIGNAL.test(h.textContent)) return;
       var base = h.textContent.slice(0, 40), i = 0;
       tile.querySelectorAll(".up,.dn,.pk-v,.ck-chip").forEach(function (el) {
@@ -151,7 +152,7 @@
       });
     });
     /* 6 one-time pulse for a new critical alert */
-    document.querySelectorAll(".poskpi,.await-err").forEach(function (tile) {
+    AP.querySelectorAll(".poskpi,.await-err").forEach(function (tile) {
       var h = tile.querySelector("h2,.aw-t"), key = (tile.getAttribute("data-src") || "") + (h ? h.textContent.slice(0, 60) : "");
       var set = [].map.call(tile.querySelectorAll(".pk-al.crit,.pk-al.hot,.aw-errbox"), function (a) { return a.textContent.trim().slice(0, 80); }).sort().join("||");
       var prev = ALERTS[key];

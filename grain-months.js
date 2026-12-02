@@ -99,14 +99,15 @@
       '<h3>Crop progress</h3><p class="note">USDA weekly condition, stage roller, yields and production for ' + NM[k].toLowerCase() + ' live in Intel.</p><button type="button" class="gi-b" data-gicrop="1">Open crop progress ↗</button>' +
       '<button type="button" class="gi-b" data-gisnap="1">Desk snapshot ↗</button></section></div>';
   }
-  function paint() { [].forEach.call(doc.querySelectorAll(".gi-tile[data-gi]"), function (T) { if (!T.offsetParent) return; var h = html(T.getAttribute("data-gi")); if (T._h !== h) { T.innerHTML = h; T._h = h; } }); }
+  var PT = 0;   /* one repaint per burst of page changes, not one per mutation (owner Dec 2: commodity switch lag) */
+  function paint() { [].forEach.call(doc.querySelectorAll(".tab-panel.active .gi-tile[data-gi]"), function (T) { if (!T.offsetParent) return; var h = html(T.getAttribute("data-gi")); if (T._h !== h) { T.innerHTML = h; T._h = h; } }); }
   doc.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-gicrop],[data-gisnap]"); if (!b) return;
     var gb = doc.querySelector('#gnav .gnav-b[data-gnav="intel"]'); if (gb) gb.click();
     setTimeout(function () { var s = doc.querySelector(b.hasAttribute("data-gicrop") ? '[data-isub="crop"]' : '[data-isub="snap"]'); if (s) s.click(); }, 400);
   });
   setInterval(paint, 5000); root.addEventListener("load", function () { setTimeout(paint, 1500); });
-  ["corn", "soybeans", "wheat"].forEach(function (k) { var P = doc.getElementById("panel-" + k); if (P && root.MutationObserver) new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (!(m[i].target.closest && m[i].target.closest(".gi-tile"))) { setTimeout(paint, 100); return; } }).observe(P, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); });
+  ["corn", "soybeans", "wheat"].forEach(function (k) { var P = doc.getElementById("panel-" + k); if (P && root.MutationObserver) new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (!(m[i].target.closest && m[i].target.closest(".gi-tile"))) { clearTimeout(PT); PT = setTimeout(paint, 150); return; } }).observe(P, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); });
   var css = doc.createElement("style");
   css.textContent = ".gi-tile h2 small{font:500 12px 'IBM Plex Sans',sans-serif;color:var(--muted);margin-left:8px}.gi-g{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.gi-g{grid-template-columns:1fr}}" +
     ".gi-g h3{margin:4px 0 8px}.gi-w,.gi-c{list-style:none;margin:0 0 10px;padding:0}.gi-w li,.gi-c li{display:grid;grid-template-columns:110px minmax(0,auto) minmax(0,1fr);gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}" +

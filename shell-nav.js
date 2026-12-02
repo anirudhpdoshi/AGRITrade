@@ -21,9 +21,9 @@
 
   /* ---------- one navigation path ---------- */
   var TOK = 0;
-  function go(page, sub, g) {
+  function go(page, sub, g, exact) {
     var tok = ++TOK, cur = activePanel();
-    if (page === "corn" && GR.indexOf(cur) >= 0) page = cur;          /* grain entries follow the commodity on screen */
+    if (!exact && page === "corn" && GR.indexOf(cur) >= 0) page = cur;   /* generic grain entries follow the commodity on screen; the Corn/Soybeans/Wheat switch is exact (owner Dec 2: Corn never opened from another grain) */
     if (g) { var gb = gbar.querySelector('[data-gnav="' + g + '"]'); if (gb && group() !== g) gb.click(); }
     var tb = doc.getElementById("tabbtn-" + page), P = doc.getElementById("panel-" + page);
     if (tb && !(P && P.classList.contains("active"))) tb.click();

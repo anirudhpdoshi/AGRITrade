@@ -99,9 +99,18 @@
   GP.forEach(function (p) {
     var P = doc.getElementById("panel-" + p); if (!P || !root.MutationObserver) return;
     new MutationObserver(function () {
+      /* every grain sub-panel, shown or not yet: its saved section is applied before the browser paints */
+      [].forEach.call(P.querySelectorAll("[data-subpanel]"), function (S2) { var c2 = SAVED["grain." + S2.getAttribute("data-subpanel")]; if (!c2 || c2 === "all") return;
+        [].forEach.call(S2.querySelectorAll(":scope > *, :scope > .gl-col > *"), function (el) { if (el.classList.contains("st-nav") || el.classList.contains("gl-col")) return; var id = el.getAttribute("data-sec");
+          if (id && id !== "*") el.classList.toggle("st-off", id !== c2); else if (!id && el.classList.contains("tile")) el.classList.add("st-off"); }); });
       if (late[p]) return;
       var S = P.querySelector("[data-subpanel].on"); if (!S) return;
-      var nav = S.querySelector(":scope > .st-nav .st-b[aria-selected=true]"), cur = nav ? nav.getAttribute("data-stk").split("|")[2] : null;
+      var nav = S.querySelector(":scope > .st-nav .st-b[aria-selected=true]"), cur = nav ? nav.getAttribute("data-stk").split("|")[2] : (SAVED["grain." + S.getAttribute("data-subpanel")] || null);
+      /* fix section visibility now, inside the observer (before the browser paints): a re-drawn or late card never flashes
+         under the wrong section while the rebuild below catches up (owner Dec 2: switching commodity on the cone was janky) */
+      if (cur && cur !== "all") [].forEach.call(S.querySelectorAll(":scope > *, :scope > .gl-col > *"), function (el) {
+        if (el.classList.contains("st-nav") || el.classList.contains("gl-col")) return; var id = el.getAttribute("data-sec");
+        if (id && id !== "*") el.classList.toggle("st-off", id !== cur); else if (!id && el.classList.contains("tile")) el.classList.add("st-off"); });
       var stray = [].some.call(S.querySelectorAll(":scope > *, :scope > .gl-col > *"), function (el) { var id = el.getAttribute("data-sec");
         if (el.classList.contains("tile") && !id) return true;   /* untagged late card */
         return cur && id && id !== "*" && !el.classList.contains("st-nav") && !el.classList.contains("gl-col") && el.classList.contains("st-off") !== (cur !== "all" && id !== cur); });   /* a re-drawn card lost its section state */
