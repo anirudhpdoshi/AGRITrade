@@ -1,0 +1,26 @@
+name: India end-of-day (NSE / BSE)
+# Once a day, personal use (owner approved Dec 2 2026): F&O bhavcopies (NIFTY, BANK NIFTY, SENSEX option chains), participant-wise
+# OI / volume, FII/DII provisional cash, bulk/block deals, 52-week highs/lows -> india_eod.json on the `indiaeod` branch.
+# 19:45 IST after the files are posted, a late retry at 22:00 IST, and a morning retry.
+on:
+  schedule:
+    - cron: "15 14 * * 1-5"
+    - cron: "30 16 * * 1-5"
+    - cron: "0 3 * * 2-6"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: india-eod
+  cancel-in-progress: false
+jobs:
+  eod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests
+      - run: python scripts/india_eod.py
