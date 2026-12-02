@@ -214,14 +214,29 @@
     if (!L.length) return "";
     var day = function (t) { var f = function (x) { return new Date(x).toLocaleDateString("en-US", { timeZone: "America/New_York" }); }; return f(t) === f(now) ? "Today" : f(t) === f(now + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }); };
     var tm = function (t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
-    var last = "", rows = L.map(function (o) { var K = root.DeskCore && DeskCore.keyReport(o.e), hi = K || o.e.high || /^H/i.test(o.e.impact || ""), past = o.t <= now, dd = day(o.t), hd = dd !== last ? '<li class="dk-evd">' + dd + "</li>" : ""; last = dd;
-      return hd + '<li class="dk-ev' + (past ? " past" : "") + (hi ? " hi" : "") + '"><time>' + tm(o.t) + " ET</time><span>" + (K ? '<span class="key-pill">★ Key</span> ' : "") + esc(o.lb) + "</span><b>" + (past ? "Released" : '<span data-dkcd="' + o.t + '">' + cd(o.t) + "</span>") + "</b></li>"; }).join("");
+    var last = "", rows = L.map(function (o) { var K = root.DeskCore && DeskCore.keyReport(o.e), hi = K || o.e.high || /^H/i.test(o.e.impact || ""), ad = !!o.e.allday, past = ad ? o.t + 864e5 <= now : o.t <= now, dd = day(o.t), hd = dd !== last ? '<li class="dk-evd">' + dd + "</li>" : ""; last = dd;
+      return hd + '<li class="dk-ev' + (past ? " past" : "") + (hi ? " hi" : "") + '"><time>' + (ad ? "All day" : tm(o.t) + " ET") + "</time><span>" + (K ? '<span class="key-pill">★ Key</span> ' : "") + esc(o.lb) + "</span><b>" + (past ? "Released" : ad && o.t <= now ? "Today" : '<span data-dkcd="' + o.t + '">' + cd(o.t) + "</span>") + "</b></li>"; }).join("");
     return '<section class="dk-q dk-sec dk-evs"><header><h3>Events <small>next 7 days · ET</small></h3><button type="button" class="dk-l u-no" data-dkgo="events">All events ↗</button></header><ul class="dk-evl">' + rows + "</ul></section>";
+  }
+  /* OABA — Ontario Agri Business Association: upcoming key dates and the latest publications (owner, Dec 2 2026) */
+  function sOaba() {
+    var O = root.DATA && DATA.oaba; if (!O || !((O.events || []).length || (O.docs || []).length)) return "";
+    var today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+    var fd = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: d.slice(0, 4) !== today.slice(0, 4) ? "numeric" : undefined }); };
+    var inD = function (d) { var n = Math.round((Date.parse(d + "T12:00:00Z") - Date.parse(today + "T12:00:00Z")) / 864e5); return n <= 0 ? "now" : n === 1 ? "tomorrow" : "in " + n + "d"; };
+    var lk = function (u, t) { return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + "</a>" : esc(t); };
+    var ev = (O.events || []).filter(function (e) { return (e.end || e.d) >= today; }).slice(0, 6).map(function (e) {
+      var on = e.d <= today; return '<li class="' + (on ? "on" : "") + '"><time>' + fd(e.d) + (e.end && e.end !== e.d ? " – " + fd(e.end) : "") + "</time><span>" + lk(e.url, e.title) + (e.loc ? " <small>" + esc(e.loc) + "</small>" : "") + "</span><b>" + (on ? "On now" : inD(e.d)) + "</b></li>"; }).join("");
+    var un = (O.undated || []).map(function (e) { return "<li><time>" + e.year + " (date TBA)</time><span>" + lk(e.url, e.title) + (e.loc ? " <small>" + esc(e.loc) + "</small>" : "") + "</span><b></b></li>"; }).join("");
+    var dc = (O.docs || []).slice(0, 3).map(function (d) { return "<li><time>Posted " + fd(d.posted) + "</time><span>" + lk(d.url, d.title) + "</span><b></b></li>"; }).join("");
+    return '<section class="dk-q dk-sec dk-oaba"><header><h3>OABA <small>Ontario Agri Business Association</small></h3><a class="dk-l u-no" href="' + esc(O.url || "https://oaba.on.ca/key-dates.php") + '" target="_blank" rel="noopener">Key dates ↗</a></header>' +
+      (ev || un ? '<h4>Events</h4><ul class="dk-ol">' + ev + un + "</ul>" : "") + (dc ? '<h4>Publications</h4><ul class="dk-ol">' + dc + "</ul>" : "") +
+      '<p class="dk-gnote">From oaba.on.ca · read ' + (O.checked ? new Date(O.checked).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "—") + "</p></section>";
   }
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + sEvents() + '</div><aside class="dk-side">' + qK() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026) */
+    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + sEvents() + '</div><aside class="dk-side">' + qK() + sOaba() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026) */
     if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
     P.innerHTML = h; lastH = h; fillTs(); var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();

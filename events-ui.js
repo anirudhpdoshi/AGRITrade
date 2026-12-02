@@ -116,6 +116,12 @@
       if (LG && LG.us && LG.us.floor && LG.us.floor.week && !LG.us.floor.stale && (LG.us.floor.items || []).length && ["Mon", "Tue", "Wed", "Thu", "Fri"].indexOf(wdOf(now)) >= 0)
         add({ t: zms(today, 12, 0), label: "U.S. House floor this week: " + LG.us.floor.items.slice(0, 3).map(function (i) { return i.code; }).join(", ") + (LG.us.floor.items.length > 3 ? " +" + (LG.us.floor.items.length - 3) : ""), kind: "leg", cc: "us", go: "briefing" });
     } catch (x) {}
+    /* OABA (Ontario Agri Business Association) key dates: all-day industry events from oaba.on.ca (owner, Dec 2 2026) */
+    try {
+      ((DATA.oaba && DATA.oaba.events) || []).forEach(function (o) { if (today < o.d || today > (o.end || o.d)) return;
+        var multi = o.end && o.end !== o.d;
+        add({ t: zms(today, 0, 0), allday: true, label: "OABA: " + o.title + (o.loc ? " · " + o.loc : "") + (multi ? " (" + o.d.slice(5) + " to " + o.end.slice(5) + ")" : ""), kind: "oaba", cc: "ca", high: true, url: o.url || DATA.oaba.url }); });
+    } catch (x) {}
     /* earnings: watchlist companies reporting today (US Earnings tab data) */
     try {
       var EJ = window.EARNINGS && EARNINGS._data();
@@ -183,7 +189,7 @@
     var prev = e.prev || (m && LD && LD.at && m.prior != null && window.mval ? mval(m, m.prior) : "");
     var open = V.open === e.id, ctry = cc === "ca" ? "Canada" : cc === "us" ? "United States" : "—";
     var KY = DeskCore.keyReport(e), h = '<tr class="evr st-' + st + (e.high || KY ? " hi" : "") + (KY ? " evkey" : "") + (rt ? " rel-today" : "") + (open ? " open" : "") + (m ? " evmac" : "") + '" data-evopen="' + esc(e.id) + '"' + (m ? ' data-evmacro="' + esc(m.key) + '" title="Open ' + esc(m.name) + ' on the Macro tab — chart, table and full history"' : "") + ' tabindex="0" aria-expanded="' + open + '">' +
-      '<td class="evtm">' + hm(e.t) + "</td><td class=\"evcc\">" + (cc && window.flag ? window.flag(cc, 13) + " " : "") + ctry + '</td><td><span class="evimp i' + I + '">' + IMPN[I] + "</span></td>" +
+      '<td class="evtm">' + (e.allday ? "All day" : hm(e.t)) + "</td><td class=\"evcc\">" + (cc && window.flag ? window.flag(cc, 13) + " " : "") + ctry + '</td><td><span class="evimp i' + I + '">' + IMPN[I] + "</span></td>" +
       '<td class="evev">' + (rt ? '<span class="rt-pill">RELEASED TODAY</span> ' : "") + (KY ? '<span class="key-pill" title="Key grain report">★ Key</span> ' : "") + esc(e.label.replace(/^(USD|CAD) /, "")) + " " + chip(e) + "</td>" +
       '<td class="evn">' + esc(act) + '</td><td class="evn">' + esc(e.fc || "") + '</td><td class="evn">' + esc(prev) + '</td><td class="evst">' + stat + see + "</td></tr>";
     if (open) h += '<tr class="evx-row"><td colspan="8">' + expand(e, LD, m) + "</td></tr>";
