@@ -379,6 +379,12 @@ def yields_official(now_utc):
         for r in rows:
             d = datetime.strptime(r["Date"], "%m/%d/%Y").date().isoformat()
             us[d] = {t: (float(r[c]) if r.get(c) else None) for t, c in (("2Y", "2 Yr"), ("5Y", "5 Yr"), ("10Y", "10 Yr"), ("30Y", "30 Yr"))}
+        if not us:   # Treasury CSV down (404 on Dec 1 2026): the same CMT series via FRED's public CSV
+            for t, sid in (("2Y", "DGS2"), ("5Y", "DGS5"), ("10Y", "DGS10"), ("30Y", "DGS30")):
+                txt = requests.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={now_utc.year - 1}-01-01", headers=UA, timeout=30).text
+                for r in list(csv.reader(io.StringIO(txt)))[1:]:
+                    try: us.setdefault(r[0], {})[t] = float(r[1])
+                    except (ValueError, IndexError): pass
     except Exception as e:
         us = {}; failed.append({"id": "us2y/us10y", "sym": "US Treasury CSV", "error": type(e).__name__})
     try:

@@ -80,9 +80,22 @@ def us_curve():
     for r in rows:
         d = datetime.strptime(r["Date"], "%m/%d/%Y").date().isoformat()
         out[d] = {k: float(r[c]) for k, c in US_COLS.items() if r.get(c) not in (None, "", "N/A")}
+    if not out:     # Treasury's CSV endpoint returned 404 on Dec 1 2026 — the same CMT series as republished by FRED (St. Louis Fed)
+        start = f"{UDC.NOW.year - 1}-01-01"
+        for k, sid in FRED_CMT.items():
+            try:
+                for d, v in _fred(sid, start):
+                    out.setdefault(d, {})[k] = v
+            except Exception as e:
+                print("  fred", sid, e)
+        if out:
+            print("  treasury CSV unavailable — US curve from FRED", len(out), "days")
     if not out:
         raise RuntimeError("no Treasury rows")
     return out
+
+
+FRED_CMT = {"1M": "DGS1MO", "3M": "DGS3MO", "6M": "DGS6MO", "1Y": "DGS1", "2Y": "DGS2", "3Y": "DGS3", "5Y": "DGS5", "7Y": "DGS7", "10Y": "DGS10", "20Y": "DGS20", "30Y": "DGS30"}
 
 
 def ca_curve():
