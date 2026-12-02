@@ -198,6 +198,80 @@ def highs_lows(wk_raw, cm_rows, day):
             "counts": {"new_high": len(hi), "new_low": len(lo), "near_high": len(near_hi), "near_low": len(near_lo)}}
 
 
+IDX_LISTS = {"NIFTY 50": "ind_nifty50list.csv", "BANK NIFTY": "ind_niftybanklist.csv"}
+ALPHA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "nifty_alpha50.json")
+
+
+def members(s):
+    """index constituents: NSE's archive lists for NIFTY 50 and NIFTY Bank; NIFTY Alpha 50 from scripts/data/nifty_alpha50.json
+    (NSE publishes no archive file for it and niftyindices.com may not be read automatically — the owner supplies the list)"""
+    out = {}
+    for k, f in IDX_LISTS.items():
+        try:
+            out[k] = {r["Symbol"].strip(): r["Company Name"].strip() for r in csv.DictReader(io.StringIO(get(s, NSA + "indices/" + f).text)) if r.get("Symbol")}
+        except Exception as e:
+            print(f"  {k} list: {type(e).__name__}")
+    try:
+        A = json.load(open(ALPHA_FILE, encoding="utf-8"))
+        if A.get("symbols"): out["NIFTY Alpha 50"] = {x: "" for x in A["symbols"]}
+    except Exception:
+        pass
+    return out
+
+
+def stock_oi(rows, day, mem, prev_list):
+    """stock futures OI build-up (price change × OI change, all expiries combined, contracts) and stock options call/put OI,
+    for every F&O stock; index membership tagged. 'Outcome' = the previous session's signal and the price move since."""
+    F, O, lot = {}, {}, {}
+    for r in rows:
+        t, sym = r.get("FinInstrmTp"), r.get("TckrSymb")
+        if t not in ("STF", "STO") or not sym:
+            continue
+        L = num(r.get("NewBrdLotQty")) or lot.get(sym) or 1; lot[sym] = L
+        oi, doi = (num(r.get("OpnIntrst")) or 0) / L, (num(r.get("ChngInOpnIntrst")) or 0) / L
+        if t == "STF":
+            f = F.setdefault(sym, {"oi": 0, "doi": 0, "vol": 0, "near": None})
+            f["oi"] += oi; f["doi"] += doi; f["vol"] += num(r.get("TtlTradgVol")) or 0
+            e = r.get("XpryDt")
+            if f["near"] is None or e < f["near"]["e"]:
+                f["near"] = {"e": e, "close": num(r.get("ClsPric")), "prev": num(r.get("PrvsClsgPric")), "spot": num(r.get("UndrlygPric"))}
+        else:
+            o = O.setdefault(sym, {"coi": 0, "poi": 0, "dcoi": 0, "dpoi": 0, "byK": {}, "e": None})
+            side = "c" if r.get("OptnTp") == "CE" else "p"
+            o[side + "oi"] += oi; o["d" + side + "oi"] += doi
+            e = r.get("XpryDt"); K = num(r.get("StrkPric"))
+            if o["e"] is None or e < o["e"]: o["e"] = e; o["byK"] = {}
+            if e == o["e"] and K: o["byK"].setdefault(K, [0, 0])[0 if side == "c" else 1] += oi
+    pv = {x["sym"]: x for x in (prev_list or [])}
+    out = []
+    for sym, f in F.items():
+        n = f["near"]
+        if not n or not n["close"] or not n["prev"]:
+            continue
+        chg = (n["close"] / n["prev"] - 1) * 100
+        base = f["oi"] - f["doi"]; doi_pct = f["doi"] / base * 100 if base > 0 else None
+        b = None
+        if f["doi"] and chg:
+            b = ("LB" if f["doi"] > 0 else "SC") if chg > 0 else ("SB" if f["doi"] > 0 else "LU")
+        o = O.get(sym) or {}
+        byK = o.get("byK") or {}
+        spot = n["spot"]
+        mc = max((k for k in byK if spot and k >= spot), key=lambda k: byK[k][0], default=None)
+        mp = max((k for k in byK if spot and k <= spot), key=lambda k: byK[k][1], default=None)
+        idx = [k for k, m in mem.items() if sym in m]
+        name = next((m[sym] for m in mem.values() if m.get(sym)), "")
+        P = pv.get(sym)
+        outcome = None
+        if P and P.get("day") and P["day"] < day.isoformat() and P.get("build") and P.get("close"):
+            outcome = {"day": P["day"], "build": P["build"], "move_pct": round((n["close"] / P["close"] - 1) * 100, 2)}
+        out.append({"sym": sym, "name": name, "idx": idx, "day": day.isoformat(), "exp": n["e"], "close": n["close"], "spot": spot, "chg_pct": round(chg, 2),
+                    "oi": int(round(f["oi"])), "doi": int(round(f["doi"])), "doi_pct": round(doi_pct, 2) if doi_pct is not None else None, "vol": int(f["vol"]), "build": b,
+                    "coi": int(round(o.get("coi", 0))), "poi": int(round(o.get("poi", 0))), "dcoi": int(round(o.get("dcoi", 0))), "dpoi": int(round(o.get("dpoi", 0))),
+                    "pcr": round(o["poi"] / o["coi"], 2) if o.get("coi") else None, "call_wall": mc, "put_wall": mp, "opt_exp": o.get("e"), "outcome": outcome})
+    out.sort(key=lambda x: -abs(x["doi_pct"] or 0))
+    return out
+
+
 def last_days(today, n=6):
     d, out = today, []
     while len(out) < n:
@@ -247,6 +321,15 @@ def main():
         except Exception as e:
             errs.append(f"{k}: {type(e).__name__}: {str(e)[:100]}")
     body["chains"] = chains
+    # stock futures / options OI for every F&O stock, tagged by index membership (owner, Dec 2 2026)
+    try:
+        mem = members(s)
+        prev_st = prev.get("stock_oi") if prev.get("day") != day.isoformat() else prev.get("stock_oi_prev")
+        body["stock_oi_prev"] = prev_st if prev.get("day") == day.isoformat() else prev.get("stock_oi")
+        body["stock_oi"] = stock_oi(fo, day, mem, body["stock_oi_prev"])
+        body["index_members"] = {k: len(v) for k, v in mem.items()}
+    except Exception as e:
+        errs.append(f"stock OI: {type(e).__name__}: {str(e)[:100]}")
     # participant-wise OI / volume (today and the session before, for the change)
     try:
         body["part_oi"] = participant(get(s, NSA + f"nsccl/fao_participant_oi_{day:%d%m%Y}.csv").text)

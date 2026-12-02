@@ -6,8 +6,8 @@
   "use strict";
   var doc = root.document, REPO = (root.LIVE_CONFIG && root.LIVE_CONFIG.liveRepo) || "anirudhpdoshi/AGRITrade";
   var API = "https://api.github.com/repos/" + REPO + "/contents/india_eod.json?ref=indiaeod", RAW = "https://raw.githubusercontent.com/" + REPO + "/indiaeod/india_eod.json";
-  var D = null, etag = "", lastTry = 0, err = "", V = { hl: "new_high", dl: "bulk" };
-  try { var sv = JSON.parse(localStorage.getItem("desk.ieod") || "null"); if (sv) { V.hl = sv.hl || V.hl; V.dl = sv.dl || V.dl; } } catch (e) {}
+  var D = null, etag = "", lastTry = 0, err = "", V = { hl: "new_high", dl: "bulk", ix: "NIFTY 50", bu: "all", so: "doi" };
+  try { var sv = JSON.parse(localStorage.getItem("desk.ieod") || "null"); if (sv) for (var k0 in V) if (sv[k0]) V[k0] = sv[k0]; } catch (e) {}
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function nf(v, d) { return v == null || !isFinite(v) ? "—" : (+v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function sg(v, d) { return v == null || !isFinite(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -97,10 +97,40 @@
       '<div class="tbl-scroll"><table class="in-lv no-nf no-tx"><thead><tr><th>Date</th><th>Company</th><th>Client</th><th>Side</th><th class="r">Quantity</th><th class="r">Price ₹</th><th class="r">Value ₹ cr</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7">No deals in the file.</td></tr>') + "</tbody></table></div>",
       "NSE bulk.csv / block.csv as published; value = quantity × price. A bulk deal is a trade of more than 0.5% of a company's shares; block deals go through the separate block window.");
   }
+  /* ---------- stock OI: futures build-up and options positioning, by index membership (owner, Dec 2 2026) ---------- */
+  var BU = { LB: ["Long build-up", "up", "Bullish: price up, OI up — fresh longs"], SB: ["Short build-up", "dn", "Bearish: price down, OI up — fresh shorts"],
+    SC: ["Short covering", "up", "Bullish but weak: price up, OI down — shorts exiting"], LU: ["Long unwinding", "dn", "Bearish but weak: price down, OI down — longs exiting"] };
+  function stockoi() {
+    need(); if (!D) return sec("so", "Stock OI", wait());
+    var A = D.stock_oi; if (!A || !A.length) return sec("so", "Stock OI", '<p class="in-note" style="padding:12px 14px">Stock F&amp;O open interest arrives with the next end-of-day run.</p>');
+    var IXS = [["NIFTY 50", "NIFTY 50"], ["BANK NIFTY", "BANK NIFTY"], ["NIFTY Alpha 50", "NIFTY Alpha 50"], ["all", "All F&amp;O stocks"]];
+    var mem = D.index_members || {}, alphaMissing = !mem["NIFTY Alpha 50"];
+    var L = A.filter(function (x) { return V.ix === "all" || (x.idx || []).indexOf(V.ix) >= 0; });
+    var cnt = { LB: 0, SB: 0, SC: 0, LU: 0 }; L.forEach(function (x) { if (x.build) cnt[x.build]++; });
+    var R = L.filter(function (x) { return V.bu === "all" || x.build === V.bu; }).slice();
+    var key = { doi: function (x) { return -Math.abs(x.doi_pct || 0); }, chg: function (x) { return -Math.abs(x.chg_pct || 0); }, oi: function (x) { return -(x.oi || 0); }, pcr: function (x) { return -(x.pcr || 0); } }[V.so] || function () { return 0; };
+    R.sort(function (a, b) { return key(a) - key(b); });
+    var tiles = '<div class="dk-tiles">' + ["LB", "SB", "SC", "LU"].map(function (b) { var B = BU[b]; return '<div class="dk-gc in-bs ' + (V.bu === b ? "on " : "") + (B[1] === "up" ? "t-up" : "t-dn") + '" role="button" tabindex="0" data-ieodbu="' + (V.bu === b ? "all" : b) + '" title="' + B[2] + '"><div class="dk-h"><b class="dk-t">' + B[0] + '</b></div><b class="dk-v">' + cnt[b] + '</b><span class="dk-d">stocks</span></div>'; }).join("") + "</div>";
+    var ctl = '<div class="in-bctl">' + seg("ieodix", IXS.map(function (x) { return [x[0], x[1] + (x[0] !== "all" ? " (" + (mem[x[0]] != null ? A.filter(function (y) { return (y.idx || []).indexOf(x[0]) >= 0; }).length : 0) + ")" : "")]; }), V.ix) +
+      " " + seg("ieodso", [["doi", "Sort: OI Δ %"], ["chg", "Price Δ %"], ["oi", "OI"], ["pcr", "PCR"]], V.so) + (V.bu !== "all" ? ' <button type="button" class="u-no ixc-clr" data-ieodbu="all">Show all build-ups</button>' : "") + "</div>";
+    var rows = R.map(function (x) { var B = x.build ? BU[x.build] : null, O = x.outcome;
+      return "<tr><td><b>" + esc(x.name || x.sym) + '</b><small class="ieod-sym">' + esc(x.sym) + (x.idx && x.idx.length ? " · " + esc(x.idx.join(", ")) : "") + '</small></td><td class="r">' + nf(x.close, 2) + '</td><td class="r ' + cls(x.chg_pct) + '">' + sg(x.chg_pct, 2) + '%</td><td class="r">' + nf(x.oi, 0) + '</td><td class="r ' + cls(x.doi) + '">' + sg(x.doi, 0) + '</td><td class="r ' + cls(x.doi_pct) + '">' + (x.doi_pct == null ? "—" : sg(x.doi_pct, 1) + "%") + "</td>" +
+        "<td>" + (B ? '<span class="ixc-' + x.build.toLowerCase() + ' ieod-bu" title="' + esc(B[2]) + '">' + B[0] + "</span>" : "—") + '</td><td class="r">' + (x.pcr == null ? "—" : nf(x.pcr, 2)) + '</td><td class="r">' + (x.call_wall ? nf(x.call_wall, 0) : "—") + '</td><td class="r">' + (x.put_wall ? nf(x.put_wall, 0) : "—") + "</td>" +
+        "<td>" + (O ? '<span class="ixc-' + O.build.toLowerCase() + ' ieod-bu">' + O.build + "</span> " + esc(fdate(O.day).replace(/, \d{4}$/, "")) + ' → <b class="' + cls(O.move_pct) + '">' + sg(O.move_pct, 2) + "%</b>" : "—") + "</td></tr>"; }).join("");
+    return sec("so", "Stock OI <small>futures build-up · options positioning · " + esc(fdate(D.day)) + "</small>", tiles + ctl +
+      (alphaMissing && V.ix === "NIFTY Alpha 50" ? '<p class="in-note" style="padding:8px 14px">NIFTY Alpha 50 needs its constituent list: NSE publishes no archive file for it and niftyindices.com may not be read automatically. Send the list (or the CSV from niftyindices.com) and it is added.</p>' : "") +
+      '<div class="tbl-scroll"><table class="in-lv no-nf no-tx ieod-so"><thead><tr><th>Company</th><th class="r">Fut close ₹</th><th class="r">Price Δ</th><th class="r">Fut OI</th><th class="r">OI Δ</th><th class="r">OI Δ %</th><th>Build-up</th><th class="r">Opt PCR</th><th class="r">Call wall</th><th class="r">Put wall</th><th>Previous signal → outcome</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="11">No stocks in this filter.</td></tr>') + "</tbody></table></div>",
+      "NSE F&amp;O bhavcopy: stock futures OI and OI change across all expiries (contracts), price = near-month future close vs its previous close. Build-up: price ↑ & OI ↑ long build-up · price ↓ & OI ↑ short build-up · price ↑ & OI ↓ short covering · price ↓ & OI ↓ long unwinding. " +
+      "Options: PCR = put OI ÷ call OI (all expiries); call wall / put wall = most call OI above / most put OI below the stock in the nearest expiry. Outcome = the previous session's signal and the future's move since (from the second day collected). Index lists: NSE archive constituent files.");
+  }
   doc.addEventListener("click", function (e) {
+    var c = e.target.closest && e.target.closest("[data-ieodix],[data-ieodbu],[data-ieodso]");
+    if (c) { if (c.hasAttribute("data-ieodix")) V.ix = c.getAttribute("data-ieodix"); else if (c.hasAttribute("data-ieodbu")) V.bu = c.getAttribute("data-ieodbu"); else V.so = c.getAttribute("data-ieodso");
+      try { localStorage.setItem("desk.ieod", JSON.stringify(V)); } catch (x) {} repaint(); return; }
     var b = e.target.closest && e.target.closest("[data-ieodhl],[data-ieoddl]"); if (!b) return;
     if (b.hasAttribute("data-ieodhl")) V.hl = b.getAttribute("data-ieodhl"); else V.dl = b.getAttribute("data-ieoddl");
     try { localStorage.setItem("desk.ieod", JSON.stringify(V)); } catch (x) {} repaint();
   });
-  root.INDIAEOD = { html: function (t) { return t === "fiidii" ? fiidii() : t === "hilo" ? hilo() : deals(); }, data: function () { need(); return D; }, err: function () { return err; } };
+  root.INDIAEOD = { html: function (t) { return t === "fiidii" ? fiidii() : t === "hilo" ? hilo() : t === "stockoi" ? stockoi() : deals(); }, data: function () { need(); return D; }, err: function () { return err; } };
 })(window);
