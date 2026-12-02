@@ -249,12 +249,14 @@
   /* ---------------------------------------------------------------- business model & sector */
   function model(co) {
     var s = +co.sic || 0;
+    var fx = co.gaap === "IFRS" ? "Reported under IFRS in " + (co.ccy || "local currency") + " (40-F / 6-K filings) — IFRS figures shown under the matching US-GAAP names" + (co.price_symbol && co.price_symbol !== co.ticker ? "; valued on the " + co.price_symbol + " price in " + co.ccy : "") + ". " : "";
+    if (fx && s >= 6000 && s <= 6299) return { kind: "financial", note: fx + "Bank / broker model: gross margin, FCF and EBITDA-based leverage are not meaningful for this filer." };
     if (s >= 6000 && s <= 6299) return { kind: "financial", note: (co.facts && (co.facts.InterestIncomeExpenseNet || co.facts.Deposits)) ? "" : "Bank / broker model: gross margin, FCF and EBITDA-based leverage are not meaningful for this filer." };
     if (s >= 6300 && s <= 6411) return { kind: "insurer", note: "Insurance model: underwriting metrics (combined ratio, loss ratio) are not built yet; FCF and gross margin are not meaningful." };
     if (s >= 4900 && s <= 4991) return { kind: "utility", note: "Regulated utility: rate base, allowed ROE and regulatory recovery are the right lens and are not built yet; heavy capex usually makes FCF negative by design." };
     if (s === 6798) return { kind: "reit", note: "REIT: FFO / AFFO, occupancy and same-property NOI are the right lens and are not built yet; FCF is shown with that caveat." };
-    if (co.ifrs) return { kind: "ifrs", note: "Files under IFRS (foreign private issuer) — US-GAAP tags are not available, so most cards will be empty." };
-    return { kind: "operating", note: "" };
+    if (co.ifrs && co.gaap !== "IFRS") return { kind: "ifrs", note: "Files under IFRS (foreign private issuer) — US-GAAP tags are not available, so most cards will be empty." };
+    return { kind: "operating", note: fx };
   }
   function sectorOf(sic) {
     var s = +sic || 0;

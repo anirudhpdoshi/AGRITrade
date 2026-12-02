@@ -49,7 +49,11 @@
     Promise.all([a, b]).then(function (x) {
       if (MEM[t] && MEM[t].ac !== ac) return;   /* superseded or cancelled: never paint a stale reply */
       if (!co_ok(x[0], t)) { MEM[t] = { err: "the reply was for a different company (" + esc(x[0] && x[0].ticker) + ")" }; rerender(); return; }
-      var co = x[0], M = E.build(co); MEM[t] = { co: co, M: M, P: x[1], V: E.verdicts(M, x[1]), at: new Date().toISOString() }; rerender(); ping(t); prQuarter(t);
+      var co = x[0], M = E.build(co);
+      /* a company reporting in CAD (IFRS filer such as BMO) is valued on its Toronto price, so price and per-share figures share a currency */
+      var px = co.price_symbol && co.price_symbol !== t ? fetch(worker() + "/prices?r=5y&t=" + encodeURIComponent(co.price_symbol)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(x[1]);
+      return px.then(function (P) { if (MEM[t] && MEM[t].ac !== ac) return; if (co.price_symbol && co.price_symbol !== t && !(P && P.ticker)) P = null;
+        MEM[t] = { co: co, M: M, P: P, V: E.verdicts(M, P), at: new Date().toISOString() }; rerender(); ping(t); prQuarter(t); });
     }).catch(function (e) { if (e && e.name === "AbortError") return; if (MEM[t] && MEM[t].ac !== ac) return; MEM[t] = { err: String(e.message || e) }; rerender(); ping(t); });
   }
 
