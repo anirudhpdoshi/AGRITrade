@@ -174,7 +174,7 @@ def highs_lows(wk_raw, cm_rows, day):
     close = {}
     for r in cm_rows:
         if r.get("SctySrs") in ("EQ", "BE") and r.get("TckrSymb"):
-            close[r["TckrSymb"]] = (num(r.get("ClsPric")), num(r.get("PrvsClsgPric")), r.get("FinInstrmNm"), num(r.get("TtlTrfVal")))
+            close[r["TckrSymb"]] = (num(r.get("ClsPric")), num(r.get("PrvsClsgPric")), r.get("FinInstrmNm"), num(r.get("TtlTrfVal")), num(r.get("HghPric")), num(r.get("LwPric")))
     samp = next(iter(W.values()), {}).get("52_Week_High_Date")
     hi, lo, near_hi, near_lo = [], [], [], []
     for s, r in W.items():
@@ -186,8 +186,10 @@ def highs_lows(wk_raw, cm_rows, day):
                "hi_d": r.get("52_Week_High_Date"), "lo_d": r.get("52_Week_Low_DT"), "val_cr": round((c[3] or 0) / 1e7, 2)}
         if (rec["val_cr"] or 0) < 1:      # at least ₹1 crore traded: drops illiquid counters
             continue
-        if pdate(r.get("52_Week_High_Date")) == day: hi.append(rec)
-        elif pdate(r.get("52_Week_Low_DT")) == day: lo.append(rec)
+        # a new 52-week high/low today: the file's date is today, or today's own high/low reached the 52-week level the file
+        # carries (published for the session, it can still hold the levels up to the previous day)
+        if pdate(r.get("52_Week_High_Date")) == day or (h and c[4] and c[4] >= h): hi.append(dict(rec, day_hi=c[4]))
+        elif pdate(r.get("52_Week_Low_DT")) == day or (l and c[5] and c[5] <= l): lo.append(dict(rec, day_lo=c[5]))
         elif h and c[0] >= h * 0.98: near_hi.append(dict(rec, gap_pct=round((c[0] / h - 1) * 100, 2)))
         elif l and c[0] <= l * 1.02: near_lo.append(dict(rec, gap_pct=round((c[0] / l - 1) * 100, 2)))
     key = lambda x: -(x["val_cr"] or 0)
