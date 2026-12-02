@@ -107,6 +107,13 @@ UNIVERSE = [
     I("soy", "Soybeans (CBOT fut.)", "Industrial & Ags", "Global", "us", "ZS=F", "CBOT", "USc/bu", 2, note="front-month futures"),
     I("wheat", "Wheat (CBOT fut.)", "Industrial & Ags", "Global", "us", "ZW=F", "CBOT", "USc/bu", 2, note="front-month futures"),
     I("sugar", "Sugar #11 (ICE fut.)", "Industrial & Ags", "Global", "us", "SB=F", "ICE", "USc/lb", 2, note="front-month futures"),
+    # desk additions (owner, Dec 2 2026)
+    I("soymeal", "Soybean meal (CBOT fut.)", "Industrial & Ags", "Global", "us", "ZM=F", "CBOT", "USD/short ton", 1, note="front-month futures"),
+    I("soyoil", "Soybean oil (CBOT fut.)", "Industrial & Ags", "Global", "us", "ZL=F", "CBOT", "USc/lb", 2, note="front-month futures"),
+    I("oats", "Oats (CBOT fut.)", "Industrial & Ags", "Global", "us", "ZO=F", "CBOT", "USc/bu", 2, note="front-month futures"),
+    I("kcwheat", "KC HRW wheat (CBOT fut.)", "Industrial & Ags", "Global", "us", "KE=F", "CBOT", "USc/bu", 2, note="front-month futures"),
+    I("steelhrc", "Steel HRC (COMEX fut.)", "Industrial & Ags", "Global", "us", "HRC=F", "CME", "USD/short ton", 0, note="front-month futures"),
+    I("ironore", "Iron ore 62% (SGX/CME fut.)", "Industrial & Ags", "Global", "sg", "TIO=F", "CME", "USD/t", 2, note="front-month futures; Yahoo carries daily bars only"),
     # volatility
     I("vix", "VIX (S&P 500 vol)", "Rates & Vol", "Americas", "us", "^VIX", "NYSE", "pts", 2),
     I("vxn", "VXN (Nasdaq-100 vol)", "Rates & Vol", "Americas", "us", "^VXN", "NYSE", "pts", 2),
