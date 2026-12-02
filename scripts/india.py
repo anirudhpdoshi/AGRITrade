@@ -196,6 +196,12 @@ def fetch(now):
     for u in UNIVERSE:
         try:
             d = daily[u["sym"]].dropna(subset=["Close"]) if u["sym"] in dk else None
+            if d is None or len(d) < 30:   # batch download can drop a symbol (e.g. a cache lock): one serial retry
+                try:
+                    x = yf.Ticker(u["sym"]).history(period="6y", interval="1d", auto_adjust=False)
+                    if x is not None and len(x) >= 30: d = x.dropna(subset=["Close"]); d.index = d.index.tz_localize(None) if d.index.tz is not None else d.index
+                except Exception:
+                    pass
             it = intra[u["sym"]].dropna(subset=["Close"]) if u["sym"] in ik else None
             recs.append(build(u, d, it, now))
         except Exception as e:

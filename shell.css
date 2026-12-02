@@ -424,3 +424,4 @@ tr.evkey td{background:rgba(255,209,102,.07)}tr.evkey .evev{font-weight:600}
 
 /* India is one page: no side menu, like Desk */
 body.on-india #app-frame{grid-template-columns:minmax(0,1fr)!important}body.on-india #app-frame>#gnav{display:none!important}
+#panel-india .dk-tiles:not(.in-pt){grid-template-columns:repeat(auto-fit,minmax(235px,1fr))}
