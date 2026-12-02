@@ -47,6 +47,11 @@ it2 = pd.concat([prevday, intra_frame(sess, [520.0, 525.0])])
 r2 = M.build(u, None, it2, datetime.now(timezone.utc))
 assert r2["prev_close"] == 510.0 and abs(r2["pct"] - (525 / 510 - 1) * 100) < 1e-9
 assert r2["history"] is False and "levels" not in r2 and "flags" not in r2
+# quote previous close (official) beats the previous session's last 5-min bar; official close replaces the last bar after the session
+r3 = M.build(u, None, it2, datetime.now(timezone.utc), {"last": 526.5, "prev": 511.0, "sess": sess.isoformat()}, closed=True)
+assert r3["prev_close"] == 511.0 and r3["last"] == 526.5 and r3["basis"]["last"] == "quote close"
+r4 = M.build(u, d, it, datetime.now(timezone.utc), None, closed=False)
+assert r4["basis"] == {"last": "5-min bar", "prev": "daily close"}
 # session clock
 assert M.session_state(datetime(2026, 12, 25, 6, 0, tzinfo=timezone.utc))[0] == "holiday"
 assert M.session_state(datetime(2026, 12, 2, 6, 0, tzinfo=timezone.utc))[0] == "open"

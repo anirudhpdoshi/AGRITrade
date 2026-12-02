@@ -71,8 +71,11 @@ def hilo(rows, start=None, end=None):
     return (max(h for h, _ in s), min(l for _, l in s)) if s else (None, None)
 
 
-def build(u, d, it, now):
-    """d: daily DataFrame (may be None/empty); it: 5-min intraday DataFrame (may be None/empty)."""
+def build(u, d, it, now, meta=None, closed=False):
+    """d: daily DataFrame (may be None/empty); it: 5-min intraday DataFrame (may be None/empty).
+    meta: Yahoo quote {last, prev} (official close / previous close) — used where the daily series cannot give them.
+    closed: the session is over, so the official close replaces the last 5-min bar (index closes are computed by the
+    exchange at the end of the session and can differ from the 15:25 bar)."""
     rec = {k: u[k] for k in ("id", "name", "short", "group", "sym")}
     daily = []
     if d is not None and len(d):
@@ -96,10 +99,18 @@ def build(u, d, it, now):
     seg = [b for b in bars if b[0].date() == sess]
     prior = [x for x in daily if x[0] < sess]
     prev_close = prior[-1][4] if prior else None
-    if prev_close is None:   # daily history missing: last 5-min bar of the previous session
+    src = {"last": "5-min bar", "prev": "daily close"}
+    if prev_close is None and meta and meta.get("prev") and meta.get("sess") == sess.isoformat():   # daily history missing: Yahoo's quoted previous (official) close
+        prev_close = meta["prev"]; src["prev"] = "quote previous close"
+    if prev_close is None:   # last resort: last 5-min bar of the previous session
         pb = [b for b in bars if b[0].date() < sess]
-        prev_close = pb[-1][4] if pb else None
+        prev_close = pb[-1][4] if pb else None; src["prev"] = "previous session's last 5-min bar"
     today = [x for x in daily if x[0] == sess]
+    if closed and sess == now.astimezone(IST).date() or closed and sess < now.astimezone(IST).date():
+        if today and today[0][4] is not None:
+            last = today[0][4]; src["last"] = "official daily close"
+        elif meta and meta.get("last") and meta.get("sess") == sess.isoformat():
+            last = meta["last"]; src["last"] = "quote close"
     if seg:
         o, h, l = seg[0][1], max(b[2] for b in seg), min(b[3] for b in seg)
     elif today:
@@ -108,6 +119,7 @@ def build(u, d, it, now):
         o = h = l = None
     if h is not None: h = max(h, last)
     if l is not None: l = min(l, last)
+    rec["basis"] = src
     rec.update(last=last, prev_close=prev_close, open=o, high=h, low=l, chg=(last - prev_close) if prev_close is not None else None,
                pct=pct(last, prev_close), ts=last_ts.isoformat(), session_date=sess.isoformat())
     # intraday sparkline (today's session, at most ~76 points)
@@ -185,7 +197,7 @@ def build(u, d, it, now):
     return rec
 
 
-def fetch(now):
+def fetch(now, closed=False):
     import yfinance as yf
     syms = [u["sym"] for u in UNIVERSE]
     daily = yf.download(syms, period="6y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
@@ -203,7 +215,18 @@ def fetch(now):
                 except Exception:
                     pass
             it = intra[u["sym"]].dropna(subset=["Close"]) if u["sym"] in ik else None
-            recs.append(build(u, d, it, now))
+            meta = None
+            if d is None or len(d) < 30 or closed:   # official close / previous close from Yahoo's chart quote (range 1d)
+                try:
+                    t = yf.Ticker(u["sym"]); t.history(period="1d", interval="5m"); md = t.history_metadata or {}
+                    lp, pc, mt = md.get("regularMarketPrice"), md.get("chartPreviousClose") or md.get("previousClose"), md.get("regularMarketTime")
+                    sd = datetime.fromtimestamp(int(mt), timezone.utc).astimezone(IST).date().isoformat() if mt else None
+                    meta = {"last": float(lp) if lp else None, "prev": float(pc) if pc else None, "sess": sd}
+                    print(f"  quote {u['sym']}: last {meta['last']} prev {meta['prev']} session {sd}")
+                except Exception as e:
+                    print(f"  quote {u['sym']} failed: {type(e).__name__}")
+                    meta = None
+            recs.append(build(u, d, it, now, meta, closed))
         except Exception as e:
             failed.append({"id": u["id"], "sym": u["sym"], "error": f"{type(e).__name__}: {str(e)[:120]}"})
     return recs, failed
@@ -248,7 +271,7 @@ def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     t0 = time.time(); now = datetime.now(timezone.utc)
     state, label = session_state(now)
-    recs, failed = fetch(now)
+    recs, failed = fetch(now, closed=state != "open")
     for r in recs: quality(r, state, now)
     body = {"updated_at": now.isoformat(), "run_seconds": round(time.time() - t0, 1),
             "provider": "Yahoo Finance via yfinance — NSE / BSE index values, delayed; not an NSE licensed feed",
