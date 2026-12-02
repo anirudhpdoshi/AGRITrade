@@ -1,0 +1,25 @@
+name: India FPI flows
+# NSDL FPI Monitor daily report (scripts/india_flows.py) — NSDL posts the previous trading day's custodian-confirmed FPI
+# trades through the Indian morning. Runs 08:20, 11:20 and 15:20 IST on weekdays; publishes inflows.json to `inflows`.
+on:
+  schedule:
+    - cron: "50 2,5,9 * * 1-6"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: india-flows
+  cancel-in-progress: false
+jobs:
+  flows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Parser test
+        run: python tests/test_india_flows.py
+      - name: Fetch and publish inflows.json
+        run: python scripts/india_flows.py
