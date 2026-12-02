@@ -41,7 +41,7 @@
     '<div class="ah-ws" id="ah-ws"></div><div class="ah-r" id="ah-r"><span class="ah-clock" id="ah-clock"><u></u><span></span></span></div>';
   function clock() {
     var c = doc.getElementById("ah-clock"); if (!c) return; var n = new Date();
-    c.querySelector("span").textContent = n.toLocaleTimeString("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" }) + " ET  |  " + n.toLocaleDateString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric", year: "numeric" });
+    c.querySelector("span").textContent = "Now " + n.toLocaleTimeString("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit", second: "2-digit" }) + " ET  |  " + n.toLocaleDateString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric", year: "numeric" });
     var open = root.MKT && MKT.grain ? !!MKT.grain() : null; c.classList.toggle("off", open === false); c.title = open === false ? "CBOT grains closed — tiles show the last session" : "Eastern Time";
   }
 
@@ -213,7 +213,7 @@
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
   root.addEventListener("load", function () { setTimeout(settle, 300); });
   root.addEventListener("desk:unlock", function () { setTimeout(settle, 300); });
-  setInterval(clock, 15000);
+  setInterval(clock, 1000);
   var ht = 0, MO = new MutationObserver(function () { clearTimeout(ht); ht = setTimeout(function () { placeSn(); paintHero(); }, 150); }), obs = {};
   function watch() { ["pulse-bar", "gnav", "sn"].forEach(function (id) { var e = doc.getElementById(id); if (e && obs[id] !== e) { obs[id] = e; MO.observe(e, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "aria-current"] }); } }); }
   setInterval(watch, 2000); watch();

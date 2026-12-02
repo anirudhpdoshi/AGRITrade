@@ -476,3 +476,21 @@ body.on-india #app-frame{grid-template-columns:minmax(0,1fr)!important}body.on-i
 .dk-gc.dk-gcv{grid-column:span 2}
 .gp-st.cl{color:#8a5a00;background:#ffe2a8;border-radius:4px;padding:0 5px;font-weight:700}
 .dk-sec.in-bks2{--ac:#ff9f43}.dk-sec.in-bkm{--ac:#b18cff}.in-bt td.up{color:var(--s-up)}.in-bt td.dn{color:var(--s-dn)}
+/* Desk (owner, Dec 1 2026 late): tiles on the left, the Breakouts window in a column beside the feed; each tile shows its quote time and delay */
+#panel-desk .dk.dk-v2{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,340px);gap:14px;align-items:start}
+#panel-desk .dk-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+#panel-desk .dk-side{position:sticky;top:8px;min-width:0}
+#panel-desk .dk-side .dk-k{grid-column:auto}
+#panel-desk .dk-side .dk-kw{max-height:calc(100vh - 170px)}
+#panel-desk .dk-side .dk-k header{flex-wrap:wrap;gap:6px}
+#panel-desk .dk-side .dk-kt col.c,#panel-desk .dk-side .dk-kt .c,#panel-desk .dk-side .dk-kt col:nth-child(5),#panel-desk .dk-side .dk-kt tr>:nth-child(5){display:none}
+#panel-desk .dk-side .dk-kt col:nth-child(1){width:84px!important}#panel-desk .dk-side .dk-kt col:nth-child(2){width:30%!important}#panel-desk .dk-side .dk-kt col:nth-child(6){width:62px!important}
+#panel-desk .dk-side .dk-kt td,#panel-desk .dk-side .dk-kt th{padding:6px 8px;font-size:11.5px}
+#panel-desk .dk-tiles{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))!important}
+#panel-desk .dk-v{font-size:16px!important}
+.dk-ts{display:block;margin-top:4px;font:500 10px "IBM Plex Sans",sans-serif;color:var(--s-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1180px){#panel-desk .dk.dk-v2{grid-template-columns:minmax(0,1fr)}#panel-desk .dk-side{position:static}}
+#panel-desk .dk-tiles{grid-template-columns:repeat(auto-fill,minmax(152px,1fr))!important}
+#panel-desk .dk-gc .dk-d{white-space:normal;font-size:11.5px}
+.dk-ts{white-space:normal;line-height:1.3;overflow:visible}
+#panel-desk .dk-side .dk-kt col:nth-child(1){width:66px!important}#panel-desk .dk-side .dk-kt col:nth-child(2){width:27%!important}#panel-desk .dk-side .dk-kt col:nth-child(6){width:58px!important}

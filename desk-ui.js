@@ -119,10 +119,10 @@
     if (!E) return '<section class="dk-q dk-k">' + head + '<p class="note" style="padding:10px 12px">Waiting for the breakout scanner feed.</p></section>';
     var R = E.filter(function (x) { return V.k === "all" || x.c === V.k; }).slice().sort(function (a, b) { return Date.parse(b.t) - Date.parse(a.t); }).slice(0, 40), now = Date.now();
     var rows = R.map(function (x) { var t = Date.parse(x.t), d = x.dir > 0 ? "up" : x.dir < 0 ? "dn" : "";
-      return '<tr' + (now - t < 9e5 ? ' class="nw"' : "") + '><td class="m">' + et(t) + " ET</td><td><b>" + esc(x.n || x.s) + '</b></td><td class="c"><span class="dk-kc">' + esc(KC[x.c] || x.c || "") + '</span></td><td class="tx ' + d + '">' + (x.dir > 0 ? "▲ " : x.dir < 0 ? "▼ " : "") + esc(x.txt) +
+      return '<tr' + (now - t < 9e5 ? ' class="nw"' : "") + '><td class="m">' + et(t) + "</td><td><b>" + esc(x.n || x.s) + '</b></td><td class="c"><span class="dk-kc">' + esc(KC[x.c] || x.c || "") + '</span></td><td class="tx ' + d + '">' + (x.dir > 0 ? "▲ " : x.dir < 0 ? "▼ " : "") + esc(x.txt) +
         '</td><td class="r m">' + (x.px != null ? nf(x.px, x.px < 20 ? 4 : 2) : "—") + '</td><td class="r m ' + cls(x.pct) + '">' + (x.pct != null ? sg(x.pct, 2, "%") : "—") + "</td></tr>"; }).join("");
     return '<section class="dk-q dk-k">' + head + '<div class="dk-kw"><table class="dk-kt no-tx no-nf"><colgroup><col style="width:112px"><col style="width:18%"><col class="c" style="width:86px"><col><col style="width:110px"><col style="width:80px"></colgroup>' +
-      '<thead><tr><th>Time</th><th>Market</th><th class="c">Class</th><th>Signal</th><th class="r">Price</th><th class="r">Day %</th></tr></thead><tbody>' +
+      '<thead><tr><th>Time ET</th><th>Market</th><th class="c">Class</th><th>Signal</th><th class="r">Price</th><th class="r">Day %</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="6">No signals in this filter for the session.</td></tr>') + "</tbody></table></div></section>";
   }
   /* ---------- Desk as category sections of glass tiles (owner, Dec 1 2026) ----------
@@ -133,14 +133,29 @@
     var price = '<b class="dk-v">' + o.v + '</b><span class="dk-d ' + cls(o.up) + '">' + (o.ab ? arrow(o.ab) + esc(o.ab) : "") + (o.pc ? " (" + esc(o.pc) + ")" : "") + "</span>" + (o.extra || "") + (o.hl ? range(o.hl[0], o.hl[1], num(o.v), o.d) : "");
     var nm = o.ch ? '<button type="button" class="dk-t u-no" data-dkch="' + o.ch + '" title="Open the price chart">' + esc(o.lab) + " ↗</button>" : '<button type="button" class="dk-t u-no" data-dkgo="' + esc(o.go) + '" title="Open its page">' + esc(o.lab) + " ↗</button>";
     return '<div class="dk-c dk-gc ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (k ? " dk-rm" : "") + '"' + (k ? ' data-dkm="' + k + '" role="button" tabindex="0"' : "") + ' title="' + esc((o.tip || o.lab) + (k ? " · click: price → returns → averages" : "")) + '">' +
-      '<div class="dk-h">' + nm + st(o.sty) + "</div>" + (o.sub || "") + (k ? modeBody(k, price) : price) + (k ? dots(k) : "") + "</div>";
+      '<div class="dk-h">' + nm + st(o.sty) + "</div>" + (o.sub || "") + (k ? modeBody(k, price) : price) + (k ? dots(k) : "") + tsl(o) + "</div>";
   }
+  /* quote time + how old the value is (owner, Dec 1 2026): "as of 10:47 PM ET (15m delay)"; closed markets say so instead of a delay.
+     The text is filled by fillTs() so the minute count moves without repainting the tiles. */
+  function tsl(o) { var ts = o.ts, t0 = o.k && T(o.k), fk = o.fk || (t0 && t0.getAttribute("data-fk")) || "";
+    if (!ts && t0) ts = t0.getAttribute("data-ts");
+    if (!ts && o.ak) { var A = root.DATA && DATA.meta && DATA.meta.asof || {}; ts = A[o.ak]; }
+    if (!ts && o.k) { var wv = W(o.k); ts = wv && wv.ts; } var t = ts ? Date.parse(ts) : NaN; if (!isFinite(t)) return "";
+    return '<small class="dk-ts" data-dkts="' + t + '" data-dkty="' + esc(o.sty || "") + '" data-dkfk="' + esc(fk) + '"></small>'; }
+  function tsTxt(t, ty, fk) { var now = Date.now(), dn = function (x) { return new Date(x).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); };
+    var hm = new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) + " ET",
+      at = dn(t) === dn(now) ? hm : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }) + ", " + hm;
+    var open = root.MKT && MKT[ty] ? !!MKT[ty](now) : null, m = Math.max(0, Math.round((now - t) / 60000));
+    if (fk === "daily") return at + " (daily close)";
+    if (open === false) return at + " (closed)";
+    return at + " (" + (m < 1 ? "<1m" : m < 60 ? m + "m" : Math.floor(m / 60) + "h " + ("0" + m % 60).slice(-2) + "m") + " delay)"; }
+  function fillTs() { [].forEach.call(P.querySelectorAll("[data-dkts]"), function (e) { var v = tsTxt(+e.getAttribute("data-dkts"), e.getAttribute("data-dkty"), e.getAttribute("data-dkfk")); if (e.textContent !== v) e.textContent = v; }); }
   function sec(id, title, link, body, head) { return '<section class="dk-q dk-sec dk-' + id + '"><header><h3>' + title + "</h3>" + (head || "") + (link || "") + '</header><div class="dk-tiles">' + body + "</div></section>"; }
   function tk(k, lab, wid, d, sty, go) { var x = rd(T(k)); if (!x) return ""; var lv = num(x.v), w = wid ? W(wid) : null, hl = w && w.low != null && w.high > w.low && Math.abs(w.last - lv) / lv < 0.003 ? [w.low, w.high] : null;
     return card({ k: k, lab: lab || x.n, ch: go ? null : k, go: go, sty: sty, v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: d, tip: x.tip }); }
   function tw(id, lab, d, sty, go, sc, pre) { var w = W(id); if (!w || w.last == null) return ""; sc = sc || 1; pre = pre || "";
     return card({ lab: lab, go: go || "world", sty: sty, v: pre + nf(w.last * sc, d), ab: w.chg != null ? sg(w.chg * sc, d) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0,
-      hl: w.high > w.low ? [w.low * sc, w.high * sc] : null, d: d, tip: w.name + " · " + (w.unit || w.ccy || "") + (sc !== 1 ? " (shown in $/bu)" : "") + " · World Markets" + (w.quality && w.quality !== "delayed" ? " · " + w.quality : "") }); }
+      hl: w.high > w.low ? [w.low * sc, w.high * sc] : null, d: d, ts: w.ts, fk: w.quality === "eod" ? "daily" : "", tip: w.name + " · " + (w.unit || w.ccy || "") + (sc !== 1 ? " (shown in $/bu)" : "") + " · World Markets" + (w.quality && w.quality !== "delayed" ? " · " + w.quality : "") }); }
   function sGrains() {
     if (GX) return qB().replace('class="dk-q dk-b', 'class="dk-q dk-sec dk-gr7 dk-b');
     var D = root.DATA && DATA.grains || {}, nu = nextUSDA(), GM = root.GRAIN_MONTHS && GRAIN_MONTHS.months;
@@ -156,7 +171,7 @@
   function sIdx() {
     var body = USM.map(function (q) { var x = q[0] ? rd(T(q[0])) : null, w = W(q[1]);
       if (!x && w && w.last != null) x = { v: nf(w.last, 2), ab: w.chg != null ? sg(w.chg, 2) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, tip: w.name + " · " + (w.provider || "World Markets") };
-      if (!x) return ""; return card({ k: q[0] || q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, tip: x.tip }); }).join("");
+      if (!x) return ""; return card({ k: q[0] || q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !q[0] && w ? w.ts : null, tip: x.tip }); }).join("");
     return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
   }
   function sEnergy() {
@@ -168,7 +183,7 @@
   function sMetals() { return sec("mt", "Metals", '<button type="button" class="dk-l u-no" data-dkgo="world">World Markets ↗</button>', tk("gold", "Gold", "gold", 1, "fut") + tk("silver", "Silver", "silver", 3, "fut") + tk("platinum", "Platinum", "platinum", 1, "fut") + tw("palladium", "Palladium", 1, "fut", "world", 1, "$") + tw("copper", "Copper", 4, "fut") + tw("aluminium", "Aluminium $/t", 1, "fut") + tw("steelhrc", "Steel HRC $/st", 0, "fut") + tw("ironore", "Iron ore $/t", 2, "fut")); }
   function sFX() {
     var x = rd(T("usdcad")), w = W("usdcad"), F = root.DATA && DATA.fx && DATA.fx.feed || {};
-    var cad = x ? card({ k: "usdcad", lab: "USD/CAD", go: "usdcad", sty: "fx", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.low != null ? [+w.low, +w.high] : null, d: 4, tip: x.tip,
+    var cad = x ? card({ k: "usdcad", lab: "USD/CAD", go: "usdcad", sty: "fx", ak: "fx_spot", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.low != null ? [+w.low, +w.high] : null, d: 4, tip: x.tip,
       extra: F.bid != null && F.ask != null ? '<span class="dk-ba">Bid <b>' + nf(F.bid, 5) + "</b> · Ask <b>" + nf(F.ask, 5) + "</b></span>" : "" }) : "";
     return sec("fxs", "FX", '<button type="button" class="dk-l u-no" data-dkgo="usdcad">FX &amp; Rates ↗</button>', cad + tk("dxy", "DXY", "dxy", 2, "fx", "usdcad") + tw("eurusd", "EUR/USD", 4, "fx", "fx:eurusd") + tw("usdjpy", "USD/JPY", 2, "fx", "fx:eurusd") + tw("gbpusd", "GBP/USD", 4, "fx", "fx:eurusd") + tw("audusd", "AUD/USD", 4, "fx", "fx:eurusd") + tw("usdchf", "USD/CHF", 4, "fx", "fx:eurusd") + tw("usdinr", "USD/INR", 2, "fx", "fx:eurusd"));
   }
@@ -177,7 +192,7 @@
     var BD = [["US 2Y", yv("ust2Y"), "us2y", "treasury", "ust2Y"], ["US 10Y", yv("ust10Y"), "us10y", "treasury", "ust10Y"], ["US 30Y", yv("ust30Y"), "us30y", "treasury", "ust30Y"],
       ["CA 2Y", yv("ca2y", 0), "ca2y", "fx:ysm", "ca2y"], ["CA 10Y", yv("ca2y", 1), "ca10y", "fx:ysm"], ["US–CA 2Y", yv("usca2y", 0), "usca2y", "fx:ysm", "usca2y"], ["US–CA 10Y", yv("usca2y", 1), "usca10y", "fx:ysm"]].map(function (r) {
       if (!r[1]) return ""; var sp = /usca/.test(r[2]), lv = num(r[1].v), hl = hlw(r[2], lv, sp ? 1.5 : 0.015), bp = /^[+−-]/.test(r[1].ab) ? r[1].ab : "";
-      return card({ k: r[4], lab: r[0], go: r[3], sty: "bond", v: esc(r[1].v), ab: bp, up: /^\+/.test(bp) ? 1 : /^[−-]/.test(bp) ? -1 : 0, hl: hl, d: sp ? 1 : 3, tip: r[1].tip || r[0] }); }).join("");
+      return card({ k: r[4], lab: r[0], go: r[3], sty: "bond", ak: /^us\d/.test(r[2]) ? "yields_live" : "yields", v: esc(r[1].v), ab: bp, up: /^\+/.test(bp) ? 1 : /^[−-]/.test(bp) ? -1 : 0, hl: hl, d: sp ? 1 : 3, tip: r[1].tip || r[0] }); }).join("");
     var cv = curves();
     return sec("bd", "Bonds &amp; Yield Curves", '<button type="button" class="dk-l u-no" data-dkgo="treasury">US Treasury ↗</button>', BD + (cv ? '<div class="dk-gc dk-gcv">' + cv + "</div>" : ""));
   }
@@ -198,12 +213,12 @@
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk dk-v2">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + sEvents() + qK() + "</div>";   /* the live feed sits in the right-hand pane */
+    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + sEvents() + '</div><aside class="dk-side">' + qK() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026) */
     if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
-    P.innerHTML = h; lastH = h; var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
+    P.innerHTML = h; lastH = h; fillTs(); var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();
   }
-  function tick() { [].forEach.call(doc.querySelectorAll("[data-dkcd]"), function (e) { var t = +e.getAttribute("data-dkcd"), v = cd(t); if (e.textContent !== v) e.textContent = v; }); }
+  function tick() { fillTs(); [].forEach.call(doc.querySelectorAll("[data-dkcd]"), function (e) { var t = +e.getAttribute("data-dkcd"), v = cd(t); if (e.textContent !== v) e.textContent = v; }); }
   P.addEventListener("click", function (e) {
     var g = e.target.closest("[data-dkgo]"); if (g) { e.stopPropagation(); if (root.SHELL) SHELL.go(g.getAttribute("data-dkgo")); return; }
     var g7 = e.target.closest("[data-dkg7]"); if (g7) { GX = g7.getAttribute("data-dkg7") === "1"; try { localStorage.setItem("desk.dk.g7", GX ? "1" : "0"); } catch (x) {} lastH = ""; paint(); return; }

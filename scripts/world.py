@@ -458,7 +458,9 @@ def yields_live(recs, now_utc):
             bars = [(t.to_pydatetime().astimezone(timezone.utc), float(v)) for t, v in zip(it.index, it["Close"])]
             if not bars:
                 raise RuntimeError("no bars")
-            recs[id_] = apply_live_yield(recs.get(id_), bars, now_utc)
+            if recs.get(id_) is None:      # no official close today (Treasury feed down): nothing to overlay on, keep the id out
+                raise RuntimeError("no official close")
+            recs[id_] = apply_live_yield(recs[id_], bars, now_utc)
         except Exception as e:
             failed.append({"id": id_ + " (live)", "sym": sym, "error": type(e).__name__})
     a, b = recs.get("us10y"), recs.get("ca10y")
@@ -548,6 +550,7 @@ def main():
     alerts = prev.get("alerts", []) or []
     closes = prev.get("closes", {}) or {}
     new_events = []
+    recs = {k: v for k, v in recs.items() if v}
     for id_, r in recs.items():
         ex = EXCHANGES[r["ex"]]
         ss = session_status(ex, now)
