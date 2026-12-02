@@ -1,0 +1,28 @@
+name: Index options chains
+# Yahoo option chains for ^SPX, ^NDX and DIA (Dow ÷ 100) -> ixchain.json on the `ixchain` branch (US Markets › Options chain).
+# Every 15 min through the US session (13:30–21:30 UTC, Mon–Fri) and on demand.
+on:
+  schedule:
+    - cron: "7,22,37,52 14-21 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ixchain
+  cancel-in-progress: false
+jobs:
+  chains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+      - run: python tests/test_ixchain.py
+      - name: Fetch chains, publish ixchain.json
+        run: python scripts/ixchain.py

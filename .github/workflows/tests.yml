@@ -24,6 +24,7 @@ jobs:
       - run: pip install -q -r scripts/requirements.txt   # once, before any Python test (briefing/legislation import requests)
       - run: python tests/test_world.py
       - run: python tests/test_oaba.py
+      - run: python tests/test_ixchain.py
       - run: python tests/test_india_flows.py
       - run: python tests/test_global_grains.py
       - run: python tests/test_intel.py
