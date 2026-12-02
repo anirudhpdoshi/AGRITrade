@@ -13,10 +13,10 @@ for sc in re.findall(r"<script[^>]*>(.*?)</script>", h, flags=re.S):
 for i in re.findall(r"<(?:input|a|button)[^>]*(?:txtDate|onclick|btn)[^>]*>", h)[:20]: print("EL:", i[:300])
 print("TEXT:", txt(h)[:1500])
 f = {k: v for k, v in re.findall(r'<input[^>]*name="([^"]+)"[^>]*value="([^"]*)"', h)}
-for flag in ("1", "D", ""):
-    d = dict(f, txtDate="27-Nov-2026", hdnDate="27-Nov-2026", hdnFlag=flag, __EVENTTARGET="", __EVENTARGUMENT="")
+for dt in ("27-Nov-2026", "03-Nov-2026", "15-Jan-2026"):
+    d = {k: v for k, v in f.items() if k not in ("txtDate",)}; d.update(hdnDate=dt, hdnFlag="", __EVENTTARGET="btnSubmit1", __EVENTARGUMENT="")
     try:
-        r2 = s.post(U, data=d, headers=H, timeout=30); t2 = txt(r2.text)
-        print("=" * 80, "\nPOST flag", repr(flag), r2.status_code, len(r2.text)); m = re.findall(r"Daily Trends[^\n]{0,80}|\d\d-[A-Z][a-z]{2}-2026", t2)
-        print(sorted(set(m))[:20]); print(t2[t2.find("Daily Trends"):][:900])
-    except Exception as e: print("POST", flag, e)
+        r2 = s.post(U, data=d, headers=H, timeout=60); t2 = txt(r2.text)
+        print("=" * 80, "\nPOST", dt, r2.status_code, len(r2.text)); ds = re.findall(r"\d\d-[A-Z][a-z]{2}-20\d\d", t2)
+        print(len(ds), sorted(set(ds))[:40]); k = t2.find("Reporting"); print(t2[k:k + 1800])
+    except Exception as e: print("POST", dt, e)
