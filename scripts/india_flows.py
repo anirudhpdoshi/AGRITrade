@@ -64,7 +64,7 @@ def parse_daily(lines):
             if c and c[0] in CAT: cat = CAT[c[0]]; c = c[1:]
             if c and c[0] == "Total":
                 v = [num(x) for x in c[1:5]]
-                if all(x is not None for x in v): D["cash"]["total"] = {"Sub-total": v}
+                if all(x is not None for x in v) and "total" not in D["cash"]: D["cash"]["total"] = {"Sub-total": v}   # archive pages end with a month total: keep the day's own
                 continue
             if cat and len(c) >= 5:
                 v = [num(x) for x in c[1:5]]
@@ -77,6 +77,16 @@ def parse_daily(lines):
                 v = [num(x) for x in c[1:7]]
                 if all(x is not None for x in v): D["der"][DER[c[0]]] = v
     return {d: v for d, v in out.items() if v["cash"] or v["der"]}
+
+
+def fix_total(day):
+    """The day's total must equal the sum of its asset classes; a month total parsed into a day is replaced by that sum."""
+    c = day.get("cash") or {}
+    subs = [c[k]["Sub-total"] for k in CAT.values() if k in c and "Sub-total" in c[k]]
+    if not subs: return
+    sm = [round(sum(x[i] for x in subs), 2) for i in range(4)]
+    t = (c.get("total") or {}).get("Sub-total")
+    if not t or abs(t[2] - sm[2]) > 1 or abs(t[0] - sm[0]) > 1: c["total"] = {"Sub-total": sm}
 
 
 def parse_year(lines):
@@ -156,6 +166,8 @@ def main():
         months.update(ym)
     except Exception as e:
         errs.append(f"Yearwise: {type(e).__name__}: {str(e)[:100]}")
+    for v in daily.values(): fix_total(v)
+    daily = {k: v for k, v in daily.items() if v.get("cash") or v.get("der")}
     daily = dict(sorted(daily.items())[-600:])
     body = {"updated_at": now.isoformat(), "source": "NSDL FPI Monitor (www.fpi.nsdl.co.in) — custodian-confirmed FPI trades; a reporting date covers trades of the previous trading day(s)",
             "units": {"cash": "₹ crore: [gross purchases, gross sales, net, net US$ million]", "der": "[buy contracts, buy ₹ crore, sell contracts, sell ₹ crore, open-interest contracts, open-interest ₹ crore]"},

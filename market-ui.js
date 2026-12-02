@@ -220,6 +220,26 @@
   function fsub(c, k) { var x = c[k]; return x && x["Sub-total"]; }
   function fsum(c, ks) { var o = null; ks.forEach(function (k) { var v = fsub(c, k); if (!v) return; o = o || [0, 0, 0, 0]; for (var i = 0; i < 4; i++) o[i] += v[i]; }); return o; }
   function fdate(d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }); }
+  /* bars + average lines (owner, Dec 2 2026): one SVG, zero line, bars coloured by sign, each average a polyline */
+  function fchart(P, L, cap) {
+    var n = P.length; if (n < 2) return "";
+    var W = 960, Hh = 230, pl = 58, pr = 12, pt = 10, pb = 26, vals = P.map(function (p) { return p.v; });
+    L.forEach(function (l) { l.v.forEach(function (x) { if (x != null) vals.push(x); }); });
+    var mx = Math.max.apply(null, vals.concat([0])), mn = Math.min.apply(null, vals.concat([0])); if (mx === mn) mx = mn + 1;
+    var pad = (mx - mn) * 0.06; mx += pad; mn -= pad;
+    var bw = (W - pl - pr) / n, y = function (v) { return pt + (mx - v) / (mx - mn) * (Hh - pt - pb); }, x = function (i) { return pl + bw * (i + 0.5); };
+    var tk = [], st = Math.pow(10, Math.floor(Math.log10((mx - mn) / 4))), m5 = (mx - mn) / 4 / st; st *= m5 > 5 ? 10 : m5 > 2 ? 5 : m5 > 1 ? 2 : 1;
+    for (var t = Math.ceil(mn / st) * st; t <= mx; t += st) tk.push(t);
+    var g = tk.map(function (t) { return '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '" class="' + (t === 0 ? "z" : "g") + '"/><text x="' + (pl - 6) + '" y="' + (y(t) + 3.5).toFixed(1) + '" text-anchor="end">' + nf(t, 0) + "</text>"; }).join("");
+    var bars = P.map(function (p, i) { var a = y(Math.max(p.v, 0)), b = y(Math.min(p.v, 0)); return '<rect class="' + (p.v < 0 ? "dn" : "up") + '" x="' + (x(i) - bw * 0.36).toFixed(1) + '" y="' + a.toFixed(1) + '" width="' + (bw * 0.72).toFixed(1) + '" height="' + Math.max(0.8, b - a).toFixed(1) + '"><title>' + esc(p.l) + ": ₹" + sg(p.v, 0) + " cr</title></rect>"; }).join("");
+    var lines = L.map(function (l) { var seg = [], cur = []; l.v.forEach(function (v, i) { if (v == null) { if (cur.length) seg.push(cur); cur = []; } else cur.push(x(i).toFixed(1) + "," + y(v).toFixed(1)); }); if (cur.length) seg.push(cur);
+      return seg.map(function (c) { return '<polyline class="' + l.c + '" points="' + c.join(" ") + '"/>'; }).join(""); }).join("");
+    var ev = Math.max(1, Math.ceil(n / 10)), xl = P.map(function (p, i) { return i % ev && i !== n - 1 ? "" : '<text x="' + x(i).toFixed(1) + '" y="' + (Hh - 8) + '" text-anchor="middle">' + esc(p.s) + "</text>"; }).join("");
+    var key = L.map(function (l) { return '<span><i class="' + l.c + '"></i>' + l.n + (l.last != null ? " <b>₹" + sg(l.last, 0) + " cr</b>" : "") + "</span>"; }).join("");
+    return '<div class="in-fc rl-off"><div class="in-fck"><span><i class="bar"></i>' + cap + "</span>" + key + '</div><svg viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="none" role="img" aria-label="' + esc(cap) + '">' + g + bars + lines + xl + "</svg></div>";
+  }
+  function avg(a, k) { return a.map(function (_, i) { if (i < k - 1) return null; var s = 0, c = 0; for (var j = i - k + 1; j <= i; j++) if (a[j] != null) { s += a[j]; c++; } return c === k ? s / k : null; }); }
+
   function flows() {
     if (!FD) { loadF(); return sec("fl", "FPI flows", '<p class="in-note" style="padding:12px 14px">' + (fErr ? "FPI flow data is not available yet (" + esc(String(fErr)) + ")." : "Loading NSDL FPI data…") + "</p>"); }
     var days = Object.keys(FD.daily || {}).sort(), last = days[days.length - 1], L = last ? FD.daily[last] : null;
@@ -240,6 +260,22 @@
       return "<tr><td>" + esc(k === "Sub-total" ? "Equity total" : k) + '</td><td class="r">' + nf(v[0], 2) + '</td><td class="r">' + nf(v[1], 2) + '</td><td class="r ' + cls(v[2]) + '">' + sg(v[2], 2) + '</td><td class="r ' + cls(v[3]) + '">' + sg(v[3], 2) + "</td></tr>"; }).join("");
     var a = sec("fl", "FPI investments <small>NSDL · ₹ crore</small>", '<div class="in-flh">' + head + "</div>" + '<div class="dk-tiles">' + tiles + "</div>" + sum +
       (rt ? '<table class="in-lv no-nf no-tx"><thead><tr><th>Equity by route</th><th class="r">Gross buy</th><th class="r">Gross sell</th><th class="r">Net ₹ cr</th><th class="r">Net US$ mn</th></tr></thead><tbody>' + rt + "</tbody></table>" : ""));
+    /* trend: daily net with 5- and 20-day averages; monthly net with a 3-month average and the period average */
+    var FK = { equity: ["Equity", function (cc) { var e = fsub(cc, "equity"); return e && e[2]; }], debt: ["Debt", function (cc) { var d = fsum(cc, DEBT); return d && d[2]; }], all: ["All assets", function (cc) { var t = fsub(cc, "total"); return t && t[2]; }] };
+    var fk = FK[V.fk] ? V.fk : "equity", pick = FK[fk][1], dd = days.slice(-80).filter(function (d) { return pick(FD.daily[d].cash || {}) != null; });
+    var dv = dd.map(function (d) { return pick(FD.daily[d].cash || {}); }), a5 = avg(dv, 5), a20 = avg(dv, 20);
+    var sd = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }); };
+    var tg = '<span class="dk-tg" role="group">' + Object.keys(FK).map(function (k) { return '<button type="button" class="u-no" data-inbk="fk:' + k + '" aria-pressed="' + (k === fk) + '">' + FK[k][0] + "</button>"; }).join("") + "</span>";
+    var dch = fchart(dd.map(function (d, i) { return { v: dv[i], l: fdate(d), s: sd(d) }; }), [{ v: a5, c: "fl1", n: "5-day average", last: a5[a5.length - 1] }, { v: a20, c: "fl2", n: "20-day average", last: a20[a20.length - 1] }], "Daily net, ₹ crore");
+    var M0 = FD.months || {}, mk0 = Object.keys(M0).sort().slice(-24), mcol = fk === "all" ? "total" : fk;
+    var mv = mk0.map(function (k) { var m = M0[k]; return mcol === "debt" ? (m.debt_gl || 0) + (m.debt_vrr || 0) + (m.debt_far || 0) : m[mcol]; });
+    var ma3 = avg(mv, 3), mav = mv.length ? mv.reduce(function (a, b) { return a + b; }, 0) / mv.length : null;
+    var mch = fchart(mk0.map(function (k, i) { var t = new Date(k + "-15T12:00:00Z"); return { v: mv[i], l: t.toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" }), s: t.toLocaleDateString("en-US", { timeZone: "UTC", month: "short" }) + (k.slice(5) === "01" ? " '" + k.slice(2, 4) : "") }; }),
+      [{ v: ma3, c: "fl1", n: "3-month average", last: ma3[ma3.length - 1] }, { v: mv.map(function () { return mav; }), c: "fl3", n: mv.length + "-month average", last: mav }], "Monthly net, ₹ crore");
+    var tr = sec("flt", "FPI flow trend <small>" + FK[fk][0].toLowerCase() + " · bars = net buying (+) or selling (−), lines = averages</small>",
+      '<div class="in-bctl">' + tg + "</div>" + (dch || '<p class="in-note" style="padding:8px 14px">Daily history is still loading from the NSDL archive.</p>') + mch,
+      "", "Daily: " + (dd.length ? fdate(dd[0]) + " – " + fdate(dd[dd.length - 1]) : "—") + ". Monthly: NSDL calendar-year totals; the current month runs to the latest reporting date.");
+
     /* derivatives */
     var prev = days.length > 1 ? FD.daily[days[days.length - 2]].der || {} : {}, dv = L.der || {};
     var dr = Object.keys(DN).filter(function (k) { var v = dv[k]; return v && (v[0] || v[2] || v[4]); }).map(function (k) { var v = dv[k], p = prev[k], oc = p ? v[4] - p[4] : null;
@@ -258,7 +294,7 @@
     var mr = mk.map(function (k) { var m = M[k]; return "<tr><td>" + new Date(k + "-15T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" }) + '</td><td class="r ' + cls(m.equity) + '">' + sg(m.equity, 0) + "</td><td>" + bar(m.equity) + '</td><td class="r ' + cls(m.total) + '">' + sg(m.total, 0) + "</td><td>" + bar(m.total) + "</td></tr>"; }).join("");
     var m = mr ? sec("flm", "Monthly FPI net <small>calendar year · ₹ crore</small>", '<table class="in-lv in-flmt no-nf no-tx"><thead><tr><th>Month</th><th class="r">Equity</th><th></th><th class="r">All assets</th><th></th></tr></thead><tbody>' + mr + "</tbody></table>",
       "", "The current month runs to the latest NSDL reporting date.") : "";
-    return a + b + r + m + '<p class="in-note">Source: NSDL FPI Monitor (fpi.nsdl.co.in), custodian-confirmed FPI trades. FPI only: DII, proprietary and client flows and NSE participant-wise F&amp;O positions come from NSE reports, which are not collected (NSE terms prohibit automated collection).</p>';
+    return a + tr + b + r + m + '<p class="in-note">Source: NSDL FPI Monitor (fpi.nsdl.co.in), custodian-confirmed FPI trades. FPI only: DII, proprietary and client flows and NSE participant-wise F&amp;O positions come from NSE reports, which are not collected (NSE terms prohibit automated collection).</p>';
   }
 
   function paint() {

@@ -12,3 +12,6 @@ assert f.num("(1,234.50)") == -1234.5 and f.num("-") is None
 yr, m = f.parse_year([l.rstrip() for l in open(os.path.join(D, "nsdl_year.txt"), encoding="utf-8")])
 assert yr == 2026 and m["2026-11"]["equity"] == 156489 and m["2026-01"]["total"] == -29240
 print("india flows: ok")
+day = {"cash": {"equity": {"Sub-total": [10, 5, 5, 0.5]}, "debt_gl": {"Sub-total": [4, 6, -2, -0.2]}, "total": {"Sub-total": [900, 1000, -100, -10]}}}
+f.fix_total(day); assert day["cash"]["total"]["Sub-total"] == [14, 11, 3, 0.3], day
+print("india flows totals: ok")
