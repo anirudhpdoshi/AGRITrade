@@ -1,0 +1,26 @@
+name: TOP 6 release watcher
+# Watches for the Big Six banks' results on their scheduled mornings (bank results PDFs + SEC 6-K) -> top6_live.json
+# on the `top6live` branch. Every 5 min 09:00–14:55 UTC (4–10 AM ET) Mon–Fri, and on demand. Records release time + link only.
+on:
+  schedule:
+    - cron: "*/5 9-14 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: top6-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - name: Check for new results
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+        run: python scripts/top6_watch.py

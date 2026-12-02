@@ -80,7 +80,8 @@
    "b": "BNS",
    "t": "Scotiabank Q4 & fiscal 2026 results release (SEC Form 6-K, Exhibit 99.1)",
    "d": "2026-12-02",
-   "u": "https://www.sec.gov/Archives/edgar/data/0000009631/000119312526484394/d144450dex991.htm"
+   "u": "https://www.sec.gov/Archives/edgar/data/0000009631/000119312526484394/d144450dex991.htm",
+   "loc_seg": "Business line tables"
   },
   "BMO_ID26": {
    "b": "BMO",
@@ -1798,6 +1799,36 @@
      "Page 26"
     ]
    }
+  },
+  {
+   "b": "BMO",
+   "per": "Q3 2026",
+   "end": "2026-07-31",
+   "src": "BMO_Q326",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     8.4,
+     "Financial highlights"
+    ],
+    "cet1": [
+     13.0,
+     "Financial highlights"
+    ]
+   }
+  },
+  {
+   "b": "BMO",
+   "per": "Q3 2026",
+   "end": "2026-07-31",
+   "src": "BMO_Q326",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     14.0,
+     "Financial highlights"
+    ]
+   }
   }
  ],
  "assess": [
@@ -2083,13 +2114,15 @@
    "b": "CM",
    "d": "2026-12-03",
    "t": "Q4 2026 results",
-   "next": true
+   "next": true,
+   "time": "5:30 AM ET · call 7:30 AM ET"
   },
   {
    "b": "NA",
    "d": "2026-12-04",
    "t": "Q4 & FY2026 results + strategic update",
-   "next": true
+   "next": true,
+   "time": "5:30 AM ET · call 8:00 AM ET"
   }
  ],
  "earnings": {
@@ -2212,6 +2245,14 @@
         "src": "RY_Q326",
         "loc": "p. 22"
        }
+      ],
+      "eps": [
+       4.23,
+       null
+      ],
+      "eps_adj": [
+       null,
+       null
       ]
      },
      "TD": {
@@ -2306,6 +2347,14 @@
         "rev_derived": true,
         "note": "Corporate revenue is not shown in the release; it is total revenue minus the four segments (platform-derived)"
        }
+      ],
+      "eps": [
+       2.74,
+       null
+      ],
+      "eps_adj": [
+       2.77,
+       null
       ]
      },
      "BNS": {
@@ -2398,6 +2447,14 @@
         "src": "BNS_Q326R",
         "loc": "Table T15, p. 33"
        }
+      ],
+      "eps": [
+       null,
+       null
+      ],
+      "eps_adj": [
+       null,
+       null
       ]
      },
      "BMO": {
@@ -2491,6 +2548,14 @@
         "loc": "Operating segment table (teb)",
         "note": "Reported Corporate Services net loss of $1,151M (adjusted −$178M) drives the gap between reported and adjusted profit"
        }
+      ],
+      "eps": [
+       2.38,
+       null
+      ],
+      "eps_adj": [
+       3.96,
+       null
       ]
      },
      "CM": {
@@ -2584,6 +2649,14 @@
         "src": "CM_Q326",
         "loc": "Segment table"
        }
+      ],
+      "eps": [
+       2.47,
+       null
+      ],
+      "eps_adj": [
+       2.73,
+       null
       ]
      },
      "NA": {
@@ -2675,6 +2748,437 @@
         ],
         "src": "NA_Q326C",
         "loc": "p. 4; prior-year profit p. 2"
+       }
+      ],
+      "eps": [
+       3.25,
+       null
+      ],
+      "eps_adj": [
+       null,
+       null
+      ]
+     }
+    },
+    "kind": "Q"
+   },
+   {
+    "per": "Q4 2026",
+    "kind": "Q",
+    "prior": "Q4 2025",
+    "end": "2026-10-31",
+    "note": "Three months ended October 31, 2026. C$ millions.",
+    "banks": {
+     "BNS": {
+      "src": "BNS_Q426",
+      "loc": "Financial highlights",
+      "rev": [
+       10172,
+       9803
+      ],
+      "rev_adj": [
+       10180,
+       9767
+      ],
+      "ni": [
+       2778,
+       2206
+      ],
+      "ni_adj": [
+       2797,
+       2558
+      ],
+      "eps": [
+       2.15,
+       1.65
+      ],
+      "eps_adj": [
+       2.16,
+       1.93
+      ],
+      "seg": [
+       {
+        "n": "Canadian Banking",
+        "bk": "ca",
+        "rev": [
+         3666,
+         3407
+        ],
+        "ni": [
+         1101,
+         941
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       },
+       {
+        "n": "International Banking",
+        "bk": "us",
+        "rev": [
+         2871,
+         3051
+        ],
+        "ni": [
+         669,
+         678
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       },
+       {
+        "n": "Global Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         1930,
+         1704
+        ],
+        "ni": [
+         539,
+         450
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       },
+       {
+        "n": "Global Banking and Markets",
+        "bk": "cm",
+        "rev": [
+         1780,
+         1584
+        ],
+        "ni": [
+         525,
+         519
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       },
+       {
+        "n": "Other",
+        "bk": "corp",
+        "rev": [
+         -75,
+         57
+        ],
+        "ni": [
+         -56,
+         -382
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       }
+      ]
+     },
+     "BMO": {
+      "src": "BMO_Q426",
+      "loc": "Financial highlights",
+      "rev": [
+       9670,
+       9341
+      ],
+      "rev_adj": [
+       9678,
+       null
+      ],
+      "ni": [
+       2520,
+       2295
+      ],
+      "ni_adj": [
+       2760,
+       2514
+      ],
+      "eps": [
+       3.4,
+       2.97
+      ],
+      "eps_adj": [
+       3.74,
+       3.28
+      ],
+      "seg": [
+       {
+        "n": "Canadian P&C",
+        "bk": "ca",
+        "rev": [
+         3250,
+         3102
+        ],
+        "ni": [
+         1002,
+         733
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables"
+       },
+       {
+        "n": "U.S. Banking",
+        "bk": "us",
+        "rev": [
+         3101,
+         2875
+        ],
+        "ni": [
+         901,
+         807
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables (teb)"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         1621,
+         1442
+        ],
+        "ni": [
+         434,
+         399
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         1856,
+         1819
+        ],
+        "ni": [
+         522,
+         525
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables (teb)"
+       },
+       {
+        "n": "Corporate Services",
+        "bk": "corp",
+        "rev": [
+         -158,
+         103
+        ],
+        "ni": [
+         -339,
+         -169
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables",
+        "rev_derived": true,
+        "note": "Corporate Services revenue is not shown in the release; it is total revenue minus the four operating groups (platform-derived)"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "per": "FY2026",
+    "kind": "FY",
+    "prior": "FY2025",
+    "end": "2026-10-31",
+    "note": "Fiscal year ended October 31, 2026 (each bank's fiscal year, not the calendar year). C$ millions.",
+    "banks": {
+     "BNS": {
+      "src": "BNS_Q426",
+      "loc": "Financial highlights",
+      "rev": [
+       40190,
+       37741
+      ],
+      "rev_adj": [
+       40645,
+       37731
+      ],
+      "ni": [
+       10662,
+       7758
+      ],
+      "ni_adj": [
+       11117,
+       9510
+      ],
+      "eps": [
+       8.14,
+       5.67
+      ],
+      "eps_adj": [
+       8.51,
+       7.09
+      ],
+      "seg": [
+       {
+        "n": "Canadian Banking",
+        "bk": "ca",
+        "rev": [
+         14309,
+         13425
+        ],
+        "ni": [
+         4067,
+         3425
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       },
+       {
+        "n": "International Banking",
+        "bk": "us",
+        "rev": [
+         11639,
+         12043
+        ],
+        "ni": [
+         2908,
+         2789
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       },
+       {
+        "n": "Global Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         7388,
+         6428
+        ],
+        "ni": [
+         2017,
+         1680
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       },
+       {
+        "n": "Global Banking and Markets",
+        "bk": "cm",
+        "rev": [
+         7154,
+         6166
+        ],
+        "ni": [
+         2173,
+         1921
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       },
+       {
+        "n": "Other",
+        "bk": "corp",
+        "rev": [
+         -300,
+         -321
+        ],
+        "ni": [
+         -503,
+         -2057
+        ],
+        "src": "BNS_Q426",
+        "loc": "Business line tables"
+       }
+      ]
+     },
+     "BMO": {
+      "src": "BMO_Q426",
+      "loc": "Financial highlights",
+      "rev": [
+       38957,
+       36274
+      ],
+      "rev_adj": [
+       39051,
+       null
+      ],
+      "ni": [
+       9389,
+       8725
+      ],
+      "ni_adj": [
+       10903,
+       9248
+      ],
+      "eps": [
+       12.7,
+       11.44
+      ],
+      "eps_adj": [
+       14.85,
+       12.16
+      ],
+      "seg": [
+       {
+        "n": "Canadian P&C",
+        "bk": "ca",
+        "rev": [
+         12862,
+         12174
+        ],
+        "ni": [
+         3814,
+         3223
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables"
+       },
+       {
+        "n": "U.S. Banking",
+        "bk": "us",
+        "rev": [
+         11890,
+         11483
+        ],
+        "ni": [
+         3301,
+         2810
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables (teb)"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         6230,
+         5390
+        ],
+        "ni": [
+         1622,
+         1439
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         8309,
+         7447
+        ],
+        "ni": [
+         2462,
+         1990
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables (teb)"
+       },
+       {
+        "n": "Corporate Services",
+        "bk": "corp",
+        "rev": [
+         -334,
+         -220
+        ],
+        "ni": [
+         -1810,
+         -737
+        ],
+        "src": "BMO_Q426",
+        "loc": "Operating segment tables",
+        "rev_derived": true,
+        "note": "Corporate Services revenue is not shown in the release; it is total revenue minus the four operating groups (platform-derived)"
        }
       ]
      }
