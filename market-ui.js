@@ -10,7 +10,7 @@
   "use strict";
   var MK = {
     india: { panel: "india", branch: "india", file: "india.json", ses: "nse", title: "India Markets", sub: "NSE &amp; BSE indices", locale: "en-IN", pulse: ["nifty50", "banknifty", "sensex", "indiavix"],
-             strength: ["sector", "bank"], strTitle: "Sectoral and banking indices", tabs: [["overview", "Overview"], ["breakouts", "Breakouts"]],
+             strength: ["sector", "bank"], strTitle: "Sectoral and banking indices", tabs: [["overview", "Overview"], ["breakouts", "Breakouts"], ["flows", "FPI flows"]], flows: { branch: "inflows", file: "inflows.json" },
              src: "Yahoo Finance (delayed)", wait: "The data job runs every 15 minutes in the NSE session; the page fills in on its first run." },
     us: { panel: "usx", branch: "usx", file: "usx.json", ses: "us", title: "US Markets", sub: "US indices &amp; S&amp;P 500 sectors", locale: "en-US", pulse: ["spx", "ndx", "dji", "vix"],
           strength: ["sector"], strTitle: "S&amp;P 500 sectors (Select Sector SPDR ETFs)", tabs: [["overview", "Overview"]],
@@ -42,6 +42,14 @@
       .then(function (j) { D = j; err = null; lastH = ""; paint(); })
       .catch(function (e) { err = e; lastH = ""; paint(); });
   }
+
+  /* FPI flows (NSDL) — own branch, loaded when the tab is opened */
+  var FD = null, fTry = 0, fErr = null;
+  function loadF() { if (!C.flows || Date.now() - fTry < 10 * 6e4) return; fTry = Date.now();
+    var u = "https://raw.githubusercontent.com/" + REPO + "/" + C.flows.branch + "/" + C.flows.file;
+    fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .catch(function () { return fetch("https://api.github.com/repos/" + REPO + "/contents/" + C.flows.file + "?ref=" + C.flows.branch, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); })
+      .then(function (j) { FD = j; fErr = null; lastH = ""; paint(); }).catch(function (e) { fErr = e; lastH = ""; paint(); }); }
 
   /* ---------- pieces ---------- */
   function spark(v, up) {
@@ -207,11 +215,57 @@
     return sec("det", esc(r.name) + ' <small>detail</small>', body, '<button type="button" class="dk-l u-no" data-inclose="1">Close ✕</button>');
   }
 
+  /* ---------- FPI flows tab (owner India brief, Dec 1 2026): NSDL's custodian-confirmed FPI trades, previous trading day ---------- */
+  var DEBT = ["debt_gl", "debt_vrr", "debt_far"], DN = { idx_fut: "Index futures", idx_opt: "Index options", stk_fut: "Stock futures", stk_opt: "Stock options", irf: "Interest-rate futures", ccy_fut: "Currency futures", ccy_opt: "Currency options", cmd_fut: "Commodity futures", cmd_opt: "Commodity options" };
+  function fsub(c, k) { var x = c[k]; return x && x["Sub-total"]; }
+  function fsum(c, ks) { var o = null; ks.forEach(function (k) { var v = fsub(c, k); if (!v) return; o = o || [0, 0, 0, 0]; for (var i = 0; i < 4; i++) o[i] += v[i]; }); return o; }
+  function fdate(d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }); }
+  function flows() {
+    if (!FD) { loadF(); return sec("fl", "FPI flows", '<p class="in-note" style="padding:12px 14px">' + (fErr ? "FPI flow data is not available yet (" + esc(String(fErr)) + ")." : "Loading NSDL FPI data…") + "</p>"); }
+    var days = Object.keys(FD.daily || {}).sort(), last = days[days.length - 1], L = last ? FD.daily[last] : null;
+    if (!L) return sec("fl", "FPI flows", '<p class="in-note" style="padding:12px 14px">No reporting day parsed yet.</p>');
+    var c = L.cash || {}, cr = function (v) { return v == null ? "—" : sg(v, 0); };
+    var cats = [["Equity", fsub(c, "equity")], ["Debt", fsum(c, DEBT)], ["Hybrid", fsub(c, "hybrid")], ["Mutual funds", fsub(c, "mf")], ["AIFs", fsub(c, "aif")], ["Total", fsub(c, "total")]].filter(function (x) { return x[1]; });
+    var tiles = cats.map(function (x) { var v = x[1], d = v[2] > 0 ? "t-up" : v[2] < 0 ? "t-dn" : "t-fl";
+      return '<div class="dk-gc ' + d + '"><div class="dk-h"><b class="dk-t">' + x[0] + '</b></div><b class="dk-v ' + cls(v[2]) + '">₹' + cr(v[2]) + ' cr</b><span class="dk-d ' + cls(v[3]) + '">US$ ' + sg(v[3], 1) + " mn</span>" +
+        '<small class="dk-ts">Buy ₹' + nf(v[0], 0) + " cr · Sell ₹" + nf(v[1], 0) + " cr</small></div>"; }).join("");
+    /* month to date, streak, recent days */
+    var mo = last.slice(0, 7), mtd = days.filter(function (d) { return d.slice(0, 7) === mo; }), mE = 0, mT = 0;
+    mtd.forEach(function (d) { var cc = FD.daily[d].cash || {}, e = fsub(cc, "equity"), t = fsub(cc, "total"); if (e) mE += e[2]; if (t) mT += t[2]; });
+    var st = 0, sd = 0; for (var i = days.length - 1; i >= 0; i--) { var e = fsub(FD.daily[days[i]].cash || {}, "equity"); if (!e || !e[2]) break; var s0 = e[2] > 0 ? 1 : -1; if (!sd) sd = s0; if (s0 !== sd) break; st++; }
+    var head = '<span class="in-sub">Reporting date <b>' + fdate(last) + "</b> · trades of the previous trading day" + (L.fx ? " · ₹" + nf(L.fx, 4) + " per US$" : "") + "</span>";
+    var sum = '<div class="in-fls"><span>Month to date (' + mtd.length + " reporting day" + (mtd.length === 1 ? "" : "s") + '): equity <b class="' + cls(mE) + '">₹' + cr(mE) + ' cr</b> · all assets <b class="' + cls(mT) + '">₹' + cr(mT) + " cr</b></span>" +
+      (st ? '<span>Equity streak: <b class="' + (sd > 0 ? "up" : "dn") + '">' + st + " day" + (st > 1 ? "s" : "") + " of net " + (sd > 0 ? "buying" : "selling") + "</b></span>" : "") + "</div>";
+    var eq = c.equity || {}, rt = ["Stock Exchange", "Primary market & others", "Sub-total"].filter(function (k) { return eq[k]; }).map(function (k) { var v = eq[k];
+      return "<tr><td>" + esc(k === "Sub-total" ? "Equity total" : k) + '</td><td class="r">' + nf(v[0], 2) + '</td><td class="r">' + nf(v[1], 2) + '</td><td class="r ' + cls(v[2]) + '">' + sg(v[2], 2) + '</td><td class="r ' + cls(v[3]) + '">' + sg(v[3], 2) + "</td></tr>"; }).join("");
+    var a = sec("fl", "FPI investments <small>NSDL · ₹ crore</small>", '<div class="in-flh">' + head + "</div>" + '<div class="dk-tiles">' + tiles + "</div>" + sum +
+      (rt ? '<table class="in-lv no-nf no-tx"><thead><tr><th>Equity by route</th><th class="r">Gross buy</th><th class="r">Gross sell</th><th class="r">Net ₹ cr</th><th class="r">Net US$ mn</th></tr></thead><tbody>' + rt + "</tbody></table>" : ""));
+    /* derivatives */
+    var prev = days.length > 1 ? FD.daily[days[days.length - 2]].der || {} : {}, dv = L.der || {};
+    var dr = Object.keys(DN).filter(function (k) { var v = dv[k]; return v && (v[0] || v[2] || v[4]); }).map(function (k) { var v = dv[k], p = prev[k], oc = p ? v[4] - p[4] : null;
+      return "<tr><td>" + DN[k] + '</td><td class="r">' + nf(v[0], 0) + '</td><td class="r">' + nf(v[1], 2) + '</td><td class="r">' + nf(v[2], 0) + '</td><td class="r">' + nf(v[3], 2) + '</td><td class="r ' + cls(v[1] - v[3]) + '">' + sg(v[1] - v[3], 2) +
+        '</td><td class="r">' + nf(v[4], 0) + '</td><td class="r ' + cls(oc) + '">' + (oc == null ? "—" : sg(oc, 0)) + '</td><td class="r">' + nf(v[5], 2) + "</td></tr>"; }).join("");
+    var b = dr ? sec("fld", "FPI derivatives <small>contracts · ₹ crore</small>", '<div class="in-dr"><table class="in-lv no-nf no-tx"><thead><tr><th>Product</th><th class="r">Buy contracts</th><th class="r">Buy ₹ cr</th><th class="r">Sell contracts</th><th class="r">Sell ₹ cr</th><th class="r">Net ₹ cr</th><th class="r">Open interest</th><th class="r">OI change</th><th class="r">OI ₹ cr</th></tr></thead><tbody>' + dr + "</tbody></table></div>",
+      "", "OI change is versus the previous reporting day collected" + (days.length > 1 ? "" : " (shown from the second day collected)") + ".") : "";
+    /* recent reporting days */
+    var rd = days.slice(-15).reverse().map(function (d) { var cc = FD.daily[d].cash || {}, e = fsub(cc, "equity"), db = fsum(cc, DEBT), t = fsub(cc, "total");
+      return "<tr><td>" + fdate(d) + '</td><td class="r ' + cls(e && e[2]) + '">' + (e ? sg(e[2], 0) : "—") + '</td><td class="r ' + cls(db && db[2]) + '">' + (db ? sg(db[2], 0) : "—") + '</td><td class="r ' + cls(t && t[2]) + '">' + (t ? sg(t[2], 0) : "—") + '</td><td class="r ' + cls(t && t[3]) + '">' + (t ? sg(t[3], 1) : "—") + "</td></tr>"; }).join("");
+    var r = sec("flr", "Daily net by reporting date <small>₹ crore</small>", '<table class="in-lv no-nf no-tx"><thead><tr><th>Reporting date</th><th class="r">Equity</th><th class="r">Debt</th><th class="r">All assets</th><th class="r">All, US$ mn</th></tr></thead><tbody>' + rd + "</tbody></table>",
+      "", "Daily history builds up from " + fdate(days[0]) + ", when collection started.");
+    /* calendar-year months */
+    var M = FD.months || {}, mk = Object.keys(M).sort().slice(-12), mx = Math.max.apply(null, mk.map(function (k) { return Math.max(Math.abs(M[k].equity || 0), Math.abs(M[k].total || 0)); }).concat([1]));
+    var bar = function (v) { var w = Math.abs(v) / mx * 50; return '<i class="in-fb"><b class="' + (v < 0 ? "dn" : "up") + '" style="' + (v < 0 ? "right:50%" : "left:50%") + ";width:" + w.toFixed(1) + '%"></b></i>'; };
+    var mr = mk.map(function (k) { var m = M[k]; return "<tr><td>" + new Date(k + "-15T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" }) + '</td><td class="r ' + cls(m.equity) + '">' + sg(m.equity, 0) + "</td><td>" + bar(m.equity) + '</td><td class="r ' + cls(m.total) + '">' + sg(m.total, 0) + "</td><td>" + bar(m.total) + "</td></tr>"; }).join("");
+    var m = mr ? sec("flm", "Monthly FPI net <small>calendar year · ₹ crore</small>", '<table class="in-lv in-flmt no-nf no-tx"><thead><tr><th>Month</th><th class="r">Equity</th><th></th><th class="r">All assets</th><th></th></tr></thead><tbody>' + mr + "</tbody></table>",
+      "", "The current month runs to the latest NSDL reporting date.") : "";
+    return a + b + r + m + '<p class="in-note">Source: NSDL FPI Monitor (fpi.nsdl.co.in), custodian-confirmed FPI trades. FPI only: DII, proprietary and client flows and NSE participant-wise F&amp;O positions come from NSE reports, which are not collected (NSE terms prohibit automated collection).</p>';
+  }
+
   function paint() {
     var p = P(); if (!p || !active()) return;
     var h;
     if (!D) h = '<div class="in-wrap"><div class="in-hd"><div><h2>' + C.title + '</h2></div></div><p class="in-note">' + (err ? C.title + " data is not available yet (" + esc(String(err)) + "). " + C.wait : "Loading " + C.title + " data…") + "</p></div>";
-    else h = '<div class="in-wrap dk-v2">' + headStrip() + detail() + (V.tab === "breakouts" ? breakouts() : pulse() + radar() + strength() + fresh()) + "</div>";
+    else h = '<div class="in-wrap dk-v2">' + headStrip() + detail() + (V.tab === "breakouts" ? breakouts() : V.tab === "flows" ? flows() : pulse() + radar() + strength() + fresh()) + "</div>";
     if (h === lastH) return; lastH = h;
     var y = root.scrollY; p.innerHTML = h; if (root.SHELL && SHELL.tick) SHELL.tick(); root.scrollTo(0, y);
   }
