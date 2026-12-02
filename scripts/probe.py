@@ -1,21 +1,30 @@
-"""Manual diagnostic (workflow 'Data source probe'): why BMO fails on the Earnings page — the desk's SEC Worker responses for
-Bank of Montreal against a US filer. Publishes nothing to the site."""
-import requests
-W = "https://agritrade-sec.anirudh-p-doshi.workers.dev"
-for p in ["/health", "/search?q=BMO", "/company?t=BMO", "/filings?t=BMO", "/company?t=ADM"]:
-    try:
-        r = requests.get(W + p, timeout=60); t = r.text
-        print("=" * 80, "\n", p, r.status_code, len(t))
-        try:
-            j = r.json()
-            if isinstance(j, dict):
-                print(" keys:", list(j.keys())[:25]); print(" error:", j.get("error"), "| facts_error:", j.get("facts_error"), "| ifrs:", j.get("ifrs"), "| n facts:", len(j.get("facts") or {}))
-                F = j.get("filings")
-                if isinstance(F, list): print(" filings:", [(f.get("form"), f.get("date") or f.get("filed"), f.get("accn") or f.get("acc")) for f in F[:14]])
-                elif isinstance(F, dict): print(" filings keys:", list(F.keys())[:10])
-                if j.get("results"): print(" results:", j["results"][:3])
-                if j.get("dei"): print(" dei:", str(j["dei"])[:300])
-            else: print(t[:400])
-        except Exception: print(t[:400])
-    except Exception as e:
-        print(p, "ERROR", type(e).__name__, str(e)[:200])
+"""Manual diagnostic (workflow 'Data source probe'): Bank of Montreal on the Earnings page — which IFRS XBRL facts SEC holds for
+a 40-F / 6-K filer (forms, periods) and its latest 6-K filings. Publishes nothing to the site."""
+import os, sys, requests
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import desknet
+H = desknet.sec_ua(Accept="application/json")
+cik = "0000927971"
+j = requests.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", headers=H, timeout=60).json()
+F = j.get("facts", {})
+print("taxonomies:", {k: len(v) for k, v in F.items()})
+I = F.get("ifrs-full", {})
+forms = {}
+for tag, v in I.items():
+    for unit, rows in v["units"].items():
+        for r in rows:
+            forms[(r.get("form"), r.get("fp"))] = forms.get((r.get("form"), r.get("fp")), 0) + 1
+print("ifrs rows by form/fp:", sorted(forms.items(), key=lambda x: -x[1])[:20])
+for k in ["Revenue", "ProfitLoss", "ProfitLossAttributableToOwnersOfParent", "BasicEarningsLossPerShare", "DilutedEarningsLossPerShare", "InterestIncome", "InterestExpense",
+          "RevenueFromInterest", "FeeAndCommissionIncome", "Assets", "Equity", "EquityAttributableToOwnersOfParent", "CashAndCashEquivalents", "DividendsPaid", "NetCashFlowsFromUsedInOperatingActivities"]:
+    if k in I:
+        u = list(I[k]["units"].items())[0]
+        print(k, u[0], [(r.get("fy"), r.get("fp"), r.get("form"), r.get("start"), r.get("end"), r.get("val")) for r in u[1][-5:]])
+    else:
+        print(k, "—")
+ext = {t: v for t, v in F.items() if t not in ("ifrs-full", "dei")}
+for t, v in ext.items():
+    print("extension", t, len(v), sorted(v)[:40])
+s = requests.get(f"https://data.sec.gov/submissions/CIK{cik}.json", headers=H, timeout=60).json()
+R = s["filings"]["recent"]
+print("latest filings:", [(R["form"][i], R["filingDate"][i], R["acceptanceDateTime"][i], R["primaryDocument"][i], R["primaryDocDescription"][i]) for i in range(10)])
