@@ -164,6 +164,7 @@ body.locked > :not(#gateOverlay){filter:blur(14px);pointer-events:none;user-sele
     <button class="tab-btn" role="tab" id="tabbtn-aidebt" aria-selected="false" aria-controls="panel-aidebt" data-tab="aidebt">AI Debt<span class="sym">AI raises</span></button>
     <button class="tab-btn" role="tab" id="tabbtn-breakouts" aria-selected="false" aria-controls="panel-breakouts" data-tab="breakouts">Breakouts<span class="sym">Live</span></button>
     <button class="tab-btn" role="tab" id="tabbtn-desk" aria-selected="false" aria-controls="panel-desk" data-tab="desk">Desk<span class="sym">Home</span></button>
+    <button class="tab-btn" role="tab" id="tabbtn-usx" aria-selected="false" aria-controls="panel-usx" data-tab="usx">US Markets<span class="sym">indices · sectors</span></button>
     <button class="tab-btn" role="tab" id="tabbtn-india" aria-selected="false" aria-controls="panel-india" data-tab="india">India Markets<span class="sym">NSE · BSE</span></button>
     <button class="tab-btn" role="tab" id="tabbtn-health" aria-selected="false" aria-controls="panel-health" data-tab="health">System<span class="sym">Health</span></button>
   </nav>
@@ -178,6 +179,7 @@ body.locked > :not(#gateOverlay){filter:blur(14px);pointer-events:none;user-sele
   <section class="tab-panel" id="panel-macro" role="tabpanel" aria-labelledby="tabbtn-macro"></section>
   <section class="tab-panel" id="panel-world" role="tabpanel" aria-labelledby="tabbtn-world"></section>
   <section class="tab-panel" id="panel-desk" role="tabpanel" aria-labelledby="tabbtn-desk"></section>
+  <section class="tab-panel" id="panel-usx" role="tabpanel" aria-labelledby="tabbtn-usx"></section>
   <section class="tab-panel" id="panel-india" role="tabpanel" aria-labelledby="tabbtn-india"></section>
   <section class="tab-panel" id="panel-health" role="tabpanel" aria-labelledby="tabbtn-health"></section>
   <section class="tab-panel" id="panel-breakouts" role="tabpanel" aria-labelledby="tabbtn-breakouts"></section>
@@ -400,8 +402,8 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script src="narrative-ui.js?v=20261110a"></script>
 <script src="macro-table.js?v=20261110a"></script>
 <script src="macro-nav.js?v=20261130a"></script>
-<script src="nav-ui.js?v=20261201y"></script>
-<script src="nav-hover.js?v=20261201x"></script>
+<script src="nav-ui.js?v=20261202a"></script>
+<script src="nav-hover.js?v=20261202a"></script>
 <script src="shell-nav.js?v=20261201x"></script>
 <script src="usm-cal.js?v=20261110a"></script>
 <script src="usm-nav.js?v=20261119v"></script>
@@ -413,7 +415,7 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script>(function(){var f=document.createElement("script");f.src="tracker-ui.js?v=20261120m"+Date.now();document.body.appendChild(f);})();</script>
 <script>(function(){var f=document.createElement("script");f.src="treasury-ui.js?v="+Date.now();document.body.appendChild(f);})();</script>
 <script>(function(){var f=document.createElement("script");f.src="ai-debt-v2.js?v="+Date.now();document.body.appendChild(f);})();</script>
-<script>(function(){var f=document.createElement("script");f.src="indices-ui.js?v=20261122a"+Date.now();document.body.appendChild(f);})();</script>
+<script>(function(){var f=document.createElement("script");f.src="indices-ui.js?v=20261202a"+Date.now();document.body.appendChild(f);})();</script>
 <script>(function(){var f=document.createElement("script");f.src="mcap-ui.js?v=20261120a"+Date.now();document.body.appendChild(f);})();</script>
 <script src="metals-ui.js?v=20261121a"></script>
 <script>(function(){var f=document.createElement("script");f.src="positioning-ui.js?v=20261121a"+Date.now();document.body.appendChild(f);})();</script>
@@ -433,10 +435,10 @@ window.DESK_RL=RL;})();</script>
 <link rel="stylesheet" href="ui-protocol.css?v=20261122a">
 <link rel="stylesheet" href="ui-polish.css?v=20261201x">
 <link rel="stylesheet" href="soft.css?v=20261130e">
-<link rel="stylesheet" href="shell.css?v=20261201z8">
-<script src="shell.js?v=20261201y4"></script>
+<link rel="stylesheet" href="shell.css?v=20261202a">
+<script src="shell.js?v=20261202a"></script>
 <script src="grain-months.js?v=20261201x"></script>
-<script src="desk-ui.js?v=20261201z3"></script>
-<script src="india-ui.js?v=20261201c"></script>
+<script src="desk-ui.js?v=20261202a"></script>
+<script src="market-ui.js?v=20261202a"></script>
 </body>
 </html>

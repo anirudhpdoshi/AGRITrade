@@ -493,7 +493,7 @@
   /* World Markets section row: Markets · US Indices (nav-ui.js paints GNAV_CHIPS for the active page) */
   root.GNAV_CHIPS = root.GNAV_CHIPS || {};
   var WCH = { list: function () { var on = P.classList.contains("active"), um = doc.getElementById("panel-usmkt"), uo = !!(um && um.classList.contains("active"));
-      return [["world", "Markets &amp; sessions", !on && !uo], ["usmkt", "US Markets", uo], ["indices", "US Indices · weekly & Nifty", on]]; },
+      return [["world", "Markets &amp; sessions", !on && !uo], ["usmkt", "US snapshot &amp; market cap", uo], ["indices", "US Indices · weekly & Nifty", on]]; },
     go: function (id) { var b = doc.getElementById("tabbtn-" + id); if (b) b.click(); if (id === "indices") setTimeout(maybeLoad, 30); } };
   root.GNAV_CHIPS.world = WCH; root.GNAV_CHIPS.indices = WCH; root.GNAV_CHIPS.usmkt = WCH;
   P.addEventListener("click", function (ev) { var q = ev.target.closest && ev.target.closest("[data-ixsea],[data-ixseap]"); if (!q || q.disabled) return; if (q.dataset.ixsea) SEAK = q.dataset.ixsea; if (q.dataset.ixseap) SEAP = q.dataset.ixseap; try { localStorage.setItem("desk.ix.seak", SEAK); localStorage.setItem("desk.ix.seap", SEAP); } catch (e) {} var y = root.scrollY; render(); root.scrollTo(0, y); });

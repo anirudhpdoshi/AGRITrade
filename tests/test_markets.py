@@ -1,9 +1,9 @@
-"""India Markets index radar: levels, fresh-high/low flags against the correct prior period, returns, missing history."""
+"""Market radar engine (India / US): levels, fresh-high/low flags against the correct prior period, returns, missing history."""
 import os, sys
 from datetime import datetime, timezone, timedelta, date
 import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-import india as M
+import markets as M
 
 IST = M.IST
 def daily_frame(days, start=1000.0):
@@ -52,9 +52,23 @@ r3 = M.build(u, None, it2, datetime.now(timezone.utc), {"last": 526.5, "prev": 5
 assert r3["prev_close"] == 511.0 and r3["last"] == 526.5 and r3["basis"]["last"] == "quote close"
 r4 = M.build(u, d, it, datetime.now(timezone.utc), None, closed=False)
 assert r4["basis"] == {"last": "5-min bar", "prev": "daily close"}
+# breakouts: steady uptrend -> today's high breaks the previous week high at the first bar, holding; streak of higher highs
+b = r["breaks"]["prev_week_high"]; assert b["hit"] and b["holding"] and not b["failed"] and b["at"].startswith(sess.isoformat())
+assert r["breaks"]["prev_week_low"]["hit"] is False and r["streak"]["higher_highs"] >= 5 and r["streak"]["lower_lows"] == 0
+# failed breakout: spike above the 20-day high, close back below it
+spike = intra_frame(sess, [prev_close + 30, prev_close - 40])
+rf = M.build(u, d, spike, datetime.now(timezone.utc))
+lvl = rf["breaks"]["d20_high"]["level"]; assert prev_close + 31 > lvl and rf["breaks"]["d20_high"]["failed"]
 # session clock
 assert M.session_state(datetime(2026, 12, 25, 6, 0, tzinfo=timezone.utc))[0] == "holiday"
 assert M.session_state(datetime(2026, 12, 2, 6, 0, tzinfo=timezone.utc))[0] == "open"
 assert M.session_state(datetime(2026, 12, 2, 3, 40, tzinfo=timezone.utc))[0] == "pre"
 assert M.session_state(datetime(2026, 12, 5, 6, 0, tzinfo=timezone.utc))[0] == "closed"
-print("test_india ok")
+# US session: NYSE hours, holiday, early close
+M.use("us")
+assert M.session_state(datetime(2026, 12, 2, 15, 0, tzinfo=timezone.utc))[0] == "open"
+assert M.session_state(datetime(2026, 12, 25, 15, 0, tzinfo=timezone.utc))[0] == "holiday"
+assert M.session_state(datetime(2026, 12, 24, 18, 30, tzinfo=timezone.utc))[0] == "closed"   # 1:30 pm ET, after the 1 pm early close
+assert M.session_state(datetime(2026, 12, 24, 17, 30, tzinfo=timezone.utc))[0] == "open"
+M.use("india")
+print("test_markets ok")

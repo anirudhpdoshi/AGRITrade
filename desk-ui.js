@@ -155,7 +155,7 @@
     var body = USM.map(function (q) { var x = q[0] ? rd(T(q[0])) : null, w = W(q[1]);
       if (!x && w && w.last != null) x = { v: nf(w.last, 2), ab: w.chg != null ? sg(w.chg, 2) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, tip: w.name + " · " + (w.provider || "World Markets") };
       if (!x) return ""; return card({ k: q[0] || q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, tip: x.tip }); }).join("");
-    return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="spx">US Indices ↗</button>', body);
+    return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
   }
   function sEnergy() {
     var prop = (function () { try { var S = DATA.inputs.series.propane, Pp = S.pts, a = Pp[Pp.length - 1], b = Pp[Pp.length - 2];
@@ -179,10 +179,24 @@
     var cv = curves();
     return sec("bd", "Bonds &amp; Yield Curves", '<button type="button" class="dk-l u-no" data-dkgo="treasury">US Treasury ↗</button>', BD + (cv ? '<div class="dk-gc dk-gcv">' + cv + "</div>" : ""));
   }
+  /* ---------- Events (owner, Dec 1 2026): the next releases with a countdown; key grain reports marked ---------- */
+  function sEvents() {
+    var now = Date.now(), L = [], seen = {};
+    try { for (var d = 0; d < 8; d++) (EVENTS.on(now + d * 864e5) || []).forEach(function (e) {
+      var lb = String(e.label || "").replace(/<[^>]+>/g, "").trim(); if (!lb || e.t == null || e.kind === "desk" || /refresh|desk data|server/i.test(lb)) return;
+      var k = e.t + "|" + lb; if (seen[k]) return; seen[k] = 1; if (e.t < now - 6 * 36e5) return; L.push({ t: e.t, lb: lb, e: e }); }); } catch (x) {}
+    L.sort(function (a, b) { return a.t - b.t; }); L = L.filter(function (o) { return o.t >= now - 6 * 36e5; }).slice(0, 14);
+    if (!L.length) return "";
+    var day = function (t) { var f = function (x) { return new Date(x).toLocaleDateString("en-US", { timeZone: "America/New_York" }); }; return f(t) === f(now) ? "Today" : f(t) === f(now + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }); };
+    var tm = function (t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
+    var last = "", rows = L.map(function (o) { var K = root.DeskCore && DeskCore.keyReport(o.e), hi = K || o.e.high || /^H/i.test(o.e.impact || ""), past = o.t <= now, dd = day(o.t), hd = dd !== last ? '<li class="dk-evd">' + dd + "</li>" : ""; last = dd;
+      return hd + '<li class="dk-ev' + (past ? " past" : "") + (hi ? " hi" : "") + '"><time>' + tm(o.t) + " ET</time><span>" + (K ? '<span class="key-pill">★ Key</span> ' : "") + esc(o.lb) + "</span><b>" + (past ? "Released" : '<span data-dkcd="' + o.t + '">' + cd(o.t) + "</span>") + "</b></li>"; }).join("");
+    return '<section class="dk-q dk-sec dk-evs"><header><h3>Events <small>next 7 days · ET</small></h3><button type="button" class="dk-l u-no" data-dkgo="events">All events ↗</button></header><ul class="dk-evl">' + rows + "</ul></section>";
+  }
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk dk-v2">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + qK() + "</div>";   /* the live feed sits in the right-hand pane */
+    var h = '<div class="dk dk-v2">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + sEvents() + qK() + "</div>";   /* the live feed sits in the right-hand pane */
     if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
     P.innerHTML = h; lastH = h; var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();

@@ -23,7 +23,7 @@
     macro: [["macro", "dash", "Dashboard", "US · Canada macro table and surprises"], ["macro", "cpi", "CPI deep dive", "Inflation components, US + Canada"],
       ["macro", "cycle", "Cycle & Fed policy", "Growth, jobs map, policy path"], ["macro", "trade", "Trade & fiscal", ""], ["macro", "rel", "Releases & consensus", ""]],
     world: [["world", null, "Markets & sessions", "Every exchange: map with index and commodity prices, sessions, movers, 52-week alerts"],
-      ["usmkt", null, "US Markets", "S&P 500, Nasdaq, Dow, Russell with EMAs; snapshot, indexes, sectors, market cap"]],
+      ["usmkt", null, "US snapshot & market cap", "S&P 500, Nasdaq, Dow, Russell with EMAs; snapshot, indexes, sectors, market cap"]],
     indices: [["indices", null, "US Indices · weekly & Nifty", "Weekly levels, wicks, returns, correlation, volatility cones, next-month ranges"]],
     treasury: [["treasury", null, "US Treasury", "Debt, auctions, maturities and refinancing risk, release schedule"]],
     aidebt: [["aidebt", null, "AI Debt", "AI-company borrowing: issuers, instruments, funding mix, warning flags"]],

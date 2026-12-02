@@ -1,5 +1,5 @@
 name: India markets
-# India Markets index radar (scripts/india.py): every 15 min through the NSE session (09:15–15:30 IST = 03:45–10:00 UTC)
+# India Markets index radar (scripts/markets.py india): every 15 min through the NSE session (09:15–15:30 IST = 03:45–10:00 UTC)
 # plus an end-of-day pass. Publishes india.json to the `india` branch.
 on:
   schedule:
@@ -25,6 +25,6 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
       - run: pip install -r scripts/requirements.txt
       - name: Unit tests (levels, flags, returns)
-        run: python tests/test_india.py
+        run: python tests/test_markets.py
       - name: Fetch and publish india.json
-        run: python scripts/india.py
+        run: python scripts/markets.py india

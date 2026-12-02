@@ -1,30 +1,30 @@
-"""India Markets — index radar (owner brief, Dec 1 2026, phase 1).
+"""Market radar engine — India Markets and US Markets tabs (owner briefs, Dec 1 2026).
 
-Fetches the NSE / BSE index universe from Yahoo Finance (the provider the desk already uses for World Markets; quotes are
-delayed and labelled so) and publishes india.json to the `india` branch. Every 15 min in the NSE session plus an end-of-day run.
+`python scripts/markets.py india` or `python scripts/markets.py us`. Fetches the index universe from Yahoo Finance (the
+provider the desk already uses for World Markets; quotes are delayed and labelled so) and publishes <market>.json to its own
+branch (`india`, `usx`). Runs every 15 min in the exchange session plus an end-of-day pass.
 
 For each index: last, previous close, session open/high/low, change, intraday sparkline (5-min), 52-week high/low and
-distance, week / month / YTD / 52-week / 5-year high-low, returns 1W 1M 3M 6M YTD 1Y 5Y, and fresh-high/low flags tested
-against the correct prior period (previous completed week / month / 52 weeks, excluding today). Nothing is estimated:
-an index whose daily history Yahoo does not return shows only what its intraday bars support, and says so.
+distance, week / month / YTD / 52-week / 5-year high-low, returns 1W 1M 3M 6M YTD 1Y 5Y, fresh-high/low flags tested
+against the correct prior period (previous completed week / month / 20 sessions / 52 weeks, excluding today), the time
+of each breakout (first 5-min bar beyond the level), failed breakouts, consecutive higher-high streaks and distance to the
+next level. Nothing is estimated: an index whose daily history Yahoo does not return shows only what its intraday bars
+support, and says so.
 
-Not in this phase (need NSE reports; NSE's website terms prohibit systematic automated collection without written consent):
-FII/DII cash flows, F&O participant positions, bulk/block deals, stock-level breakouts and breadth.
+India, not in this phase (need NSE reports; NSE's website terms prohibit systematic automated collection without written
+consent): FII/DII cash flows, F&O participant positions, bulk/block deals, stock-level breakouts and breadth.
 """
 import argparse, json, os, subprocess, time
 from datetime import datetime, timezone, timedelta, date
 from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
-SESSION = (9 * 60 + 15, 15 * 60 + 30)
-# NSE trading holidays (weekdays) from NSE's circular "Trading holidays for the calendar year 2026"; 2027 list not yet issued
-HOLIDAYS = {"2026-12-25": "Christmas"}
-WT = "/tmp/india-worktree"
+TZ = IST   # set by use()
 
 def I(id_, name, group, sym, short=None):
     return {"id": id_, "name": name, "short": short or name, "group": group, "sym": sym}
 
-UNIVERSE = [
+INDIA = [
     # pulse
     I("nifty50", "NIFTY 50", "pulse", "^NSEI"), I("banknifty", "NIFTY BANK", "pulse", "^NSEBANK", "BANKNIFTY"),
     I("sensex", "BSE SENSEX", "pulse", "^BSESN", "SENSEX"), I("indiavix", "INDIA VIX", "pulse", "^INDIAVIX"),
@@ -48,7 +48,50 @@ UNIVERSE = [
     I("consum", "NIFTY INDIA CONSUMPTION", "theme", "^CNXCONSUM", "CONSUMPTION"), I("pse", "NIFTY PSE", "theme", "^CNXPSE"),
     I("cpse", "NIFTY CPSE", "theme", "NIFTY_CPSE.NS"), I("mnc", "NIFTY MNC", "theme", "^CNXMNC"), I("service", "NIFTY SERVICES SECTOR", "theme", "^CNXSERVICE", "SERVICES"),
 ]
-GROUPS = [["pulse", "India market pulse"], ["broad", "Broad market"], ["bank", "Banking & financial"], ["sector", "Sectoral"], ["theme", "Thematic & strategy"]]
+US = [
+    # pulse
+    I("spx", "S&P 500", "pulse", "^GSPC"), I("ndx", "NASDAQ 100", "pulse", "^NDX"), I("dji", "DOW JONES INDUSTRIAL AVERAGE", "pulse", "^DJI", "DOW JONES"),
+    I("vix", "CBOE VIX", "pulse", "^VIX", "VIX"),
+    # broad market
+    I("ixic", "NASDAQ COMPOSITE", "broad", "^IXIC"), I("rut", "RUSSELL 2000", "broad", "^RUT"), I("sp400", "S&P MIDCAP 400", "broad", "^SP400"),
+    I("sp600", "S&P SMALLCAP 600", "broad", "^SP600"), I("oex", "S&P 100", "broad", "^OEX"), I("spxew", "S&P 500 EQUAL WEIGHT", "broad", "^SPXEW", "S&P 500 EQUAL WT"),
+    I("nya", "NYSE COMPOSITE", "broad", "^NYA"), I("rua", "RUSSELL 3000", "broad", "^RUA"), I("rui", "RUSSELL 1000", "broad", "^RUI"),
+    # S&P 500 sectors — Select Sector SPDR ETFs (the S&P sector indices on Yahoo carry no daily history and Energy is missing)
+    I("xlk", "TECHNOLOGY · XLK", "sector", "XLK", "TECHNOLOGY"), I("xlf", "FINANCIALS · XLF", "sector", "XLF", "FINANCIALS"),
+    I("xlv", "HEALTH CARE · XLV", "sector", "XLV", "HEALTH CARE"), I("xly", "CONSUMER DISCRETIONARY · XLY", "sector", "XLY", "CONS. DISCRETIONARY"),
+    I("xlp", "CONSUMER STAPLES · XLP", "sector", "XLP", "CONS. STAPLES"), I("xli", "INDUSTRIALS · XLI", "sector", "XLI", "INDUSTRIALS"),
+    I("xle", "ENERGY · XLE", "sector", "XLE", "ENERGY"), I("xlb", "MATERIALS · XLB", "sector", "XLB", "MATERIALS"),
+    I("xlu", "UTILITIES · XLU", "sector", "XLU", "UTILITIES"), I("xlre", "REAL ESTATE · XLRE", "sector", "XLRE", "REAL ESTATE"),
+    I("xlc", "COMMUNICATION SERVICES · XLC", "sector", "XLC", "COMM. SERVICES"),
+    # thematic & strategy
+    I("sox", "PHLX SEMICONDUCTOR", "theme", "^SOX", "SEMICONDUCTORS"), I("nbi", "NASDAQ BIOTECHNOLOGY", "theme", "^NBI", "BIOTECH"),
+    I("bkx", "KBW BANK", "theme", "^BKX", "KBW BANKS"), I("djt", "DOW JONES TRANSPORTATION", "theme", "^DJT", "DOW TRANSPORTS"),
+    I("dju", "DOW JONES UTILITIES", "theme", "^DJU", "DOW UTILITIES"), I("xau", "PHLX GOLD/SILVER", "theme", "^XAU", "GOLD & SILVER MINERS"),
+    I("nyfang", "NYSE FANG+", "theme", "^NYFANG", "FANG+"),
+]
+MARKETS = {
+    "india": {"universe": INDIA, "tz": IST, "session": (9 * 60 + 15, 15 * 60 + 30), "pre": 9 * 60, "venue": "NSE", "branch": "india", "file": "india.json",
+              "groups": [["pulse", "India market pulse"], ["broad", "Broad market"], ["bank", "Banking & financial"], ["sector", "Sectoral"], ["theme", "Thematic & strategy"]],
+              "hours": "09:15–15:30 IST, Mon–Fri", "provider": "Yahoo Finance via yfinance — NSE / BSE index values, delayed; not an NSE licensed feed",
+              # NSE trading holidays (weekdays) from NSE's circular "Trading holidays for the calendar year 2026"; 2027 list not yet issued
+              "holidays": {"2026-12-25": "Christmas"}, "early": {},
+              "holiday_source": "NSE circular: Trading holidays for the calendar year 2026 (2027 list not yet issued)"},
+    "us": {"universe": US, "tz": ZoneInfo("America/New_York"), "session": (9 * 60 + 30, 16 * 60), "pre": 4 * 60, "venue": "NYSE", "branch": "usx", "file": "usx.json",
+           "groups": [["pulse", "US market pulse"], ["broad", "Broad market"], ["sector", "S&P 500 sectors (Select Sector SPDR ETFs)"], ["theme", "Thematic & strategy"]],
+           "hours": "09:30–16:00 ET, Mon–Fri", "provider": "Yahoo Finance via yfinance — US index values (S&P, Dow Jones, Nasdaq, Russell, Cboe, PHLX, KBW, NYSE) and Select Sector SPDR ETFs for the sectors, delayed",
+           "holidays": {"2026-11-26": "Thanksgiving", "2026-12-25": "Christmas Day", "2027-01-01": "New Year's Day", "2027-01-18": "Martin Luther King Jr. Day",
+                        "2027-02-15": "Presidents' Day", "2027-03-26": "Good Friday", "2027-05-31": "Memorial Day", "2027-06-18": "Juneteenth (observed)",
+                        "2027-07-05": "Independence Day (observed)", "2027-09-06": "Labor Day", "2027-11-25": "Thanksgiving", "2027-12-24": "Christmas Day (observed)"},
+           "early": {"2026-11-27": 13 * 60, "2026-12-24": 13 * 60, "2027-11-26": 13 * 60},
+           "holiday_source": "NYSE Group 2026–2028 holiday and early-closings calendar"},
+}
+CFG = MARKETS["india"]; UNIVERSE = INDIA; GROUPS = CFG["groups"]; HOLIDAYS = CFG["holidays"]; SESSION = CFG["session"]
+
+
+def use(name):
+    global CFG, UNIVERSE, GROUPS, HOLIDAYS, SESSION, TZ
+    CFG = MARKETS[name]; UNIVERSE = CFG["universe"]; GROUPS = CFG["groups"]; HOLIDAYS = CFG["holidays"]; SESSION = CFG["session"]; TZ = CFG["tz"]
+    return CFG
 
 
 def pct(a, b):
@@ -56,12 +99,13 @@ def pct(a, b):
 
 
 def session_state(now):
-    loc = now.astimezone(IST); d = loc.date().isoformat(); m = loc.hour * 60 + loc.minute
+    loc = now.astimezone(TZ); d = loc.date().isoformat(); m = loc.hour * 60 + loc.minute
     if loc.weekday() >= 5: return "closed", "Weekend"
-    if d in HOLIDAYS: return "holiday", "NSE holiday · " + HOLIDAYS[d]
-    if m < 9 * 60: return "closed", "Before pre-open"
-    if m < SESSION[0]: return "pre", "Pre-open session"
-    if m < SESSION[1]: return "open", "Open"
+    if d in HOLIDAYS: return "holiday", CFG["venue"] + " holiday · " + HOLIDAYS[d]
+    end = CFG["early"].get(d, SESSION[1])
+    if m < CFG["pre"]: return "closed", "Before pre-open" if CFG["venue"] == "NSE" else "Before pre-market"
+    if m < SESSION[0]: return "pre", "Pre-open session" if CFG["venue"] == "NSE" else "Pre-market"
+    if m < end: return "open", "Open" + (" · early close" if d in CFG["early"] else "")
     return "closed", "Closed"
 
 
@@ -89,13 +133,13 @@ def build(u, d, it, now, meta=None, closed=False):
         for ts, r in it.iterrows():
             c = r.get("Close")
             if c is None or c != c: continue
-            bars.append((ts.to_pydatetime().astimezone(IST), float(r["Open"]), float(r["High"]), float(r["Low"]), float(c)))
+            bars.append((ts.to_pydatetime().astimezone(TZ), float(r["Open"]), float(r["High"]), float(r["Low"]), float(c)))
     if not bars and not daily:
         raise RuntimeError("no bars")
     if bars:
         last_ts, last = bars[-1][0], bars[-1][4]; sess = last_ts.date()
     else:
-        sess = daily[-1][0]; last = daily[-1][4]; last_ts = datetime.combine(sess, datetime.min.time(), IST).replace(hour=15, minute=30)
+        sess = daily[-1][0]; last = daily[-1][4]; last_ts = datetime.combine(sess, datetime.min.time(), TZ).replace(hour=SESSION[1] // 60, minute=SESSION[1] % 60)
     seg = [b for b in bars if b[0].date() == sess]
     prior = [x for x in daily if x[0] < sess]
     prev_close = prior[-1][4] if prior else None
@@ -106,7 +150,7 @@ def build(u, d, it, now, meta=None, closed=False):
         pb = [b for b in bars if b[0].date() < sess]
         prev_close = pb[-1][4] if pb else None; src["prev"] = "previous session's last 5-min bar"
     today = [x for x in daily if x[0] == sess]
-    if closed and sess == now.astimezone(IST).date() or closed and sess < now.astimezone(IST).date():
+    if closed and sess <= now.astimezone(TZ).date():
         if today and today[0][4] is not None:
             last = today[0][4]; src["last"] = "official daily close"
         elif meta and meta.get("last") and meta.get("sess") == sess.isoformat():
@@ -169,6 +213,32 @@ def build(u, d, it, now, meta=None, closed=False):
             f["new_20d_low"] = pl20 is not None and tL < pl20
             f["new_52w_low"] = p52L is not None and tL < p52L
         rec["flags"] = f
+        # breakout detail (India / US breakout tabs): levels, first 5-min bar beyond each level, failed breaks, streak, distance
+        d20 = [max([x[1] for x in rows[-20:] if x[1] is not None], default=None), min([x[2] for x in rows[-20:] if x[2] is not None], default=None)]
+        lv["d20"] = d20; lv["w52_prior"] = [p52H, p52L]
+        REF = {"prev_week_high": (lv["prev_week"][0], 1), "prev_month_high": (lv["prev_month"][0], 1), "d20_high": (d20[0], 1), "w52_high": (p52H, 1),
+               "prev_week_low": (lv["prev_week"][1], -1), "prev_month_low": (lv["prev_month"][1], -1), "d20_low": (d20[1], -1), "w52_low": (p52L, -1)}
+        bk = {}
+        for k, (lvl, sgn) in REF.items():
+            if lvl is None: continue
+            hit = None
+            for b in seg:
+                if (sgn > 0 and b[2] > lvl) or (sgn < 0 and b[3] < lvl): hit = b[0]; break
+            if hit is None and not seg and ((sgn > 0 and tH is not None and tH > lvl) or (sgn < 0 and tL is not None and tL < lvl)): hit = "day"
+            beyond = (last > lvl) if sgn > 0 else (last < lvl)
+            bk[k] = {"level": lvl, "dist_pct": pct(last, lvl), "hit": bool(hit), "at": (hit.isoformat() if hasattr(hit, "isoformat") else None),
+                     "holding": bool(hit) and beyond, "failed": bool(hit) and not beyond}
+        rec["breaks"] = bk
+        # consecutive sessions with a higher high (lower low) than the session before, counting today
+        H_ = [x[1] for x in prior if x[1] is not None] + ([tH] if tH is not None else [])
+        L_ = [x[2] for x in prior if x[2] is not None] + ([tL] if tL is not None else [])
+        def streak(v, up):
+            n = 0
+            for i in range(len(v) - 1, 0, -1):
+                if (v[i] > v[i - 1]) if up else (v[i] < v[i - 1]): n += 1
+                else: break
+            return n
+        rec["streak"] = {"higher_highs": streak(H_, True), "lower_lows": streak(L_, False)}
         # returns against the close on or before each anchor date
         closes = [(x[0], x[4]) for x in prior]
         def close_on(dt):
@@ -221,11 +291,11 @@ def fetch(now, closed=False):
                     t = yf.Ticker(u["sym"]); t.history(period="1d", interval="5m"); md = t.history_metadata or {}
                     lp, pc, mt = md.get("regularMarketPrice"), md.get("chartPreviousClose") or md.get("previousClose"), md.get("regularMarketTime")
                     if mt is None: sd = None
-                    elif isinstance(mt, (int, float)): sd = datetime.fromtimestamp(int(mt), timezone.utc).astimezone(IST).date().isoformat()
+                    elif isinstance(mt, (int, float)): sd = datetime.fromtimestamp(int(mt), timezone.utc).astimezone(TZ).date().isoformat()
                     else:   # yfinance may already convert it to a timestamp
                         import pandas as pd
                         tt = pd.Timestamp(mt); tt = tt.tz_localize("UTC") if tt.tzinfo is None else tt
-                        sd = tt.tz_convert(IST).date().isoformat()
+                        sd = tt.tz_convert(TZ).date().isoformat()
                     meta = {"last": float(lp) if lp else None, "prev": float(pc) if pc else None, "sess": sd}
                     print(f"  quote {u['sym']}: last {meta['last']} prev {meta['prev']} session {sd}")
                 except Exception as e:
@@ -240,7 +310,7 @@ def fetch(now, closed=False):
 def quality(rec, state, now):
     age = (now - datetime.fromisoformat(rec["ts"])).total_seconds() / 60
     rec["delay_min"] = round(age, 1)
-    today = now.astimezone(IST).date().isoformat()
+    today = now.astimezone(TZ).date().isoformat()
     if state == "open":
         if rec["session_date"] < today: rec["quality"] = "STALE"
         else: rec["quality"] = "DELAYED" if age <= 30 else "STALE"
@@ -254,47 +324,47 @@ def sh(*a, cwd=None, check=True):
 
 
 def publish(root, body):
-    for k, v in (("user.name", "desk-india-bot"), ("user.email", "41898282+github-actions[bot]@users.noreply.github.com")):
+    br, fn, WT = CFG["branch"], CFG["file"], "/tmp/" + CFG["branch"] + "-worktree"
+    for k, v in (("user.name", "desk-markets-bot"), ("user.email", "41898282+github-actions[bot]@users.noreply.github.com")):
         sh("git", "config", k, v, cwd=root)
     sh("rm", "-rf", WT, check=False); sh("git", "worktree", "prune", cwd=root, check=False)
-    exists = sh("git", "ls-remote", "--exit-code", "--heads", "origin", "india", cwd=root, check=False).returncode == 0
+    exists = sh("git", "ls-remote", "--exit-code", "--heads", "origin", br, cwd=root, check=False).returncode == 0
     if exists:
-        sh("git", "fetch", "-q", "--depth", "1", "origin", "india:refs/remotes/origin/india", cwd=root, check=False)
-        sh("git", "worktree", "add", "-f", "-B", "india", WT, "origin/india", cwd=root)
+        sh("git", "fetch", "-q", "--depth", "1", "origin", br + ":refs/remotes/origin/" + br, cwd=root, check=False)
+        sh("git", "worktree", "add", "-f", "-B", br, WT, "origin/" + br, cwd=root)
     else:
         sh("git", "worktree", "add", "--detach", WT, cwd=root)
-        sh("git", "checkout", "-q", "--orphan", "india", cwd=WT); sh("git", "rm", "-rfq", ".", cwd=WT, check=False)
-    with open(os.path.join(WT, "india.json"), "w", encoding="utf-8") as f:
+        sh("git", "checkout", "-q", "--orphan", br, cwd=WT); sh("git", "rm", "-rfq", ".", cwd=WT, check=False)
+    with open(os.path.join(WT, fn), "w", encoding="utf-8") as f:
         json.dump(body, f, separators=(",", ":"))
-    sh("git", "add", "india.json", cwd=WT)
-    sh("git", "commit", "-q", *([] if not exists else ["--amend"]), "-m", "india: " + body["updated_at"], cwd=WT)
-    sh("git", "push", "-q", "-f", "origin", "india", cwd=WT)
+    sh("git", "add", fn, cwd=WT)
+    sh("git", "commit", "-q", *([] if not exists else ["--amend"]), "-m", br + ": " + body["updated_at"], cwd=WT)
+    sh("git", "push", "-q", "-f", "origin", br, cwd=WT)
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("market", choices=sorted(MARKETS)); ap.add_argument("--dry-run", action="store_true"); a = ap.parse_args()
+    use(a.market)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     t0 = time.time(); now = datetime.now(timezone.utc)
     state, label = session_state(now)
     recs, failed = fetch(now, closed=state != "open")
     for r in recs: quality(r, state, now)
-    body = {"updated_at": now.isoformat(), "run_seconds": round(time.time() - t0, 1),
-            "provider": "Yahoo Finance via yfinance — NSE / BSE index values, delayed; not an NSE licensed feed",
-            "session": {"state": state, "label": label, "tz": "Asia/Kolkata", "hours": "09:15–15:30 IST, Mon–Fri", "holidays": HOLIDAYS,
-                        "holiday_source": "NSE circular: Trading holidays for the calendar year 2026 (2027 list not yet issued)"},
+    body = {"market": a.market, "updated_at": now.isoformat(), "run_seconds": round(time.time() - t0, 1), "provider": CFG["provider"],
+            "session": {"state": state, "label": label, "tz": str(TZ), "hours": CFG["hours"], "holidays": HOLIDAYS, "early": CFG["early"], "holiday_source": CFG["holiday_source"]},
             "groups": GROUPS, "indices": recs,
             "health": {"ok": len(recs), "expected": len(UNIVERSE), "failed": failed}}
-    print(f"india: {len(recs)}/{len(UNIVERSE)} indices, {len(failed)} failed, {body['run_seconds']}s")
-    print(f"::notice title=india::{len(recs)}/{len(UNIVERSE)} indices ok" + ("; failed: " + ", ".join(f["sym"] for f in failed) if failed else ""))
+    print(f"{a.market}: {len(recs)}/{len(UNIVERSE)} indices, {len(failed)} failed, {body['run_seconds']}s")
+    print(f"::notice title={a.market}::{len(recs)}/{len(UNIVERSE)} indices ok" + ("; failed: " + ", ".join(f["sym"] for f in failed) if failed else ""))
     if a.dry_run:
-        json.dump(body, open(os.path.join(root, "india.dry.json"), "w"), indent=1, default=str); return
+        json.dump(body, open(os.path.join(root, a.market + ".dry.json"), "w"), indent=1, default=str); return
     for attempt in range(3):
         try:
             publish(root, body); break
         except Exception as e:
             print(f"publish attempt {attempt + 1} failed: {type(e).__name__}"); time.sleep(5 * (attempt + 1))
     else:
-        print("::warning title=india::publish failed 3 times; the next run publishes again")
+        print(f"::warning title={a.market}::publish failed 3 times; the next run publishes again")
 
 
 if __name__ == "__main__":

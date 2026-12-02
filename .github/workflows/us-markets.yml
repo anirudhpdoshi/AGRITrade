@@ -1,0 +1,30 @@
+name: US markets
+# US Markets index radar (scripts/markets.py us): every 15 min through the NYSE session (09:30–16:00 ET = 13:30–21:00 UTC across DST)
+# plus an end-of-day pass. Publishes usx.json to the `usx` branch.
+on:
+  schedule:
+    - cron: "9,24,39,54 13-20 * * 1-5"
+    - cron: "18 21,22 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: us-markets
+  cancel-in-progress: false
+jobs:
+  usx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+      - name: Unit tests (levels, flags, returns)
+        run: python tests/test_markets.py
+      - name: Fetch and publish usx.json
+        run: python scripts/markets.py us

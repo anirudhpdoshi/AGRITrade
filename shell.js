@@ -18,7 +18,7 @@
     events: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     policy: '<path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7zM19 7l-3 6a3 3 0 0 0 6 0l-3-6zM8 21h8"/>', usm: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
     aidebt: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4M10 10h4v4h-4z"/>',
-    india: '<path d="M4 19h16M6 19V9l6-5 6 5v10M10 19v-5h4v5"/>', breakouts: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>', health: '<path d="M3 12h4l3-8 4 16 3-8h4"/>'
+    india: '<path d="M4 19h16M6 19V9l6-5 6 5v10M10 19v-5h4v5"/>', usx: '<path d="M4 20V10M9 20V4M14 20v-8M19 20V7M3 20h18"/>', breakouts: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>', health: '<path d="M3 12h4l3-8 4 16 3-8h4"/>'
   };
   IC.intel2 = IC.intel; IC.desk = IC.overview; IC.eqd = IC.indices; IC.fx = IC.fx;
   /* hero instrument marks — simple shapes, coloured, no photos */
@@ -158,7 +158,7 @@
     ["en", "Crude Oil", ["wti", "brent", "wcs", "brentwti"], "wti", '<path d="M12 3c4 5.5 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6.5 6-12z"/>']];
   var EQG = [["eq", "Equities & Volatility", ["spx", "w:ndx", "ixic", "dji", "rut", "vix"], "spx", '<path d="M4 20V14M9 20V9M14 20v-6M19 20V5M3 20h18"/>']];
   var WSP = { desk: "desk", corn: "grains", soybeans: "grains", wheat: "grains", positioning: "grains", fx: "fx", indices: "eqd", world: "eqd", treasury: "eqd", aidebt: "eqd", macro: "macro",
-    overview: "intel", policy: "intel", intel: "intel", usm: "intel", events: "intel", breakouts: "tools", health: "tools", india: "india" };
+    overview: "intel", policy: "intel", intel: "intel", usm: "intel", events: "intel", breakouts: "tools", health: "tools", india: "india", usx: "usx" };
   function wsNow() { var a = doc.querySelector(".tab-panel.active"); return a ? WSP[a.id.replace("panel-", "")] || "desk" : "desk"; }
   var lastH = "";
   function paintHero() {
@@ -243,7 +243,7 @@
   var GO = { corn: ["corn", "overview", "grains"], soybeans: ["soybeans", "overview", "grains"], wheat: ["wheat", "overview", "grains"], usdcad: ["fx", null, "fx"], dxy: ["fx", null, "fx"],
     ca2y: ["fx", null, "fx"], usca2y: ["fx", null, "fx"], fed: ["policy", null, "policy"], boc: ["policy", null, "policy"], brief: ["briefing", null, "overview"],
     spx: ["indices", null, "indices"], ixic: ["indices", null, "indices"], dji: ["indices", null, "indices"], rut: ["indices", null, "indices"], vix: ["indices", null, "indices"] };
-  GO.treasury = ["treasury", null, "treasury"]; GO.world = ["world", null, "world"]; GO["fx:ysm"] = ["fx", "ysm", "fx"];
+  GO.treasury = ["treasury", null, "treasury"]; GO.events = ["events", null, "events"]; GO.usx = ["usx", null, "usx"]; GO.india = ["india", null, "india"]; GO.world = ["world", null, "world"]; GO["fx:ysm"] = ["fx", "ysm", "fx"];
   function goKey(k) { if (!GO[k] && /^fx:/.test(k)) k = "usdcad"; var g = GO[k] || (/^ust|s2s10s/.test(k) ? ["world", null, "world"] : ["world", null, "world"]);
     var b = doc.querySelector('#gnav .gnav-b[data-gnav="' + g[2] + '"]'); if (b) b.click();
     if (root.DESK_NAV) setTimeout(function () { DESK_NAV.go(g[0], g[1], g[2]); }, 60); root.scrollTo({ top: 0, behavior: "smooth" }); }
