@@ -50,6 +50,28 @@ def sp100():
     return SP100, "built-in S&P 100 list (Nov 2026)"
 
 
+# company names for the Desk's Breakouts window (owner, Dec 2 2026: show the company, not the ticker)
+COMPANY = {
+    "ADM": "Archer-Daniels-Midland", "BG": "Bunge", "DE": "Deere", "CTVA": "Corteva", "MOS": "Mosaic", "NTR": "Nutrien", "CF": "CF Industries",
+    "ANDE": "Andersons", "INGR": "Ingredion", "TSN": "Tyson Foods",
+    "AAPL": "Apple", "ABBV": "AbbVie", "ABT": "Abbott", "ACN": "Accenture", "ADBE": "Adobe", "AIG": "AIG", "AMD": "AMD", "AMGN": "Amgen",
+    "AMT": "American Tower", "AMZN": "Amazon", "AVGO": "Broadcom", "AXP": "American Express", "BA": "Boeing", "BAC": "Bank of America",
+    "BK": "BNY Mellon", "BKNG": "Booking", "BLK": "BlackRock", "BMY": "Bristol-Myers Squibb", "BRK-B": "Berkshire Hathaway", "C": "Citigroup",
+    "CAT": "Caterpillar", "CHTR": "Charter", "CL": "Colgate-Palmolive", "CMCSA": "Comcast", "COF": "Capital One", "COP": "ConocoPhillips",
+    "COST": "Costco", "CRM": "Salesforce", "CSCO": "Cisco", "CVS": "CVS Health", "CVX": "Chevron", "DHR": "Danaher", "DIS": "Disney",
+    "DUK": "Duke Energy", "EMR": "Emerson", "F": "Ford", "FDX": "FedEx", "GD": "General Dynamics", "GE": "GE Aerospace", "GILD": "Gilead",
+    "GM": "General Motors", "GOOG": "Alphabet (C)", "GOOGL": "Alphabet (A)", "GS": "Goldman Sachs", "HD": "Home Depot", "HON": "Honeywell",
+    "IBM": "IBM", "INTC": "Intel", "INTU": "Intuit", "ISRG": "Intuitive Surgical", "JNJ": "Johnson & Johnson", "JPM": "JPMorgan Chase",
+    "KO": "Coca-Cola", "LIN": "Linde", "LLY": "Eli Lilly", "LMT": "Lockheed Martin", "LOW": "Lowe's", "MA": "Mastercard", "MCD": "McDonald's",
+    "MDLZ": "Mondelez", "MDT": "Medtronic", "MET": "MetLife", "META": "Meta Platforms", "MMM": "3M", "MO": "Altria", "MRK": "Merck",
+    "MS": "Morgan Stanley", "MSFT": "Microsoft", "NEE": "NextEra Energy", "NFLX": "Netflix", "NKE": "Nike", "NOW": "ServiceNow",
+    "NVDA": "Nvidia", "ORCL": "Oracle", "PEP": "PepsiCo", "PFE": "Pfizer", "PG": "Procter & Gamble", "PLTR": "Palantir", "PM": "Philip Morris",
+    "PYPL": "PayPal", "QCOM": "Qualcomm", "RTX": "RTX", "SBUX": "Starbucks", "SCHW": "Charles Schwab", "SO": "Southern Co.",
+    "SPG": "Simon Property", "T": "AT&T", "TGT": "Target", "TMO": "Thermo Fisher", "TMUS": "T-Mobile", "TSLA": "Tesla", "TXN": "Texas Instruments",
+    "UBER": "Uber", "UNH": "UnitedHealth", "UNP": "Union Pacific", "UPS": "UPS", "USB": "U.S. Bancorp", "V": "Visa", "VZ": "Verizon",
+    "WFC": "Wells Fargo", "WMT": "Walmart", "XOM": "Exxon Mobil"}
+
+
 def watchlist():
     try:
         return json.load(open(os.path.join(ROOT, "scripts", "data", "earnings_watchlist.json"))).get("symbols", [])
@@ -217,7 +239,7 @@ def main():
     today = now.astimezone(NY).date().isoformat()
     sp, sp_src = sp100()
     wl = watchlist()
-    U = [(s, n, "index") for s, n in INDEXES] + [(s, n, "fx") for s, n in FX] + [(s, s, "watch") for s in wl] + [(s, s, "sp100") for s in sp if s not in wl]
+    U = [(s, n, "index") for s, n in INDEXES] + [(s, n, "fx") for s, n in FX] + [(s, COMPANY.get(s, s), "watch") for s in wl] + [(s, COMPANY.get(s, s), "sp100") for s in sp if s not in wl]
     syms = [u[0] for u in U]
     try:
         prev = json.loads(urllib.request.urlopen(PREV, timeout=20).read())
@@ -225,6 +247,8 @@ def main():
         prev = {}
     state = prev.get("state", {}) if prev.get("session") == today else {}
     events = [e for e in prev.get("events", []) if e.get("d") == today]
+    for e in events:   # signals stored before names were added carry the ticker
+        if e.get("n") == e.get("s") and e.get("s") in COMPANY: e["n"] = COMPANY[e["s"]]
     seen = {e["id"] for e in events}
     daily, intra = fetch(syms)
     items, missing = [], []

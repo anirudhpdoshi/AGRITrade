@@ -533,3 +533,27 @@ body.on-india #app-frame{grid-template-columns:minmax(0,1fr)!important}body.on-i
 .dk-ol li.on b{color:var(--s-up)}
 .dk-oaba .dk-gnote{padding:6px 12px 10px;margin:0}
 body.ws-one #app-frame{grid-template-columns:minmax(0,1fr)!important}body.ws-one #app-frame>#gnav{display:none!important}
+/* Quote cycle (owner, Dec 2 2026): badge, 500 ms flash, 2 px 5-second bar, footer — on every quote tile */
+.qr-on{position:relative}
+.qr-b{position:absolute;top:6px;right:8px;display:inline-flex;align-items:center;gap:4px;padding:1px 6px 1px 5px;border-radius:999px;font:600 8.5px/1.5 "IBM Plex Mono",monospace;letter-spacing:.04em;pointer-events:none;z-index:2;border:1px solid}
+.qr-b i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:qrPulse 1.6s ease-in-out infinite}
+.qr-b.dl{color:#e8b93d;border-color:rgba(232,185,61,.45);background:rgba(232,185,61,.08)}
+.qr-b.rp{color:#9d93e6;border-color:rgba(157,147,230,.5);background:rgba(157,147,230,.1)}
+.qr-b.ps{color:var(--s-mut);border-color:var(--s-line);background:transparent}.qr-b.ps i{animation:none;opacity:.5}
+@keyframes qrPulse{0%,100%{opacity:1}50%{opacity:.25}}
+.qr-p{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(56,182,201,.55);transform-origin:left center;transform:scaleX(var(--qrp,0));transition:transform .1s linear;pointer-events:none}
+.qr-t{display:block;margin-top:3px;font:500 9.5px "IBM Plex Mono",monospace;color:var(--s-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr-on .dk-v,.qr-on .pp-v{transition:color .5s ease,text-shadow .5s ease}
+.qr-on{transition:box-shadow .5s ease}
+.qr-fu{box-shadow:inset 0 0 0 1px var(--s-up),0 0 10px -4px var(--s-up)!important}.qr-fu .dk-v,.qr-fu .pp-v{color:var(--s-up)!important;transition:none}
+.qr-fd{box-shadow:inset 0 0 0 1px var(--s-dn,#ff6b6b),0 0 10px -4px var(--s-dn,#ff6b6b)!important}.qr-fd .dk-v,.qr-fd .pp-v{color:var(--s-dn,#ff6b6b)!important;transition:none}
+#qr-ctl{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--s-line);border-radius:999px}
+#qr-ctl button{all:unset;cursor:pointer;padding:4px 10px;border-radius:999px;font:600 11.5px "IBM Plex Sans",sans-serif;color:var(--s-mut)}
+#qr-ctl button[aria-pressed=true]{color:var(--s-ink,#fff);background:rgba(255,255,255,.07)}
+#qr-ctl .qr-pp{font-size:10px;min-width:14px;text-align:center}#qr-ctl button:focus-visible{outline:2px solid #38b6c9}
+@media (prefers-reduced-motion:reduce){.qr-b i{animation:none}.qr-p{transition:none}}
+.qr-rp .dk-ts,.qr-rp .dk-rg,.qr-rp .pp-rb{display:none!important}
+/* Breakouts column a little wider (owner, Dec 2 2026) */
+#panel-desk .dk.dk-v2{grid-template-columns:minmax(0,1fr) minmax(360px,420px)}
+#panel-desk .dk-side .dk-kt col:nth-child(2){width:36%!important}
+#panel-desk .dk-side .dk-kt td b{font-weight:600}

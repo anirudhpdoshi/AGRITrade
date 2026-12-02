@@ -118,6 +118,16 @@
   /* ---------- K · Breakouts window (owner, Dec 1 2026): fixed on Desk, refreshes with the scanner feed ---------- */
   var KF = [["all", "All"], ["index", "Indices"], ["fx", "FX"], ["watch", "Watchlist"], ["sp100", "S&P 100"]], KC = { index: "Index", fx: "FX", watch: "Watch", sp100: "S&P 100" };
   try { V.k = localStorage.getItem("desk.dk.kf") || "all"; } catch (e) { V.k = "all"; }
+  /* Breakouts window (owner, Dec 2 2026): company names, not tickers (signals stored before the scanner carried names), and short signal text */
+  var CO = { ADM: "Archer-Daniels-Midland", BG: "Bunge", DE: "Deere", CTVA: "Corteva", MOS: "Mosaic", NTR: "Nutrien", CF: "CF Industries", ANDE: "Andersons", INGR: "Ingredion", TSN: "Tyson Foods" };
+  function trimSig(t) {
+    return String(t || "")
+      .replace(/\s*\([^)]*\)\s*$/, "")                                             /* the level is in the tooltip and the price column */
+      .replace(/(\d+)-day (EMA|MA) crossed (above|below) the (\d+)-day (EMA|MA)/i, function (_, a, k, dir, b) { return a + "/" + b + " " + k + " cross " + (dir === "above" ? "up" : "down"); })
+      .replace(/^Closed (above|below) its (\d+)-day (EMA|MA)/i, function (_, dir, n, k) { return "Close " + (dir === "above" ? ">" : "<") + " " + n + "D " + k; })
+      .replace(/^(Crossed|Broke|Moved) (above|below) its (\d+)-day (EMA|MA)/i, function (_, v, dir, n, k) { return (dir === "above" ? "Above " : "Below ") + n + "D " + k; })
+      .replace(/(\d+)-day/g, "$1D").replace(/\b52-week\b/g, "52W").replace(/\bprevious\b/gi, "prev").replace(/\bsession\b/gi, "sess");
+  }
   function qK() {
     var D = root.BREAKOUTS && BREAKOUTS.data ? BREAKOUTS.data() : null, E = D && D.events ? D.events : null;
     var et = function (t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
@@ -126,8 +136,8 @@
       '<button type="button" class="dk-l u-no" data-dkbk="1">Open scanner ↗</button></header>';
     if (!E) return '<section class="dk-q dk-k">' + head + '<p class="note" style="padding:10px 12px">Waiting for the breakout scanner feed.</p></section>';
     var R = E.filter(function (x) { return V.k === "all" || x.c === V.k; }).slice().sort(function (a, b) { return Date.parse(b.t) - Date.parse(a.t); }).slice(0, 40), now = Date.now();
-    var rows = R.map(function (x) { var t = Date.parse(x.t), d = x.dir > 0 ? "up" : x.dir < 0 ? "dn" : "";
-      return '<tr' + (now - t < 9e5 ? ' class="nw"' : "") + '><td class="m">' + et(t) + "</td><td><b>" + esc(x.n || x.s) + '</b></td><td class="c"><span class="dk-kc">' + esc(KC[x.c] || x.c || "") + '</span></td><td class="tx ' + d + '">' + (x.dir > 0 ? "▲ " : x.dir < 0 ? "▼ " : "") + esc(x.txt) +
+    var rows = R.map(function (x) { var t = Date.parse(x.t), d = x.dir > 0 ? "up" : x.dir < 0 ? "dn" : "", nm = x.n && x.n !== x.s ? x.n : (CO[x.s] || x.n || x.s);
+      return '<tr' + (now - t < 9e5 ? ' class="nw"' : "") + '><td class="m">' + et(t) + '</td><td title="' + esc(nm + (x.s && !/^\^|=X$|-Y\./.test(x.s) ? " · " + x.s : "")) + '"><b>' + esc(nm) + '</b></td><td class="c"><span class="dk-kc">' + esc(KC[x.c] || x.c || "") + '</span></td><td class="tx ' + d + '" title="' + esc(x.txt) + '">' + (x.dir > 0 ? "▲ " : x.dir < 0 ? "▼ " : "") + esc(trimSig(x.txt)) +
         '</td><td class="r m">' + (x.px != null ? nf(x.px, x.px < 20 ? 4 : 2) : "—") + '</td><td class="r m ' + cls(x.pct) + '">' + (x.pct != null ? sg(x.pct, 2, "%") : "—") + "</td></tr>"; }).join("");
     return '<section class="dk-q dk-k">' + head + '<div class="dk-kw"><table class="dk-kt no-tx no-nf"><colgroup><col style="width:112px"><col style="width:18%"><col class="c" style="width:86px"><col><col style="width:110px"><col style="width:80px"></colgroup>' +
       '<thead><tr><th>Time ET</th><th>Market</th><th class="c">Class</th><th>Signal</th><th class="r">Price</th><th class="r">Day %</th></tr></thead><tbody>' +
@@ -140,7 +150,8 @@
     var k = o.k && mn(o.k) > 1 ? o.k : null, dir = o.up || (/^[−-]/.test(o.ab || o.pc || "") ? -1 : /^\+/.test(o.ab || o.pc || "") ? 1 : 0);   /* the tile wears its move: green up, red down, blue unchanged */
     var price = '<b class="dk-v">' + o.v + '</b><span class="dk-d ' + cls(o.up) + '">' + (o.ab ? arrow(o.ab) + esc(o.ab) : "") + (o.pc ? " (" + esc(o.pc) + ")" : "") + "</span>" + (o.extra || "") + (o.hl ? range(o.hl[0], o.hl[1], num(o.v), o.d) : "");
     var nm = o.ch ? '<button type="button" class="dk-t u-no" data-dkch="' + o.ch + '" title="Open the price chart">' + esc(o.lab) + " ↗</button>" : '<button type="button" class="dk-t u-no" data-dkgo="' + esc(o.go) + '" title="Open its page">' + esc(o.lab) + " ↗</button>";
-    return '<div class="dk-c dk-gc ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (k ? " dk-rm" : "") + '"' + (k ? ' data-dkm="' + k + '" role="button" tabindex="0"' : "") + ' title="' + esc((o.tip || o.lab) + (k ? " · click: price → returns → averages" : "")) + '">' +
+    var qk = o.qk || o.k || "";
+    return '<div class="dk-c dk-gc ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (k ? " dk-rm" : "") + '"' + (qk && o.v ? ' data-qk="' + esc(qk) + '"' : "") + (k ? ' data-dkm="' + k + '" role="button" tabindex="0"' : "") + ' title="' + esc((o.tip || o.lab) + (k ? " · click: price → returns → averages" : "")) + '">' +
       '<div class="dk-h">' + nm + st(o.sty) + "</div>" + (o.sub || "") + (k ? modeBody(k, price) : price) + (k ? dots(k) : "") + tsl(o) + "</div>";
   }
   /* quote time + how old the value is (owner, Dec 1 2026): "as of 10:47 PM ET (15m delay)"; closed markets say so instead of a delay.
@@ -162,7 +173,7 @@
   function tk(k, lab, wid, d, sty, go) { var x = rd(T(k)); if (!x) return ""; var lv = num(x.v), w = wid ? W(wid) : null, hl = w && w.low != null && w.high > w.low && Math.abs(w.last - lv) / lv < 0.003 ? [w.low, w.high] : null;
     return card({ k: k, lab: lab || x.n, ch: go ? null : k, go: go, sty: sty, v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: d, tip: x.tip }); }
   function tw(id, lab, d, sty, go, sc, pre) { var w = W(id); if (!w || w.last == null) return ""; sc = sc || 1; pre = pre || "";
-    return card({ lab: lab, go: go || "world", sty: sty, v: pre + nf(w.last * sc, d), ab: w.chg != null ? sg(w.chg * sc, d) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0,
+    return card({ qk: "w:" + id, lab: lab, go: go || "world", sty: sty, v: pre + nf(w.last * sc, d), ab: w.chg != null ? sg(w.chg * sc, d) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0,
       hl: w.high > w.low ? [w.low * sc, w.high * sc] : null, d: d, ts: w.ts, fk: w.quality === "eod" ? "daily" : "", tip: w.name + " · " + (w.unit || w.ccy || "") + (sc !== 1 ? " (shown in $/bu)" : "") + " · World Markets" + (w.quality && w.quality !== "delayed" ? " · " + w.quality : "") }); }
   function sGrains() {
     if (GX) return qB().replace('class="dk-q dk-b', 'class="dk-q dk-sec dk-gr7 dk-b');

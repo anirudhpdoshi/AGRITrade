@@ -64,12 +64,19 @@
       (bw ? " Bars group strikes into " + (dj ? kfD(bw * sc) : kf(bw)) + "-point bands." : "") + (odd.length ? ' <b class="gex-odd">Unusually large open interest: ' + esc(odd.sort(function (a, b) { return +b.replace(/.*\(([\d,]+) OI\).*/, "$1").replace(/,/g, "") - +a.replace(/.*\(([\d,]+) OI\).*/, "$1").replace(/,/g, ""); }).slice(0, 4).join(", ")) + " — it dominates the bars; worth checking against your broker.</b>" : "") +
       (dj ? " Dow levels: DIA ETF option strikes × " + sc.toFixed(2) + " (today's Dow ÷ DIA), so walls and ranges read in Dow points; a DIA strike of 495 ≈ Dow " + kfD(495 * sc) + "." : "") + " Normal regime = " + esc(X.normal_src) + ". Open interest is as of the prior close.</p></div>";
   }
+  /* US Markets › Overview, under the index pages (owner, Dec 2 2026: moved from World › US snapshot) */
+  function host() {
+    var P = doc.getElementById("panel-usx"); if (!P || !P.classList.contains("active")) return null;
+    var M = root.MKTPAGE && MKTPAGE.us; if (M && M.tab && M.tab() !== "overview") { var o = P.querySelector(":scope > .gex-host"); if (o) o.hidden = true; return null; }
+    var H = P.querySelector(":scope > .gex-host"); if (!H) { H = doc.createElement("div"); H.className = "gex-host"; P.appendChild(H); }
+    H.hidden = false; return H;
+  }
   function paint() {
-    var P = doc.getElementById("panel-usmkt"); if (!P || !P.classList.contains("active")) return;
+    var P = host(); if (!P) return;
     var t = P.querySelector(":scope > .gex-tile"), h = html(), key = h.replace(/<span class=gex-age>[^<]*<\/span>/, "");
     if (t && t._h === key) { var a = t.querySelector(".gex-age"), m = h.match(/<span class=gex-age>([^<]*)<\/span>/); if (a && m && a.textContent !== m[1]) a.textContent = m[1]; return; }   /* only the age changed: no redraw */
     var y = root.scrollY, box = doc.createElement("div"); box.innerHTML = h; var n = box.firstElementChild; n._h = key;
-    if (t) t.replaceWith(n); else P.insertBefore(n, P.firstChild);
+    if (t) t.replaceWith(n); else P.appendChild(n);
     root.scrollTo(0, y);
   }
   doc.addEventListener("click", function (e) {
@@ -77,8 +84,8 @@
     if (b.hasAttribute("data-gex-k")) S.k = b.getAttribute("data-gex-k"); else S.w = b.getAttribute("data-gex-w");
     try { localStorage.setItem("desk.gex", JSON.stringify(S)); } catch (e2) {} paint();
   });
-  setInterval(function () { var P = doc.getElementById("panel-usmkt"); if (!P || !P.classList.contains("active")) return; if (Date.now() - last > 300000) load(); else paint(); }, 1500);
-  var st = doc.createElement("style"); st.textContent = ".gex-odd{color:#e3c14d;font-weight:600}#panel-usmkt>.gex-tile{margin-bottom:12px}"; doc.head.appendChild(st);
+  setInterval(function () { if (!host()) return; if (Date.now() - last > 300000) load(); else paint(); }, 1500);
+  var st = doc.createElement("style"); st.textContent = ".gex-odd{color:#e3c14d;font-weight:600}#panel-usx>.gex-host{margin-top:14px}"; doc.head.appendChild(st);
   setTimeout(function () { if (!G) load(); }, 9000);   /* light file: load once in the background so the audio recap can read it */
   root.GEX_UI = { load: load, _data: function () { return G; } };
 })();

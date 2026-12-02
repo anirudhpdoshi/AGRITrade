@@ -68,7 +68,7 @@
   function tile(r, big) {
     var d = r.id === "indiavix" ? 2 : 2, dir = r.pct > 0 ? 1 : r.pct < 0 ? -1 : 0;
     var w = r.w52 ? '<div class="in-w52"><span title="Distance below the 52-week high">' + sg(r.w52.pct_from_high, 1, "%") + " vs 52W high</span><span>" + sg(r.w52.pct_from_low, 1, "%") + " vs low</span></div>" : "";
-    return '<div class="dk-c dk-gc in-t ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (big ? " in-big" : "") + '" role="button" tabindex="0" data-inx="' + r.id + '" title="' + esc(r.name + " · " + r.sym + " · open the detail view") + '">' +
+    return '<div class="dk-c dk-gc in-t ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (big ? " in-big" : "") + '" role="button" tabindex="0" data-qk="m:' + r.id + '" data-inx="' + r.id + '" title="' + esc(r.name + " · " + r.sym + " · open the detail view") + '">' +
       '<div class="dk-h"><span class="pp-st" data-ppst="' + C.ses + '"></span><b class="dk-t">' + esc(r.short) + "</b></div>" +
       '<b class="dk-v">' + nf(r.last, d) + '</b><span class="dk-d ' + cls(r.pct) + '">' + (dir > 0 ? "▲ " : dir < 0 ? "▼ " : "") + sg(r.chg, 2) + " (" + sg(r.pct, 2, "%") + ")</span>" +
       spark(r.spark, dir) + range(r.low, r.high, r.last, d) +
@@ -303,7 +303,9 @@
     if (!D) h = '<div class="in-wrap"><div class="in-hd"><div><h2>' + C.title + '</h2></div></div><p class="in-note">' + (err ? C.title + " data is not available yet (" + esc(String(err)) + "). " + C.wait : "Loading " + C.title + " data…") + "</p></div>";
     else h = '<div class="in-wrap dk-v2">' + headStrip() + detail() + (V.tab === "breakouts" ? breakouts() : V.tab === "flows" ? flows() : pulse() + radar() + strength() + fresh()) + "</div>";
     if (h === lastH) return; lastH = h;
-    var y = root.scrollY; p.innerHTML = h; if (root.SHELL && SHELL.tick) SHELL.tick(); root.scrollTo(0, y);
+    var y = root.scrollY, R = p.querySelector(":scope > .mk-root");   /* own root: cards other modules add to the page (US: index gamma) survive a redraw */
+    if (!R) { p.innerHTML = ""; R = doc.createElement("div"); R.className = "mk-root"; p.appendChild(R); }
+    R.innerHTML = h; if (root.SHELL && SHELL.tick) SHELL.tick(); root.scrollTo(0, y);
   }
   doc.addEventListener("click", function (e) {
     if (!e.target.closest || !e.target.closest("#panel-" + C.panel)) return;
@@ -317,6 +319,6 @@
   doc.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("#panel-" + C.panel + " [data-inx][role=button]")) { e.preventDefault(); e.target.click(); } });
   setInterval(function () { if (!active()) return; var open = root.MKT && MKT[C.ses] && MKT[C.ses](), age = D ? Date.now() - Date.parse(D.updated_at) : Infinity;
     if (!D || (open && age > 16 * 6e4) || (!open && Date.now() - lastTry > 30 * 6e4)) load(); paint(); }, 5000);   /* the job runs every 15 min in the NSE session */
-  root.MKTPAGE = root.MKTPAGE || {}; root.MKTPAGE[KEY] = { load: load, data: function () { return D; } };
+  root.MKTPAGE = root.MKTPAGE || {}; root.MKTPAGE[KEY] = { load: load, data: function () { return D; }, tab: function () { return V.tab; } };
   }
 })(window);

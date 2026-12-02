@@ -172,6 +172,9 @@ def build(u, d, it, now, meta=None, closed=False):
         sp = [round(b[4], 2) for b in seg[::step]]
         if sp[-1] != round(seg[-1][4], 2): sp.append(round(seg[-1][4], 2))
         rec["spark"] = sp; rec["spark_t"] = [seg[0][0].strftime("%H:%M"), seg[-1][0].strftime("%H:%M")]
+        # real bars of the last 3 hours for the replay mode (owner, Dec 2 2026): [[epoch seconds, close], ...]
+        cut = seg[-1][0] - timedelta(hours=3)
+        rec["bars"] = [[int(b[0].timestamp()), round(b[4], 2)] for b in seg if b[0] >= cut]
     rec["history"] = bool(len(prior) >= 30)
     if rec["history"]:
         rows = [(x[0], x[2], x[3]) for x in prior]
