@@ -459,3 +459,18 @@ body.on-india #app-frame{grid-template-columns:minmax(0,1fr)!important}body.on-i
 .in-stk{color:var(--s-mut);font-size:11.5px}
 .in-bsw{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
 #panel-usx .in-wrap{display:flex;flex-direction:column;gap:14px}
+/* ===== Dec 2 2026 (owner): Briefing-panel look everywhere — category band header, flat cells with hairline dividers ===== */
+.dk-sec{border:1px solid var(--s-line)!important;border-radius:12px!important;background:linear-gradient(180deg,#0e1620,#0a1017)!important;box-shadow:none!important;overflow:hidden}
+.dk-sec>header{padding:7px 12px!important;border-bottom:1px solid var(--s-line)!important;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 16%,transparent),transparent 70%)!important}
+.dk-sec>header h3{font:700 12.5px "IBM Plex Sans",sans-serif!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:var(--ac)!important}
+.dk-sec>header h3 small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--s-mut)}
+.dk-sec>header h3::before{width:0!important;height:0!important;box-shadow:none!important;margin-right:-8px}
+.dk-tiles{gap:0!important;padding:0!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+#panel-india .dk-tiles:not(.in-pt),#panel-usx .dk-tiles:not(.in-pt),.in-pt,.in-bsw{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important}
+.dk-gc,.dk-gc.t-up,.dk-gc.t-dn,.dk-gc.t-fl{border:0!important;border-radius:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:1px 0 0 var(--s-line),0 1px 0 var(--s-line)!important;padding:8px 10px 12px!important;transform:none!important;min-height:90px}
+.dk-gc:hover,.dk-gc.dk-rm:hover{background:rgba(255,255,255,.03)!important;transform:none!important;box-shadow:1px 0 0 var(--s-line),0 1px 0 var(--s-line)!important}
+.dk-gc .dk-t{font:700 11.5px "IBM Plex Sans",sans-serif!important;letter-spacing:.04em;text-transform:uppercase;color:#e8eef4}
+.dk-gc .dk-v,.in-t .dk-v{font:600 18px "IBM Plex Sans",sans-serif!important}.in-t.in-big .dk-v{font-size:20px!important}
+.in-bs.on{outline:0;background:rgba(110,210,235,.06)!important;box-shadow:inset 0 0 0 1.5px #6ed2eb!important}
+.dk-gc.dk-gcv{grid-column:span 2}

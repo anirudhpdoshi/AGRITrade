@@ -11,6 +11,8 @@
     ["positioning", "Positioning", ["positioning"], "Open interest, CFTC funds, options, volatility"],
     ["fx", "USD/CAD", ["fx"], "Spot, forecast, forwards, yield spreads, rates, CFTC CAD, mineral exports"],
     ["macro", "Macro", ["macro"], "Macro table, CPI, US · Canada"],
+    ["usx", "US Markets", ["usx"], "US indices: pulse, index radar, S&P 500 sectors, sector strength, fresh highs & lows"],
+    ["usm", "Earnings", ["earnings"], "Search a company — its earnings and financial analysis"],
     ["world", "World Markets", ["world", "usmkt"], "Every venue: sessions, markets, alerts · US Markets: indexes, snapshot, sectors"],
     ["indices", "US Indices", ["indices"], "Weekly monitor, returns, volatility cones, Nifty correlation"],
     ["treasury", "Treasury", ["treasury"], "US government debt — borrowing, maturity & refinancing risk"],
@@ -18,8 +20,6 @@
     ["intel", "Global Intel", ["intel"], "SWOT brief, price cues, data releases, official indicators"],
     ["overview", "Briefing", ["briefing"], "US · CA briefing, markets pulse, catalyst calendar"],
     ["policy", "Policy", ["policy"], "Central banks: Fed, BoC and others — statements, minutes, votes, read-aloud"],
-    ["usm", "Earnings", ["earnings"], "Search a company — its earnings and financial analysis"],
-    ["usx", "US Markets", ["usx"], "US indices: pulse, index radar, S&P 500 sectors, sector strength, fresh highs & lows"],
     ["india", "India Markets", ["india"], "NSE & BSE indices: pulse, index radar, sector strength, fresh highs & lows"],
     ["aidebt", "AI Debt", ["aidebt"], "AI-company debt raises, Jan 2021 – Nov 2026"],
     ["breakouts", "Breakouts", ["breakouts"], "Live stream: day highs/lows, 52-week, moving-average breaks"],
@@ -29,10 +29,10 @@
   var WS = [["desk", "Desk", ["desk"], "Live landing screen — US markets, grains, FX & rates, wire and events"],
     ["grains", "Grains", ["grains", "positioning"], "Corn · Soybeans · Wheat reports, positioning, roll & carry"],
     ["fx", "FX & Rates", ["fx"], "USD/CAD spot, forwards, yield spreads, rates & policy, CAD positioning"],
-    ["eqd", "Equities & Debt", ["usx", "indices", "world", "treasury", "aidebt"], "US Markets, US indices weekly, world markets, US Treasury debt, AI debt"],
+    ["eqd", "Equities & Debt", ["usx", "usm", "indices", "world", "treasury", "aidebt"], "US Markets, Earnings, US indices weekly, world markets, US Treasury debt, AI debt"],
     ["macro", "Macro", ["macro"], "US + Canada indicators: dashboard, CPI, cycle & Fed, trade, releases"],
     ["india", "India", ["india"], "India Markets: NIFTY, BANKNIFTY, SENSEX, sector and thematic indices"],
-    ["intel", "Intel", ["overview", "policy", "intel", "usm", "events"], "Briefing, central banks, crop progress & SWOT, earnings, events"],
+    ["intel", "Intel", ["overview", "policy", "intel", "events"], "Briefing, central banks, crop progress & SWOT, events"],
     ["tools", "Tools", ["breakouts", "health"], "Breakout scanner and system health"]];
   function wsOf(g) { for (var i = 0; i < WS.length; i++) if (WS[i][2].indexOf(g) >= 0) return WS[i]; return WS[0]; }
   var LAST = {}; try { LAST = JSON.parse(localStorage.getItem("desk.gnav") || "{}") || {}; } catch (e) {}
