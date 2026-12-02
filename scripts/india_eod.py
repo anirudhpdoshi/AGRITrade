@@ -121,13 +121,23 @@ LOT = {}
 
 
 def lots(rows, sym):
-    """lot size = exchange quantity per contract; taken from the file's own trailing lot column when present"""
+    """lot size = exchange quantity per contract (the bhavcopy's NewBrdLotQty column)"""
     for r in rows:
         if r.get("TckrSymb") == sym:
-            for k, v in r.items():
-                if k is None and isinstance(v, list) and len(v) >= 2:
-                    try: return int(float(v[1]))
-                    except ValueError: pass
+            v = num(r.get("NewBrdLotQty"))
+            if v and v > 0:
+                return int(v)
+            ex = r.get(None)
+            if isinstance(ex, list) and len(ex) >= 2 and num(ex[1]):
+                return int(num(ex[1]))
+    return None
+
+
+def pdate(x):
+    x = (x or "").strip()
+    for f in ("%d-%b-%Y", "%d-%m-%Y", "%d %b %Y", "%Y-%m-%d", "%d/%m/%Y", "%d-%b-%y"):
+        try: return datetime.strptime(x.title() if "%b" in f else x, f).date()
+        except ValueError: continue
     return None
 
 
@@ -165,7 +175,7 @@ def highs_lows(wk_raw, cm_rows, day):
     for r in cm_rows:
         if r.get("SctySrs") in ("EQ", "BE") and r.get("TckrSymb"):
             close[r["TckrSymb"]] = (num(r.get("ClsPric")), num(r.get("PrvsClsgPric")), r.get("FinInstrmNm"), num(r.get("TtlTrfVal")))
-    dtxt = day.strftime("%d-%b-%Y").upper()
+    samp = next(iter(W.values()), {}).get("52_Week_High_Date")
     hi, lo, near_hi, near_lo = [], [], [], []
     for s, r in W.items():
         c = close.get(s)
@@ -176,11 +186,12 @@ def highs_lows(wk_raw, cm_rows, day):
                "hi_d": r.get("52_Week_High_Date"), "lo_d": r.get("52_Week_Low_DT"), "val_cr": round((c[3] or 0) / 1e7, 2)}
         if (rec["val_cr"] or 0) < 1:      # at least ₹1 crore traded: drops illiquid counters
             continue
-        if (r.get("52_Week_High_Date") or "").upper() == dtxt: hi.append(rec)
-        elif (r.get("52_Week_Low_DT") or "").upper() == dtxt: lo.append(rec)
+        if pdate(r.get("52_Week_High_Date")) == day: hi.append(rec)
+        elif pdate(r.get("52_Week_Low_DT")) == day: lo.append(rec)
         elif h and c[0] >= h * 0.98: near_hi.append(dict(rec, gap_pct=round((c[0] / h - 1) * 100, 2)))
         elif l and c[0] <= l * 1.02: near_lo.append(dict(rec, gap_pct=round((c[0] / l - 1) * 100, 2)))
     key = lambda x: -(x["val_cr"] or 0)
+    print(f"  52-week: {len(W)} symbols, date sample {[r.get('52_Week_High_Date') for r in list(W.values())[:3]]}, new highs {len(hi)}, new lows {len(lo)}")
     return {"new_high": sorted(hi, key=key)[:60], "new_low": sorted(lo, key=key)[:60], "near_high": sorted(near_hi, key=key)[:40], "near_low": sorted(near_lo, key=key)[:40],
             "counts": {"new_high": len(hi), "new_low": len(lo), "near_high": len(near_hi), "near_low": len(near_lo)}}
 
