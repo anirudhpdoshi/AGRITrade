@@ -158,14 +158,16 @@
     ["en", "Crude Oil", ["wti", "brent", "wcs", "brentwti"], "wti", '<path d="M12 3c4 5.5 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6.5 6-12z"/>']];
   var EQG = [["eq", "Equities & Volatility", ["spx", "w:ndx", "ixic", "dji", "rut", "vix"], "spx", '<path d="M4 20V14M9 20V9M14 20v-6M19 20V5M3 20h18"/>']];
   var WSP = { desk: "desk", corn: "grains", soybeans: "grains", wheat: "grains", positioning: "grains", fx: "fx", indices: "eqd", world: "eqd", treasury: "eqd", aidebt: "eqd", macro: "macro",
-    overview: "intel", policy: "intel", intel: "intel", usm: "usx", events: "intel", breakouts: "tools", health: "tools", india: "india", usx: "usx" };
-  function wsNow() { var a = doc.querySelector(".tab-panel.active"); return a ? WSP[a.id.replace("panel-", "")] || "desk" : "desk"; }
+    overview: "intel", policy: "intel", intel: "intel", usm: "usx", events: "intel", breakouts: "tools", health: "tools", india: "india", usx: "usx",
+    earnings: "earn", usmkt: "eqd", briefing: "intel" };   /* Earnings: search bar only, no market tiles (owner, Dec 2) */
+  function wsNow() { var a = doc.querySelector(".tab-panel.active"); return a ? WSP[a.id.replace("panel-", "")] || "none" : "desk"; }
   var lastH = "";
   function paintHero() {
     var B = doc.getElementById("pulse-bar"); if (!B || !B.querySelector(".pb-t")) return;
     if (hero.parentNode !== B.parentNode || hero.nextSibling !== B) B.parentNode.insertBefore(hero, B);
     /* relevance per menu (owner, Dec 1 2026): Desk carries everything on its own page; every other menu shows only its markets */
     var ws = wsNow(), G = ws === "fx" ? FXG : ws === "eqd" ? EQG : ws === "desk" ? GRP : [];
+    if (ws === "earn") { if (lastH !== "-") { hero.innerHTML = ""; lastH = "-"; } return; }   /* Earnings: the search bar alone */
     if (ws === "grains") { var gh = root.DESK_HOME && DESK_HOME.grains ? DESK_HOME.grains() : "";
       var h0 = why(B) + (gh ? '<div class="dk dk-hero">' + gh + "</div>" : ""); if (h0 !== lastH) { hero.innerHTML = h0; lastH = h0; stTick(); } return; }
     var h = why(B) + '<div class="pp-row">' + G.map(function (g) {

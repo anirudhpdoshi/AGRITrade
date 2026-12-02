@@ -71,8 +71,8 @@
     /* (owner, Nov 30 2026) the grain overview opens on the option-months board; other sections stay one click away in the menu */
     try { if (!localStorage.getItem("desk.gm.v1")) { localStorage.setItem("desk.gm.v1", "1"); SAVED["grain.overview"] = "months"; save(); } } catch (e) {}
     /* (owner, Dec 2 2026) Futures, Options & Roll and Open Interest & Positioning open with every section, in priority order */
-    try { if (!localStorage.getItem("desk.st.v3")) { localStorage.setItem("desk.st.v3", "1"); delete SAVED["grain.prices"]; delete SAVED["grain.deriv"]; save(); } } catch (e) {}
-    var cur = SAVED[key]; if (cur == null && key === "grain.overview") cur = "months"; if (cur == null && (key === "grain.prices" || key === "grain.deriv")) cur = "all";   /* terminal layout: the overview opens with every section, in two columns */
+    try { if (!localStorage.getItem("desk.st.v4")) { localStorage.setItem("desk.st.v4", "1"); localStorage.setItem("desk.st.v3", "1"); delete SAVED["grain.prices"]; delete SAVED["grain.deriv"]; delete SAVED["grain.overview"]; save(); } } catch (e) {}
+    var cur = SAVED[key]; if (cur == null && /^grain\./.test(key)) cur = "all";   /* owner Dec 2: opening a grain shows every section (one section alone looked like missing data) */   /* terminal layout: the overview opens with every section, in two columns */
     if (cur !== "all" && !by[cur]) cur = groups[0].id;
     var html = groups.map(function (g) { return '<button type="button" class="st-b" data-stk="' + pid + "|" + key + "|" + g.id + '" aria-selected="' + (g.id === cur) + '">' + esc(g.lab) + "</button>"; }).join("") +
       '<button type="button" class="st-b st-all" data-stk="' + pid + "|" + key + '|all" aria-selected="' + (cur === "all") + '">All</button>';
