@@ -92,18 +92,26 @@
       (GX ? '<p class="dk-gnote">Front = the desk’s delayed live quote; later months = today’s delayed quote where the desk has one, else the last settle. Session high/low is shown only where a feed quotes that exact contract.</p>' : "") + "</section>";
   }
   /* ---------- C · FX & rates ---------- */
-  function curves() {
-    var Y = root.DATA && DATA.fx && DATA.fx.ysm, H = Y && Y.hist; if (!H || H.length < 2) return "";
-    var a = H[H.length - 1], t0 = Date.parse(a.d) - 30 * 864e5, b = null; for (var i = H.length - 1; i >= 0; i--) if (Date.parse(H[i].d) <= t0) { b = H[i]; break; } if (!b) b = H[0];
-    var TN = Y.tenors.filter(function (t) { return a.us[t] != null || a.ca[t] != null; }); if (TN.length < 3) return "";
-    var vals = []; [a, b].forEach(function (r) { TN.forEach(function (t) { if (r.us[t] != null) vals.push(r.us[t]); if (r.ca[t] != null) vals.push(r.ca[t]); }); });
-    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), Wd = 300, Hh = 110, L = 30, R = 8, Tp = 8, Bm = 18, r = (hi - lo) || 1; lo -= r * .08; hi += r * .08; r = hi - lo;
-    var X = function (i) { return L + i * (Wd - L - R) / (TN.length - 1); }, Yv = function (v) { return Tp + (hi - v) / r * (Hh - Tp - Bm); };
-    var line = function (row, c, cl, dash) { var p = TN.map(function (t, i) { return row[c][t] == null ? null : X(i).toFixed(1) + "," + Yv(row[c][t]).toFixed(1); }).filter(Boolean); return '<polyline class="' + cl + '" points="' + p.join(" ") + '"' + (dash ? ' stroke-dasharray="4 3"' : "") + "/>"; };
-    var g = ""; for (var j = 0; j <= 2; j++) { var v = lo + r * j / 2; g += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + Yv(v).toFixed(1) + '" y2="' + Yv(v).toFixed(1) + '" class="pp-gl"/><text x="' + (L - 4) + '" y="' + (Yv(v) + 3).toFixed(1) + '" class="pp-yl">' + v.toFixed(1) + "</text>"; }
-    TN.forEach(function (t, i) { g += '<text x="' + X(i).toFixed(1) + '" y="' + (Hh - 4) + '" class="pp-xl">' + t + "</text>"; });
-    return '<div class="dk-yc rl-off"><div class="dk-yh"><b>Yield curves</b><span><i class="us"></i>US <i class="ca"></i>Canada · solid ' + esc(a.d) + ' · dashed ' + esc(b.d) + '</span></div><svg viewBox="0 0 ' + Wd + " " + Hh + '" role="img" aria-label="US and Canada yield curves now and a month ago">' + g +
-      line(b, "us", "yc-us", 1) + line(b, "ca", "yc-ca", 1) + line(a, "us", "yc-us") + line(a, "ca", "yc-ca") + "</svg></div>";
+  /* US and Canada yields by tenor with the US–Canada spread (owner, Dec 1 2026): official daily closes from the Spread monitor
+     (US Treasury par curve, Bank of Canada benchmarks and T-bills); change = vs the previous official close. A tenor a country
+     does not publish (no GoC 20-year benchmark) is left blank, never filled in. */
+  var YT = ["1M", "3M", "1Y", "2Y", "3Y", "5Y", "10Y", "20Y", "30Y"], YL = { "1M": "1 month", "3M": "3 month", "1Y": "1 year", "2Y": "2 year", "3Y": "3 year", "5Y": "5 year", "10Y": "10 year", "20Y": "20 year", "30Y": "30 year" };
+  function ytab() {
+    var Y = root.DATA && DATA.fx && DATA.fx.ysm, H = Y && Y.hist; if (!H || !H.length) return "";
+    var a = H[H.length - 1], at = function (t, c, back) { for (var i = H.length - 1 - (back || 0); i >= 0; i--) { var v = H[i][c] && H[i][c][t]; if (v != null) return { v: v, d: H[i].d, i: i }; } return null; };
+    var bp = function (x) { return x == null || !isFinite(x) ? "—" : (Math.round(x) > 0 ? "+" : Math.round(x) < 0 ? "−" : "") + nf(Math.abs(x), 0); };
+    var rows = YT.map(function (t) { var u = at(t, "us"), c = at(t, "ca"); if (!u && !c) return "";
+      var u0 = u ? at(t, "us", H.length - u.i) : null, c0 = c ? at(t, "ca", H.length - c.i) : null;
+      var du = u && u0 ? (u.v - u0.v) * 100 : null, dc = c && c0 ? (c.v - c0.v) * 100 : null;
+      var sp = u && c && u.d === c.d ? (u.v - c.v) * 100 : null, sp0 = u0 && c0 && u0.d === c0.d ? (u0.v - c0.v) * 100 : null, dsp = sp != null && sp0 != null ? sp - sp0 : null;
+      return "<tr><th>" + YL[t] + "</th>" +
+        '<td class="r">' + (u ? nf(u.v, 2) + "%" : "—") + '</td><td class="r ' + cls(du) + '">' + bp(du) + "</td>" +
+        '<td class="r">' + (c ? nf(c.v, 2) + "%" : "—") + '</td><td class="r ' + cls(dc) + '">' + bp(dc) + "</td>" +
+        '<td class="r"><b>' + (sp != null ? bp(sp) : "—") + '</b></td><td class="r ' + cls(dsp) + '">' + bp(dsp) + "</td></tr>"; }).join("");
+    if (!rows) return "";
+    return '<div class="dk-yt"><div class="dk-yh"><b>US vs Canada yields &amp; spread</b><span>official close ' + esc(a.d) + " · change and spread in bp · spread = US − Canada</span></div>" +
+      '<table class="dk-ytt no-tx no-nf"><thead><tr><th>Tenor</th><th class="r">US</th><th class="r">Chg</th><th class="r">Canada</th><th class="r">Chg</th><th class="r">Spread</th><th class="r">Chg</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      '<p class="dk-gnote">US: Treasury par curve. Canada: Bank of Canada T-bills (1M–1Y) and GoC benchmarks (2Y–10Y; 30Y = long benchmark). No Government of Canada 20-year benchmark is published.</p></div>';
   }
   /* session high/low from World Markets only when it quotes the same level as the desk */
   function hlw(id, last, tol) { var w = W(id); if (!w || w.low == null || w.high == null || !(w.high > w.low) || !isFinite(last) || Math.abs(w.last - last) > tol) return null; return [+w.low, +w.high]; }
@@ -165,7 +173,7 @@
       if (!x) return ""; var last = num(x.v), same = w && w.last != null && Math.abs(w.last / 100 - last) < 0.0026, hl = same && w.low != null ? [w.low / 100, w.high / 100] : null;
       return card({ k: q[0], lab: q[2], go: q[0], sty: "grain", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: 4, tip: x.tip,
         sub: '<button type="button" class="dk-cc u-no" data-dkct="' + q[0] + '" title="' + esc(front) + ' — prices &amp; options chain">' + esc(front) + (x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + "</button>" }); }).join("");
-    body += tw("soymeal", "Soybean meal", 1, "grain", "world", 1, "$") + tw("soyoil", "Soybean oil ¢/lb", 2, "grain") + tw("kcwheat", "KC HRW wheat", 4, "grain", "world", 0.01) + tw("oats", "Oats", 4, "grain", "world", 0.01);
+    body += tw("soymeal", "Soybean meal", 1, "grain", "world", 1, "$") + tw("soyoil", "Soybean oil ¢/lb", 2, "grain") + tw("oats", "Oats", 4, "grain", "world", 0.01);
     return sec("grs", 'Grains &amp; Oilseeds <small>front month</small>', "", body, head);
   }
   function sIdx() {
@@ -193,8 +201,8 @@
       ["CA 2Y", yv("ca2y", 0), "ca2y", "fx:ysm", "ca2y"], ["CA 10Y", yv("ca2y", 1), "ca10y", "fx:ysm"], ["US–CA 2Y", yv("usca2y", 0), "usca2y", "fx:ysm", "usca2y"], ["US–CA 10Y", yv("usca2y", 1), "usca10y", "fx:ysm"]].map(function (r) {
       if (!r[1]) return ""; var sp = /usca/.test(r[2]), lv = num(r[1].v), hl = hlw(r[2], lv, sp ? 1.5 : 0.015), bp = /^[+−-]/.test(r[1].ab) ? r[1].ab : "";
       return card({ k: r[4], lab: r[0], go: r[3], sty: "bond", ak: /^us\d/.test(r[2]) ? "yields_live" : "yields", v: esc(r[1].v), ab: bp, up: /^\+/.test(bp) ? 1 : /^[−-]/.test(bp) ? -1 : 0, hl: hl, d: sp ? 1 : 3, tip: r[1].tip || r[0] }); }).join("");
-    var cv = curves();
-    return sec("bd", "Bonds &amp; Yield Curves", '<button type="button" class="dk-l u-no" data-dkgo="treasury">US Treasury ↗</button>', BD + (cv ? '<div class="dk-gc dk-gcv">' + cv + "</div>" : ""));
+    var yt = ytab();
+    return sec("bd", "Bonds &amp; Yield Curves", '<button type="button" class="dk-l u-no" data-dkgo="fx:ysm">Spread monitor ↗</button>', BD + (yt ? '<div class="dk-gc dk-gcv">' + yt + "</div>" : ""));
   }
   /* ---------- Events (owner, Dec 1 2026): the next releases with a countdown; key grain reports marked ---------- */
   function sEvents() {

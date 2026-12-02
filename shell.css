@@ -502,3 +502,11 @@ body.on-india #app-frame{grid-template-columns:minmax(0,1fr)!important}body.on-i
 .in-fb b{position:absolute;top:0;bottom:0;border-radius:2px}.in-fb b.up{background:var(--s-up)}.in-fb b.dn{background:var(--s-dn,#ff6b6b)}
 #panel-india .in-fl .dk-gc .dk-d{display:block}
 #panel-india [class*="in-fl"] .in-lv td:first-child,#panel-india [class*="in-fl"] .in-lv th:first-child{text-align:left}
+/* Desk · US vs Canada yields by tenor (replaces the curve chart) */
+.dk-gc.dk-gcv{grid-column:1/-1}
+.dk-yt{padding:2px 2px 4px}.dk-ytt{width:100%;border-collapse:collapse;margin-top:6px}
+.dk-ytt th,.dk-ytt td{padding:5px 8px;font:500 12px "IBM Plex Sans",sans-serif;border-bottom:1px solid rgba(255,255,255,.05);text-align:left;white-space:nowrap}
+.dk-ytt thead th{font:600 10.5px "IBM Plex Sans",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--s-mut)}
+.dk-ytt td.r,.dk-ytt th.r{text-align:right;font-family:"IBM Plex Mono",monospace}.dk-ytt thead th.r{font-family:"IBM Plex Sans",sans-serif}
+.dk-ytt td.up{color:var(--s-up)}.dk-ytt td.dn{color:var(--s-dn,#ff6b6b)}
+.dk-ytt tbody th{text-transform:none;letter-spacing:0;font-weight:600;color:inherit}

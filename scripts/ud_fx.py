@@ -191,13 +191,14 @@ def yields(D, N):
     return bool(changed)
 
 
-YSM_TENORS = ["ON", "1M", "3M", "6M", "1Y", "2Y", "5Y", "10Y", "30Y"]
+YSM_TENORS = ["ON", "1M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "10Y", "30Y"]
+YSM_US_ONLY = ["20Y"]   # no Government of Canada 20-year benchmark is published; US kept for the Desk curve table
 YSM_BILLS = {"1M": "TB.CDN.30D.MID", "3M": "TB.CDN.90D.MID", "6M": "TB.CDN.180D.MID", "1Y": "TB.CDN.1Y.MID"}
 YSM_SRC = {"ON": ["SOFR · New York Fed", "CORRA · Bank of Canada"],
            "1M": ["US Treasury 1-month CMT", "BoC 1-month T-bill"], "3M": ["US Treasury 3-month CMT", "BoC 3-month T-bill"],
            "6M": ["US Treasury 6-month CMT", "BoC 6-month T-bill"], "1Y": ["US Treasury 1-year CMT", "BoC 1-year T-bill"],
-           "2Y": ["US Treasury 2-year CMT", "GoC 2-year benchmark"], "5Y": ["US Treasury 5-year CMT", "GoC 5-year benchmark"],
-           "10Y": ["US Treasury 10-year CMT", "GoC 10-year benchmark"], "30Y": ["US Treasury 30-year CMT", "GoC long benchmark"]}
+           "2Y": ["US Treasury 2-year CMT", "GoC 2-year benchmark"], "3Y": ["US Treasury 3-year CMT", "GoC 3-year benchmark"], "5Y": ["US Treasury 5-year CMT", "GoC 5-year benchmark"],
+           "10Y": ["US Treasury 10-year CMT", "GoC 10-year benchmark"], "30Y": ["US Treasury 30-year CMT", "GoC long benchmark"], "20Y": ["US Treasury 20-year CMT", None]}
 
 
 def spread_monitor(D, N):
@@ -210,7 +211,7 @@ def spread_monitor(D, N):
     code_for = {}
     for code in j.get("seriesDetail", {}):
         m = re.search(r"\.(\d+)YR\.", code.upper())
-        if m and m.group(1) + "Y" in ("2Y", "5Y", "10Y"):
+        if m and m.group(1) + "Y" in ("2Y", "3Y", "5Y", "10Y"):
             code_for[m.group(1) + "Y"] = code
         elif "LONG" in code.upper():
             code_for["30Y"] = code
@@ -244,7 +245,7 @@ def spread_monitor(D, N):
         raise RuntimeError(f"too few common US/CA dates ({len(dates)})")
     hist = []
     for d in dates:
-        u = {t: round(us[d][t], 3) for t in YSM_TENORS if t in us[d]}
+        u = {t: round(us[d][t], 3) for t in YSM_TENORS + YSM_US_ONLY if t in us[d]}
         c = {t: round(ca[d][t], 3) for t in YSM_TENORS if t in ca[d]}
         hist.append({"d": d, "us": u, "ca": c})
     last = {t: max((h["d"] for h in hist if t in h["us"] and t in h["ca"]), default=None) for t in YSM_TENORS}

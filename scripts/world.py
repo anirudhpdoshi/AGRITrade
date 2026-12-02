@@ -111,7 +111,6 @@ UNIVERSE = [
     I("soymeal", "Soybean meal (CBOT fut.)", "Industrial & Ags", "Global", "us", "ZM=F", "CBOT", "USD/short ton", 1, note="front-month futures"),
     I("soyoil", "Soybean oil (CBOT fut.)", "Industrial & Ags", "Global", "us", "ZL=F", "CBOT", "USc/lb", 2, note="front-month futures"),
     I("oats", "Oats (CBOT fut.)", "Industrial & Ags", "Global", "us", "ZO=F", "CBOT", "USc/bu", 2, note="front-month futures"),
-    I("kcwheat", "KC HRW wheat (CBOT fut.)", "Industrial & Ags", "Global", "us", "KE=F", "CBOT", "USc/bu", 2, note="front-month futures"),
     I("steelhrc", "Steel HRC (COMEX fut.)", "Industrial & Ags", "Global", "us", "HRC=F", "CME", "USD/short ton", 0, note="front-month futures"),
     I("ironore", "Iron ore 62% (SGX/CME fut.)", "Industrial & Ags", "Global", "sg", "TIO=F", "CME", "USD/t", 2, note="front-month futures; Yahoo carries daily bars only"),
     # volatility
