@@ -22,3 +22,12 @@ for e in D["events"]:
     assert e["b"] in B and (e.get("next") or e.get("src") in S), e
 assert set(D["heat_kpis"]) <= set(K)
 print("top6 ledger ok:", len(G), "guidance lines,", len(D["revisions"]), "revisions,", len(D["actuals"]), "actual sets")
+# earnings comparison: segments add up to each bank's reported total; every figure sourced
+for P in D["earnings"]["periods"]:
+    for b, v in P["banks"].items():
+        assert b in B and v["src"] in S
+        for k in ("rev", "ni"):
+            assert sum(x[k][0] for x in v["seg"]) == v[k][0], (P["per"], b, k)
+        for x in v["seg"]:
+            assert x["bk"] in D["earnings"]["buckets"] and x["src"] in S and S[x["src"]]["b"] == b, (b, x["n"])
+print("earnings comparison ok:", [len(P["banks"]) for P in D["earnings"]["periods"]])

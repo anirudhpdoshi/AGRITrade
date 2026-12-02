@@ -8,9 +8,9 @@
 (function (root) {
   "use strict";
   var doc = root.document, P = doc.getElementById("panel-top6"); if (!P) return;
-  var D = null, ERR = "", loaded = false, TAB = "guide", ON = null, Q = "";
+  var D = null, ERR = "", loaded = false, TAB = "guide", ON = null, Q = "", EM = "rev", EB = "rep";
   try { TAB = localStorage.getItem("desk.t6.tab") || "guide"; ON = JSON.parse(localStorage.getItem("desk.t6.banks") || "null"); } catch (e) {}
-  var TABS = [["guide", "Management Guidance"], ["rev", "Guidance Revision History"], ["avg", "Actual vs Guidance"], ["comm", "Management Commentary"], ["lt", "Long-Term Strategic Targets"], ["audit", "Guidance Source & Audit Trail"]];
+  var TABS = [["guide", "Management Guidance"], ["earn", "Earnings comparison"], ["rev", "Guidance Revision History"], ["avg", "Actual vs Guidance"], ["comm", "Management Commentary"], ["lt", "Long-Term Strategic Targets"], ["audit", "Guidance Source & Audit Trail"]];
   var TYPE = { formal: "Formal", qualitative: "Qualitative", strategic: "Strategic" };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function bank(id) { return D.banks.filter(function (b) { return b.id === id; })[0] || { n: id, c: "#888" }; }
@@ -117,6 +117,58 @@
     return h + "</tbody></table></div></section>";
   }
 
+  /* ---------- earnings comparison: revenue, net profit and segment mix, side by side ---------- */
+  var BKC = { ca: "#5aa9ff", us: "#a78bfa", wealth: "#3fb97f", cm: "#e8a33d", corp: "#8a97a8" };
+  function M(v) { return v == null ? "—" : (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-US"); }
+  function Bn(v) { return v == null ? "—" : (v < 0 ? "−" : "") + "$" + (Math.abs(v) / 1000).toFixed(2) + "B"; }
+  function yoy(a) { if (!a || a[0] == null || a[1] == null || a[1] <= 0 || a[0] < 0) return '<span class="t6-mu">—</span>'; var g = (a[0] / a[1] - 1) * 100;
+    return '<span class="' + (g >= 0 ? "t6-up" : "t6-dn") + '">' + (g >= 0 ? "+" : "−") + Math.abs(g).toFixed(1) + "%</span>"; }
+  function seg2(x, k) { return k === "rev" ? x.rev : x.ni; }
+  function opTot(B, k, i) { return B.seg.filter(function (x) { return x.bk !== "corp"; }).reduce(function (t, x) { var v = seg2(x, k)[i]; return v == null || t == null ? null : t + v; }, 0); }
+  function sw(attr, cur, opts) { return '<span class="t6-sw">' + opts.map(function (o) { return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</span>"; }
+  function vEarn() {
+    var E = D.earnings, P0 = E.periods[0], ids = D.banks.map(function (b) { return b.id; }).filter(function (id) { return on(id) && P0.banks[id]; });
+    var rv = function (id) { var B = P0.banks[id]; return EB === "adj" && B.rev_adj[0] != null ? B.rev_adj : B.rev; };
+    var nv = function (id) { var B = P0.banks[id]; return EB === "adj" ? B.ni_adj : B.ni; };
+    var totR = ids.reduce(function (t, id) { return t + rv(id)[0]; }, 0), totN = ids.reduce(function (t, id) { return t + nv(id)[0]; }, 0);
+    var srt = ids.slice().sort(function (a, b) { return rv(b)[0] - rv(a)[0]; });
+    function bars(f, max, ttl) {
+      return '<div class="t6-eb"><h4>' + ttl + "</h4>" + srt.map(function (id) { var a = f(id), w = Math.max(0, a[0]) / max * 100;
+        return '<div class="t6-ebr"><span class="t6-ebl">' + chip(id) + '</span><span class="t6-ebt"><i style="width:' + w.toFixed(1) + "%;background:" + bank(id).c + '"></i></span><b>' + Bn(a[0]) + "</b>" + yoy(a) + "</div>"; }).join("") + "</div>"; }
+    var mR = Math.max.apply(null, srt.map(function (id) { return rv(id)[0]; })), mN = Math.max.apply(null, srt.map(function (id) { return nv(id)[0]; }));
+    var h = '<section class="t6-sec"><div class="t6-eh"><h3>Revenue and net profit — ' + esc(P0.per) + '</h3>' + sw("data-t6eb", EB, [["rep", "Reported"], ["adj", "Adjusted"]]) + '</div><p class="t6-note">' + esc(P0.note) + " Growth is against " + esc(P0.prior) + ". " +
+      (EB === "adj" ? "Adjusted figures are each bank's own non-GAAP measures; RBC does not publish an adjusted revenue line, so its reported revenue is shown." : "Reported (IFRS) figures.") + "</p>" +
+      '<div class="t6-e2">' + bars(rv, mR, "Total revenue") + bars(nv, mN, "Net income") + "</div></section>";
+    /* summary table */
+    h += '<section class="t6-sec"><h3>Side by side</h3><div class="t6-tw"><table class="t6-t t6-num"><thead><tr><th>Bank</th><th>Revenue</th><th>YoY</th><th>Adj. revenue</th><th>Net income</th><th>YoY</th><th>Adj. net income</th><th>YoY</th><th>Net margin *</th><th>Share of revenue *</th><th>Share of profit *</th><th>Source</th></tr></thead><tbody>' +
+      srt.map(function (id) { var B = P0.banks[id];
+        return "<tr><td>" + chip(id) + "</td><td><b>" + M(B.rev[0]) + "</b></td><td>" + yoy(B.rev) + "</td><td>" + M(B.rev_adj[0]) + "</td><td><b>" + M(B.ni[0]) + "</b></td><td>" + yoy(B.ni) + "</td><td>" + M(B.ni_adj[0]) + "</td><td>" + yoy(B.ni_adj) + "</td><td>" +
+          (nv(id)[0] / rv(id)[0] * 100).toFixed(1) + "%</td><td>" + (rv(id)[0] / totR * 100).toFixed(1) + "%</td><td>" + (nv(id)[0] / totN * 100).toFixed(1) + "%</td><td>" + srcLink(B.src, B.loc) + "</td></tr>"; }).join("") +
+      '<tr class="t6-tot"><td>Selected banks</td><td><b>' + M(ids.reduce(function (t, id) { return t + P0.banks[id].rev[0]; }, 0)) + '</b></td><td></td><td></td><td><b>' + M(ids.reduce(function (t, id) { return t + P0.banks[id].ni[0]; }, 0)) + '</b></td><td colspan="7"></td></tr>' +
+      '</tbody></table></div><p class="t6-note">C$ millions. * Platform-derived: net margin = net income ÷ revenue; shares are of the selected banks\' combined total (' + (EB === "adj" ? "adjusted" : "reported") + ").</p></section>";
+    /* segment mix — common buckets */
+    var K = Object.keys(E.buckets).filter(function (k) { return k !== "corp"; });
+    h += '<section class="t6-sec"><div class="t6-eh"><h3>Segment mix — share of each bank\'s ' + (EM === "rev" ? "revenue" : "net income") + "</h3>" + sw("data-t6em", EM, [["rev", "Revenue"], ["ni", "Net income"]]) + "</div>" +
+      '<p class="t6-note">Each bank\'s own segments are grouped into common buckets so the banks can be compared. Shares are of the operating segments; the corporate segment is shown separately because it can be negative. Reported figures.</p><div class="t6-mx">' +
+      srt.map(function (id) { var B = P0.banks[id], T = opTot(B, EM, 0), c = B.seg.filter(function (x) { return x.bk === "corp"; }).reduce(function (t, x) { return t + seg2(x, EM)[0]; }, 0);
+        return '<div class="t6-mxr"><span class="t6-ebl">' + chip(id) + '</span><span class="t6-mxb">' + K.map(function (k) { var v = B.seg.filter(function (x) { return x.bk === k; }).reduce(function (t, x) { return t + seg2(x, EM)[0]; }, 0), sh = v / T * 100;
+          return sh > 0 ? '<i style="width:' + sh.toFixed(2) + "%;background:" + BKC[k] + '" title="' + esc(E.buckets[k] + ": C$" + M(v) + "M · " + sh.toFixed(1) + "%") + '">' + (sh >= 9 ? sh.toFixed(0) + "%" : "") + "</i>" : ""; }).join("") +
+          '</span><span class="t6-mu t6-cp" title="Corporate segment, outside the shares">Corporate ' + (c < 0 ? "−" : "") + "$" + M(Math.abs(c)) + "M</span></div>"; }).join("") +
+      '</div><div class="t6-lg">' + K.map(function (k) { return '<span style="--sw:' + BKC[k] + '" class="t6-lgs">' + esc(E.buckets[k]) + "</span>"; }).join("") + "</div>";
+    h += '<div class="t6-tw"><table class="t6-t t6-num"><thead><tr><th>Bucket</th>' + srt.map(function (id) { return "<th>" + esc(bank(id).n) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      Object.keys(E.buckets).map(function (k) { return "<tr><td>" + esc(E.buckets[k]) + "</td>" + srt.map(function (id) { var B = P0.banks[id], xs = B.seg.filter(function (x) { return x.bk === k; });
+        if (!xs.length) return '<td class="t6-mu">No segment</td>'; var v = xs.reduce(function (t, x) { return t + seg2(x, EM)[0]; }, 0), T = opTot(B, EM, 0);
+        return "<td><b>" + M(v) + "</b>" + (k !== "corp" ? ' <span class="t6-mu">' + (v / T * 100).toFixed(1) + "%</span>" : "") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></section>";
+    /* each bank's own segments */
+    h += '<section class="t6-sec"><h3>Segments as each bank reports them</h3><p class="t6-note">Reported, C$ millions. Share = segment ÷ operating segments (platform-derived). "—" where the release gives no prior-year figure.</p><div class="t6-sg">' +
+      srt.map(function (id) { var B = P0.banks[id], TR = opTot(B, "rev", 0), TN = opTot(B, "ni", 0);
+        return '<div class="t6-sgc" style="--bc:' + bank(id).c + '"><header>' + chip(id) + "<span>" + esc(bank(id).full) + '</span></header><table class="t6-t t6-num"><thead><tr><th>Segment</th><th>Revenue</th><th>YoY</th><th>Share</th><th>Net income</th><th>YoY</th><th>Share</th></tr></thead><tbody>' +
+          B.seg.map(function (x) { var cp = x.bk === "corp";
+            return '<tr><td><span class="t6-sd" style="background:' + BKC[x.bk] + '"></span>' + esc(x.n) + (x.note ? ' <span class="t6-mu" title="' + esc(x.note) + '">ⓘ</span>' : "") + '<span class="t6-loc">' + esc((src(x.src) || {}).t ? x.loc : "") + "</span></td><td>" + M(x.rev[0]) + (x.rev_derived ? '<span class="t6-mu" title="Platform-derived"> *</span>' : "") + "</td><td>" + yoy(x.rev) + "</td><td>" + (cp ? "—" : (x.rev[0] / TR * 100).toFixed(1) + "%") + "</td><td>" + M(x.ni[0]) + "</td><td>" + yoy(x.ni) + "</td><td>" + (cp ? "—" : (x.ni[0] / TN * 100).toFixed(1) + "%") + "</td></tr>"; }).join("") +
+          '<tr class="t6-tot"><td>Total</td><td>' + M(B.rev[0]) + "</td><td>" + yoy(B.rev) + "</td><td></td><td>" + M(B.ni[0]) + "</td><td>" + yoy(B.ni) + "</td><td></td></tr></tbody></table><footer>" + srcLink(B.seg[0].src) + "</footer></div>"; }).join("") + "</div></section>";
+    return h + '<p class="t6-note">Q4 and full fiscal 2026 are added once all six banks have reported (National Bank reports Dec 4). Segment definitions differ by bank; the bucket mapping is the platform\'s and is shown on each segment.</p>';
+  }
+
   function vComm() {
     var C = D.commentary.filter(function (c) { return on(c.b); }).slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; });
     return '<section class="t6-sec"><h3>Management commentary</h3><p class="t6-note">Qualitative statements. Quotes are verbatim; paraphrases are marked. None of these is numeric guidance.</p><div class="t6-cm">' +
@@ -167,7 +219,7 @@
     P.innerHTML = '<div class="t6 no-nf"><header class="t6-hd"><div><h2>TOP 6 — forward guidance &amp; management outlook</h2><p>' + esc(D.note) + '</p></div><div class="t6-as-of">Ledger as of <b>' + fmtD(D.as_of) + "</b></div></header>" + upcoming() +
       '<div class="t6-bks" role="group" aria-label="Banks">' + D.banks.map(function (b) { return '<button type="button" class="t6-bb" data-t6b="' + b.id + '" aria-pressed="' + on(b.id) + '" style="--bc:' + b.c + '" title="' + esc(b.full) + '">' + esc(b.n) + "</button>"; }).join("") + '<button type="button" class="t6-bb t6-all" data-t6b="*">All six</button></div>' +
       '<nav class="t6-tabs" role="tablist">' + TABS.map(function (t) { return '<button type="button" role="tab" data-t6t="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</nav>" +
-      '<div class="t6-body">' + ({ guide: vGuide, rev: vRev, avg: vAvg, comm: vComm, lt: vLt, audit: vAudit }[TAB] || vGuide)() + "</div></div>";
+      '<div class="t6-body">' + ({ guide: vGuide, earn: vEarn, rev: vRev, avg: vAvg, comm: vComm, lt: vLt, audit: vAudit }[TAB] || vGuide)() + "</div></div>";
     root.scrollTo(0, y);
   }
   function save() { try { localStorage.setItem("desk.t6.tab", TAB); localStorage.setItem("desk.t6.banks", JSON.stringify(ON)); } catch (e) {} }
@@ -177,6 +229,8 @@
       if (id === "*") ON = null; else { var cur = ON ? ON.slice() : D.banks.map(function (x) { return x.id; }), i = cur.indexOf(id);
         if (i >= 0 && cur.length > 1) cur.splice(i, 1); else if (i < 0) cur.push(id); ON = cur.length === D.banks.length ? null : cur; }
       save(); render(); return; }
+    var em = ev.target.closest("[data-t6em]"); if (em) { EM = em.getAttribute("data-t6em"); render(); return; }
+    var eb = ev.target.closest("[data-t6eb]"); if (eb) { EB = eb.getAttribute("data-t6eb"); render(); return; }
     if (ev.target.closest("[data-t6csv]")) csv();
   });
   var qt = 0;
@@ -208,6 +262,12 @@
       ".t6-cc header{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}.t6-tp{margin-left:auto;color:var(--faint)}.t6-cc blockquote{margin:0;color:var(--ink);font-size:14px;line-height:1.45}.t6-pp{margin:0;color:var(--ink);font-size:13.5px;line-height:1.45}.t6-pp span{display:inline-block;margin-right:6px;font-size:11px;font-weight:700;color:var(--amber)}" +
       ".t6-cc footer{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}.t6-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.t6-q{flex:1 1 280px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--ink);padding:7px 10px;font:13px inherit}" +
       ".t6-btn{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--ink);padding:7px 12px;font:600 12.5px inherit;cursor:pointer}.t6-btn:hover,.t6-bb:hover{border-color:var(--cyan)}" +
+      ".t6-eh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.t6-eh h3{margin:0}.t6-sw{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}.t6-sw button{background:none;border:0;color:var(--muted);padding:5px 12px;font:600 12px inherit;cursor:pointer}.t6-sw button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--cyan)}" +
+      ".t6-e2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:6px}.t6-eb h4{margin:0 0 8px;font-size:12.5px;color:var(--muted)}.t6-ebr{display:grid;grid-template-columns:120px 1fr 74px 62px;gap:8px;align-items:center;margin:6px 0;font-size:12.5px}.t6-ebr b{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}.t6-ebt{height:14px;background:var(--panel2);border-radius:3px;overflow:hidden}.t6-ebt i{display:block;height:100%;border-radius:3px}" +
+      ".t6-up{color:var(--green);font-weight:600}.t6-dn{color:var(--red);font-weight:600}.t6 .t6-num td{font-variant-numeric:tabular-nums}.t6 .t6-tot td{font-weight:700;border-top:1px solid var(--line2)}" +
+      ".t6-mx{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}.t6-mxr{display:grid;grid-template-columns:120px 1fr 150px;gap:10px;align-items:center}.t6-mxb{display:flex;height:22px;border-radius:4px;overflow:hidden;background:var(--panel2)}.t6-mxb i{display:flex;align-items:center;justify-content:center;font:700 11px inherit;font-style:normal;color:#0b1220}.t6-cp{font-size:11.5px;text-align:right}" +
+      ".t6-lgs::before{background:var(--sw)!important;border:0!important}.t6-sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:12px}.t6-sgc{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--bc);border-radius:6px;padding:10px 12px}.t6-sgc header{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:12px;color:var(--muted)}.t6-sgc footer{margin-top:6px;font-size:12px}.t6-sd{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}" +
+      "@media (max-width:900px){.t6-e2{grid-template-columns:1fr}.t6-sg{grid-template-columns:1fr}.t6-mxr{grid-template-columns:90px 1fr}.t6-cp{grid-column:2;text-align:left}.t6-ebr{grid-template-columns:90px 1fr 64px 54px}}" +
       "@media (max-width:760px){.t6-hd{flex-direction:column}.t6-tabs{overflow-x:auto;flex-wrap:nowrap}.t6-tabs button{white-space:nowrap}}";
     doc.head.appendChild(s);
   }

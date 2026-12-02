@@ -2,191 +2,2684 @@
  "as_of": "2026-12-02",
  "note": "Curated from each bank's own documents (investor-day decks and transcripts, annual reports, quarterly releases). Every line carries its source, page or slide and the date it was published. Analyst consensus is not part of this module. FY = each bank's fiscal year ending Oct 31, not the calendar year.",
  "banks": [
-  {"id": "RY", "n": "RBC", "full": "Royal Bank of Canada", "fye": "Oct 31", "c": "#4f8fe8"},
-  {"id": "TD", "n": "TD", "full": "Toronto-Dominion Bank", "fye": "Oct 31", "c": "#3fb97f"},
-  {"id": "BNS", "n": "Scotiabank", "full": "Bank of Nova Scotia", "fye": "Oct 31", "c": "#e0655f"},
-  {"id": "BMO", "n": "BMO", "full": "Bank of Montreal", "fye": "Oct 31", "c": "#38b6c9"},
-  {"id": "CM", "n": "CIBC", "full": "Canadian Imperial Bank of Commerce", "fye": "Oct 31", "c": "#c77dde"},
-  {"id": "NA", "n": "National Bank", "full": "National Bank of Canada", "fye": "Oct 31", "c": "#e8a33d"}
+  {
+   "id": "RY",
+   "n": "RBC",
+   "full": "Royal Bank of Canada",
+   "fye": "Oct 31",
+   "c": "#4f8fe8"
+  },
+  {
+   "id": "TD",
+   "n": "TD",
+   "full": "Toronto-Dominion Bank",
+   "fye": "Oct 31",
+   "c": "#3fb97f"
+  },
+  {
+   "id": "BNS",
+   "n": "Scotiabank",
+   "full": "Bank of Nova Scotia",
+   "fye": "Oct 31",
+   "c": "#e0655f"
+  },
+  {
+   "id": "BMO",
+   "n": "BMO",
+   "full": "Bank of Montreal",
+   "fye": "Oct 31",
+   "c": "#38b6c9"
+  },
+  {
+   "id": "CM",
+   "n": "CIBC",
+   "full": "Canadian Imperial Bank of Commerce",
+   "fye": "Oct 31",
+   "c": "#c77dde"
+  },
+  {
+   "id": "NA",
+   "n": "National Bank",
+   "full": "National Bank of Canada",
+   "fye": "Oct 31",
+   "c": "#e8a33d"
+  }
  ],
  "sources": {
-  "RY_ID25": {"b": "RY", "t": "RBC Investor Day 2025 presentation", "d": "2025-03-27", "u": "https://www.rbc.com/investor-relations/_assets-custom/pdf/investorday2025_presentation.pdf"},
-  "RY_Q326": {"b": "RY", "t": "RBC Q3 2026 Report to Shareholders", "d": "2026-08-27", "u": "https://www.rbc.com/investor-relations/_assets-custom/pdf/2026q3_report.pdf"},
-  "TD_ID25": {"b": "TD", "t": "TD Investor Day 2025 presentation (SEC Form 6-K, Exhibit 99.2)", "d": "2025-09-29", "u": "https://www.sec.gov/Archives/edgar/data/0000947263/000119312525223463/d64335dex992.htm"},
-  "TD_Q326": {"b": "TD", "t": "TD Q3 2026 results release", "d": "2026-08-27", "u": "https://www.newswire.ca/news-releases/td-bank-group-reports-third-quarter-2026-results-878614719.html"},
-  "BNS_ID23": {"b": "BNS", "t": "Scotiabank Investor Day 2023 transcript — Financial Update", "d": "2023-12-13", "u": "https://scotiabank.com/content/dam/scotiabank/corporate/investor/en/2023/transcripts/2023_Investor_Day_Transcript_Financial_Update.pdf"},
-  "BNS_Q426": {"b": "BNS", "t": "Scotiabank Q4 & fiscal 2026 results release (SEC Form 6-K, Exhibit 99.1)", "d": "2026-12-02", "u": "https://www.sec.gov/Archives/edgar/data/0000009631/000119312526484394/d144450dex991.htm"},
-  "BMO_ID26": {"b": "BMO", "t": "BMO Investor Day 2026 presentation", "d": "2026-03-26", "u": "https://www.bmo.com/ir/files/pdfs/BMOInvestorDayPresentation.pdf"},
-  "BMO_Q326": {"b": "BMO", "t": "BMO Q3 2026 earnings release (SEC Form 6-K)", "d": "2026-08-25", "u": "https://www.sec.gov/Archives/edgar/data/0000927971/000092797126000106/q32026earningsrelease.htm"},
-  "BMO_Q426": {"b": "BMO", "t": "BMO Q4 & fiscal 2026 results release", "d": "2026-12-02", "u": "https://www.prnewswire.com/news-releases/bmo-financial-group-reports-fourth-quarter-and-fiscal-2026-results-302955294.html"},
-  "CM_AR25": {"b": "CM", "t": "CIBC 2025 Annual Report (MD&A dated Dec 3, 2025)", "d": "2025-12-03", "u": "https://www.cibc.com/content/dam/cibc-public-assets/about-cibc/investor-relations/pdfs/quarterly-results/2025/ar-25-en.pdf"},
-  "CM_Q326": {"b": "CM", "t": "CIBC Q3 2026 results release", "d": "2026-08-27", "u": "https://www.newswire.ca/news-releases/cibc-announces-third-quarter-2026-results-821827605.html"},
-  "NA_AR25": {"b": "NA", "t": "National Bank 2025 Annual Report (MD&A dated Dec 2, 2025)", "d": "2025-12-02", "u": "https://www.nbc.ca/content/dam/bnc/a-propos-de-nous/relations-investisseurs/assemblee-annuelle/2026/na-annual-report-2025.pdf"},
-  "NA_Q326": {"b": "NA", "t": "National Bank Q3 2026 results release", "d": "2026-08-26", "u": "https://www.nbc.ca/about-us/news-media/press-release/2026/20260826-nbc-third-quarter-results.html"}
+  "RY_ID25": {
+   "b": "RY",
+   "t": "RBC Investor Day 2025 presentation",
+   "d": "2025-03-27",
+   "u": "https://www.rbc.com/investor-relations/_assets-custom/pdf/investorday2025_presentation.pdf"
+  },
+  "RY_Q326": {
+   "b": "RY",
+   "t": "RBC Q3 2026 Report to Shareholders",
+   "d": "2026-08-27",
+   "u": "https://www.rbc.com/investor-relations/_assets-custom/pdf/2026q3_report.pdf"
+  },
+  "TD_ID25": {
+   "b": "TD",
+   "t": "TD Investor Day 2025 presentation (SEC Form 6-K, Exhibit 99.2)",
+   "d": "2025-09-29",
+   "u": "https://www.sec.gov/Archives/edgar/data/0000947263/000119312525223463/d64335dex992.htm"
+  },
+  "TD_Q326": {
+   "b": "TD",
+   "t": "TD Q3 2026 results release",
+   "d": "2026-08-27",
+   "u": "https://www.newswire.ca/news-releases/td-bank-group-reports-third-quarter-2026-results-878614719.html"
+  },
+  "BNS_ID23": {
+   "b": "BNS",
+   "t": "Scotiabank Investor Day 2023 transcript — Financial Update",
+   "d": "2023-12-13",
+   "u": "https://scotiabank.com/content/dam/scotiabank/corporate/investor/en/2023/transcripts/2023_Investor_Day_Transcript_Financial_Update.pdf"
+  },
+  "BNS_Q426": {
+   "b": "BNS",
+   "t": "Scotiabank Q4 & fiscal 2026 results release (SEC Form 6-K, Exhibit 99.1)",
+   "d": "2026-12-02",
+   "u": "https://www.sec.gov/Archives/edgar/data/0000009631/000119312526484394/d144450dex991.htm"
+  },
+  "BMO_ID26": {
+   "b": "BMO",
+   "t": "BMO Investor Day 2026 presentation",
+   "d": "2026-03-26",
+   "u": "https://www.bmo.com/ir/files/pdfs/BMOInvestorDayPresentation.pdf"
+  },
+  "BMO_Q326": {
+   "b": "BMO",
+   "t": "BMO Q3 2026 earnings release (SEC Form 6-K)",
+   "d": "2026-08-25",
+   "u": "https://www.sec.gov/Archives/edgar/data/0000927971/000092797126000106/q32026earningsrelease.htm"
+  },
+  "BMO_Q426": {
+   "b": "BMO",
+   "t": "BMO Q4 & fiscal 2026 results release",
+   "d": "2026-12-02",
+   "u": "https://www.prnewswire.com/news-releases/bmo-financial-group-reports-fourth-quarter-and-fiscal-2026-results-302955294.html"
+  },
+  "CM_AR25": {
+   "b": "CM",
+   "t": "CIBC 2025 Annual Report (MD&A dated Dec 3, 2025)",
+   "d": "2025-12-03",
+   "u": "https://www.cibc.com/content/dam/cibc-public-assets/about-cibc/investor-relations/pdfs/quarterly-results/2025/ar-25-en.pdf"
+  },
+  "CM_Q326": {
+   "b": "CM",
+   "t": "CIBC Q3 2026 results release",
+   "d": "2026-08-27",
+   "u": "https://www.newswire.ca/news-releases/cibc-announces-third-quarter-2026-results-821827605.html"
+  },
+  "NA_AR25": {
+   "b": "NA",
+   "t": "National Bank 2025 Annual Report (MD&A dated Dec 2, 2025)",
+   "d": "2025-12-02",
+   "u": "https://www.nbc.ca/content/dam/bnc/a-propos-de-nous/relations-investisseurs/assemblee-annuelle/2026/na-annual-report-2025.pdf"
+  },
+  "NA_Q326": {
+   "b": "NA",
+   "t": "National Bank Q3 2026 results release",
+   "d": "2026-08-26",
+   "u": "https://www.nbc.ca/about-us/news-media/press-release/2026/20260826-nbc-third-quarter-results.html"
+  },
+  "BNS_Q326": {
+   "b": "BNS",
+   "t": "Scotiabank Q3 2026 earnings release (SEC Form 6-K, Exhibit 99.1)",
+   "d": "2026-08-25",
+   "u": "https://www.sec.gov/Archives/edgar/data/0000009631/000119312526364091/d143422dex991.htm"
+  },
+  "BNS_Q326R": {
+   "b": "BNS",
+   "t": "Scotiabank Q3 2026 Report to Shareholders",
+   "d": "2026-08-25",
+   "u": "https://www.scotiabank.com/content/dam/scotiabank/corporate/quarterly-reports/2026/q3/Q326_Shareholders_Report-EN.pdf"
+  },
+  "BMO_Q326M": {
+   "b": "BMO",
+   "t": "BMO Q3 2026 Report to Shareholders — MD&A (SEC Form 6-K)",
+   "d": "2026-08-25",
+   "u": "https://www.sec.gov/Archives/edgar/data/0000927971/000092797126000108/q32026mda.htm"
+  },
+  "NA_Q326C": {
+   "b": "NA",
+   "t": "National Bank Q3 2026 press release (results)",
+   "d": "2026-08-26",
+   "u": "https://www.nbc.ca/content/dam/bnc/a-propos-de-nous/relations-investisseurs/resultats-trimestriels/2026/comm-q3-2026.pdf"
+  }
  },
  "kpis": {
-  "eps_g": {"n": "EPS growth", "u": "%", "better": "up"},
-  "roe": {"n": "ROE", "u": "%", "better": "up"},
-  "rotce": {"n": "ROTCE", "u": "%", "better": "up"},
-  "cet1": {"n": "CET1 ratio", "u": "%", "better": "up"},
-  "eff": {"n": "Efficiency ratio", "u": "%", "better": "down"},
-  "pcl": {"n": "PCL ratio", "u": "bps", "better": "down"},
-  "pcl_imp": {"n": "Impaired PCL ratio", "u": "bps", "better": "down"},
-  "payout": {"n": "Dividend payout", "u": "%", "better": "band"},
-  "oplev": {"n": "Operating leverage", "u": "%", "better": "up"},
-  "exp_g": {"n": "Expense growth", "u": "%", "better": "down"},
-  "pppt_g": {"n": "Pre-provision profit growth", "u": "%", "better": "up"},
-  "margin": {"n": "Pre-tax margin", "u": "%", "better": "up"},
-  "buyback": {"n": "Share buyback (NCIB)", "u": "C$B", "better": "band"},
-  "synergy": {"n": "Cost synergies", "u": "C$M", "better": "up"}
+  "eps_g": {
+   "n": "EPS growth",
+   "u": "%",
+   "better": "up"
+  },
+  "roe": {
+   "n": "ROE",
+   "u": "%",
+   "better": "up"
+  },
+  "rotce": {
+   "n": "ROTCE",
+   "u": "%",
+   "better": "up"
+  },
+  "cet1": {
+   "n": "CET1 ratio",
+   "u": "%",
+   "better": "up"
+  },
+  "eff": {
+   "n": "Efficiency ratio",
+   "u": "%",
+   "better": "down"
+  },
+  "pcl": {
+   "n": "PCL ratio",
+   "u": "bps",
+   "better": "down"
+  },
+  "pcl_imp": {
+   "n": "Impaired PCL ratio",
+   "u": "bps",
+   "better": "down"
+  },
+  "payout": {
+   "n": "Dividend payout",
+   "u": "%",
+   "better": "band"
+  },
+  "oplev": {
+   "n": "Operating leverage",
+   "u": "%",
+   "better": "up"
+  },
+  "exp_g": {
+   "n": "Expense growth",
+   "u": "%",
+   "better": "down"
+  },
+  "pppt_g": {
+   "n": "Pre-provision profit growth",
+   "u": "%",
+   "better": "up"
+  },
+  "margin": {
+   "n": "Pre-tax margin",
+   "u": "%",
+   "better": "up"
+  },
+  "buyback": {
+   "n": "Share buyback (NCIB)",
+   "u": "C$B",
+   "better": "band"
+  },
+  "synergy": {
+   "n": "Cost synergies",
+   "u": "C$M",
+   "better": "up"
+  }
  },
- "heat_kpis": ["eps_g", "roe", "cet1", "eff", "pcl", "payout", "oplev"],
+ "heat_kpis": [
+  "eps_g",
+  "roe",
+  "cet1",
+  "eff",
+  "pcl",
+  "payout",
+  "oplev"
+ ],
  "guidance": [
-  {"id": "RY-1", "b": "RY", "seg": "Enterprise", "kpi": "eps_g", "val": "7%+", "lo": 7, "basis": "diluted", "type": "formal", "per": "Medium term", "src": "RY_ID25", "loc": "Slide 10", "who": "Dave McKay, President & CEO", "stmt": "Confirming our medium-term objectives — Diluted EPS growth: 7%+", "asm": "Economic assumptions are referenced to the 2024 Annual Report and Q1 2025 Report (slide 3); none are stated on the slide", "st": "Active"},
-  {"id": "RY-2", "b": "RY", "seg": "Enterprise", "kpi": "roe", "val": "16%+", "lo": 16, "type": "formal", "per": "Medium term", "src": "RY_ID25", "loc": "Slide 10", "who": "Dave McKay, President & CEO", "stmt": "Confirming our medium-term objectives — ROE: 16%+", "asm": "Slide 34 lists a normalized credit environment and a higher global tax rate among the factors on the path to premium ROE", "st": "Active"},
-  {"id": "RY-3", "b": "RY", "seg": "Enterprise", "kpi": "payout", "val": "40–50%", "lo": 40, "hi": 50, "type": "formal", "per": "Medium term", "src": "RY_ID25", "loc": "Slide 10", "who": "Dave McKay, President & CEO", "stmt": "Confirming our medium-term objectives — Dividend payout ratio: 40-50%", "st": "Active"},
-  {"id": "RY-4", "b": "RY", "seg": "Enterprise", "kpi": "cet1", "val": "Strong", "type": "qualitative", "per": "Medium term", "src": "RY_ID25", "loc": "Slide 10", "who": "Dave McKay, President & CEO", "stmt": "Confirming our medium-term objectives — Capital ratios (CET1 ratio): Strong", "st": "Active"},
-  {"id": "RY-5", "b": "RY", "seg": "Capital Markets", "kpi": "roe", "val": "14%+", "lo": 14, "type": "strategic", "per": "FY2027", "src": "RY_ID25", "loc": "Slide 74", "who": "Derek Neldner, Group Head, Capital Markets", "stmt": "2027 ROE: 14%+", "st": "Active"},
-  {"id": "RY-6", "b": "RY", "seg": "Capital Markets", "kpi": "pppt_g", "val": "High-single digits (CAGR)", "lo": 7, "hi": 9, "interp": true, "type": "strategic", "per": "To FY2027", "src": "RY_ID25", "loc": "Slide 74", "who": "Derek Neldner, Group Head, Capital Markets", "stmt": "PPPT CAGR by 2027: High-single digits", "st": "Active"},
-  {"id": "RY-7", "b": "RY", "seg": "Wealth Management", "kpi": "roe", "val": "20% (33% excl. City National)", "lo": 20, "type": "strategic", "per": "FY2027", "src": "RY_ID25", "loc": "Slide 115", "who": "Neil McLaughlin, Group Head, Wealth Management", "stmt": "2027 ROE: 20% (33% excl. CNB)", "st": "Active"},
-  {"id": "RY-8", "b": "RY", "seg": "Wealth Management", "kpi": "margin", "val": "29% (30% excl. City National)", "lo": 29, "type": "strategic", "per": "FY2027", "src": "RY_ID25", "loc": "Slide 115", "who": "Neil McLaughlin, Group Head, Wealth Management", "stmt": "2027 pre-tax margin: 29% (30% excl. CNB)", "st": "Active"},
-  {"id": "RY-9", "b": "RY", "seg": "U.S. (City National)", "kpi": "roe", "val": "12%", "lo": 12, "type": "strategic", "per": "FY2027", "src": "RY_ID25", "loc": "Slide 120", "who": "Greg Carmichael, U.S. Wealth Management & City National", "stmt": "2027 ROE: 12%", "st": "Active"},
-  {"id": "RY-10", "b": "RY", "seg": "U.S. (City National)", "kpi": "eff", "val": "Low-70%", "lo": 70, "hi": 73, "interp": true, "type": "strategic", "per": "FY2027", "src": "RY_ID25", "loc": "Slide 120", "who": "Greg Carmichael, U.S. Wealth Management & City National", "stmt": "2027 efficiency ratio: Low-70% (83% in 2024)", "st": "Active"},
-  {"id": "RY-11", "b": "RY", "seg": "HSBC Canada integration", "kpi": "synergy", "val": "$740MM cost synergies", "lo": 740, "type": "formal", "per": "By early 2026", "src": "RY_ID25", "loc": "Slide 17", "who": "Dave McKay, President & CEO", "stmt": "$740MM in cost synergies by early-2026", "st": "Expired", "st_note": "Horizon has passed; the outcome is not captured from an RBC source here"},
-
-  {"id": "TD-1", "b": "TD", "seg": "Enterprise", "kpi": "roe", "val": "13% (adjusted)", "lo": 13, "basis": "adjusted", "type": "formal", "per": "FY2026", "src": "TD_ID25", "loc": "Slide 10", "who": "Raymond Chun, President & CEO", "stmt": "Fiscal 2026 — adjusted ROE: 13%", "asm": "Listed in the slide notes (not transcribed here)", "st": "Active"},
-  {"id": "TD-2", "b": "TD", "seg": "Enterprise", "kpi": "eps_g", "val": "6–8% (adjusted)", "lo": 6, "hi": 8, "basis": "adjusted", "type": "formal", "per": "FY2026", "src": "TD_ID25", "loc": "Slide 10", "who": "Raymond Chun, President & CEO", "stmt": "Fiscal 2026 — adjusted EPS growth: 6-8%", "asm": "Listed in the slide notes (not transcribed here)", "st": "Active"},
-  {"id": "TD-3", "b": "TD", "seg": "Enterprise", "kpi": "exp_g", "val": "3–4% (adjusted)", "lo": 3, "hi": 4, "basis": "adjusted", "type": "formal", "per": "FY2026", "src": "TD_ID25", "loc": "Slide 10", "who": "Raymond Chun, President & CEO", "stmt": "Fiscal 2026 — adjusted expense growth: 3-4%", "st": "Active"},
-  {"id": "TD-4", "b": "TD", "seg": "Enterprise", "kpi": "oplev", "val": "Positive", "lo": 0, "type": "qualitative", "per": "FY2026", "src": "TD_ID25", "loc": "Slide 10", "who": "Raymond Chun, President & CEO", "stmt": "Fiscal 2026 — positive operating leverage", "st": "Active"},
-  {"id": "TD-5", "b": "TD", "seg": "Enterprise", "kpi": "pcl", "val": "40–50 bps", "lo": 40, "hi": 50, "type": "formal", "per": "FY2026", "src": "TD_ID25", "loc": "Slide 10", "who": "Raymond Chun, President & CEO", "stmt": "Fiscal 2026 — PCL ratio: 40-50 bps", "st": "Active"},
-  {"id": "TD-6", "b": "TD", "seg": "Enterprise", "kpi": "cet1", "val": "13%", "lo": 13, "type": "formal", "per": "FY2026", "src": "TD_ID25", "loc": "Slide 10", "who": "Raymond Chun, President & CEO", "stmt": "Fiscal 2026 — CET1 ratio: 13%", "st": "Active"},
-  {"id": "TD-7", "b": "TD", "seg": "Enterprise", "kpi": "buyback", "val": "$6–7B incremental NCIB", "lo": 6, "hi": 7, "type": "formal", "per": "FY2026", "src": "TD_ID25", "loc": "Slide 10", "who": "Raymond Chun, President & CEO", "stmt": "Incremental NCIB: $6-7B", "st": "Active"},
-  {"id": "TD-8", "b": "TD", "seg": "Enterprise", "kpi": "roe", "val": "16% (adjusted)", "lo": 16, "basis": "adjusted", "type": "strategic", "per": "FY2029", "src": "TD_ID25", "loc": "Slide not recorded", "stmt": "Fiscal 2029 — adjusted ROE: 16%", "asm": "Listed in the slide notes (not transcribed here)", "st": "Active"},
-  {"id": "TD-9", "b": "TD", "seg": "Enterprise", "kpi": "eps_g", "val": "7–10% CAGR (adjusted)", "lo": 7, "hi": 10, "basis": "adjusted", "type": "strategic", "per": "To FY2029", "src": "TD_ID25", "loc": "Slide not recorded", "stmt": "Adjusted EPS CAGR to fiscal 2029: 7-10%", "st": "Active"},
-  {"id": "TD-10", "b": "TD", "seg": "Enterprise", "kpi": "pppt_g", "val": "Mid-to-high single digits", "lo": 5, "hi": 9, "interp": true, "type": "strategic", "per": "To FY2029", "src": "TD_ID25", "loc": "Slide not recorded", "stmt": "PTPP growth: mid-to-high single digits", "st": "Active"},
-  {"id": "TD-11", "b": "TD", "seg": "Enterprise", "kpi": "eff", "val": "Mid-50s (net of ISE)", "lo": 54, "hi": 56, "interp": true, "basis": "adjusted", "type": "strategic", "per": "FY2029", "src": "TD_ID25", "loc": "Slide not recorded", "stmt": "Efficiency ratio (net of ISE): mid-50s", "st": "Active"},
-  {"id": "TD-12", "b": "TD", "seg": "Enterprise", "kpi": "payout", "val": "40–50%", "lo": 40, "hi": 50, "type": "strategic", "per": "To FY2029", "src": "TD_ID25", "loc": "Slide not recorded", "stmt": "Dividend payout ratio: 40-50%", "st": "Active"},
-  {"id": "TD-13", "b": "TD", "seg": "U.S. Retail", "kpi": "roe", "val": "9.5% (adjusted)", "lo": 9.5, "basis": "adjusted", "type": "formal", "per": "FY2026", "src": "TD_ID25", "loc": "Slide not recorded", "stmt": "U.S. Retail fiscal 2026 adjusted ROE: 9.5%", "st": "Active"},
-  {"id": "TD-14", "b": "TD", "seg": "U.S. Retail", "kpi": "roe", "val": "13% (adjusted)", "lo": 13, "basis": "adjusted", "type": "strategic", "per": "FY2029", "src": "TD_ID25", "loc": "Slide not recorded", "stmt": "U.S. Retail fiscal 2029 adjusted ROE: 13%", "st": "Active"},
-
-  {"id": "BNS-1", "b": "BNS", "seg": "Enterprise", "kpi": "eps_g", "val": "7%+", "lo": 7, "type": "formal", "per": "Medium term", "src": "BNS_ID23", "loc": "Transcript pp. 5–6", "who": "Raj Viswanathan, Group Head & CFO", "stmt": "EPS growth of greater than 7% over the medium term", "st": "Reaffirmed", "st_note": "Shown as a medium-term objective (EPS growth 7%+) in the Q4 2026 release"},
-  {"id": "BNS-2", "b": "BNS", "seg": "Enterprise", "kpi": "roe", "val": "14%+", "lo": 14, "type": "formal", "per": "Medium term", "src": "BNS_Q426", "loc": "Medium-term objectives table", "stmt": "Medium-term objective — ROE: 14%+", "st": "Active"},
-  {"id": "BNS-3", "b": "BNS", "seg": "Enterprise", "kpi": "oplev", "val": "Positive", "lo": 0, "type": "qualitative", "per": "From FY2024", "src": "BNS_ID23", "loc": "Transcript p. 6", "who": "Raj Viswanathan, Group Head & CFO", "stmt": "Positive operating leverage starting in fiscal 2024", "st": "Reaffirmed", "st_note": "Positive operating leverage is a medium-term objective in the Q4 2026 release"},
-  {"id": "BNS-4", "b": "BNS", "seg": "Enterprise", "kpi": "eff", "val": "About 50% (productivity ratio)", "lo": 49, "hi": 51, "interp": true, "type": "strategic", "per": "Medium term", "src": "BNS_ID23", "loc": "Transcript p. 6", "who": "Raj Viswanathan, Group Head & CFO", "stmt": "Productivity ratio of approximately 50%", "st": "Active"},
-  {"id": "BNS-5", "b": "BNS", "seg": "Enterprise", "kpi": "cet1", "val": "Above 12%", "lo": 12, "type": "formal", "per": "Medium term", "src": "BNS_ID23", "loc": "Transcript p. 7", "who": "Raj Viswanathan, Group Head & CFO", "stmt": "CET1 ratio above 12%", "st": "Active"},
-  {"id": "BNS-6", "b": "BNS", "seg": "Enterprise", "kpi": "payout", "val": "40–50%", "lo": 40, "hi": 50, "type": "strategic", "per": "Latter half of the plan", "src": "BNS_ID23", "loc": "Transcript p. 4", "who": "Raj Viswanathan, Group Head & CFO", "stmt": "Dividend payout ratio of 40-50% in the latter half of the plan", "st": "Active"},
-  {"id": "BNS-7", "b": "BNS", "seg": "Enterprise", "kpi": "eps_g", "val": "5–7%", "lo": 5, "hi": 7, "type": "formal", "per": "FY2025", "src": "BNS_ID23", "loc": "Transcript p. 7", "who": "Raj Viswanathan, Group Head & CFO", "stmt": "2025 EPS growth of 5-7%", "st": "Expired", "st_note": "FY2025 has ended; the FY2025 outcome is not captured here"},
-
-  {"id": "BMO-1", "b": "BMO", "seg": "Enterprise", "kpi": "roe", "val": "15%+ exiting FY2027", "lo": 15, "type": "formal", "per": "Exit FY2027", "src": "BMO_ID26", "loc": "Slides 15, 27", "who": "Darryl White, CEO", "stmt": "ROE 15%+ exiting F2027", "asm": "Material economic assumptions are in the 2025 Annual Report and Q1 2026 Report (slide 4)", "st": "Active"},
-  {"id": "BMO-2", "b": "BMO", "seg": "Enterprise", "kpi": "rotce", "val": "18%+", "lo": 18, "type": "formal", "per": "Medium term", "src": "BMO_ID26", "loc": "Slide 28", "who": "Darryl White, CEO", "stmt": "Medium-term ROTCE: 18%+", "st": "Active"},
-  {"id": "BMO-3", "b": "BMO", "seg": "Enterprise", "kpi": "eps_g", "val": "7–10%", "lo": 7, "hi": 10, "type": "formal", "per": "Medium term", "src": "BMO_ID26", "loc": "Slide 28", "who": "Darryl White, CEO", "stmt": "Medium-term EPS growth: 7-10%", "st": "Active"},
-  {"id": "BMO-4", "b": "BMO", "seg": "Enterprise", "kpi": "oplev", "val": "2%+", "lo": 2, "type": "formal", "per": "Medium term", "src": "BMO_ID26", "loc": "Slide 28", "who": "Darryl White, CEO", "stmt": "Medium-term operating leverage: 2%+", "st": "Active"},
-  {"id": "BMO-5", "b": "BMO", "seg": "Enterprise", "kpi": "cet1", "val": "Strong capital ratios", "type": "qualitative", "per": "Medium term", "src": "BMO_ID26", "loc": "Slide 28", "who": "Darryl White, CEO", "stmt": "Strong Capital Ratios", "st": "Active"},
-  {"id": "BMO-6", "b": "BMO", "seg": "Enterprise", "kpi": "eff", "val": "Below 54%", "hi": 54, "type": "strategic", "per": "FY2028", "src": "BMO_ID26", "loc": "Slide 56", "stmt": "Efficiency ratio <54% (F2028)", "st": "Active"},
-  {"id": "BMO-7", "b": "BMO", "seg": "Enterprise", "kpi": "pcl_imp", "val": "Mid-30s bps", "lo": 34, "hi": 36, "interp": true, "type": "strategic", "per": "FY2028", "src": "BMO_ID26", "loc": "Slide 26", "who": "Darryl White, CEO", "stmt": "PCL impaired ratio: mid-30s bps (from 46 bps in F2025)", "st": "Active"},
-  {"id": "BMO-8", "b": "BMO", "seg": "Enterprise", "kpi": "payout", "val": "40–50%", "lo": 40, "hi": 50, "type": "formal", "per": "Ongoing", "src": "BMO_ID26", "loc": "Slide 25", "who": "Darryl White, CEO", "stmt": "40-50% sustainable payout ratio", "st": "Active"},
-  {"id": "BMO-9", "b": "BMO", "seg": "U.S. Banking", "kpi": "roe", "val": "12%", "lo": 12, "type": "strategic", "per": "FY2028", "src": "BMO_ID26", "loc": "Slides 14, 35", "who": "Aron Levine, Group Head, U.S. Banking", "stmt": "U.S. Banking ROE 12% by F2028", "st": "Active"},
-  {"id": "BMO-10", "b": "BMO", "seg": "Capital Markets", "kpi": "roe", "val": "15%+", "lo": 15, "type": "strategic", "per": "FY2028", "src": "BMO_ID26", "loc": "Slides 61, 73", "who": "Alan Tannenbaum, Group Head, Capital Markets", "stmt": "Capital Markets ROE: 15%+", "st": "Active"},
-  {"id": "BMO-11", "b": "BMO", "seg": "Capital Markets", "kpi": "eff", "val": "Below 58%", "hi": 58, "type": "strategic", "per": "FY2028", "src": "BMO_ID26", "loc": "Slides 61, 66, 73", "who": "Alan Tannenbaum, Group Head, Capital Markets", "stmt": "Capital Markets efficiency ratio: <58%", "st": "Active"},
-  {"id": "BMO-12", "b": "BMO", "seg": "Canadian P&BB", "kpi": "eff", "val": "Mid-40s", "lo": 44, "hi": 46, "interp": true, "type": "strategic", "per": "Medium term", "src": "BMO_ID26", "loc": "Slide 105", "who": "Mat Mehrotra, Canadian Personal & Business Banking", "stmt": "Efficiency ratio: mid-40s", "st": "Active"},
-  {"id": "BMO-13", "b": "BMO", "seg": "Canadian Commercial", "kpi": "eff", "val": "Low-30s", "lo": 30, "hi": 33, "interp": true, "type": "strategic", "per": "Medium term", "src": "BMO_ID26", "loc": "Slides 90, 97–98", "who": "Sharon Haward-Laird, Canadian Commercial Banking", "stmt": "Efficiency ratio: low-30s", "st": "Active"},
-
-  {"id": "CM-1", "b": "CM", "seg": "Enterprise", "kpi": "eps_g", "val": "7–10% (diluted)", "lo": 7, "hi": 10, "basis": "diluted", "type": "formal", "per": "Medium term", "src": "CM_AR25", "loc": "MD&A, medium-term targets (page not recorded)", "stmt": "Diluted EPS growth: 7%-10%", "st": "Active"},
-  {"id": "CM-2", "b": "CM", "seg": "Enterprise", "kpi": "roe", "val": "15%+", "lo": 15, "type": "formal", "per": "Medium term", "src": "CM_AR25", "loc": "MD&A, medium-term targets (page not recorded)", "stmt": "ROE: 15%+", "st": "Active"},
-  {"id": "CM-3", "b": "CM", "seg": "Enterprise", "kpi": "oplev", "val": "Positive", "lo": 0, "type": "qualitative", "per": "Medium term", "src": "CM_AR25", "loc": "MD&A, medium-term targets (page not recorded)", "stmt": "Positive operating leverage", "st": "Active"},
-  {"id": "CM-4", "b": "CM", "seg": "Enterprise", "kpi": "payout", "val": "40–50%", "lo": 40, "hi": 50, "type": "formal", "per": "Medium term", "src": "CM_AR25", "loc": "MD&A, medium-term targets (page not recorded)", "stmt": "Dividend payout ratio: 40%-50%", "st": "Active"},
-  {"id": "CM-5", "b": "CM", "seg": "Enterprise", "kpi": "cet1", "val": "Strong", "type": "qualitative", "per": "Medium term", "src": "CM_AR25", "loc": "MD&A, medium-term targets (page not recorded)", "stmt": "Strong CET1 ratio", "st": "Active"},
-
-  {"id": "NA-1", "b": "NA", "seg": "Enterprise", "kpi": "eps_g", "val": "5–10% (adjusted)", "lo": 5, "hi": 10, "basis": "adjusted", "type": "formal", "per": "Medium term", "src": "NA_AR25", "loc": "Page 26", "stmt": "Adjusted diluted EPS growth: 5% to 10%", "st": "Active"},
-  {"id": "NA-2", "b": "NA", "seg": "Enterprise", "kpi": "roe", "val": "15–20% (adjusted)", "lo": 15, "hi": 20, "basis": "adjusted", "type": "formal", "per": "Medium term", "src": "NA_AR25", "loc": "Page 26", "stmt": "Adjusted ROE: 15% to 20%", "st": "Active"},
-  {"id": "NA-3", "b": "NA", "seg": "Enterprise", "kpi": "payout", "val": "40–50%", "lo": 40, "hi": 50, "type": "formal", "per": "Medium term", "src": "NA_AR25", "loc": "Page 26", "stmt": "Dividend payout ratio: 40% to 50%", "st": "Active"},
-  {"id": "NA-4", "b": "NA", "seg": "Enterprise", "kpi": "cet1", "val": "Strong", "type": "qualitative", "per": "Medium term", "src": "NA_AR25", "loc": "Page 26", "stmt": "CET1 capital ratio: strong", "st": "Active"}
+  {
+   "id": "RY-1",
+   "b": "RY",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "7%+",
+   "lo": 7,
+   "basis": "diluted",
+   "type": "formal",
+   "per": "Medium term",
+   "src": "RY_ID25",
+   "loc": "Slide 10",
+   "who": "Dave McKay, President & CEO",
+   "stmt": "Confirming our medium-term objectives — Diluted EPS growth: 7%+",
+   "asm": "Economic assumptions are referenced to the 2024 Annual Report and Q1 2025 Report (slide 3); none are stated on the slide",
+   "st": "Active"
+  },
+  {
+   "id": "RY-2",
+   "b": "RY",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "16%+",
+   "lo": 16,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "RY_ID25",
+   "loc": "Slide 10",
+   "who": "Dave McKay, President & CEO",
+   "stmt": "Confirming our medium-term objectives — ROE: 16%+",
+   "asm": "Slide 34 lists a normalized credit environment and a higher global tax rate among the factors on the path to premium ROE",
+   "st": "Active"
+  },
+  {
+   "id": "RY-3",
+   "b": "RY",
+   "seg": "Enterprise",
+   "kpi": "payout",
+   "val": "40–50%",
+   "lo": 40,
+   "hi": 50,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "RY_ID25",
+   "loc": "Slide 10",
+   "who": "Dave McKay, President & CEO",
+   "stmt": "Confirming our medium-term objectives — Dividend payout ratio: 40-50%",
+   "st": "Active"
+  },
+  {
+   "id": "RY-4",
+   "b": "RY",
+   "seg": "Enterprise",
+   "kpi": "cet1",
+   "val": "Strong",
+   "type": "qualitative",
+   "per": "Medium term",
+   "src": "RY_ID25",
+   "loc": "Slide 10",
+   "who": "Dave McKay, President & CEO",
+   "stmt": "Confirming our medium-term objectives — Capital ratios (CET1 ratio): Strong",
+   "st": "Active"
+  },
+  {
+   "id": "RY-5",
+   "b": "RY",
+   "seg": "Capital Markets",
+   "kpi": "roe",
+   "val": "14%+",
+   "lo": 14,
+   "type": "strategic",
+   "per": "FY2027",
+   "src": "RY_ID25",
+   "loc": "Slide 74",
+   "who": "Derek Neldner, Group Head, Capital Markets",
+   "stmt": "2027 ROE: 14%+",
+   "st": "Active"
+  },
+  {
+   "id": "RY-6",
+   "b": "RY",
+   "seg": "Capital Markets",
+   "kpi": "pppt_g",
+   "val": "High-single digits (CAGR)",
+   "lo": 7,
+   "hi": 9,
+   "interp": true,
+   "type": "strategic",
+   "per": "To FY2027",
+   "src": "RY_ID25",
+   "loc": "Slide 74",
+   "who": "Derek Neldner, Group Head, Capital Markets",
+   "stmt": "PPPT CAGR by 2027: High-single digits",
+   "st": "Active"
+  },
+  {
+   "id": "RY-7",
+   "b": "RY",
+   "seg": "Wealth Management",
+   "kpi": "roe",
+   "val": "20% (33% excl. City National)",
+   "lo": 20,
+   "type": "strategic",
+   "per": "FY2027",
+   "src": "RY_ID25",
+   "loc": "Slide 115",
+   "who": "Neil McLaughlin, Group Head, Wealth Management",
+   "stmt": "2027 ROE: 20% (33% excl. CNB)",
+   "st": "Active"
+  },
+  {
+   "id": "RY-8",
+   "b": "RY",
+   "seg": "Wealth Management",
+   "kpi": "margin",
+   "val": "29% (30% excl. City National)",
+   "lo": 29,
+   "type": "strategic",
+   "per": "FY2027",
+   "src": "RY_ID25",
+   "loc": "Slide 115",
+   "who": "Neil McLaughlin, Group Head, Wealth Management",
+   "stmt": "2027 pre-tax margin: 29% (30% excl. CNB)",
+   "st": "Active"
+  },
+  {
+   "id": "RY-9",
+   "b": "RY",
+   "seg": "U.S. (City National)",
+   "kpi": "roe",
+   "val": "12%",
+   "lo": 12,
+   "type": "strategic",
+   "per": "FY2027",
+   "src": "RY_ID25",
+   "loc": "Slide 120",
+   "who": "Greg Carmichael, U.S. Wealth Management & City National",
+   "stmt": "2027 ROE: 12%",
+   "st": "Active"
+  },
+  {
+   "id": "RY-10",
+   "b": "RY",
+   "seg": "U.S. (City National)",
+   "kpi": "eff",
+   "val": "Low-70%",
+   "lo": 70,
+   "hi": 73,
+   "interp": true,
+   "type": "strategic",
+   "per": "FY2027",
+   "src": "RY_ID25",
+   "loc": "Slide 120",
+   "who": "Greg Carmichael, U.S. Wealth Management & City National",
+   "stmt": "2027 efficiency ratio: Low-70% (83% in 2024)",
+   "st": "Active"
+  },
+  {
+   "id": "RY-11",
+   "b": "RY",
+   "seg": "HSBC Canada integration",
+   "kpi": "synergy",
+   "val": "$740MM cost synergies",
+   "lo": 740,
+   "type": "formal",
+   "per": "By early 2026",
+   "src": "RY_ID25",
+   "loc": "Slide 17",
+   "who": "Dave McKay, President & CEO",
+   "stmt": "$740MM in cost synergies by early-2026",
+   "st": "Expired",
+   "st_note": "Horizon has passed; the outcome is not captured from an RBC source here"
+  },
+  {
+   "id": "TD-1",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "13% (adjusted)",
+   "lo": 13,
+   "basis": "adjusted",
+   "type": "formal",
+   "per": "FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2026 — adjusted ROE: 13%",
+   "asm": "Listed in the slide notes (not transcribed here)",
+   "st": "Active"
+  },
+  {
+   "id": "TD-2",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "6–8% (adjusted)",
+   "lo": 6,
+   "hi": 8,
+   "basis": "adjusted",
+   "type": "formal",
+   "per": "FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2026 — adjusted EPS growth: 6-8%",
+   "asm": "Listed in the slide notes (not transcribed here)",
+   "st": "Active"
+  },
+  {
+   "id": "TD-3",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "exp_g",
+   "val": "3–4% (adjusted)",
+   "lo": 3,
+   "hi": 4,
+   "basis": "adjusted",
+   "type": "formal",
+   "per": "FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2026 — adjusted expense growth: 3-4%",
+   "st": "Active"
+  },
+  {
+   "id": "TD-4",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "oplev",
+   "val": "Positive",
+   "lo": 0,
+   "type": "qualitative",
+   "per": "FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2026 — positive operating leverage",
+   "st": "Active"
+  },
+  {
+   "id": "TD-5",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "pcl",
+   "val": "40–50 bps",
+   "lo": 40,
+   "hi": 50,
+   "type": "formal",
+   "per": "FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2026 — PCL ratio: 40-50 bps",
+   "st": "Active"
+  },
+  {
+   "id": "TD-6",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "cet1",
+   "val": "13%",
+   "lo": 13,
+   "type": "formal",
+   "per": "FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2026 — CET1 ratio: 13%",
+   "st": "Active"
+  },
+  {
+   "id": "TD-7",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "buyback",
+   "val": "$6–7B incremental NCIB",
+   "lo": 6,
+   "hi": 7,
+   "type": "formal",
+   "per": "FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Incremental NCIB: $6-7B",
+   "st": "Active"
+  },
+  {
+   "id": "TD-8",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "16% (adjusted)",
+   "lo": 16,
+   "basis": "adjusted",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "TD_ID25",
+   "loc": "Slide not recorded",
+   "stmt": "Fiscal 2029 — adjusted ROE: 16%",
+   "asm": "Listed in the slide notes (not transcribed here)",
+   "st": "Active"
+  },
+  {
+   "id": "TD-9",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "7–10% CAGR (adjusted)",
+   "lo": 7,
+   "hi": 10,
+   "basis": "adjusted",
+   "type": "strategic",
+   "per": "To FY2029",
+   "src": "TD_ID25",
+   "loc": "Slide not recorded",
+   "stmt": "Adjusted EPS CAGR to fiscal 2029: 7-10%",
+   "st": "Active"
+  },
+  {
+   "id": "TD-10",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "pppt_g",
+   "val": "Mid-to-high single digits",
+   "lo": 5,
+   "hi": 9,
+   "interp": true,
+   "type": "strategic",
+   "per": "To FY2029",
+   "src": "TD_ID25",
+   "loc": "Slide not recorded",
+   "stmt": "PTPP growth: mid-to-high single digits",
+   "st": "Active"
+  },
+  {
+   "id": "TD-11",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "eff",
+   "val": "Mid-50s (net of ISE)",
+   "lo": 54,
+   "hi": 56,
+   "interp": true,
+   "basis": "adjusted",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "TD_ID25",
+   "loc": "Slide not recorded",
+   "stmt": "Efficiency ratio (net of ISE): mid-50s",
+   "st": "Active"
+  },
+  {
+   "id": "TD-12",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "payout",
+   "val": "40–50%",
+   "lo": 40,
+   "hi": 50,
+   "type": "strategic",
+   "per": "To FY2029",
+   "src": "TD_ID25",
+   "loc": "Slide not recorded",
+   "stmt": "Dividend payout ratio: 40-50%",
+   "st": "Active"
+  },
+  {
+   "id": "TD-13",
+   "b": "TD",
+   "seg": "U.S. Retail",
+   "kpi": "roe",
+   "val": "9.5% (adjusted)",
+   "lo": 9.5,
+   "basis": "adjusted",
+   "type": "formal",
+   "per": "FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide not recorded",
+   "stmt": "U.S. Retail fiscal 2026 adjusted ROE: 9.5%",
+   "st": "Active"
+  },
+  {
+   "id": "TD-14",
+   "b": "TD",
+   "seg": "U.S. Retail",
+   "kpi": "roe",
+   "val": "13% (adjusted)",
+   "lo": 13,
+   "basis": "adjusted",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "TD_ID25",
+   "loc": "Slide not recorded",
+   "stmt": "U.S. Retail fiscal 2029 adjusted ROE: 13%",
+   "st": "Active"
+  },
+  {
+   "id": "BNS-1",
+   "b": "BNS",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "7%+",
+   "lo": 7,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "BNS_ID23",
+   "loc": "Transcript pp. 5–6",
+   "who": "Raj Viswanathan, Group Head & CFO",
+   "stmt": "EPS growth of greater than 7% over the medium term",
+   "st": "Reaffirmed",
+   "st_note": "Shown as a medium-term objective (EPS growth 7%+) in the Q4 2026 release"
+  },
+  {
+   "id": "BNS-2",
+   "b": "BNS",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "14%+",
+   "lo": 14,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "BNS_Q426",
+   "loc": "Medium-term objectives table",
+   "stmt": "Medium-term objective — ROE: 14%+",
+   "st": "Active"
+  },
+  {
+   "id": "BNS-3",
+   "b": "BNS",
+   "seg": "Enterprise",
+   "kpi": "oplev",
+   "val": "Positive",
+   "lo": 0,
+   "type": "qualitative",
+   "per": "From FY2024",
+   "src": "BNS_ID23",
+   "loc": "Transcript p. 6",
+   "who": "Raj Viswanathan, Group Head & CFO",
+   "stmt": "Positive operating leverage starting in fiscal 2024",
+   "st": "Reaffirmed",
+   "st_note": "Positive operating leverage is a medium-term objective in the Q4 2026 release"
+  },
+  {
+   "id": "BNS-4",
+   "b": "BNS",
+   "seg": "Enterprise",
+   "kpi": "eff",
+   "val": "About 50% (productivity ratio)",
+   "lo": 49,
+   "hi": 51,
+   "interp": true,
+   "type": "strategic",
+   "per": "Medium term",
+   "src": "BNS_ID23",
+   "loc": "Transcript p. 6",
+   "who": "Raj Viswanathan, Group Head & CFO",
+   "stmt": "Productivity ratio of approximately 50%",
+   "st": "Active"
+  },
+  {
+   "id": "BNS-5",
+   "b": "BNS",
+   "seg": "Enterprise",
+   "kpi": "cet1",
+   "val": "Above 12%",
+   "lo": 12,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "BNS_ID23",
+   "loc": "Transcript p. 7",
+   "who": "Raj Viswanathan, Group Head & CFO",
+   "stmt": "CET1 ratio above 12%",
+   "st": "Active"
+  },
+  {
+   "id": "BNS-6",
+   "b": "BNS",
+   "seg": "Enterprise",
+   "kpi": "payout",
+   "val": "40–50%",
+   "lo": 40,
+   "hi": 50,
+   "type": "strategic",
+   "per": "Latter half of the plan",
+   "src": "BNS_ID23",
+   "loc": "Transcript p. 4",
+   "who": "Raj Viswanathan, Group Head & CFO",
+   "stmt": "Dividend payout ratio of 40-50% in the latter half of the plan",
+   "st": "Active"
+  },
+  {
+   "id": "BNS-7",
+   "b": "BNS",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "5–7%",
+   "lo": 5,
+   "hi": 7,
+   "type": "formal",
+   "per": "FY2025",
+   "src": "BNS_ID23",
+   "loc": "Transcript p. 7",
+   "who": "Raj Viswanathan, Group Head & CFO",
+   "stmt": "2025 EPS growth of 5-7%",
+   "st": "Expired",
+   "st_note": "FY2025 has ended; the FY2025 outcome is not captured here"
+  },
+  {
+   "id": "BMO-1",
+   "b": "BMO",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "15%+ exiting FY2027",
+   "lo": 15,
+   "type": "formal",
+   "per": "Exit FY2027",
+   "src": "BMO_ID26",
+   "loc": "Slides 15, 27",
+   "who": "Darryl White, CEO",
+   "stmt": "ROE 15%+ exiting F2027",
+   "asm": "Material economic assumptions are in the 2025 Annual Report and Q1 2026 Report (slide 4)",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-2",
+   "b": "BMO",
+   "seg": "Enterprise",
+   "kpi": "rotce",
+   "val": "18%+",
+   "lo": 18,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "BMO_ID26",
+   "loc": "Slide 28",
+   "who": "Darryl White, CEO",
+   "stmt": "Medium-term ROTCE: 18%+",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-3",
+   "b": "BMO",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "7–10%",
+   "lo": 7,
+   "hi": 10,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "BMO_ID26",
+   "loc": "Slide 28",
+   "who": "Darryl White, CEO",
+   "stmt": "Medium-term EPS growth: 7-10%",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-4",
+   "b": "BMO",
+   "seg": "Enterprise",
+   "kpi": "oplev",
+   "val": "2%+",
+   "lo": 2,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "BMO_ID26",
+   "loc": "Slide 28",
+   "who": "Darryl White, CEO",
+   "stmt": "Medium-term operating leverage: 2%+",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-5",
+   "b": "BMO",
+   "seg": "Enterprise",
+   "kpi": "cet1",
+   "val": "Strong capital ratios",
+   "type": "qualitative",
+   "per": "Medium term",
+   "src": "BMO_ID26",
+   "loc": "Slide 28",
+   "who": "Darryl White, CEO",
+   "stmt": "Strong Capital Ratios",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-6",
+   "b": "BMO",
+   "seg": "Enterprise",
+   "kpi": "eff",
+   "val": "Below 54%",
+   "hi": 54,
+   "type": "strategic",
+   "per": "FY2028",
+   "src": "BMO_ID26",
+   "loc": "Slide 56",
+   "stmt": "Efficiency ratio <54% (F2028)",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-7",
+   "b": "BMO",
+   "seg": "Enterprise",
+   "kpi": "pcl_imp",
+   "val": "Mid-30s bps",
+   "lo": 34,
+   "hi": 36,
+   "interp": true,
+   "type": "strategic",
+   "per": "FY2028",
+   "src": "BMO_ID26",
+   "loc": "Slide 26",
+   "who": "Darryl White, CEO",
+   "stmt": "PCL impaired ratio: mid-30s bps (from 46 bps in F2025)",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-8",
+   "b": "BMO",
+   "seg": "Enterprise",
+   "kpi": "payout",
+   "val": "40–50%",
+   "lo": 40,
+   "hi": 50,
+   "type": "formal",
+   "per": "Ongoing",
+   "src": "BMO_ID26",
+   "loc": "Slide 25",
+   "who": "Darryl White, CEO",
+   "stmt": "40-50% sustainable payout ratio",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-9",
+   "b": "BMO",
+   "seg": "U.S. Banking",
+   "kpi": "roe",
+   "val": "12%",
+   "lo": 12,
+   "type": "strategic",
+   "per": "FY2028",
+   "src": "BMO_ID26",
+   "loc": "Slides 14, 35",
+   "who": "Aron Levine, Group Head, U.S. Banking",
+   "stmt": "U.S. Banking ROE 12% by F2028",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-10",
+   "b": "BMO",
+   "seg": "Capital Markets",
+   "kpi": "roe",
+   "val": "15%+",
+   "lo": 15,
+   "type": "strategic",
+   "per": "FY2028",
+   "src": "BMO_ID26",
+   "loc": "Slides 61, 73",
+   "who": "Alan Tannenbaum, Group Head, Capital Markets",
+   "stmt": "Capital Markets ROE: 15%+",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-11",
+   "b": "BMO",
+   "seg": "Capital Markets",
+   "kpi": "eff",
+   "val": "Below 58%",
+   "hi": 58,
+   "type": "strategic",
+   "per": "FY2028",
+   "src": "BMO_ID26",
+   "loc": "Slides 61, 66, 73",
+   "who": "Alan Tannenbaum, Group Head, Capital Markets",
+   "stmt": "Capital Markets efficiency ratio: <58%",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-12",
+   "b": "BMO",
+   "seg": "Canadian P&BB",
+   "kpi": "eff",
+   "val": "Mid-40s",
+   "lo": 44,
+   "hi": 46,
+   "interp": true,
+   "type": "strategic",
+   "per": "Medium term",
+   "src": "BMO_ID26",
+   "loc": "Slide 105",
+   "who": "Mat Mehrotra, Canadian Personal & Business Banking",
+   "stmt": "Efficiency ratio: mid-40s",
+   "st": "Active"
+  },
+  {
+   "id": "BMO-13",
+   "b": "BMO",
+   "seg": "Canadian Commercial",
+   "kpi": "eff",
+   "val": "Low-30s",
+   "lo": 30,
+   "hi": 33,
+   "interp": true,
+   "type": "strategic",
+   "per": "Medium term",
+   "src": "BMO_ID26",
+   "loc": "Slides 90, 97–98",
+   "who": "Sharon Haward-Laird, Canadian Commercial Banking",
+   "stmt": "Efficiency ratio: low-30s",
+   "st": "Active"
+  },
+  {
+   "id": "CM-1",
+   "b": "CM",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "7–10% (diluted)",
+   "lo": 7,
+   "hi": 10,
+   "basis": "diluted",
+   "type": "formal",
+   "per": "Medium term",
+   "src": "CM_AR25",
+   "loc": "MD&A, medium-term targets (page not recorded)",
+   "stmt": "Diluted EPS growth: 7%-10%",
+   "st": "Active"
+  },
+  {
+   "id": "CM-2",
+   "b": "CM",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "15%+",
+   "lo": 15,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "CM_AR25",
+   "loc": "MD&A, medium-term targets (page not recorded)",
+   "stmt": "ROE: 15%+",
+   "st": "Active"
+  },
+  {
+   "id": "CM-3",
+   "b": "CM",
+   "seg": "Enterprise",
+   "kpi": "oplev",
+   "val": "Positive",
+   "lo": 0,
+   "type": "qualitative",
+   "per": "Medium term",
+   "src": "CM_AR25",
+   "loc": "MD&A, medium-term targets (page not recorded)",
+   "stmt": "Positive operating leverage",
+   "st": "Active"
+  },
+  {
+   "id": "CM-4",
+   "b": "CM",
+   "seg": "Enterprise",
+   "kpi": "payout",
+   "val": "40–50%",
+   "lo": 40,
+   "hi": 50,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "CM_AR25",
+   "loc": "MD&A, medium-term targets (page not recorded)",
+   "stmt": "Dividend payout ratio: 40%-50%",
+   "st": "Active"
+  },
+  {
+   "id": "CM-5",
+   "b": "CM",
+   "seg": "Enterprise",
+   "kpi": "cet1",
+   "val": "Strong",
+   "type": "qualitative",
+   "per": "Medium term",
+   "src": "CM_AR25",
+   "loc": "MD&A, medium-term targets (page not recorded)",
+   "stmt": "Strong CET1 ratio",
+   "st": "Active"
+  },
+  {
+   "id": "NA-1",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "5–10% (adjusted)",
+   "lo": 5,
+   "hi": 10,
+   "basis": "adjusted",
+   "type": "formal",
+   "per": "Medium term",
+   "src": "NA_AR25",
+   "loc": "Page 26",
+   "stmt": "Adjusted diluted EPS growth: 5% to 10%",
+   "st": "Active"
+  },
+  {
+   "id": "NA-2",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "15–20% (adjusted)",
+   "lo": 15,
+   "hi": 20,
+   "basis": "adjusted",
+   "type": "formal",
+   "per": "Medium term",
+   "src": "NA_AR25",
+   "loc": "Page 26",
+   "stmt": "Adjusted ROE: 15% to 20%",
+   "st": "Active"
+  },
+  {
+   "id": "NA-3",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "payout",
+   "val": "40–50%",
+   "lo": 40,
+   "hi": 50,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "NA_AR25",
+   "loc": "Page 26",
+   "stmt": "Dividend payout ratio: 40% to 50%",
+   "st": "Active"
+  },
+  {
+   "id": "NA-4",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "cet1",
+   "val": "Strong",
+   "type": "qualitative",
+   "per": "Medium term",
+   "src": "NA_AR25",
+   "loc": "Page 26",
+   "stmt": "CET1 capital ratio: strong",
+   "st": "Active"
+  }
  ],
  "revisions": [
-  {"g": "BNS-1", "d": "2023-12-13", "ch": "Introduced", "v": "Greater than 7%", "src": "BNS_ID23", "loc": "Transcript pp. 5–6"},
-  {"g": "BNS-7", "d": "2023-12-13", "ch": "Introduced", "v": "5–7% for 2025", "src": "BNS_ID23", "loc": "Transcript p. 7"},
-  {"g": "BNS-3", "d": "2023-12-13", "ch": "Introduced", "v": "Positive from fiscal 2024", "src": "BNS_ID23", "loc": "Transcript p. 6"},
-  {"g": "BNS-7", "d": "2025-10-31", "ch": "Expired", "v": "FY2025 ended", "note": "Horizon passed (platform status)"},
-  {"g": "BNS-1", "d": "2026-12-02", "ch": "Reaffirmed", "v": "7%+", "src": "BNS_Q426", "loc": "Medium-term objectives table"},
-  {"g": "BNS-2", "d": "2026-12-02", "ch": "First captured", "v": "14%+", "src": "BNS_Q426", "loc": "Medium-term objectives table", "note": "Earlier versions not captured here"},
-  {"g": "BNS-3", "d": "2026-12-02", "ch": "Reaffirmed", "v": "Positive", "src": "BNS_Q426", "loc": "Medium-term objectives table"},
-  {"g": "RY-1", "d": "2025-03-27", "ch": "Reaffirmed", "v": "7%+", "src": "RY_ID25", "loc": "Slide 10", "note": "Slide is titled \"Confirming our medium-term objectives\"; earlier versions not captured here"},
-  {"g": "RY-2", "d": "2025-03-27", "ch": "Reaffirmed", "v": "16%+", "src": "RY_ID25", "loc": "Slide 10", "note": "Slide is titled \"Confirming our medium-term objectives\""},
-  {"g": "RY-3", "d": "2025-03-27", "ch": "Reaffirmed", "v": "40–50%", "src": "RY_ID25", "loc": "Slide 10"},
-  {"g": "RY-11", "d": "2025-03-27", "ch": "Introduced", "v": "$740MM by early 2026", "src": "RY_ID25", "loc": "Slide 17"},
-  {"g": "RY-11", "d": "2026-03-31", "ch": "Expired", "v": "Horizon passed", "note": "Platform status; outcome not captured"},
-  {"g": "TD-1", "d": "2025-09-29", "ch": "Introduced", "v": "13% for FY2026", "src": "TD_ID25", "loc": "Slide 10"},
-  {"g": "TD-2", "d": "2025-09-29", "ch": "Introduced", "v": "6–8% for FY2026", "src": "TD_ID25", "loc": "Slide 10"},
-  {"g": "TD-5", "d": "2025-09-29", "ch": "Introduced", "v": "40–50 bps for FY2026", "src": "TD_ID25", "loc": "Slide 10"},
-  {"g": "TD-8", "d": "2025-09-29", "ch": "Introduced", "v": "16% for FY2029", "src": "TD_ID25"},
-  {"g": "NA-1", "d": "2025-12-02", "ch": "First captured", "v": "5–10%", "src": "NA_AR25", "loc": "Page 26", "note": "Earlier versions not captured here"},
-  {"g": "NA-2", "d": "2025-12-02", "ch": "First captured", "v": "15–20%", "src": "NA_AR25", "loc": "Page 26"},
-  {"g": "CM-1", "d": "2025-12-03", "ch": "First captured", "v": "7–10%", "src": "CM_AR25", "note": "Earlier versions not captured here"},
-  {"g": "CM-2", "d": "2025-12-03", "ch": "First captured", "v": "15%+", "src": "CM_AR25"},
-  {"g": "BMO-1", "d": "2026-03-26", "ch": "Introduced", "v": "15%+ exiting FY2027", "src": "BMO_ID26", "loc": "Slides 15, 27"},
-  {"g": "BMO-3", "d": "2026-03-26", "ch": "First captured", "v": "7–10%", "src": "BMO_ID26", "loc": "Slide 28", "note": "Earlier versions not captured here"},
-  {"g": "BMO-6", "d": "2026-03-26", "ch": "Introduced", "v": "<54% by FY2028", "src": "BMO_ID26", "loc": "Slide 56"},
-  {"g": "BMO-7", "d": "2026-03-26", "ch": "Introduced", "v": "Mid-30s bps by FY2028", "src": "BMO_ID26", "loc": "Slide 26"}
+  {
+   "g": "BNS-1",
+   "d": "2023-12-13",
+   "ch": "Introduced",
+   "v": "Greater than 7%",
+   "src": "BNS_ID23",
+   "loc": "Transcript pp. 5–6"
+  },
+  {
+   "g": "BNS-7",
+   "d": "2023-12-13",
+   "ch": "Introduced",
+   "v": "5–7% for 2025",
+   "src": "BNS_ID23",
+   "loc": "Transcript p. 7"
+  },
+  {
+   "g": "BNS-3",
+   "d": "2023-12-13",
+   "ch": "Introduced",
+   "v": "Positive from fiscal 2024",
+   "src": "BNS_ID23",
+   "loc": "Transcript p. 6"
+  },
+  {
+   "g": "BNS-7",
+   "d": "2025-10-31",
+   "ch": "Expired",
+   "v": "FY2025 ended",
+   "note": "Horizon passed (platform status)"
+  },
+  {
+   "g": "BNS-1",
+   "d": "2026-12-02",
+   "ch": "Reaffirmed",
+   "v": "7%+",
+   "src": "BNS_Q426",
+   "loc": "Medium-term objectives table"
+  },
+  {
+   "g": "BNS-2",
+   "d": "2026-12-02",
+   "ch": "First captured",
+   "v": "14%+",
+   "src": "BNS_Q426",
+   "loc": "Medium-term objectives table",
+   "note": "Earlier versions not captured here"
+  },
+  {
+   "g": "BNS-3",
+   "d": "2026-12-02",
+   "ch": "Reaffirmed",
+   "v": "Positive",
+   "src": "BNS_Q426",
+   "loc": "Medium-term objectives table"
+  },
+  {
+   "g": "RY-1",
+   "d": "2025-03-27",
+   "ch": "Reaffirmed",
+   "v": "7%+",
+   "src": "RY_ID25",
+   "loc": "Slide 10",
+   "note": "Slide is titled \"Confirming our medium-term objectives\"; earlier versions not captured here"
+  },
+  {
+   "g": "RY-2",
+   "d": "2025-03-27",
+   "ch": "Reaffirmed",
+   "v": "16%+",
+   "src": "RY_ID25",
+   "loc": "Slide 10",
+   "note": "Slide is titled \"Confirming our medium-term objectives\""
+  },
+  {
+   "g": "RY-3",
+   "d": "2025-03-27",
+   "ch": "Reaffirmed",
+   "v": "40–50%",
+   "src": "RY_ID25",
+   "loc": "Slide 10"
+  },
+  {
+   "g": "RY-11",
+   "d": "2025-03-27",
+   "ch": "Introduced",
+   "v": "$740MM by early 2026",
+   "src": "RY_ID25",
+   "loc": "Slide 17"
+  },
+  {
+   "g": "RY-11",
+   "d": "2026-03-31",
+   "ch": "Expired",
+   "v": "Horizon passed",
+   "note": "Platform status; outcome not captured"
+  },
+  {
+   "g": "TD-1",
+   "d": "2025-09-29",
+   "ch": "Introduced",
+   "v": "13% for FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10"
+  },
+  {
+   "g": "TD-2",
+   "d": "2025-09-29",
+   "ch": "Introduced",
+   "v": "6–8% for FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10"
+  },
+  {
+   "g": "TD-5",
+   "d": "2025-09-29",
+   "ch": "Introduced",
+   "v": "40–50 bps for FY2026",
+   "src": "TD_ID25",
+   "loc": "Slide 10"
+  },
+  {
+   "g": "TD-8",
+   "d": "2025-09-29",
+   "ch": "Introduced",
+   "v": "16% for FY2029",
+   "src": "TD_ID25"
+  },
+  {
+   "g": "NA-1",
+   "d": "2025-12-02",
+   "ch": "First captured",
+   "v": "5–10%",
+   "src": "NA_AR25",
+   "loc": "Page 26",
+   "note": "Earlier versions not captured here"
+  },
+  {
+   "g": "NA-2",
+   "d": "2025-12-02",
+   "ch": "First captured",
+   "v": "15–20%",
+   "src": "NA_AR25",
+   "loc": "Page 26"
+  },
+  {
+   "g": "CM-1",
+   "d": "2025-12-03",
+   "ch": "First captured",
+   "v": "7–10%",
+   "src": "CM_AR25",
+   "note": "Earlier versions not captured here"
+  },
+  {
+   "g": "CM-2",
+   "d": "2025-12-03",
+   "ch": "First captured",
+   "v": "15%+",
+   "src": "CM_AR25"
+  },
+  {
+   "g": "BMO-1",
+   "d": "2026-03-26",
+   "ch": "Introduced",
+   "v": "15%+ exiting FY2027",
+   "src": "BMO_ID26",
+   "loc": "Slides 15, 27"
+  },
+  {
+   "g": "BMO-3",
+   "d": "2026-03-26",
+   "ch": "First captured",
+   "v": "7–10%",
+   "src": "BMO_ID26",
+   "loc": "Slide 28",
+   "note": "Earlier versions not captured here"
+  },
+  {
+   "g": "BMO-6",
+   "d": "2026-03-26",
+   "ch": "Introduced",
+   "v": "<54% by FY2028",
+   "src": "BMO_ID26",
+   "loc": "Slide 56"
+  },
+  {
+   "g": "BMO-7",
+   "d": "2026-03-26",
+   "ch": "Introduced",
+   "v": "Mid-30s bps by FY2028",
+   "src": "BMO_ID26",
+   "loc": "Slide 26"
+  }
  ],
  "actuals": [
-  {"b": "RY", "per": "Q3 2026", "end": "2026-07-31", "src": "RY_Q326", "basis": "reported", "v": {"roe": [17.9, "p. 7"], "eps_g": [13, "p. 1 (diluted EPS, year over year)"], "cet1": [13.5, "p. 2"], "pcl": [36, "p. 2 (PCL on loans)"], "eff": [52.8, "p. 12"], "eps": [4.23, "p. 1"], "ni": [6000, "p. 1"], "rev": [18538, "p. 9"]}},
-  {"b": "TD", "per": "Q3 2026", "end": "2026-07-31", "src": "TD_Q326", "basis": "adjusted", "v": {"roe": [16.0, "Highlights"], "eps_g": [26, "Highlights (adjusted EPS, year over year)"], "eff": [55.2, "Highlights (net of ISE)"], "eps": [2.77, "Highlights"], "ni": [4671, "Highlights"], "rev": [16926, "Highlights"]}},
-  {"b": "TD", "per": "Q3 2026", "end": "2026-07-31", "src": "TD_Q326", "basis": "reported", "v": {"roe": [15.8, "Highlights"], "cet1": [14.3, "Highlights"], "pcl": [37, "Highlights (total)"], "eff": [50.2, "Highlights"], "eps": [2.74, "Highlights"], "ni": [4615, "Highlights"], "rev": [16885, "Highlights"]}},
-  {"b": "BNS", "per": "FY2026", "end": "2026-10-31", "fy": true, "src": "BNS_Q426", "basis": "adjusted", "v": {"roe": [13.5, "Medium-term objectives table"], "eps_g": [20.0, "Medium-term objectives table"], "oplev": [3.1, "Medium-term objectives table"], "eff": [53.0, "Financial highlights (productivity ratio)"], "eps": [8.51, "Financial highlights"]}},
-  {"b": "BNS", "per": "FY2026", "end": "2026-10-31", "fy": true, "src": "BNS_Q426", "basis": "reported", "v": {"roe": [12.9, "Medium-term objectives table"], "eps_g": [43.6, "Medium-term objectives table"], "oplev": [10.5, "Medium-term objectives table"], "eff": [53.8, "Financial highlights (productivity ratio)"], "pcl": [58, "Financial highlights"], "cet1": [12.7, "Financial highlights"], "eps": [8.14, "Financial highlights"], "ni": [10662, "Financial highlights"]}},
-  {"b": "BNS", "per": "Q4 2026", "end": "2026-10-31", "src": "BNS_Q426", "basis": "reported", "v": {"roe": [13.3, "Financial highlights"], "eff": [54.7, "Financial highlights (productivity ratio)"], "pcl": [51, "Financial highlights"], "cet1": [12.7, "Financial highlights"], "eps": [2.15, "Financial highlights"], "ni": [2778, "Financial highlights"]}},
-  {"b": "BMO", "per": "FY2026", "end": "2026-10-31", "fy": true, "src": "BMO_Q426", "basis": "adjusted", "v": {"roe": [13.3, "Financial highlights"], "eps_g": [22, "Financial highlights"], "eff": [55.6, "Financial highlights"], "eps": [14.85, "Financial highlights"], "ni": [10903, "Financial highlights"], "rev": [39051, "Financial highlights"]}},
-  {"b": "BMO", "per": "FY2026", "end": "2026-10-31", "fy": true, "src": "BMO_Q426", "basis": "reported", "v": {"roe": [11.3, "Financial highlights"], "eps_g": [11, "Financial highlights"], "eff": [59.8, "Financial highlights"], "cet1": [13.0, "Financial highlights"], "pcl": [43, "Financial highlights (total)"], "pcl_imp": [42, "Financial highlights"], "eps": [12.70, "Financial highlights"], "ni": [9389, "Financial highlights"], "rev": [38957, "Financial highlights"]}},
-  {"b": "BMO", "per": "Q4 2026", "end": "2026-10-31", "src": "BMO_Q426", "basis": "adjusted", "v": {"roe": [13.2, "Financial highlights"], "eps_g": [14, "Financial highlights"], "eff": [55.1, "Financial highlights"], "eps": [3.74, "Financial highlights"], "ni": [2760, "Financial highlights"]}},
-  {"b": "BMO", "per": "Q4 2026", "end": "2026-10-31", "src": "BMO_Q426", "basis": "reported", "v": {"roe": [12.0, "Financial highlights"], "eps_g": [14, "Financial highlights"], "eff": [57.4, "Financial highlights"], "cet1": [13.0, "Financial highlights"], "pcl": [41, "Financial highlights"], "pcl_imp": [39, "Financial highlights"], "eps": [3.40, "Financial highlights"], "ni": [2520, "Financial highlights"], "rev": [9670, "Financial highlights"]}},
-  {"b": "CM", "per": "Q3 2026", "end": "2026-07-31", "src": "CM_Q326", "basis": "adjusted", "v": {"roe": [16.8, "Highlights"], "eps": [2.73, "Highlights"], "ni": [2648, "Highlights"]}},
-  {"b": "CM", "per": "Q3 2026", "end": "2026-07-31", "src": "CM_Q326", "basis": "reported", "v": {"roe": [15.2, "Highlights"], "cet1": [13.4, "Highlights"], "eps": [2.47, "Highlights"], "ni": [2409, "Highlights"], "rev": [8368, "Highlights"]}},
-  {"b": "CM", "per": "FY2025", "end": "2025-10-31", "fy": true, "src": "CM_AR25", "basis": "adjusted", "v": {"roe": [14.4, "MD&A, performance against targets"], "payout": [45.0, "MD&A, performance against targets"], "eps": [8.61, "MD&A"]}},
-  {"b": "CM", "per": "FY2025", "end": "2025-10-31", "fy": true, "src": "CM_AR25", "basis": "reported", "v": {"cet1": [13.3, "MD&A"]}},
-  {"b": "NA", "per": "Q3 2026", "end": "2026-07-31", "src": "NA_Q326", "basis": "reported", "v": {"roe": [16.1, "Highlights"], "eps_g": [26, "Highlights (diluted EPS, year over year)"], "cet1": [13.5, "Highlights"], "eff": [51.6, "Highlights"], "eps": [3.25, "Highlights"], "ni": [1307, "Highlights"], "rev": [4053, "Highlights"]}},
-  {"b": "NA", "per": "FY2025", "end": "2025-10-31", "fy": true, "src": "NA_AR25", "basis": "adjusted", "v": {"eps_g": [9, "Page 26"], "roe": [15.3, "Page 26"], "payout": [40.7, "Page 26"]}},
-  {"b": "NA", "per": "FY2025", "end": "2025-10-31", "fy": true, "src": "NA_AR25", "basis": "reported", "v": {"cet1": [13.8, "Page 26"]}}
+  {
+   "b": "RY",
+   "per": "Q3 2026",
+   "end": "2026-07-31",
+   "src": "RY_Q326",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     17.9,
+     "p. 7"
+    ],
+    "eps_g": [
+     13,
+     "p. 1 (diluted EPS, year over year)"
+    ],
+    "cet1": [
+     13.5,
+     "p. 2"
+    ],
+    "pcl": [
+     36,
+     "p. 2 (PCL on loans)"
+    ],
+    "eff": [
+     52.8,
+     "p. 12"
+    ],
+    "eps": [
+     4.23,
+     "p. 1"
+    ],
+    "ni": [
+     6000,
+     "p. 1"
+    ],
+    "rev": [
+     18538,
+     "p. 9"
+    ]
+   }
+  },
+  {
+   "b": "TD",
+   "per": "Q3 2026",
+   "end": "2026-07-31",
+   "src": "TD_Q326",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     16.0,
+     "Highlights"
+    ],
+    "eps_g": [
+     26,
+     "Highlights (adjusted EPS, year over year)"
+    ],
+    "eff": [
+     55.2,
+     "Highlights (net of ISE)"
+    ],
+    "eps": [
+     2.77,
+     "Highlights"
+    ],
+    "ni": [
+     4671,
+     "Highlights"
+    ],
+    "rev": [
+     16926,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "TD",
+   "per": "Q3 2026",
+   "end": "2026-07-31",
+   "src": "TD_Q326",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     15.8,
+     "Highlights"
+    ],
+    "cet1": [
+     14.3,
+     "Highlights"
+    ],
+    "pcl": [
+     37,
+     "Highlights (total)"
+    ],
+    "eff": [
+     50.2,
+     "Highlights"
+    ],
+    "eps": [
+     2.74,
+     "Highlights"
+    ],
+    "ni": [
+     4615,
+     "Highlights"
+    ],
+    "rev": [
+     16885,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "BNS",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "fy": true,
+   "src": "BNS_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     13.5,
+     "Medium-term objectives table"
+    ],
+    "eps_g": [
+     20.0,
+     "Medium-term objectives table"
+    ],
+    "oplev": [
+     3.1,
+     "Medium-term objectives table"
+    ],
+    "eff": [
+     53.0,
+     "Financial highlights (productivity ratio)"
+    ],
+    "eps": [
+     8.51,
+     "Financial highlights"
+    ]
+   }
+  },
+  {
+   "b": "BNS",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "fy": true,
+   "src": "BNS_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     12.9,
+     "Medium-term objectives table"
+    ],
+    "eps_g": [
+     43.6,
+     "Medium-term objectives table"
+    ],
+    "oplev": [
+     10.5,
+     "Medium-term objectives table"
+    ],
+    "eff": [
+     53.8,
+     "Financial highlights (productivity ratio)"
+    ],
+    "pcl": [
+     58,
+     "Financial highlights"
+    ],
+    "cet1": [
+     12.7,
+     "Financial highlights"
+    ],
+    "eps": [
+     8.14,
+     "Financial highlights"
+    ],
+    "ni": [
+     10662,
+     "Financial highlights"
+    ]
+   }
+  },
+  {
+   "b": "BNS",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "BNS_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     13.3,
+     "Financial highlights"
+    ],
+    "eff": [
+     54.7,
+     "Financial highlights (productivity ratio)"
+    ],
+    "pcl": [
+     51,
+     "Financial highlights"
+    ],
+    "cet1": [
+     12.7,
+     "Financial highlights"
+    ],
+    "eps": [
+     2.15,
+     "Financial highlights"
+    ],
+    "ni": [
+     2778,
+     "Financial highlights"
+    ]
+   }
+  },
+  {
+   "b": "BMO",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "fy": true,
+   "src": "BMO_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     13.3,
+     "Financial highlights"
+    ],
+    "eps_g": [
+     22,
+     "Financial highlights"
+    ],
+    "eff": [
+     55.6,
+     "Financial highlights"
+    ],
+    "eps": [
+     14.85,
+     "Financial highlights"
+    ],
+    "ni": [
+     10903,
+     "Financial highlights"
+    ],
+    "rev": [
+     39051,
+     "Financial highlights"
+    ]
+   }
+  },
+  {
+   "b": "BMO",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "fy": true,
+   "src": "BMO_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     11.3,
+     "Financial highlights"
+    ],
+    "eps_g": [
+     11,
+     "Financial highlights"
+    ],
+    "eff": [
+     59.8,
+     "Financial highlights"
+    ],
+    "cet1": [
+     13.0,
+     "Financial highlights"
+    ],
+    "pcl": [
+     43,
+     "Financial highlights (total)"
+    ],
+    "pcl_imp": [
+     42,
+     "Financial highlights"
+    ],
+    "eps": [
+     12.7,
+     "Financial highlights"
+    ],
+    "ni": [
+     9389,
+     "Financial highlights"
+    ],
+    "rev": [
+     38957,
+     "Financial highlights"
+    ]
+   }
+  },
+  {
+   "b": "BMO",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "BMO_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     13.2,
+     "Financial highlights"
+    ],
+    "eps_g": [
+     14,
+     "Financial highlights"
+    ],
+    "eff": [
+     55.1,
+     "Financial highlights"
+    ],
+    "eps": [
+     3.74,
+     "Financial highlights"
+    ],
+    "ni": [
+     2760,
+     "Financial highlights"
+    ]
+   }
+  },
+  {
+   "b": "BMO",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "BMO_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     12.0,
+     "Financial highlights"
+    ],
+    "eps_g": [
+     14,
+     "Financial highlights"
+    ],
+    "eff": [
+     57.4,
+     "Financial highlights"
+    ],
+    "cet1": [
+     13.0,
+     "Financial highlights"
+    ],
+    "pcl": [
+     41,
+     "Financial highlights"
+    ],
+    "pcl_imp": [
+     39,
+     "Financial highlights"
+    ],
+    "eps": [
+     3.4,
+     "Financial highlights"
+    ],
+    "ni": [
+     2520,
+     "Financial highlights"
+    ],
+    "rev": [
+     9670,
+     "Financial highlights"
+    ]
+   }
+  },
+  {
+   "b": "CM",
+   "per": "Q3 2026",
+   "end": "2026-07-31",
+   "src": "CM_Q326",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     16.8,
+     "Highlights"
+    ],
+    "eps": [
+     2.73,
+     "Highlights"
+    ],
+    "ni": [
+     2648,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "CM",
+   "per": "Q3 2026",
+   "end": "2026-07-31",
+   "src": "CM_Q326",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     15.2,
+     "Highlights"
+    ],
+    "cet1": [
+     13.4,
+     "Highlights"
+    ],
+    "eps": [
+     2.47,
+     "Highlights"
+    ],
+    "ni": [
+     2409,
+     "Highlights"
+    ],
+    "rev": [
+     8368,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "CM",
+   "per": "FY2025",
+   "end": "2025-10-31",
+   "fy": true,
+   "src": "CM_AR25",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     14.4,
+     "MD&A, performance against targets"
+    ],
+    "payout": [
+     45.0,
+     "MD&A, performance against targets"
+    ],
+    "eps": [
+     8.61,
+     "MD&A"
+    ]
+   }
+  },
+  {
+   "b": "CM",
+   "per": "FY2025",
+   "end": "2025-10-31",
+   "fy": true,
+   "src": "CM_AR25",
+   "basis": "reported",
+   "v": {
+    "cet1": [
+     13.3,
+     "MD&A"
+    ]
+   }
+  },
+  {
+   "b": "NA",
+   "per": "Q3 2026",
+   "end": "2026-07-31",
+   "src": "NA_Q326",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     16.1,
+     "Highlights"
+    ],
+    "eps_g": [
+     26,
+     "Highlights (diluted EPS, year over year)"
+    ],
+    "cet1": [
+     13.5,
+     "Highlights"
+    ],
+    "eff": [
+     51.6,
+     "Highlights"
+    ],
+    "eps": [
+     3.25,
+     "Highlights"
+    ],
+    "ni": [
+     1307,
+     "Highlights"
+    ],
+    "rev": [
+     4053,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "NA",
+   "per": "FY2025",
+   "end": "2025-10-31",
+   "fy": true,
+   "src": "NA_AR25",
+   "basis": "adjusted",
+   "v": {
+    "eps_g": [
+     9,
+     "Page 26"
+    ],
+    "roe": [
+     15.3,
+     "Page 26"
+    ],
+    "payout": [
+     40.7,
+     "Page 26"
+    ]
+   }
+  },
+  {
+   "b": "NA",
+   "per": "FY2025",
+   "end": "2025-10-31",
+   "fy": true,
+   "src": "NA_AR25",
+   "basis": "reported",
+   "v": {
+    "cet1": [
+     13.8,
+     "Page 26"
+    ]
+   }
+  }
  ],
  "assess": [
-  {"g": "BNS-1", "per": "FY2026", "res": "Met", "by": "bank", "v": "20.0% adjusted (43.6% reported)", "src": "BNS_Q426", "loc": "Medium-term objectives table"},
-  {"g": "BNS-2", "per": "FY2026", "res": "Missed", "by": "bank", "v": "13.5% adjusted (12.9% reported)", "src": "BNS_Q426", "loc": "Medium-term objectives table"},
-  {"g": "BNS-3", "per": "FY2026", "res": "Met", "by": "bank", "v": "3.1% adjusted (10.5% reported)", "src": "BNS_Q426", "loc": "Medium-term objectives table"},
-  {"g": "NA-1", "per": "FY2025", "res": "Met", "by": "bank", "v": "9% adjusted", "src": "NA_AR25", "loc": "Page 26"},
-  {"g": "NA-2", "per": "FY2025", "res": "Met", "by": "bank", "v": "15.3% adjusted", "src": "NA_AR25", "loc": "Page 26"},
-  {"g": "NA-3", "per": "FY2025", "res": "Met", "by": "bank", "v": "40.7% adjusted", "src": "NA_AR25", "loc": "Page 26"},
-  {"g": "CM-2", "per": "FY2025", "res": "Missed", "by": "platform", "v": "14.4% adjusted vs 15%+", "src": "CM_AR25"},
-  {"g": "CM-4", "per": "FY2025", "res": "Met", "by": "platform", "v": "45.0% adjusted", "src": "CM_AR25"}
+  {
+   "g": "BNS-1",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "bank",
+   "v": "20.0% adjusted (43.6% reported)",
+   "src": "BNS_Q426",
+   "loc": "Medium-term objectives table"
+  },
+  {
+   "g": "BNS-2",
+   "per": "FY2026",
+   "res": "Missed",
+   "by": "bank",
+   "v": "13.5% adjusted (12.9% reported)",
+   "src": "BNS_Q426",
+   "loc": "Medium-term objectives table"
+  },
+  {
+   "g": "BNS-3",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "bank",
+   "v": "3.1% adjusted (10.5% reported)",
+   "src": "BNS_Q426",
+   "loc": "Medium-term objectives table"
+  },
+  {
+   "g": "NA-1",
+   "per": "FY2025",
+   "res": "Met",
+   "by": "bank",
+   "v": "9% adjusted",
+   "src": "NA_AR25",
+   "loc": "Page 26"
+  },
+  {
+   "g": "NA-2",
+   "per": "FY2025",
+   "res": "Met",
+   "by": "bank",
+   "v": "15.3% adjusted",
+   "src": "NA_AR25",
+   "loc": "Page 26"
+  },
+  {
+   "g": "NA-3",
+   "per": "FY2025",
+   "res": "Met",
+   "by": "bank",
+   "v": "40.7% adjusted",
+   "src": "NA_AR25",
+   "loc": "Page 26"
+  },
+  {
+   "g": "CM-2",
+   "per": "FY2025",
+   "res": "Missed",
+   "by": "platform",
+   "v": "14.4% adjusted vs 15%+",
+   "src": "CM_AR25"
+  },
+  {
+   "g": "CM-4",
+   "per": "FY2025",
+   "res": "Met",
+   "by": "platform",
+   "v": "45.0% adjusted",
+   "src": "CM_AR25"
+  }
  ],
  "commentary": [
-  {"b": "BNS", "d": "2026-12-02", "who": "Scott Thomson, President & CEO", "topic": "2027 outlook", "q": "we enter 2027 with significant momentum", "kind": "quote", "src": "BNS_Q426", "loc": "CEO message"},
-  {"b": "BMO", "d": "2026-12-02", "who": "Darryl White, CEO", "topic": "2027 outlook", "q": "BMO enters 2027 in a position of strength with positive momentum.", "kind": "quote", "src": "BMO_Q426", "loc": "CEO message"},
-  {"b": "BMO", "d": "2026-12-02", "who": "Darryl White, CEO", "topic": "Investor Day targets", "q": "disciplined execution against our March Investor Day commitments to elevate returns and accelerate growth", "kind": "quote", "src": "BMO_Q426", "loc": "CEO message", "note": "Refers to the commitments without restating the numbers"},
-  {"b": "TD", "d": "2026-08-27", "who": "Raymond Chun, President & CEO", "topic": "Strategy", "q": "we are delivering on our commitments, executing our strategy and creating value for our shareholders", "kind": "quote", "src": "TD_Q326", "loc": "CEO message", "note": "The FY2026 targets are not restated in the release"},
-  {"b": "CM", "d": "2026-08-27", "who": "Harry Culham, President & CEO", "topic": "Strategy", "q": "continue to accelerate the execution of our strategy", "kind": "quote", "src": "CM_Q326", "loc": "CEO message"},
-  {"b": "CM", "d": "2026-08-27", "who": "Harry Culham, President & CEO", "topic": "Clients & momentum", "q": "stand ready to support our clients and further our momentum", "kind": "quote", "src": "CM_Q326", "loc": "CEO message"},
-  {"b": "RY", "d": "2026-08-27", "who": "RBC (report text)", "topic": "Rates", "q": "Bank of Canada expected to hold its policy rate at 2.25% through 2026", "kind": "paraphrase", "src": "RY_Q326", "loc": "p. 6, economic outlook"},
-  {"b": "RY", "d": "2026-08-27", "who": "RBC (report text)", "topic": "Moneris", "q": "A gain of about $475 million after tax is expected on Moneris", "kind": "paraphrase", "src": "RY_Q326", "loc": "p. 7"},
-  {"b": "RY", "d": "2025-03-27", "who": "RBC (forward-looking statements)", "topic": "Macro risk", "q": "macro environment is very uncertain and changing quickly", "kind": "quote", "src": "RY_ID25", "loc": "Slide 3"},
-  {"b": "CM", "d": "2025-12-03", "who": "CIBC (MD&A outlook)", "topic": "2026 outlook", "q": "Bank of Canada expected to hold at 2.25%; mortgage growth continuing; commercial loan growth expected", "kind": "paraphrase", "src": "CM_AR25", "loc": "MD&A, outlook for 2026"},
-  {"b": "BMO", "d": "2026-03-26", "who": "BMO (forward-looking statements)", "topic": "Macro risk", "q": "Economic and geopolitical environment uncertain and changing rapidly, including tariffs, rates, FX, the Canadian housing market and consumer leverage", "kind": "paraphrase", "src": "BMO_ID26", "loc": "Slide 4"}
+  {
+   "b": "BNS",
+   "d": "2026-12-02",
+   "who": "Scott Thomson, President & CEO",
+   "topic": "2027 outlook",
+   "q": "we enter 2027 with significant momentum",
+   "kind": "quote",
+   "src": "BNS_Q426",
+   "loc": "CEO message"
+  },
+  {
+   "b": "BMO",
+   "d": "2026-12-02",
+   "who": "Darryl White, CEO",
+   "topic": "2027 outlook",
+   "q": "BMO enters 2027 in a position of strength with positive momentum.",
+   "kind": "quote",
+   "src": "BMO_Q426",
+   "loc": "CEO message"
+  },
+  {
+   "b": "BMO",
+   "d": "2026-12-02",
+   "who": "Darryl White, CEO",
+   "topic": "Investor Day targets",
+   "q": "disciplined execution against our March Investor Day commitments to elevate returns and accelerate growth",
+   "kind": "quote",
+   "src": "BMO_Q426",
+   "loc": "CEO message",
+   "note": "Refers to the commitments without restating the numbers"
+  },
+  {
+   "b": "TD",
+   "d": "2026-08-27",
+   "who": "Raymond Chun, President & CEO",
+   "topic": "Strategy",
+   "q": "we are delivering on our commitments, executing our strategy and creating value for our shareholders",
+   "kind": "quote",
+   "src": "TD_Q326",
+   "loc": "CEO message",
+   "note": "The FY2026 targets are not restated in the release"
+  },
+  {
+   "b": "CM",
+   "d": "2026-08-27",
+   "who": "Harry Culham, President & CEO",
+   "topic": "Strategy",
+   "q": "continue to accelerate the execution of our strategy",
+   "kind": "quote",
+   "src": "CM_Q326",
+   "loc": "CEO message"
+  },
+  {
+   "b": "CM",
+   "d": "2026-08-27",
+   "who": "Harry Culham, President & CEO",
+   "topic": "Clients & momentum",
+   "q": "stand ready to support our clients and further our momentum",
+   "kind": "quote",
+   "src": "CM_Q326",
+   "loc": "CEO message"
+  },
+  {
+   "b": "RY",
+   "d": "2026-08-27",
+   "who": "RBC (report text)",
+   "topic": "Rates",
+   "q": "Bank of Canada expected to hold its policy rate at 2.25% through 2026",
+   "kind": "paraphrase",
+   "src": "RY_Q326",
+   "loc": "p. 6, economic outlook"
+  },
+  {
+   "b": "RY",
+   "d": "2026-08-27",
+   "who": "RBC (report text)",
+   "topic": "Moneris",
+   "q": "A gain of about $475 million after tax is expected on Moneris",
+   "kind": "paraphrase",
+   "src": "RY_Q326",
+   "loc": "p. 7"
+  },
+  {
+   "b": "RY",
+   "d": "2025-03-27",
+   "who": "RBC (forward-looking statements)",
+   "topic": "Macro risk",
+   "q": "macro environment is very uncertain and changing quickly",
+   "kind": "quote",
+   "src": "RY_ID25",
+   "loc": "Slide 3"
+  },
+  {
+   "b": "CM",
+   "d": "2025-12-03",
+   "who": "CIBC (MD&A outlook)",
+   "topic": "2026 outlook",
+   "q": "Bank of Canada expected to hold at 2.25%; mortgage growth continuing; commercial loan growth expected",
+   "kind": "paraphrase",
+   "src": "CM_AR25",
+   "loc": "MD&A, outlook for 2026"
+  },
+  {
+   "b": "BMO",
+   "d": "2026-03-26",
+   "who": "BMO (forward-looking statements)",
+   "topic": "Macro risk",
+   "q": "Economic and geopolitical environment uncertain and changing rapidly, including tariffs, rates, FX, the Canadian housing market and consumer leverage",
+   "kind": "paraphrase",
+   "src": "BMO_ID26",
+   "loc": "Slide 4"
+  }
  ],
  "events": [
-  {"b": "BNS", "d": "2023-12-13", "t": "Investor Day 2023", "src": "BNS_ID23"},
-  {"b": "RY", "d": "2025-03-27", "t": "Investor Day 2025", "src": "RY_ID25"},
-  {"b": "TD", "d": "2025-09-29", "t": "Investor Day 2025", "src": "TD_ID25"},
-  {"b": "NA", "d": "2025-12-02", "t": "2025 Annual Report", "src": "NA_AR25"},
-  {"b": "CM", "d": "2025-12-03", "t": "2025 Annual Report", "src": "CM_AR25"},
-  {"b": "BMO", "d": "2026-03-26", "t": "Investor Day 2026", "src": "BMO_ID26"},
-  {"b": "BMO", "d": "2026-08-25", "t": "Q3 2026 results", "src": "BMO_Q326"},
-  {"b": "NA", "d": "2026-08-26", "t": "Q3 2026 results", "src": "NA_Q326"},
-  {"b": "RY", "d": "2026-08-27", "t": "Q3 2026 results", "src": "RY_Q326"},
-  {"b": "TD", "d": "2026-08-27", "t": "Q3 2026 results", "src": "TD_Q326"},
-  {"b": "CM", "d": "2026-08-27", "t": "Q3 2026 results", "src": "CM_Q326"},
-  {"b": "BNS", "d": "2026-12-02", "t": "Q4 & FY2026 results", "src": "BNS_Q426"},
-  {"b": "BMO", "d": "2026-12-02", "t": "Q4 & FY2026 results", "src": "BMO_Q426"},
-  {"b": "RY", "d": "2026-12-03", "t": "Q4 & FY2026 results", "time": "6:00 AM ET · call 8:30 AM ET", "next": true},
-  {"b": "TD", "d": "2026-12-03", "t": "Q4 2026 results", "time": "6:30 AM ET · call 9:30 AM ET", "next": true},
-  {"b": "CM", "d": "2026-12-03", "t": "Q4 2026 results", "next": true},
-  {"b": "NA", "d": "2026-12-04", "t": "Q4 & FY2026 results + strategic update", "next": true}
- ]
+  {
+   "b": "BNS",
+   "d": "2023-12-13",
+   "t": "Investor Day 2023",
+   "src": "BNS_ID23"
+  },
+  {
+   "b": "RY",
+   "d": "2025-03-27",
+   "t": "Investor Day 2025",
+   "src": "RY_ID25"
+  },
+  {
+   "b": "TD",
+   "d": "2025-09-29",
+   "t": "Investor Day 2025",
+   "src": "TD_ID25"
+  },
+  {
+   "b": "NA",
+   "d": "2025-12-02",
+   "t": "2025 Annual Report",
+   "src": "NA_AR25"
+  },
+  {
+   "b": "CM",
+   "d": "2025-12-03",
+   "t": "2025 Annual Report",
+   "src": "CM_AR25"
+  },
+  {
+   "b": "BMO",
+   "d": "2026-03-26",
+   "t": "Investor Day 2026",
+   "src": "BMO_ID26"
+  },
+  {
+   "b": "BMO",
+   "d": "2026-08-25",
+   "t": "Q3 2026 results",
+   "src": "BMO_Q326"
+  },
+  {
+   "b": "NA",
+   "d": "2026-08-26",
+   "t": "Q3 2026 results",
+   "src": "NA_Q326"
+  },
+  {
+   "b": "RY",
+   "d": "2026-08-27",
+   "t": "Q3 2026 results",
+   "src": "RY_Q326"
+  },
+  {
+   "b": "TD",
+   "d": "2026-08-27",
+   "t": "Q3 2026 results",
+   "src": "TD_Q326"
+  },
+  {
+   "b": "CM",
+   "d": "2026-08-27",
+   "t": "Q3 2026 results",
+   "src": "CM_Q326"
+  },
+  {
+   "b": "BNS",
+   "d": "2026-12-02",
+   "t": "Q4 & FY2026 results",
+   "src": "BNS_Q426"
+  },
+  {
+   "b": "BMO",
+   "d": "2026-12-02",
+   "t": "Q4 & FY2026 results",
+   "src": "BMO_Q426"
+  },
+  {
+   "b": "RY",
+   "d": "2026-12-03",
+   "t": "Q4 & FY2026 results",
+   "time": "6:00 AM ET · call 8:30 AM ET",
+   "next": true
+  },
+  {
+   "b": "TD",
+   "d": "2026-12-03",
+   "t": "Q4 2026 results",
+   "time": "6:30 AM ET · call 9:30 AM ET",
+   "next": true
+  },
+  {
+   "b": "CM",
+   "d": "2026-12-03",
+   "t": "Q4 2026 results",
+   "next": true
+  },
+  {
+   "b": "NA",
+   "d": "2026-12-04",
+   "t": "Q4 & FY2026 results + strategic update",
+   "next": true
+  }
+ ],
+ "earnings": {
+  "buckets": {
+   "ca": "Canadian personal & commercial",
+   "us": "U.S. & international",
+   "wealth": "Wealth & insurance",
+   "cm": "Capital markets / wholesale",
+   "corp": "Corporate & other"
+  },
+  "periods": [
+   {
+    "per": "Q3 2026",
+    "prior": "Q3 2025",
+    "end": "2026-07-31",
+    "note": "Three months ended July 31, 2026 — the latest quarter all six banks have reported. C$ millions.",
+    "banks": {
+     "RY": {
+      "src": "RY_Q326",
+      "loc": "p. 5",
+      "rev": [
+       18538,
+       16985
+      ],
+      "rev_adj": [
+       null,
+       null
+      ],
+      "ni": [
+       6024,
+       5414
+      ],
+      "ni_adj": [
+       6101,
+       5534
+      ],
+      "seg": [
+       {
+        "n": "Personal Banking",
+        "bk": "ca",
+        "rev": [
+         5285,
+         5060
+        ],
+        "ni": [
+         1923,
+         1938
+        ],
+        "src": "RY_Q326",
+        "loc": "p. 16"
+       },
+       {
+        "n": "Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         2252,
+         2152
+        ],
+        "ni": [
+         936,
+         836
+        ],
+        "src": "RY_Q326",
+        "loc": "p. 17"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         6412,
+         5513
+        ],
+        "ni": [
+         1442,
+         1096
+        ],
+        "src": "RY_Q326",
+        "loc": "p. 18",
+        "note": "Includes U.S. Wealth Management and City National"
+       },
+       {
+        "n": "Insurance",
+        "bk": "wealth",
+        "rev": [
+         328,
+         368
+        ],
+        "ni": [
+         197,
+         247
+        ],
+        "src": "RY_Q326",
+        "loc": "p. 20"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         4212,
+         3758
+        ],
+        "ni": [
+         1544,
+         1328
+        ],
+        "src": "RY_Q326",
+        "loc": "p. 21"
+       },
+       {
+        "n": "Corporate Support",
+        "bk": "corp",
+        "rev": [
+         49,
+         134
+        ],
+        "ni": [
+         -18,
+         -31
+        ],
+        "src": "RY_Q326",
+        "loc": "p. 22"
+       }
+      ]
+     },
+     "TD": {
+      "src": "TD_Q326",
+      "loc": "Highlights",
+      "rev": [
+       16885,
+       15297
+      ],
+      "rev_adj": [
+       16926,
+       15614
+      ],
+      "ni": [
+       4615,
+       3336
+      ],
+      "ni_adj": [
+       4671,
+       3871
+      ],
+      "seg": [
+       {
+        "n": "Canadian Personal and Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         5517,
+         5241
+        ],
+        "ni": [
+         2095,
+         1953
+        ],
+        "src": "TD_Q326",
+        "loc": "Segment table"
+       },
+       {
+        "n": "U.S. Banking",
+        "bk": "us",
+        "rev": [
+         4166,
+         3642
+        ],
+        "ni": [
+         1074,
+         760
+        ],
+        "src": "TD_Q326",
+        "loc": "Segment table (C$)"
+       },
+       {
+        "n": "Wealth Management and Insurance",
+        "bk": "wealth",
+        "rev": [
+         4085,
+         3673
+        ],
+        "ni": [
+         841,
+         703
+        ],
+        "src": "TD_Q326",
+        "loc": "Segment table"
+       },
+       {
+        "n": "Wholesale Banking",
+        "bk": "cm",
+        "rev": [
+         2581,
+         2063
+        ],
+        "ni": [
+         743,
+         398
+        ],
+        "src": "TD_Q326",
+        "loc": "Segment table"
+       },
+       {
+        "n": "Corporate",
+        "bk": "corp",
+        "rev": [
+         536,
+         678
+        ],
+        "ni": [
+         -138,
+         -478
+        ],
+        "src": "TD_Q326",
+        "loc": "Segment table",
+        "rev_derived": true,
+        "note": "Corporate revenue is not shown in the release; it is total revenue minus the four segments (platform-derived)"
+       }
+      ]
+     },
+     "BNS": {
+      "src": "BNS_Q326",
+      "loc": "Financial highlights",
+      "rev": [
+       10535,
+       9486
+      ],
+      "rev_adj": [
+       10543,
+       9494
+      ],
+      "ni": [
+       2953,
+       2527
+      ],
+      "ni_adj": [
+       2973,
+       2518
+      ],
+      "seg": [
+       {
+        "n": "Canadian Banking",
+        "bk": "ca",
+        "rev": [
+         3646,
+         3371
+        ],
+        "ni": [
+         1071,
+         958
+        ],
+        "src": "BNS_Q326R",
+        "loc": "Table T10, p. 23"
+       },
+       {
+        "n": "International Banking",
+        "bk": "us",
+        "rev": [
+         2948,
+         3003
+        ],
+        "ni": [
+         766,
+         711
+        ],
+        "src": "BNS_Q326R",
+        "loc": "Table T11, p. 25"
+       },
+       {
+        "n": "Global Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         1897,
+         1604
+        ],
+        "ni": [
+         518,
+         420
+        ],
+        "src": "BNS_Q326R",
+        "loc": "Table T13, p. 29"
+       },
+       {
+        "n": "Global Banking and Markets",
+        "bk": "cm",
+        "rev": [
+         2014,
+         1530
+        ],
+        "ni": [
+         647,
+         473
+        ],
+        "src": "BNS_Q326R",
+        "loc": "Table T14, p. 31"
+       },
+       {
+        "n": "Other",
+        "bk": "corp",
+        "rev": [
+         30,
+         -22
+        ],
+        "ni": [
+         -49,
+         -35
+        ],
+        "src": "BNS_Q326R",
+        "loc": "Table T15, p. 33"
+       }
+      ]
+     },
+     "BMO": {
+      "src": "BMO_Q326",
+      "loc": "Financial highlights",
+      "rev": [
+       9896,
+       8988
+      ],
+      "rev_adj": [
+       9959,
+       8988
+      ],
+      "ni": [
+       1750,
+       2330
+      ],
+      "ni_adj": [
+       2859,
+       2399
+      ],
+      "seg": [
+       {
+        "n": "Canadian P&C",
+        "bk": "ca",
+        "rev": [
+         3257,
+         3076
+        ],
+        "ni": [
+         980,
+         849
+        ],
+        "src": "BMO_Q326M",
+        "loc": "Operating segment table"
+       },
+       {
+        "n": "U.S. Banking",
+        "bk": "us",
+        "rev": [
+         3034,
+         2830
+        ],
+        "ni": [
+         868,
+         767
+        ],
+        "src": "BMO_Q326M",
+        "loc": "Operating segment table (teb)"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         1579,
+         1365
+        ],
+        "ni": [
+         408,
+         392
+        ],
+        "src": "BMO_Q326M",
+        "loc": "Operating segment table"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         2127,
+         1776
+        ],
+        "ni": [
+         645,
+         442
+        ],
+        "src": "BMO_Q326M",
+        "loc": "Operating segment table (teb)"
+       },
+       {
+        "n": "Corporate Services",
+        "bk": "corp",
+        "rev": [
+         -101,
+         -59
+        ],
+        "ni": [
+         -1151,
+         -120
+        ],
+        "src": "BMO_Q326M",
+        "loc": "Operating segment table (teb)",
+        "note": "Reported Corporate Services net loss of $1,151M (adjusted −$178M) drives the gap between reported and adjusted profit"
+       }
+      ]
+     },
+     "CM": {
+      "src": "CM_Q326",
+      "loc": "Highlights",
+      "rev": [
+       8368,
+       7254
+      ],
+      "rev_adj": [
+       8370,
+       null
+      ],
+      "ni": [
+       2409,
+       2096
+      ],
+      "ni_adj": [
+       2648,
+       2104
+      ],
+      "seg": [
+       {
+        "n": "Canadian Personal and Business Banking",
+        "bk": "ca",
+        "rev": [
+         3344,
+         null
+        ],
+        "ni": [
+         948,
+         null
+        ],
+        "src": "CM_Q326",
+        "loc": "Segment table"
+       },
+       {
+        "n": "Canadian Commercial Banking and Wealth Management",
+        "bk": "ca",
+        "rev": [
+         2037,
+         null
+        ],
+        "ni": [
+         619,
+         null
+        ],
+        "src": "CM_Q326",
+        "loc": "Segment table",
+        "note": "Combines Canadian commercial banking and wealth; counted under Canadian personal & commercial"
+       },
+       {
+        "n": "U.S. Commercial Banking and Wealth Management",
+        "bk": "us",
+        "rev": [
+         863,
+         null
+        ],
+        "ni": [
+         320,
+         null
+        ],
+        "src": "CM_Q326",
+        "loc": "Segment table"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         1834,
+         null
+        ],
+        "ni": [
+         722,
+         null
+        ],
+        "src": "CM_Q326",
+        "loc": "Segment table"
+       },
+       {
+        "n": "Corporate and Other",
+        "bk": "corp",
+        "rev": [
+         290,
+         null
+        ],
+        "ni": [
+         -200,
+         null
+        ],
+        "src": "CM_Q326",
+        "loc": "Segment table"
+       }
+      ]
+     },
+     "NA": {
+      "src": "NA_Q326C",
+      "loc": "p. 1, p. 4",
+      "rev": [
+       4053,
+       3449
+      ],
+      "rev_adj": [
+       4053,
+       3449
+      ],
+      "ni": [
+       1307,
+       1065
+      ],
+      "ni_adj": [
+       1362,
+       1104
+      ],
+      "seg": [
+       {
+        "n": "Personal and Commercial",
+        "bk": "ca",
+        "rev": [
+         1546,
+         null
+        ],
+        "ni": [
+         421,
+         370
+        ],
+        "src": "NA_Q326C",
+        "loc": "p. 4; prior-year profit p. 2"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         955,
+         811
+        ],
+        "ni": [
+         296,
+         244
+        ],
+        "src": "NA_Q326C",
+        "loc": "p. 4; prior year p. 2"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         1041,
+         null
+        ],
+        "ni": [
+         442,
+         334
+        ],
+        "src": "NA_Q326C",
+        "loc": "p. 4; prior-year profit p. 2"
+       },
+       {
+        "n": "U.S. Specialty Finance and International",
+        "bk": "us",
+        "rev": [
+         441,
+         null
+        ],
+        "ni": [
+         184,
+         178
+        ],
+        "src": "NA_Q326C",
+        "loc": "p. 4; prior-year profit p. 2"
+       },
+       {
+        "n": "Other",
+        "bk": "corp",
+        "rev": [
+         70,
+         null
+        ],
+        "ni": [
+         -36,
+         -61
+        ],
+        "src": "NA_Q326C",
+        "loc": "p. 4; prior-year profit p. 2"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ }
 }
