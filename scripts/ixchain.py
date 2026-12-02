@@ -38,11 +38,20 @@ def third_friday(d):
     return f + timedelta(days=14)
 
 
+FRI_HOL = {date(2026, 12, 25), date(2027, 3, 26), date(2027, 6, 18), date(2027, 12, 24)}   # NYSE Friday closures: that week's options expire Thursday
+
+
 def kind(ex, listed=()):
     tf = third_friday(ex)
+    nxt = ex + timedelta(days=1)
     if ex == tf or (ex == tf - timedelta(days=1) and tf not in listed):   # the Thursday only when that Friday is an exchange holiday
         return "monthly"
-    return "weekly" if ex.weekday() == 4 else "daily"
+    q_end = ex.month in (3, 6, 9, 12) and (ex + timedelta(days=1 if ex.weekday() < 4 else 3)).month != ex.month
+    if q_end and ex.weekday() != 4:
+        return "quarterly"
+    if ex.weekday() == 4 or (ex.weekday() == 3 and nxt in FRI_HOL):
+        return "weekly"
+    return "daily"
 
 
 def num(x):

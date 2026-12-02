@@ -10,10 +10,10 @@
   "use strict";
   var MK = {
     india: { panel: "india", branch: "india", file: "india.json", ses: "nse", title: "India Markets", sub: "NSE &amp; BSE indices", locale: "en-IN", pulse: ["nifty50", "banknifty", "sensex", "indiavix"],
-             strength: ["sector", "bank"], strTitle: "Sectoral and banking indices", tabs: [["overview", "Overview"], ["breakouts", "Breakouts"], ["flows", "FPI flows"]], flows: { branch: "inflows", file: "inflows.json" },
+             strength: ["sector", "bank"], strTitle: "Sectoral and banking indices", tabs: [["overview", "Overview"], ["breakouts", "Breakouts"], ["flows", "FPI flows"], ["options", "Options chain"]], flows: { branch: "inflows", file: "inflows.json" },
              src: "Yahoo Finance (delayed)", wait: "The data job runs every 15 minutes in the NSE session; the page fills in on its first run." },
     us: { panel: "usx", branch: "usx", file: "usx.json", ses: "us", title: "US Markets", sub: "US indices &amp; S&amp;P 500 sectors", locale: "en-US", pulse: ["spx", "ndx", "dji", "vix"],
-          strength: ["sector"], strTitle: "S&amp;P 500 sectors (Select Sector SPDR ETFs)", tabs: [["overview", "Overview"]],
+          strength: ["sector"], strTitle: "S&amp;P 500 sectors (Select Sector SPDR ETFs)", tabs: [["overview", "Overview"], ["options", "Options chain"]],
           src: "Yahoo Finance (delayed)", wait: "The data job runs every 15 minutes in the NYSE session; the page fills in on its first run." }
   };
   Object.keys(MK).forEach(function (key) { page(key, MK[key]); });
@@ -301,7 +301,7 @@
     var p = P(); if (!p || !active()) return;
     var h;
     if (!D) h = '<div class="in-wrap"><div class="in-hd"><div><h2>' + C.title + '</h2></div></div><p class="in-note">' + (err ? C.title + " data is not available yet (" + esc(String(err)) + "). " + C.wait : "Loading " + C.title + " data…") + "</p></div>";
-    else h = '<div class="in-wrap dk-v2">' + headStrip() + detail() + (V.tab === "breakouts" ? breakouts() : V.tab === "flows" ? flows() : pulse() + radar() + strength() + fresh()) + "</div>";
+    else h = '<div class="in-wrap dk-v2">' + headStrip() + detail() + (V.tab === "breakouts" ? breakouts() : V.tab === "flows" ? flows() : V.tab === "options" ? (root.IXCHAIN ? IXCHAIN.html(KEY) : "") : pulse() + radar() + strength() + fresh()) + "</div>";
     if (h === lastH) return; lastH = h;
     var y = root.scrollY, R = p.querySelector(":scope > .mk-root");   /* own root: cards other modules add to the page (US: index gamma) survive a redraw */
     if (!R) { p.innerHTML = ""; R = doc.createElement("div"); R.className = "mk-root"; p.appendChild(R); }
@@ -319,6 +319,6 @@
   doc.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("#panel-" + C.panel + " [data-inx][role=button]")) { e.preventDefault(); e.target.click(); } });
   setInterval(function () { if (!active()) return; var open = root.MKT && MKT[C.ses] && MKT[C.ses](), age = D ? Date.now() - Date.parse(D.updated_at) : Infinity;
     if (!D || (open && age > 16 * 6e4) || (!open && Date.now() - lastTry > 30 * 6e4)) load(); paint(); }, 5000);   /* the job runs every 15 min in the NSE session */
-  root.MKTPAGE = root.MKTPAGE || {}; root.MKTPAGE[KEY] = { load: load, data: function () { return D; }, tab: function () { return V.tab; } };
+  root.MKTPAGE = root.MKTPAGE || {}; root.MKTPAGE[KEY] = { load: load, data: function () { return D; }, tab: function () { return V.tab; }, repaint: function () { lastH = ""; paint(); } };
   }
 })(window);

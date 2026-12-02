@@ -8,4 +8,5 @@ assert X.kind(date(2026, 12, 18)) == "monthly" and X.kind(date(2026, 12, 11)) ==
 assert X.kind(date(2027, 3, 18), [date(2027, 3, 18), date(2027, 3, 19)]) == "daily"   # a Thursday before a listed monthly Friday is a daily
 assert X.kind(date(2026, 4, 16), [date(2026, 4, 16)]) == "monthly"                       # Friday Apr 17 listed? not listed → Thursday is the monthly
 assert X.num(float("nan")) is None and X.num("3.5") == 3.5
+assert X.kind(date(2026, 12, 24)) == "weekly" and X.kind(date(2026, 12, 31)) == "quarterly"
 print("ixchain: ok")
