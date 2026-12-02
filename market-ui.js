@@ -21,10 +21,10 @@
   var doc = root.document, REPO = (root.LIVE_CONFIG && root.LIVE_CONFIG.liveRepo) || "anirudhpdoshi/AGRITrade";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/" + C.branch + "/" + C.file, API = "https://api.github.com/repos/" + REPO + "/contents/" + C.file + "?ref=" + C.branch;
   var D = null, lastTry = 0, err = null, lastH = "";
-  var V = { per: "1D", sel: null, cp: "1Y", tab: "overview", bl: "prev_week", bd: "high", bs: "all", th: 1 };
+  var V = { per: "1D", sel: null, cp: "1Y", tab: "overview", bl: "prev_week", bd: "high", bs: "all", th: 1, sk: "all" };
   try { Object.assign(V, JSON.parse(localStorage.getItem("desk." + KEY) || "{}")); V.sel = null; } catch (e) {}
   if (!C.tabs.some(function (t) { return t[0] === V.tab; })) V.tab = "overview";
-  function save() { try { localStorage.setItem("desk." + KEY, JSON.stringify({ per: V.per, cp: V.cp, tab: V.tab, bl: V.bl, bd: V.bd, bs: V.bs, th: V.th })); } catch (e) {} }
+  function save() { try { localStorage.setItem("desk." + KEY, JSON.stringify({ per: V.per, cp: V.cp, tab: V.tab, bl: V.bl, bd: V.bd, bs: V.bs, th: V.th, sk: V.sk })); } catch (e) {} }
   function esc(s) { return root.DeskCore ? DeskCore.esc(s) : String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function nf(v, d) { return v == null || !isFinite(v) ? "—" : (+v).toLocaleString(C.locale, { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function sg(v, d, u) { return v == null || !isFinite(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d) + (u || ""); }
@@ -147,10 +147,26 @@
       : '<p class="in-note">No index matches this filter today.</p>';
     var lead = all.filter(function (r) { return r.streak && r.streak.higher_highs >= 2; }).sort(function (a, b) { return b.streak.higher_highs - a.streak.higher_highs; }).slice(0, 10);
     var ld = lead.length ? '<ol class="in-sl">' + lead.map(function (r, i) { return '<li data-inx="' + r.id + '"><span class="in-rk">' + (i + 1) + '</span><span class="in-nm">' + esc(r.short) + '</span><span class="in-stk">' + r.streak.higher_highs + ' higher highs in a row</span><b class="' + cls(r.pct) + '">' + sg(r.pct, 2, "%") + "</b></li>"; }).join("") + "</ol>" : "";
+    /* signal stream: same events as the US Breakouts scanner — new day highs/lows (after the first 15 min), 20/50/100/200-day MA and
+       21/50/200-day EMA crossings (provisional intraday, confirmed at the close), MA crossovers, 52-week touches — newest first */
+    var SK = [["all", "All"], ["day", "Day high / low"], ["ma", "MA & EMA"], ["cross", "Crossovers"], ["w52", "52-week"]];
+    var ev = []; (D.indices || []).forEach(function (r) { (r.signals || []).forEach(function (x) { ev.push({ r: r, x: x }); }); });
+    var evf = ev.filter(function (o) { return V.sk === "all" || o.x.kind === V.sk || (V.sk === "ma" && o.x.kind === "close"); }).sort(function (a, b) { return a.x.t < b.x.t ? 1 : -1; }).slice(0, 60);
+    var cntk = function (k) { return ev.filter(function (o) { return k === "all" || o.x.kind === k || (k === "ma" && o.x.kind === "close"); }).length; };
+    var stream = '<div class="in-bctl"><span class="dk-tg" role="group">' + SK.map(function (k) { return '<button type="button" class="u-no" data-inbk="sk:' + k[0] + '" aria-pressed="' + (V.sk === k[0]) + '">' + k[1] + " <small>" + cntk(k[0]) + "</small></button>"; }).join("") + "</span></div>" +
+      (evf.length ? '<div class="in-tw"><table class="in-bt no-nf no-tx"><thead><tr><th>Time (ET)</th><th>Index</th><th>Signal</th><th class="r">Price</th><th class="r">Day %</th></tr></thead><tbody>' +
+        evf.map(function (o) { return '<tr data-inx="' + o.r.id + '"><td>' + et(o.x.t, true) + "</td><th>" + esc(o.r.short) + '</th><td class="' + (o.x.dir > 0 ? "up" : "dn") + '">' + (o.x.dir > 0 ? "▲ " : "▼ ") + esc(o.x.txt) + '</td><td class="r">' + nf(o.x.px, 2) + '</td><td class="r ' + cls(o.r.pct) + '">' + sg(o.r.pct, 2, "%") + "</td></tr>"; }).join("") + "</tbody></table></div>"
+        : '<p class="in-note">No signals in this filter for the latest session.</p>');
+    var MAK = [["sma20", "20 MA"], ["sma50", "50 MA"], ["sma100", "100 MA"], ["sma200", "200 MA"], ["ema9", "9 EMA"], ["ema21", "21 EMA"], ["ema50", "50 EMA"], ["ema200", "200 EMA"]];
+    var maRows = all.filter(function (r) { return r.ma; }).map(function (r) { return '<tr data-inx="' + r.id + '"><th>' + esc(r.short) + '</th><td class="r">' + nf(r.last, 2) + "</td>" +
+      MAK.map(function (k) { var m = r.ma[k[0]]; return m ? '<td class="r ' + cls(m.dist) + '" title="' + k[1] + " " + nf(m.v, 2) + '">' + (m.dist >= 0 ? "▲ " : "▼ ") + sg(m.dist, 1, "%") + "</td>" : "<td class=\"r\">—</td>"; }).join("") + "</tr>"; }).join("");
+    var maTbl = maRows ? '<div class="in-tw"><table class="in-bt no-nf no-tx"><thead><tr><th>Index</th><th class="r">Last</th>' + MAK.map(function (k) { return '<th class="r">' + k[1] + "</th>"; }).join("") + "</tr></thead><tbody>" + maRows + "</tbody></table></div>" : "";
     return sec("bks", "Breakout summary <small>" + all.length + " indices with daily history</small>", '<div class="dk-tiles in-bsw">' + sum + "</div>", "",
         none ? none + " indices have no daily history from the source and are left out of the scanner." : "") +
       sec("bkt", "Breakout scanner <small>" + esc((BL.filter(function (l) { return l[0] === V.bl; })[0] || [])[1]) + " " + (V.bd === "high" ? "high" : "low") + "</small>", ctl + body, "",
         "Today's " + (V.bd === "high" ? "high" : "low") + " against the " + esc(((BL.filter(function (l) { return l[0] === V.bl; })[0] || [])[1] || "").toLowerCase()) + " " + V.bd + ", today excluded. Broke at = first 5-min bar beyond the level today (ET), or the day it first broke earlier this week / month. " + (open ? "Intraday — confirmed at the close." : "Session closed — status uses the final close.")) +
+      sec("bks2", "Signal stream <small>" + ev.length + " signals · latest session</small>", stream, "", "Day highs/lows count after the first 15 minutes (the opening bars set the range). MA and EMA crossings compare today's price with the side of the average at the previous close — intraday until the close, then “Closed above / below”. Crossovers use completed closes.") +
+      (maTbl ? sec("bkm", "Moving averages <small>distance of the last value from each average</small>", maTbl, "", "Simple 20/50/100/200-day and exponential 9/21/50/200-day averages of completed daily closes; ▲ = above.") : "") +
       (ld ? sec("bkl", "Consecutive higher highs", ld, "", "Sessions in a row in which the index made a higher high than the session before, counting today.") : "");
   }
   /* ---------- detail ---------- */

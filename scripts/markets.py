@@ -248,6 +248,53 @@ def build(u, d, it, now, meta=None, closed=False):
                 else: break
             return n
         rec["streak"] = {"higher_highs": streak(H_, True), "lower_lows": streak(L_, False)}
+        # moving averages and timestamped signals (owner, Dec 2 2026: same signals as the US Breakouts scanner)
+        cl = [x[4] for x in prior]
+        def sma_at(n, upto=None):
+            v = cl if upto is None else cl[:upto]
+            return sum(v[-n:]) / n if len(v) >= n else None
+        def ema_at(n, upto=None):
+            v = cl if upto is None else cl[:upto]
+            if len(v) < n * 2: return None
+            e = sum(v[:n]) / n; k = 2 / (n + 1)
+            for c_ in v[n:]: e = c_ * k + e * (1 - k)
+            return e
+        MA = {}
+        for n in (20, 50, 100, 200): MA["sma" + str(n)] = sma_at(n)
+        for n in (9, 21, 50, 200): MA["ema" + str(n)] = ema_at(n)
+        rec["ma"] = {k: {"v": round(v, 2), "dist": pct(last, v)} for k, v in MA.items() if v is not None}
+        sig = []; pc = prior[-1][4]
+        done_ = closed and sess <= now.astimezone(TZ).date()
+        def nm(k): return ("%s-day %s" % (k[3:], "MA" if k.startswith("sma") else "EMA"))
+        for k, v in MA.items():
+            if v is None or k == "ema9": continue
+            up = pc < v <= last; dn = pc > v >= last
+            if not (up or dn): continue
+            t = None
+            for b in seg:
+                if (up and b[4] > v) or (dn and b[4] < v): t = b[0]; break
+            kind = "close" if done_ else "ma"
+            txt = ("Closed " if done_ else "Crossed ") + ("above" if up else "below") + " its " + nm(k) + " (" + format(v, ",.2f") + ")"
+            sig.append({"t": (t or last_ts).isoformat(), "kind": kind, "dir": 1 if up else -1, "txt": txt, "px": last})
+        # moving-average crossovers on the latest completed session
+        for a_, b_ in ((20, 50), (50, 200), (100, 200)):
+            fa1, fb1, fa0, fb0 = sma_at(a_), sma_at(b_), sma_at(a_, -1), sma_at(b_, -1)
+            if None in (fa1, fb1, fa0, fb0): continue
+            if (fa0 - fb0) * (fa1 - fb1) < 0:
+                gold = fa1 > fb1; lab = (" — golden cross" if gold else " — death cross") if (a_, b_) == (50, 200) else ""
+                sig.append({"t": datetime.combine(prior[-1][0], datetime.min.time(), TZ).replace(hour=SESSION[1] // 60, minute=SESSION[1] % 60).isoformat(),
+                            "kind": "cross", "dir": 1 if gold else -1, "txt": "%d-day MA crossed %s the %d-day MA%s" % (a_, "above" if gold else "below", b_, lab), "px": prior[-1][4]})
+        # new intraday highs / lows after the first 15 minutes (the opening bars only set the range)
+        if len(seg) > 3:
+            rh, rl = max(b[2] for b in seg[:3]), min(b[3] for b in seg[:3]); hs, ls_ = [], []
+            for b in seg[3:]:
+                if b[2] > rh: rh = b[2]; hs.append({"t": b[0].isoformat(), "kind": "day", "dir": 1, "txt": "New day high " + format(b[2], ",.2f"), "px": b[4]})
+                if b[3] < rl: rl = b[3]; ls_.append({"t": b[0].isoformat(), "kind": "day", "dir": -1, "txt": "New day low " + format(b[3], ",.2f"), "px": b[4]})
+            sig += hs[-3:] + ls_[-3:]
+        for k_, lab in (("w52_high", "Touched a 52-week high"), ("w52_low", "Touched a 52-week low")):
+            b = bk.get(k_)
+            if b and b.get("at"): sig.append({"t": b["at"], "kind": "w52", "dir": 1 if k_.endswith("high") else -1, "txt": lab + " (" + format(b["level"], ",.2f") + ")", "px": last})
+        rec["signals"] = sorted(sig, key=lambda x: x["t"], reverse=True)
         # returns against the close on or before each anchor date
         closes = [(x[0], x[4]) for x in prior]
         def close_on(dt):
