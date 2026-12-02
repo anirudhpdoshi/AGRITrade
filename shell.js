@@ -20,7 +20,7 @@
     aidebt: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4M10 10h4v4h-4z"/>',
     india: '<path d="M4 19h16M6 19V9l6-5 6 5v10M10 19v-5h4v5"/>', usx: '<path d="M4 20V10M9 20V4M14 20v-8M19 20V7M3 20h18"/>', breakouts: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>', health: '<path d="M3 12h4l3-8 4 16 3-8h4"/>'
   };
-  IC.intel2 = IC.intel; IC.desk = IC.overview; IC.eqd = IC.indices; IC.fx = IC.fx;
+  IC.intel2 = IC.intel; IC.desk = IC.overview; IC.eqd = IC.indices; IC.fx = IC.fx; IC.earn = IC.usm;
   /* hero instrument marks — simple shapes, coloured, no photos */
   var HI = {
     corn: '<svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 4c4 0 6 5 6 11s-2 11-6 11-6-5-6-11 2-11 6-11z" fill="#f3c93a"/><path d="M13 9h6M12.5 13h7M12.5 17h7M13 21h6M16 5v21" stroke="#c99a12" stroke-width="1.1"/><path d="M10 15c-3 3-4 8-2 13 3-2 6-5 7-9M22 15c3 3 4 8 2 13-3-2-6-5-7-9" fill="#4caf50"/></svg>',
@@ -279,7 +279,7 @@
     if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); palette(!pal || pal.hidden); return; }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "/") { e.preventDefault(); palette(true); return; }
-    if (/^[1-8]$/.test(e.key)) { ws(+e.key - 1); return; }
+    if (/^[1-9]$/.test(e.key)) { ws(+e.key - 1); return; }
     if (e.key === "b" || e.key === "B") { var bb = doc.querySelector('#gnav .gnav-b[data-gnav="breakouts"]'); if (bb) bb.click(); return; }
     if (e.key === "h" || e.key === "H") { var hb = doc.querySelector('#gnav .gnav-b[data-gnav="health"]'); if (hb) hb.click(); }
   });

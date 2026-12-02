@@ -25,11 +25,16 @@
     ["breakouts", "Breakouts", ["breakouts"], "Live stream: day highs/lows, 52-week, moving-average breaks"],
     ["health", "System Health", ["health"], "Data, API and scheduler health"]
   ];
-  /* terminal IA (owner brief, Nov 30 2026): seven top tabs, keys 1–7; Positioning sits with Grains, Treasury and AI Debt with equities */
+  /* terminal IA (owner brief, Nov 30 2026; Dec 2: Equities & Debt split into US Markets, Earnings, World, Treasury, AI Debt) — keys 1–9 */
   var WS = [["desk", "Desk", ["desk"], "Live landing screen — US markets, grains, FX & rates, wire and events"],
     ["grains", "Grains", ["grains", "positioning"], "Corn · Soybeans · Wheat reports, positioning, roll & carry"],
     ["fx", "FX & Rates", ["fx"], "USD/CAD spot, forwards, yield spreads, rates & policy, CAD positioning"],
-    ["eqd", "Equities & Debt", ["usx", "usm", "indices", "world", "treasury", "aidebt"], "US Markets, Earnings, US indices weekly, world markets, US Treasury debt, AI debt"],
+    /* Equities & Debt broken into its own top menus (owner, Dec 2 2026) */
+    ["usx", "US Markets", ["usx", "indices"], "US indices: pulse, index radar, sectors, breakouts · US indices weekly monitor"],
+    ["earn", "Earnings", ["usm"], "Search a company — its earnings and financial analysis"],
+    ["world", "World", ["world"], "World markets: every venue, sessions, markets, alerts"],
+    ["treasury", "Treasury", ["treasury"], "US government debt — borrowing, maturity & refinancing risk"],
+    ["aidebt", "AI Debt", ["aidebt"], "AI-company debt raises, Jan 2021 – Nov 2026"],
     ["macro", "Macro", ["macro"], "US + Canada indicators: dashboard, CPI, cycle & Fed, trade, releases"],
     ["india", "India", ["india"], "India Markets: NIFTY, BANKNIFTY, SENSEX, sector and thematic indices"],
     ["intel", "Intel", ["overview", "policy", "intel", "events"], "Briefing, central banks, crop progress & SWOT, events"],
@@ -106,6 +111,7 @@
     });
     var W = wsOf(g); [].forEach.call(wsBtn.querySelectorAll(".ws-s"), function (s) { s.setAttribute("aria-pressed", s.getAttribute("data-ws") === W[0] ? "true" : "false"); });
     [].forEach.call(bar.querySelectorAll(".gnav-b[data-gnav]"), function (b) { b.classList.toggle("ws-off", W[2].indexOf(b.getAttribute("data-gnav")) < 0); });
+    doc.body.classList.toggle("ws-one", W[2].length === 1 && W[0] !== "desk");   /* a one-page menu needs no side rail */
     var act = bar.querySelector('.gnav-b[data-gnav="' + g + '"]');   /* keep the active page visible in a narrow row */
     if (act && bar.scrollWidth > bar.clientWidth) { var br = bar.getBoundingClientRect(), ar = act.getBoundingClientRect(), padR = 12;
       if (ar.right > br.right - padR) bar.scrollLeft += ar.right - br.right + padR; else if (ar.left < br.left + wsBtn.offsetWidth + 24) bar.scrollLeft -= br.left + wsBtn.offsetWidth + 24 - ar.left; }
