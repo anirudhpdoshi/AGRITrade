@@ -124,11 +124,13 @@
     qtScan();
     /* 1b live values that carry no data-tick (Market pulse band, chart headline, KPI and breakout prices): keyed by their
        nearest identified ancestor, so a full re-render still compares like with like */
+    var SEEN = {};   /* several values under one host share host + class: number them, or each is compared with its neighbour and flashes every scan (owner: flicker, Dec 2 2026) */
     document.querySelectorAll(AUTO).forEach(function (el) {
       if (el.hasAttribute("data-tick") || el.closest("[data-tick]")) return;
       var host = el.closest("[data-pc],[data-id],[data-sym],[data-k],[id]"), hk = host ? (host.getAttribute("data-pc") || host.getAttribute("data-id") || host.getAttribute("data-sym") || host.getAttribute("data-k") || host.id) : "";
       if (!hk) return;
-      var k = "a|" + hk + "|" + el.className, v = val(el); if (v == null) return;
+      var cn = String(el.className).replace(/\b(tk-up|tk-dn|st-chg)\b/g, "").replace(/\s+/g, " ").trim(), k0 = "a|" + hk + "|" + cn, n = SEEN[k0] = (SEEN[k0] || 0) + 1;
+      var k = k0 + "#" + n, v = val(el); if (v == null) return;
       var p = LAST[k]; if (seeded && p != null && v !== p && el.offsetParent !== null) flash(el, v > p);
       LAST[k] = v;
     });

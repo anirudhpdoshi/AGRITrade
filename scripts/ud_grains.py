@@ -599,6 +599,36 @@ def _fan_from(settles):
             "ema20": round(ema20, 4) if ema20 else None, "ema50": round(ema50, 4) if ema50 else None, "ema100": round(ema100, 4) if ema100 else None}, hist, t[-50:]
 
 
+def apply_official(g):
+    """Exchange settlements (owner check, Dec 2 2026): Yahoo's daily bar read the same evening is the LAST TRADE at the close,
+    which can differ from CME's settlement (Jan soybeans Dec 1: last trade 12.7325 vs settle 12.71). The 7:47 a.m. IBKR run
+    writes DATA.grains.<g>.settle_official = {date, px:{contract: $/bu}, src} from IB's prior close (= exchange settlement);
+    those replace the closes for that date in the roll legs, the forward curve, the quotes' reference and the fan anchor.
+    Every curve row says which it is: src "settle" (official) or "close" (last trade, until confirmed)."""
+    O = g.get("settle_official") or {}
+    d, px = O.get("date"), O.get("px") or {}
+    for leg in g.get("roll") or []:
+        if d and leg.get("settle_date") == d and leg.get("contract") in px:
+            leg["settle"] = round(float(px[leg["contract"]]), 4); leg["settle_src"] = "settle"
+        elif leg.get("settle_src") != "settle" or leg.get("settle_date") != d:
+            leg["settle_src"] = "close"
+    for c in g.get("curve") or []:
+        if d and c.get("settle_date") == d and c.get("contract") in px:
+            c["settle"] = round(float(px[c["contract"]]), 4); c["src"] = "settle"
+        else:
+            c["src"] = c.get("src") if c.get("src") == "settle" and c.get("settle_date") == d else "close"
+    for cc, q in (g.get("quotes") or {}).items():
+        if d and q.get("settle_date") == d and cc in px:
+            q["settle"] = round(float(px[cc]), 4)
+    f = g.get("fan") or {}
+    front = (g.get("roll") or [{}])[0].get("contract")
+    if d and f.get("settle_date") == d and front in px:
+        f["anchor"] = round(float(px[front]), 4); f["anchor_src"] = "settle"
+        h = g.get("history") or []
+        if h and str(h[-1].get("d", ""))[:10] == d:
+            h[-1]["s"] = f["anchor"]
+
+
 def settles(D, N):
     done, errs = [], {}
     for k, g in D["grains"].items():
@@ -611,13 +641,15 @@ def settles(D, N):
             # the newest stored day may have been captured before the settlement was final -> it is re-read, not used as proof
             mine = {h["d"][:10]: h["s"] for h in g["history"]} if g["fan"].get("front", front) == front and g["fan"].get("settle_date") != "2000-01-01" else {}   # new front after a roll: nothing to verify against
             newest = max(mine) if mine else ""
-            both = [(mine[d], v) for d, v in st_ if d in mine and d != newest]
+            od = (g.get("settle_official") or {}).get("date")   # a day replaced by the exchange settlement is not compared with Yahoo's close
+            both = [(mine[d], v) for d, v in st_ if d in mine and d != newest and d != od]
             if mine and len(both) < 5:
                 raise RuntimeError(f"{front}: only {len(both)} dates overlap the verified history")
             worst = max((abs(a - b) for a, b in both), default=0)
             if worst > 0.0101:
                 raise RuntimeError(f"{front}: source differs from verified settles by up to {worst:.4f} — not used")
             if st_[-1][0] <= g["fan"]["settle_date"] and g["fan"].get("ma50") and g["fan"].get("ema20") and (g.get("history") or [{}])[-1].get("ema20") is not None and abs(dict(st_).get(newest, mine.get(newest, 0)) - mine.get(newest, 0)) < 1e-9:
+                apply_official(g)
                 continue  # nothing new
             fan, hist, tail = _fan_from(st_)
             g["fan"].update(fan)
@@ -650,6 +682,7 @@ def settles(D, N):
                 g["curve"] = curve
             except Exception as e:
                 print(f"  forward months {k} skipped: {e}")
+            apply_official(g)
             done.append(f"{k} {fan['settle_date']} {fan['anchor']}")
         except Exception as e:
             errs[k] = str(e)[:200]

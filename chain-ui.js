@@ -143,7 +143,7 @@
 
   var FULL = false;
   function mount(k) {
-    var P = doc.getElementById("panel-" + k), sub = P && P.querySelector('[data-subpanel="deriv"]'); if (!sub) return;
+    var P = doc.getElementById("panel-" + k), sub = P && P.querySelector('[data-subpanel="prices"]'); if (!sub) return;   /* with the futures, options and roll (owner, Dec 2 2026) */
     var t = sub.querySelector(":scope > .oc-tile"), h = html(k);
     if (!h) { if (t) t.remove(); return; }
     var key = h.length + "|" + h.slice(-400);

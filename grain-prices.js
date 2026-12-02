@@ -27,7 +27,9 @@
   }
   var VIEW = "table"; try { VIEW = localStorage.getItem("desk.gpview") === "tiles" ? "tiles" : "table"; } catch (e) {}
   function sw() { return '<span class="gp-sw"><button type="button" data-gpview="table" aria-pressed="' + (VIEW === "table") + '">Table</button><button type="button" data-gpview="tiles" aria-pressed="' + (VIEW === "tiles") + '">Tiles</button></span>'; }
-  function chip(q) { return q ? '<span class="gp-st dl" title="Yahoo CBOT quote, about 10 minutes behind">DELAYED</span>' : '<span class="gp-st se" title="Official settlement">SETTLE</span>'; }
+  /* SETTLE only once confirmed by the exchange settlement (IBKR prior close, 7:47 a.m. ET run); until then the day's value is the
+     last trade at the close and says so (owner check, Dec 2 2026: Jan soybeans Dec 1 last trade 12.7325 vs settle 12.71) */
+  function chip(q, r) { return q ? '<span class="gp-st dl" title="Yahoo CBOT quote, about 10 minutes behind">DELAYED</span>' : r && r.src === "close" ? '<span class="gp-st cl" title="Last trade at the close — the exchange settlement replaces it after the 7:47 a.m. ET check">CLOSE</span>' : '<span class="gp-st se" title="Official settlement">SETTLE</span>'; }
   function chgTxt(px, ref) { if (px == null || ref == null || !ref) return '<span class="neu">—</span>'; var c = (px - ref) * 100, p = (px / ref - 1) * 100; return '<span class="' + dir(c) + '">' + sg(c, 2, "¢") + " · " + sg(p, 2, "%") + "</span>"; }
   function curveHTML(k) {
     var g = root.DATA && DATA.grains && DATA.grains[k]; if (!g) return "";
@@ -36,19 +38,19 @@
       var q = quoteFor(g, r.contract, r.settle_date, r.settle), px = q ? q.px : r.settle, ref = q ? r.settle : r.prev;
       if (i === 0) front = px;
       var sp = i && front != null ? (px - front) * 100 : null;
-      tiles.push('<div class="gp-tl' + (i === 0 ? " front" : "") + '"><div class="gp-ch"><b>' + mon(r.contract) + "</b>" + chip(q) + "<span>" + esc(r.contract) + (i === 0 ? " · front" : "") + '</span></div><div class="gp-cv">' + p4(px) + '</div><div class="gp-cc">' + chgTxt(px, ref) + '</div><div class="gp-cf"><span>' + (q ? "delayed " + esc(q.label || "") : "settle " + day(r.settle_date)) + "</span><span>" + (sp == null ? "" : "vs front " + sg(sp, 2, "¢")) + "</span></div></div>");
+      tiles.push('<div class="gp-tl' + (i === 0 ? " front" : "") + '"><div class="gp-ch"><b>' + mon(r.contract) + "</b>" + chip(q, r) + "<span>" + esc(r.contract) + (i === 0 ? " · front" : "") + '</span></div><div class="gp-cv">' + p4(px) + '</div><div class="gp-cc">' + chgTxt(px, ref) + '</div><div class="gp-cf"><span>' + (q ? "delayed " + esc(q.label || "") : "settle " + day(r.settle_date)) + "</span><span>" + (sp == null ? "" : "vs front " + sg(sp, 2, "¢")) + "</span></div></div>");
       return "<tr" + (i === 0 ? ' class="gp-front"' : "") + '><td class="gp-m"><b>' + mon(r.contract) + "</b><small>" + (i === 0 ? "Front month" : "Forward month") + "</small></td>" +
         '<td class="gp-k">' + esc(r.contract) + "</td>" +
         '<td class="gp-px"><b>' + p4(px) + "</b><small>" + chip(q) + " " + (q ? esc(q.label || "") : day(r.settle_date)) + "</small></td>" +
         chgCell(px, ref) +
-        '<td class="gp-n">' + p4(r.settle) + "<small>" + day(r.settle_date) + "</small></td>" +
+        '<td class="gp-n">' + p4(r.settle) + "<small>" + day(r.settle_date) + (r.src === "close" ? " · close" : "") + "</small></td>" +
         '<td class="gp-n">' + (r.prev != null ? p4(r.prev) : "—") + "</td>" +
         '<td class="gp-n ' + (sp == null ? "" : dir(sp)) + '">' + (sp == null ? "—" : sg(sp, 2, "¢")) + "</td></tr>";
     }).join("");
     var qn = L.filter(function (r) { return quoteFor(g, r.contract, r.settle_date, r.settle); }).length;
     return '<div class="tile wide gp-tile" data-src="grains_settle" data-src2="grains_quote"><h2>Futures <span class="h2note">— ' + NAME[k] + " · all active months on file (" + L.length + ") · $/bu</span></h2>" + sw() +
       (VIEW === "tiles" ? '<div class="gp-cg">' + tiles.join("") + "</div>" :
-      '<div class="tbl-scroll"><table class="gp-tbl no-tx"><thead><tr><th>Month</th><th>Contract</th><th>Price</th><th>Change</th><th>Settle</th><th>Prior settle</th><th>Spread vs front</th></tr></thead><tbody>' + rows + "</tbody></table></div>") +
+      '<div class="tbl-scroll"><table class="gp-tbl no-tx"><thead><tr><th>Month</th><th>Contract</th><th>Price</th><th>Change</th><th>Settle / close</th><th>Prior settle</th><th>Spread vs front</th></tr></thead><tbody>' + rows + "</tbody></table></div>") +
       '<div class="stamp">Price = Yahoo delayed CBOT quote (about 10 min) where one is on file (' + qn + " of " + L.length + " months), otherwise the latest settlement · change vs the prior settlement · spread = month minus front, in cents</div></div>";
   }
   function optionsHTML(k) {

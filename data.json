@@ -45,7 +45,8 @@
      "ema20": 4.5942,
      "ema50": 4.7543,
      "ema100": 4.8704,
-     "front": "ZCH27"
+     "front": "ZCH27",
+     "anchor_src": "settle"
     },
     "history": [
      {
@@ -2350,7 +2351,8 @@
       "oi_oct19": 425970,
       "oi_pct": 34.1,
       "prev": 4.5675,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "settle_src": "settle"
      },
      {
       "contract": "ZCK27",
@@ -2359,7 +2361,8 @@
       "oi_oct19": null,
       "oi_pct": 0.0,
       "prev": 4.6675,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "settle_src": "settle"
      },
      {
       "contract": "ZCN27",
@@ -2367,7 +2370,8 @@
       "settle": 4.7825,
       "prev": 4.75,
       "oi_pct": 0.0,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "settle_src": "settle"
      }
     ],
     "vol": {
@@ -3421,61 +3425,71 @@
       "contract": "ZCH27",
       "settle": 4.605,
       "prev": 4.5675,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZCK27",
       "settle": 4.7025,
       "prev": 4.6675,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZCN27",
       "settle": 4.7825,
       "prev": 4.75,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZCU27",
-      "settle": 4.74,
+      "settle": 4.7375,
       "prev": 4.71,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZCZ27",
-      "settle": 4.8875,
+      "settle": 4.885,
       "prev": 4.8575,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZCH28",
-      "settle": 5.025,
+      "settle": 5.02,
       "prev": 4.9925,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZCK28",
-      "settle": 5.0975,
+      "settle": 5.095,
       "prev": 5.0725,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZCN28",
-      "settle": 5.1325,
+      "settle": 5.13,
       "prev": 5.1125,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZCU28",
-      "settle": 4.9325,
+      "settle": 4.925,
       "prev": 4.9175,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZCZ28",
-      "settle": 5.005,
+      "settle": 5.0,
       "prev": 4.97,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      }
     ],
     "spreads": {
@@ -5062,11 +5076,27 @@
      "asof": "2026-12-01",
      "checked": "2026-12-01T19:30:26.632144-05:00",
      "src": "Yahoo daily settles per contract (CBOT, delayed); spread = near − far, ¢/bu"
+    },
+    "settle_official": {
+     "date": "2026-12-01",
+     "px": {
+      "ZCH27": 4.605,
+      "ZCK27": 4.7025,
+      "ZCN27": 4.7825,
+      "ZCU27": 4.7375,
+      "ZCZ27": 4.885,
+      "ZCH28": 5.02,
+      "ZCK28": 5.095,
+      "ZCN28": 5.13,
+      "ZCU28": 4.925,
+      "ZCZ28": 5.0
+     },
+     "src": "IBKR prior close (CBOT settlement), read Dec 1 2026 10:55 PM ET"
     }
    },
    "soybeans": {
     "fan": {
-     "anchor": 12.7325,
+     "anchor": 12.71,
      "sig": 0.12181918483187873,
      "settle_date": "2026-12-01",
      "r5": [
@@ -5108,7 +5138,8 @@
      "front": "ZSF27",
      "ema20": 12.3975,
      "ema50": 12.4923,
-     "ema100": 12.4537
+     "ema100": 12.4537,
+     "anchor_src": "settle"
     },
     "history": [
      {
@@ -5305,7 +5336,7 @@
      },
      {
       "d": "2026-12-01T00:00:00",
-      "s": 12.7325,
+      "s": 12.71,
       "ma20": 12.2513,
       "ma50": 12.6199,
       "ema20": 12.3975,
@@ -8940,28 +8971,31 @@
      {
       "contract": "ZSF27",
       "expiry": "Jan-27",
-      "settle": 12.7325,
+      "settle": 12.71,
       "oi_oct19": 306739,
       "oi_pct": 53.3,
       "prev": 12.61,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "settle_src": "settle"
      },
      {
       "contract": "ZSH27",
       "expiry": "Mar-27",
-      "settle": 12.7275,
+      "settle": 12.705,
       "oi_oct19": null,
       "oi_pct": 0.0,
       "prev": 12.625,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "settle_src": "settle"
      },
      {
       "contract": "ZSK27",
       "expiry": "May-27",
-      "settle": 12.765,
+      "settle": 12.745,
       "prev": 12.6725,
       "oi_pct": 0.0,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "settle_src": "settle"
      }
     ],
     "vol": {
@@ -9865,7 +9899,7 @@
       "px": 12.7325,
       "ts": "2026-12-01T14:15:00-05:00",
       "label": "2:15pm ET",
-      "settle": 12.7325,
+      "settle": 12.71,
       "settle_date": "2026-12-01",
       "src": "Yahoo ZSF27.CBT (delayed)"
      },
@@ -9873,7 +9907,7 @@
       "px": 12.7275,
       "ts": "2026-12-01T14:15:00-05:00",
       "label": "2:15pm ET",
-      "settle": 12.7275,
+      "settle": 12.705,
       "settle_date": "2026-12-01",
       "src": "Yahoo ZSH27.CBT (delayed)"
      },
@@ -9881,7 +9915,7 @@
       "px": 12.765,
       "ts": "2026-12-01T14:15:00-05:00",
       "label": "2:15pm ET",
-      "settle": 12.765,
+      "settle": 12.745,
       "settle_date": "2026-12-01",
       "src": "Yahoo ZSK27.CBT (delayed)"
      }
@@ -10013,75 +10047,87 @@
     "curve": [
      {
       "contract": "ZSF27",
-      "settle": 12.7325,
+      "settle": 12.71,
       "prev": 12.61,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSH27",
-      "settle": 12.7275,
+      "settle": 12.705,
       "prev": 12.625,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSK27",
-      "settle": 12.765,
+      "settle": 12.745,
       "prev": 12.6725,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSN27",
-      "settle": 12.79,
+      "settle": 12.77,
       "prev": 12.7025,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSQ27",
-      "settle": 12.5825,
+      "settle": 12.5625,
       "prev": 12.5,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSU27",
-      "settle": 12.185,
+      "settle": 12.165,
       "prev": 12.1125,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSX27",
-      "settle": 12.0975,
+      "settle": 12.085,
       "prev": 12.025,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSF28",
-      "settle": 12.195,
+      "settle": 12.19,
       "prev": 12.1325,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSH28",
-      "settle": 12.1775,
+      "settle": 12.175,
       "prev": 12.1175,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSK28",
-      "settle": 12.2,
+      "settle": 12.1975,
       "prev": 12.14,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSN28",
-      "settle": 12.225,
+      "settle": 12.2425,
       "prev": 12.18,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZSQ28",
       "settle": 12.06,
       "prev": 12.0925,
-      "settle_date": "2026-11-30"
+      "settle_date": "2026-11-30",
+      "src": "close"
      }
     ],
     "spreads": {
@@ -11668,11 +11714,29 @@
      "asof": "2026-12-01",
      "checked": "2026-12-01T19:30:26.632144-05:00",
      "src": "Yahoo daily settles per contract (CBOT, delayed); spread = near − far, ¢/bu"
+    },
+    "settle_official": {
+     "date": "2026-12-01",
+     "px": {
+      "ZSF27": 12.71,
+      "ZSH27": 12.705,
+      "ZSK27": 12.745,
+      "ZSN27": 12.77,
+      "ZSQ27": 12.5625,
+      "ZSU27": 12.165,
+      "ZSX27": 12.085,
+      "ZSF28": 12.19,
+      "ZSH28": 12.175,
+      "ZSK28": 12.1975,
+      "ZSN28": 12.2425,
+      "ZSQ28": 12.125
+     },
+     "src": "IBKR prior close (CBOT settlement), read Dec 1 2026 10:55 PM ET"
     }
    },
    "wheat": {
     "fan": {
-     "anchor": 5.9125,
+     "anchor": 5.9175,
      "sig": 0.07902626691214111,
      "settle_date": "2026-12-01",
      "r5": [
@@ -11714,7 +11778,8 @@
      "ema20": 6.0321,
      "ema50": 6.3522,
      "ema100": 6.571,
-     "front": "ZWH27"
+     "front": "ZWH27",
+     "anchor_src": "settle"
     },
     "history": [
      {
@@ -11911,7 +11976,7 @@
      },
      {
       "d": "2026-12-01T00:00:00",
-      "s": 5.9125,
+      "s": 5.9175,
       "ma20": 5.9932,
       "ma50": 6.4535,
       "ema20": 6.0321,
@@ -14384,11 +14449,12 @@
      {
       "contract": "ZWH27",
       "expiry": "Mar-27",
-      "settle": 5.9125,
+      "settle": 5.9175,
       "oi_oct19": 133969,
       "oi_pct": 35.4,
       "prev": 5.89,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "settle_src": "settle"
      },
      {
       "contract": "ZWK27",
@@ -14397,7 +14463,8 @@
       "oi_oct19": null,
       "oi_pct": 0.0,
       "prev": 5.9825,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "settle_src": "settle"
      },
      {
       "contract": "ZWN27",
@@ -14405,7 +14472,8 @@
       "settle": 6.085,
       "prev": 6.07,
       "oi_pct": 0.0,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "settle_src": "settle"
      }
     ],
     "vol": {
@@ -15309,7 +15377,7 @@
       "px": 5.9125,
       "ts": "2026-12-01T14:15:00-05:00",
       "label": "2:15pm ET",
-      "settle": 5.9125,
+      "settle": 5.9175,
       "settle_date": "2026-12-01",
       "src": "Yahoo ZWH27.CBT (delayed)"
      },
@@ -15457,75 +15525,87 @@
     "curve": [
      {
       "contract": "ZWH27",
-      "settle": 5.9125,
+      "settle": 5.9175,
       "prev": 5.89,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZWK27",
       "settle": 6.005,
       "prev": 5.9825,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZWN27",
       "settle": 6.085,
       "prev": 6.07,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZWU27",
       "settle": 6.22,
       "prev": 6.2125,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZWZ27",
       "settle": 6.4075,
       "prev": 6.4075,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZWH28",
-      "settle": 6.5825,
+      "settle": 6.575,
       "prev": 6.58,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZWK28",
-      "settle": 6.66,
+      "settle": 6.655,
       "prev": 6.6575,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZWN28",
       "settle": 6.6,
       "prev": 6.5975,
-      "settle_date": "2026-12-01"
+      "settle_date": "2026-12-01",
+      "src": "settle"
      },
      {
       "contract": "ZWU28",
       "settle": 6.675,
       "prev": 6.6825,
-      "settle_date": "2026-11-30"
+      "settle_date": "2026-11-30",
+      "src": "close"
      },
      {
       "contract": "ZWZ28",
       "settle": 6.805,
       "prev": 6.8175,
-      "settle_date": "2026-11-30"
+      "settle_date": "2026-11-30",
+      "src": "close"
      },
      {
       "contract": "ZWH29",
       "settle": 6.89,
       "prev": 6.9025,
-      "settle_date": "2026-11-30"
+      "settle_date": "2026-11-30",
+      "src": "close"
      },
      {
       "contract": "ZWK29",
       "settle": 6.84,
       "prev": 6.85,
-      "settle_date": "2026-11-30"
+      "settle_date": "2026-11-30",
+      "src": "close"
      }
     ],
     "spreads": {
@@ -17112,6 +17192,22 @@
      "asof": "2026-12-01",
      "checked": "2026-12-01T19:30:26.632144-05:00",
      "src": "Yahoo daily settles per contract (CBOT, delayed); spread = near − far, ¢/bu"
+    },
+    "settle_official": {
+     "date": "2026-12-01",
+     "px": {
+      "ZWH27": 5.9175,
+      "ZWK27": 6.005,
+      "ZWN27": 6.085,
+      "ZWU27": 6.22,
+      "ZWZ27": 6.4075,
+      "ZWH28": 6.575,
+      "ZWK28": 6.655,
+      "ZWN28": 6.6,
+      "ZWU28": 6.6725,
+      "ZWZ28": 6.8075
+     },
+     "src": "IBKR prior close (CBOT settlement), read Dec 1 2026 10:55 PM ET"
     }
    }
   },
