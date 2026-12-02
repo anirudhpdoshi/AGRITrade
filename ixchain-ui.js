@@ -13,7 +13,7 @@
   var API = "https://api.github.com/repos/" + REPO + "/contents/ixchain.json?ref=ixchain", RAW = "https://raw.githubusercontent.com/" + REPO + "/ixchain/ixchain.json";
   var D = null, etag = "", lastTry = 0, err = "";
   var IX = { us: [["SPX", "S&P 500", "ES"], ["NDX", "Nasdaq 100", "NQ"], ["DJX", "Dow Jones", "YM"]], india: [["NIFTY", "NIFTY 50"], ["BANKNIFTY", "BANK NIFTY"], ["SENSEX", "SENSEX"]] };
-  var S = { us: { ix: "SPX", ek: "weekly", e: "", rng: "3", side: "both", oi: true, cmp: [] }, india: { ix: "NIFTY", ek: "weekly" } };
+  var S = { us: { ix: "SPX", ek: "weekly", e: "", rng: "3", side: "both", oi: true, cmp: [] }, india: { ix: "NIFTY", ek: "weekly", e: "", rng: "3", side: "both", oi: true, cmp: [] } };
   try { var sv = JSON.parse(localStorage.getItem("desk.ixc") || "null"); if (sv) ["us", "india"].forEach(function (m) { if (sv[m]) for (var k in sv[m]) S[m][k] = sv[m][k]; }); } catch (e) {}
   function save() { try { localStorage.setItem("desk.ixc", JSON.stringify(S)); } catch (e) {} }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -45,12 +45,12 @@
   }
 
   /* ---------- US chain ---------- */
-  function model(st) {
-    var I = D && D.indices && D.indices[st.ix]; if (!I) return null;
+  function model(st, DD) {
+    var I = DD && DD.indices && DD.indices[st.ix]; if (!I) return null;
     var E = I.expiries || [], mo = function (x) { return x.kind === "monthly" || x.kind === "quarterly"; }, want = st.ek === "monthly" ? E.filter(mo) : E.filter(function (x) { return !mo(x); });
     if (!want.length) want = E;
     var X = want.filter(function (x) { return x.e === st.e; })[0] || want[0];
-    var S0 = I.spot, mult = I.mult || 100, sc = I.scale || 1;
+    var S0 = I.spot, mult = I.lot || I.mult || 100, sc = I.scale || 1;
     var rows = X.rows.map(function (r) { var C = r[1], P = r[2];
       var mid = function (q) { if (!q) return null; var b = q[1], a = q[2]; return b > 0 && a > 0 && a >= b ? { v: (a + b) / 2, m: 1 } : q[0] > 0 ? { v: q[0], m: 0 } : null; };
       var c = C ? { ltp: C[0], bid: C[1], ask: C[2], chg: C[3], vol: C[4] || 0, oi: C[5] || 0, iv: C[6], t: C[7], val: mid(C), doi: r[3] } : null;
@@ -69,14 +69,19 @@
     if (!best) return null; var a = best[1] && best[1][6], b = best[2] && best[2][6]; return a && b ? (a + b) / 2 : a || b || null; }
   function ivAt(X, K, side) { var best = null; X.rows.forEach(function (r) { var q = r[side === "c" ? 1 : 2]; if (q && q[6] && (!best || Math.abs(r[0] - K) < Math.abs(best[0] - K))) best = [r[0], q[6]]; }); return best; }
 
-  function us() {
-    var st = S.us; if (!D && Date.now() - lastTry > 15000) load();
-    var head = '<section class="dk-q dk-sec ixc"><header><h3>Options chain <small>S&amp;P 500 · Nasdaq 100 · Dow Jones</small></h3>';
+  function view(m) {
+    var US = m === "us", st = S[m], DD;
+    if (US) { if (!D && Date.now() - lastTry > 15000) load(); DD = D; }
+    else { var E = root.INDIAEOD && INDIAEOD.data(); DD = E && E.chains ? { indices: E.chains, errors: {}, updated_at: E.updated_at, day: E.day, band_pct: 10, source: E.source } : null; if (!DD && root.INDIAEOD && INDIAEOD.err()) err = INDIAEOD.err(); }
+    var CUR = US ? "$" : "₹", money = function (v) { if (v == null || !isFinite(v)) return "—"; if (US) return usd(v); var a = Math.abs(v); return "₹" + (a >= 1e7 ? (a / 1e7).toFixed(a >= 1e9 ? 0 : 1) + " cr" : a >= 1e5 ? (a / 1e5).toFixed(1) + " L" : a.toFixed(0)); };
+    var D0 = D; D = DD;
+    try {
+    var head = '<section class="dk-q dk-sec ixc"><header><h3>Options chain <small>' + (US ? "S&amp;P 500 · Nasdaq 100 · Dow Jones" : "NIFTY 50 · BANK NIFTY (NSE) · SENSEX (BSE)") + "</small></h3>";
     if (!D) return head + (err ? badge("na", "UNAVAILABLE") : badge("dl", "LOADING")) + '</header><p class="in-note" style="padding:12px 14px">' + (err ? esc(err) : "Loading the index option chains…") + "</p></section>";
-    var M = model(st);
-    var ixSeg = seg("data-ixc-ix", IX.us.map(function (x) { return [x[0], x[1], !(D.indices || {})[x[0]]]; }), st.ix);
+    var M = model(st, D);
+    var ixSeg = seg("data-ixc-ix", IX[m].map(function (x) { return [x[0], x[1], !(D.indices || {})[x[0]]]; }), st.ix);
     var age = ageMin(D.updated_at), live = age <= 30;
-    head += (live ? badge("dl", "DELAYED ~15 MIN · updated " + age + "m ago") : badge("old", "LAST PULL " + age + "m ago")) + "</header>";
+    head += (!US ? badge("old", "END OF DAY · " + new Date(D.day + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }) + " close") : live ? badge("dl", "DELAYED ~15 MIN · updated " + age + "m ago") : badge("old", "LAST PULL " + age + "m ago")) + "</header>";
     if (!M) return head + '<div class="ixc-ctl">' + ixSeg + '</div><p class="in-note" style="padding:12px 14px">' + esc((D.errors || {})[st.ix] || "This index chain could not be built on the last run.") + "</p></section>";
     var I = M.I, X = M.X, S0 = M.S, sc = M.sc, lim = st.rng === "all" ? Infinity : +st.rng / 100;
     var L = M.rows.filter(function (r) { return Math.abs(r.K / S0 - 1) <= lim && (!st.oi || (r.c && r.c.oi) || (r.p && r.p.oi)); });
@@ -87,7 +92,7 @@
     var maxOI = Math.max.apply(null, L.map(function (r) { return Math.max(r.c ? r.c.oi : 0, r.p ? r.p.oi : 0); }).concat([1]));
     var vols = L.map(function (r) { return Math.max(r.c ? r.c.vol : 0, r.p ? r.p.vol : 0); }).filter(function (v) { return v > 0; }).sort(function (a, b) { return a - b; });
     var vSpike = vols.length ? Math.max(vols[Math.floor(vols.length * 0.9)] || 0, 100) : Infinity;
-    var futTxt = I.fut_px ? (IX.us.filter(function (x) { return x[0] === st.ix; })[0] || [])[2] + " " + f(I.fut_px, 2) : "";
+    var futTxt = I.fut_px ? (IX[m].filter(function (x) { return x[0] === st.ix; })[0] || [])[2] + " " + f(I.fut_px, 2) : "";
     var kpi = function (l, v, s) { return "<div><span>" + l + "</span><b>" + v + "</b>" + (s ? "<small>" + s + "</small>" : "") + "</div>"; };
     var kpis = '<div class="oc-kpis ixc-kpis">' +
       kpi(esc(I.name), f(I.level, 2), sc !== 1 ? "chain: DIA " + f(S0 / sc, 2) + " × 100 = " + f(S0, 0) : "index level") +
@@ -106,7 +111,7 @@
       "<span>Show</span>" + seg("data-ixc-side", [["both", "CE + PE"], ["c", "CE"], ["p", "PE"]], st.side) + seg("data-ixc-oi", [["1", "With OI"], ["0", "Every strike"]], st.oi ? "1" : "0") + "</div>";
     /* ladder */
     var showC = st.side !== "p", showP = st.side !== "c";
-    var cCols = ["Vol", "OI Δ", "OI", "Prem $", "IV %", "Value", "Bid × Ask", "LTP"], pCols = cCols.slice().reverse();
+    var cCols = US ? ["Vol", "OI Δ", "OI", "Prem $", "IV %", "Value", "Bid × Ask", "LTP"] : ["Vol", "OI Δ", "OI", "Prem ₹", "IV %", "Close"], pCols = cCols.slice().reverse();
     var cols = (showC ? cCols.length : 0) + (showP ? pCols.length : 0) + 2;
     var th = '<tr class="oc-sides"><th></th>' + (showC ? '<th colspan="' + cCols.length + '">CALLS (CE)</th>' : "") + '<th class="oc-k">STRIKE</th>' + (showP ? '<th colspan="' + pCols.length + '">PUTS (PE)</th>' : "") + "</tr>" +
       '<tr><th title="Strike vs the chain\'s underlying">M %</th>' + (showC ? cCols.map(function (c) { return "<th>" + c + "</th>"; }).join("") : "") + '<th class="oc-k">' + (sc !== 1 ? "Dow pts" : "Index pts") + "</th>" + (showP ? pCols.map(function (c) { return "<th>" + c + "</th>"; }).join("") : "") + "</tr>";
@@ -118,17 +123,17 @@
         case "Vol": return "<td" + a + (o.vol >= vSpike ? ' class="ixc-vs" title="Volume spike: top 10% of strikes shown"' : "") + ">" + k0(o.vol) + "</td>";
         case "OI Δ": var B = build(o); return "<td" + a + ' class="' + (B ? "ixc-" + B[0] : o.doi > 0 ? "up" : o.doi < 0 ? "dn" : "") + '"' + (B ? ' title="' + B[1] + " (price " + sg(o.chg, 2) + ", OI " + sg(o.doi, 0) + ')"' : "") + ">" + (o.doi == null ? "—" : sg(o.doi, 0)) + "</td>";
         case "OI": return "<td" + a + bar(o.oi, side) + ' class="' + ((side === "c" ? cw : pw) && (side === "c" ? cw : pw).K === r.K ? "oc-hi-oi" : "") + '">' + k0(o.oi) + "</td>";
-        case "Prem $": return "<td" + a + ' title="Premium held = OI × value × ' + M.mult + '">' + usd(o.prem) + "</td>";
+        case "Prem $": case "Prem ₹": return "<td" + a + ' title="Premium held = OI × value × ' + M.mult + (US ? "" : " (lot size)") + '">' + money(o.prem) + "</td>";
         case "IV %": return "<td" + a + ">" + (o.iv ? f(o.iv, 2) : "—") + "</td>";
         case "Value": return "<td" + a + ' class="oc-v' + (o.val && !o.val.m ? " ixc-lt" : "") + '" title="' + (o.val && o.val.m ? "Bid/ask mid" : "Last trade (no two-sided quote)") + '">' + (o.val ? f(o.val.v, 2) : "—") + "</td>";
         case "Bid × Ask": return "<td" + a + ' class="ixc-ba">' + (o.bid > 0 || o.ask > 0 ? f(o.bid, 2) + " × " + f(o.ask, 2) : "—") + "</td>";
-        case "LTP": var pc = o.ltp && o.chg != null && o.ltp - o.chg > 0 ? o.chg / (o.ltp - o.chg) * 100 : null;
+        case "Close": case "LTP": var pc = o.ltp && o.chg != null && o.ltp - o.chg > 0 ? o.chg / (o.ltp - o.chg) * 100 : null;
           return "<td" + a + ' class="ixc-ltp ' + (pc > 0 ? "up" : pc < 0 ? "dn" : "") + (pc != null && Math.abs(pc) >= 25 ? " ixc-big" : "") + '" title="Last ' + f(o.ltp, 2) + " · change " + sg(o.chg, 2) + (pc != null ? " (" + sg(pc, 1) + "%)" : "") + (o.t ? " · traded " + new Date(o.t * 1000).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "") + '">' + f(o.ltp, 2) + "<small>" + (pc != null ? sg(pc, 0) + "%" : "") + "</small></td>";
       }
       return "<td></td>";
     };
     var body = "", spotDone = false, cmp = st.cmp || [];
-    var spotRow = function () { return '<tr class="oc-spot"><td colspan="' + cols + '"><span>▶ ' + esc(I.name) + " " + f(I.level, 2) + (sc !== 1 ? " · DIA " + f(S0 / sc, 2) + " (× 100 = " + f(S0, 0) + ")" : "") + (futTxt ? " · " + esc(futTxt) : "") + " · delayed</span></td></tr>"; };
+    var spotRow = function () { return '<tr class="oc-spot"><td colspan="' + cols + '"><span>▶ ' + esc(I.name) + " " + f(I.level, 2) + (sc !== 1 ? " · DIA " + f(S0 / sc, 2) + " (× 100 = " + f(S0, 0) + ")" : "") + (futTxt ? " · " + esc(futTxt) : "") + (US ? " · delayed" : " · close") + "</span></td></tr>"; };
     L.forEach(function (r) {
       if (!spotDone && r.K > S0) { spotDone = true; body += spotRow(); }
       var tags = (cw && r.K === cw.K ? '<i class="oc-w c" title="Call wall: most call OI at/above spot">CW</i>' : "") + (pw && r.K === pw.K ? '<i class="oc-w p" title="Put wall: most put OI at/below spot">PW</i>' : "") + (mp === r.K ? '<i class="oc-w mp" title="Max pain: the strike where option holders lose the most at expiry">MP</i>' : "");
@@ -155,12 +160,14 @@
     return head + ctl + kpis + legend +
       '<div class="tbl-scroll oc-wrap ixc-wrap"><table class="oc-t ixc-t no-tx zm-yes"><thead>' + th + "</thead><tbody>" + (L.length ? body : '<tr><td colspan="' + cols + '" class="na">No strikes in this range.</td></tr>') + "</tbody></table></div>" +
       cmpH + ivA +
-      '<p class="note">' + L.length + " strikes shown. Source: " + esc(D.source || "") + ", pulled " + new Date(D.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET. " +
-      "Value = bid/ask mid (italic = last trade when there is no two-sided quote); Prem $ = OI × value × " + M.mult + ". Open interest is the exchange's previous-session figure. Weekly tab = weekly (Friday) and daily expiries (marked d); Monthly = third-Friday expiries and quarter-end expiries (Q)." +
-      (sc !== 1 ? " Dow: DIA ETF options, strikes and spot × 100 to read in Dow points; prices are DIA option prices." : "") + "</p></section>";
+      '<p class="note">' + L.length + " strikes shown. Source: " + esc(D.source || "") + ". " +
+      (US ? "Pulled " + new Date(D.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET. Value = bid/ask mid (italic = last trade when there is no two-sided quote); Prem $ = OI × value × " + M.mult + ". Open interest is the exchange's previous-session figure. Weekly tab = weekly (Friday) and daily expiries (marked d); Monthly = third-Friday expiries and quarter-end expiries (Q)." +
+        (sc !== 1 ? " Dow: DIA ETF options, strikes and spot × 100 to read in Dow points; prices are DIA option prices." : "")
+      : "End-of-day exchange bhavcopy for " + esc(D.day) + ": close prices, OI and OI change in contracts (lot " + M.mult + "), volume in contracts — no bid/ask in an end-of-day file. IV is computed from each traded option's close (Black-Scholes on the index close, r 6.5%); untraded strikes show no IV. Prem ₹ = OI × close × lot. Weekly / Monthly: the last expiry of each month is the monthly. Spot = the index close the exchange reports with the options.") + "</p></section>";
+    } finally { D = D0; }
   }
 
-  function html(m) { return m === "india" ? india() : us(); }
+  function html(m) { if (m === "india") { var E = root.INDIAEOD && INDIAEOD.data(); return E && !(E.chains && Object.keys(E.chains).length) ? india() : view("india"); } return view("us"); }
   doc.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-ixc-ix],[data-ixc-ek],[data-ixc-e],[data-ixc-rng],[data-ixc-side],[data-ixc-oi],[data-ixc-cmp],[data-ixc-clr]"); if (!b || b.disabled) return;
     var m = b.closest("#panel-india") ? "india" : "us", st = S[m];
@@ -176,11 +183,12 @@
   });
   /* refresh while the chain is on screen: the file changes every 15 min; an unchanged file costs nothing (ETag) */
   setInterval(function () { var P = doc.getElementById("panel-usx"); if (P && P.classList.contains("active") && P.querySelector(".ixc") && Date.now() - lastTry > 60000) load(); }, 5000);
+  root.addEventListener("load", function () {});
   /* keep the ladder where the reader left it across redraws; a new index or expiry opens centred on the ATM strike */
   var POS = {};
   setInterval(function () {
     var W = doc.querySelector(".tab-panel.active .ixc-wrap"); if (!W) return;
-    var st = S.us, key = st.ix + "|" + (st.e || "") + "|" + st.rng + "|" + st.side;
+    var st = W.closest("#panel-india") ? S.india : S.us, key = st.ix + "|" + (st.e || "") + "|" + st.rng + "|" + st.side;
     if (W._k !== key) { W._k = key; var a = W.querySelector("tr.oc-atm"), y = POS[key];
       W.scrollTop = y != null ? y : a ? Math.max(0, a.offsetTop - W.clientHeight / 2) : 0; }
     POS[key] = W.scrollTop;
