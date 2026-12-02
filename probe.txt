@@ -1,35 +1,120 @@
-==================================================================================================== 
- https://www.fpi.nsdl.co.in/web/Reports/Monthly.aspx 200 72007
-LINKS: ['https://www.fpi.nsdl.co.in/web/Default.aspx', 'https://www.fpi.nsdl.co.in/web/HomePage/FrmHomePage.aspx', 'https://www.fpi.nsdl.co.in/web/Reports/ForeignInvestmentLimitMonitoringListing.aspx', 'https://www.fpi.nsdl.co.in/web/Reports/ReportsListing.aspx']
-FORM: <form method="post" action="./Monthly.aspx" id="frmMonthly">
-    <input  __EVENTTARGET hidden 
-    <input  __EVENTARGUMENT hidden 
-    <input  __VIEWSTATE hidden RmBp3dfUimv3vYFeWWg7mrT7bOUy2pWPQX4A7xjvqhfJDel2asqqsF7ZORkV
-    <input  __VIEWSTATEGENERATOR hidden DEB48ADE
-    <input  __EVENTVALIDATION hidden ZUE8C7Q2vC5I27aDowNtMIsMWCv9WRuHrt3Apc6QgR3F7CzWPsnW2wPIwHu+
-    <input  None button Print
-    <input  HdnValexceldata hidden 
-==================================================================================================== 
- https://www.fpi.nsdl.co.in/web/Reports/Archive.aspx 200 44026
-LINKS: ['https://www.fpi.nsdl.co.in/web/Default.aspx', 'https://www.fpi.nsdl.co.in/web/HomePage/FrmHomePage.aspx', 'https://www.fpi.nsdl.co.in/web/Reports/ForeignInvestmentLimitMonitoringListing.aspx', 'https://www.fpi.nsdl.co.in/web/Reports/ReportsListing.aspx']
-FORM: <form method="post" action="./Archive.aspx" id="frmMonthly">
-    <input  __EVENTTARGET hidden 
-    <input  __EVENTARGUMENT hidden 
-    <input  __VIEWSTATE hidden lZHsfJ3V/5fmdFGBr37+YdZhSX1AuMIO/AG8Nb8MAhs0vK5D9b6PB7eiwIB4
-    <input  __VIEWSTATEGENERATOR hidden 79DD0CB6
-    <input  __EVENTVALIDATION hidden 7KF3gj+LPzz8JE8KkZ5ltvrhQ4DNew5jvV3CQNbKd1x+Mc9MxNj7LbMb5Hl1
-    <input  txtDate text 
-    <input  hdnDate hidden 
-    <input  HdnValexceldata hidden 
-    <input  hdnFlag hidden 
-==================================================================================================== 
- https://www.fpi.nsdl.co.in/web/Reports/Latest.aspx 200 59023
-LINKS: ['https://www.fpi.nsdl.co.in/web/Default.aspx', 'https://www.fpi.nsdl.co.in/web/HomePage/FrmHomePage.aspx', 'https://www.fpi.nsdl.co.in/web/Reports/ForeignInvestmentLimitMonitoringListing.aspx', 'https://www.fpi.nsdl.co.in/web/Reports/ReportsListing.aspx']
-FORM: <form method="post" action="./Latest.aspx" id="frmLatest">
-    <input  __EVENTTARGET hidden 
-    <input  __EVENTARGUMENT hidden 
-    <input  __VIEWSTATE hidden +DjeZSXm0kQuCHI1/Pqzv55QFq3gT80Y+lXfXx7A0BnHxI+XC5859uAUDzVd
-    <input  __VIEWSTATEGENERATOR hidden B7BE9B35
-    <input  __EVENTVALIDATION hidden u7tqcZ5KTTS222Alk/NdajArgvuwRRCUcEAa/3OnjZt5AKOTcjJPLByANW/v
-    <input  None button Print
-    <input  HdnValexceldata hidden 
+SCRIPT: //<![CDATA[
+var theForm = document.forms['frmMonthly'];
+if (!theForm) {
+    theForm = document.frmMonthly;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+SCRIPT: function ExportDIVtoExcel() {
+            var flag = true;
+            flag = fnVal();
+            if (flag == true) {
+                var html = '';
+                html += $("#dvArchiveData").html();
+                html = $.trim(html);
+                html = html.replace(/>/g, '&gt;');
+                html = html.replace(/</g, '&lt;');
+                $("input[id$='HdnValexceldata']").val(html);
+            }
+        }
+
+        function fiiNote() {
+            //var popupwindow = new window.open("FIINote.html");
+            //popupwindow.resizeTo(600, 400);
+
+            var left = (screen.width / 2) - (600 / 2);
+            var top = (screen.height / 2) - (400 / 2);
+
+            popupWindow = window.open('FIINote.htm', 'popUpWindow', 'height=400,width=600,top=' + top + ',left=' + left + ',titlebar=yes,resizable=yes,scrollbars=yes,toolbar=no,menubar=no,location=yes,directories=no,status=no')
+
+        }
+
+        function PrintData() {
+            var flag = true;
+            flag = fnVal();
+            if (flag == true) {
+                var prtGrid = document.getElementById('dvArchiveData');
+                prtGrid.border = 1;
+
+                var prtwin = window.open('', 'PrintGridViewData', 'left=100,top=100,width=1000,height=1000,tollbar=0,scrollbars=1,status=0,resizable=1');
+                prtwin.document.write(prtGrid.outerHTML);
+                prtwin.document.close();
+                prtwin.focus();
+                prtwin.print();
+SCRIPT: Calendar.setup({
+            inputField: "txtDate", // id of the input field
+            dateFormat: "%d-%b-%Y", // format of the input field
+            trigger: "imgtxtDate", // trigger for the calendar (button ID)
+            weekNumbers: false,
+            bottomBar: false,
+            onSelect: function () {
+                $('#hdnDate').val($('#txtDate').val().trim());
+                this.hide();
+            }
+        });
+EL: <a id="HeaderControl_btnLogin" href="javascript:__doPostBack(&#39;HeaderControl$btnLogin&#39;,&#39;&#39;)">
+EL: <input name="txtDate" type="text" maxlength="10" id="txtDate" disabled="disabled" class="aspNetDisabled fii_textbox" style="width:150px;" />
+EL: <a id="btnSubmit1" class="mL10 fL mT5" style="text-decoration:none;" onclick="return fnVal();" href="javascript:__doPostBack(&#39;btnSubmit1&#39;,&#39;&#39;)">
+EL: <a id="btnExcel" class="mL10 fL mT5" style="text-decoration:none;" onclick="ExportDIVtoExcel();" href="javascript:__doPostBack(&#39;btnExcel&#39;,&#39;&#39;)">
+EL: <a id="A1" class="mL10 fL mT5" style="text-decoration:none;" onclick="PrintData();">
+EL: <a href="#" tabindex="25" onclick="Feedback();" class="footlink">
+TEXT: Archive (Trends in FPI/FII Investments)
+FPI Investments
+|
+Foreign Investment Limit Monitoring
+|
+Common Application Form
+Font Size :
+Home FPI Investments View Report
+Archive
+| To Date :
+|
+|
+View Report
+Export to Excel
+Print
+|
+|
+|
+Contact Us:
+Terms and Condition:
+Privacy Policy:
+Feedback
+Website updated as on: 28 Nov 2026 &nbsp &nbsp &nbsp &nbsp © Copyright 2014, National Securities Depository Ltd. (NSDL)
+X
+Contact Us
+For any queries, you can contact NSDL at
+Address:
+National Securities Depository Limited
+3rd Floor, Naman Chamber,
+Plot C-32, G-Block,
+Bandra Kurla Complex,
+Bandra East, Mumbai - 400 013,
+India.
+Tel No: 91-22-6944-8400/ 8500
+Email : fpiassist[at]nsdl[dot]com
+X
+Privacy Policy
+Privacy Policy for the use of FPI services of NSDL by Shareholder.
+1. Definitions: In this document, the following words and phrases have the meaning set opposite them unless the context indicates otherwise:
+A) NSDL: means National Securities Depository Limited, a company incorporated under the Companies Act, 1956 and registered under the Depositories Act, 1996 with Securities and Exchange Board of India.
+B) FPI: means a process for recording votes by the members/shareholders using a computer based machine to display an electronic ballot and to record the vote and also the number of votes polled in favour or against such that the entire voting gets registered and counted in an electronic registry in a centralized server.
+C) Internet: refers to a Global network of inter connected Computers netw
+================================================================================ 
+POST flag '1' 200 44120
+[]
+t
+================================================================================ 
+POST flag 'D' 200 44120
+[]
+t
+================================================================================ 
+POST flag '' 200 44110
+[]
+t
