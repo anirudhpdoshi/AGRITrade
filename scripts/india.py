@@ -220,11 +220,16 @@ def fetch(now, closed=False):
                 try:
                     t = yf.Ticker(u["sym"]); t.history(period="1d", interval="5m"); md = t.history_metadata or {}
                     lp, pc, mt = md.get("regularMarketPrice"), md.get("chartPreviousClose") or md.get("previousClose"), md.get("regularMarketTime")
-                    sd = datetime.fromtimestamp(int(mt), timezone.utc).astimezone(IST).date().isoformat() if mt else None
+                    if mt is None: sd = None
+                    elif isinstance(mt, (int, float)): sd = datetime.fromtimestamp(int(mt), timezone.utc).astimezone(IST).date().isoformat()
+                    else:   # yfinance may already convert it to a timestamp
+                        import pandas as pd
+                        tt = pd.Timestamp(mt); tt = tt.tz_localize("UTC") if tt.tzinfo is None else tt
+                        sd = tt.tz_convert(IST).date().isoformat()
                     meta = {"last": float(lp) if lp else None, "prev": float(pc) if pc else None, "sess": sd}
                     print(f"  quote {u['sym']}: last {meta['last']} prev {meta['prev']} session {sd}")
                 except Exception as e:
-                    print(f"  quote {u['sym']} failed: {type(e).__name__}")
+                    print(f"  quote {u['sym']} failed: {type(e).__name__}: {str(e)[:80]}")
                     meta = None
             recs.append(build(u, d, it, now, meta, closed))
         except Exception as e:
