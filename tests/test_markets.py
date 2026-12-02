@@ -53,7 +53,12 @@ assert r3["prev_close"] == 511.0 and r3["last"] == 526.5 and r3["basis"]["last"]
 r4 = M.build(u, d, it, datetime.now(timezone.utc), None, closed=False)
 assert r4["basis"] == {"last": "5-min bar", "prev": "daily close"}
 # breakouts: steady uptrend -> today's high breaks the previous week high at the first bar, holding; streak of higher highs
-b = r["breaks"]["prev_week_high"]; assert b["hit"] and b["holding"] and not b["failed"] and b["at"].startswith(sess.isoformat())
+b = r["breaks"]["prev_week_high"]; assert b["hit"] and b["holding"] and not b["failed"]
+# broken today (first session of the week) -> time of the first bar; broken earlier this week -> the date, no time
+if sess.weekday() == 0: assert b["at"].startswith(sess.isoformat()) and b["since"] is None
+else: assert b["at"] is None and b["since"] is not None and b["since"] < sess.isoformat()
+# the 52-week reference already includes earlier sessions, so it is always today's own break
+assert r["breaks"]["w52_high"]["at"].startswith(sess.isoformat()) and r["breaks"]["w52_high"]["since"] is None
 assert r["breaks"]["prev_week_low"]["hit"] is False and r["streak"]["higher_highs"] >= 5 and r["streak"]["lower_lows"] == 0
 # failed breakout: spike above the 20-day high, close back below it
 spike = intra_frame(sess, [prev_close + 30, prev_close - 40])

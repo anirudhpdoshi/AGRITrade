@@ -219,15 +219,24 @@ def build(u, d, it, now, meta=None, closed=False):
         REF = {"prev_week_high": (lv["prev_week"][0], 1), "prev_month_high": (lv["prev_month"][0], 1), "d20_high": (d20[0], 1), "w52_high": (p52H, 1),
                "prev_week_low": (lv["prev_week"][1], -1), "prev_month_low": (lv["prev_month"][1], -1), "d20_low": (d20[1], -1), "w52_low": (p52L, -1)}
         bk = {}
+        cur0 = {"prev_week": wk0, "prev_month": mo0}   # the period being compared: earlier sessions of this week / month
         for k, (lvl, sgn) in REF.items():
             if lvl is None: continue
+            since = None
+            p0 = cur0.get(k.rsplit("_", 1)[0])
+            if p0 is not None:   # already broken on an earlier session of the current week / month
+                for x in prior:
+                    if x[0] >= p0 and ((sgn > 0 and x[2] is not None and x[2] > lvl) or (sgn < 0 and x[3] is not None and x[3] < lvl)): since = x[0]; break
             hit = None
             for b in seg:
                 if (sgn > 0 and b[2] > lvl) or (sgn < 0 and b[3] < lvl): hit = b[0]; break
             if hit is None and not seg and ((sgn > 0 and tH is not None and tH > lvl) or (sgn < 0 and tL is not None and tL < lvl)): hit = "day"
             beyond = (last > lvl) if sgn > 0 else (last < lvl)
-            bk[k] = {"level": lvl, "dist_pct": pct(last, lvl), "hit": bool(hit), "at": (hit.isoformat() if hasattr(hit, "isoformat") else None),
-                     "holding": bool(hit) and beyond, "failed": bool(hit) and not beyond}
+            if since is not None and not hit and ((sgn > 0 and tH is not None and tH > lvl) or (sgn < 0 and tL is not None and tL < lvl)): hit = "earlier"
+            if since is not None and hit: hit = "earlier"
+            bk[k] = {"level": lvl, "dist_pct": pct(last, lvl), "hit": bool(hit) or since is not None, "at": (hit.isoformat() if hasattr(hit, "isoformat") else None),
+                     "since": since.isoformat() if since else None,
+                     "holding": (bool(hit) or since is not None) and beyond, "failed": (bool(hit) or since is not None) and not beyond}
         rec["breaks"] = bk
         # consecutive sessions with a higher high (lower low) than the session before, counting today
         H_ = [x[1] for x in prior if x[1] is not None] + ([tH] if tH is not None else [])
