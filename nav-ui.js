@@ -19,6 +19,7 @@
     ["overview", "Briefing", ["briefing"], "US · CA briefing, markets pulse, catalyst calendar"],
     ["policy", "Policy", ["policy"], "Central banks: Fed, BoC and others — statements, minutes, votes, read-aloud"],
     ["usm", "Earnings", ["earnings"], "Search a company — its earnings and financial analysis"],
+    ["india", "India Markets", ["india"], "NSE & BSE indices: pulse, index radar, sector strength, fresh highs & lows"],
     ["aidebt", "AI Debt", ["aidebt"], "AI-company debt raises, Jan 2021 – Nov 2026"],
     ["breakouts", "Breakouts", ["breakouts"], "Live stream: day highs/lows, 52-week, moving-average breaks"],
     ["health", "System Health", ["health"], "Data, API and scheduler health"]
@@ -29,6 +30,7 @@
     ["fx", "FX & Rates", ["fx"], "USD/CAD spot, forwards, yield spreads, rates & policy, CAD positioning"],
     ["eqd", "Equities & Debt", ["indices", "world", "treasury", "aidebt"], "US indices, world markets, US Treasury debt, AI debt"],
     ["macro", "Macro", ["macro"], "US + Canada indicators: dashboard, CPI, cycle & Fed, trade, releases"],
+    ["india", "India", ["india"], "India Markets: NIFTY, BANKNIFTY, SENSEX, sector and thematic indices"],
     ["intel", "Intel", ["overview", "policy", "intel", "usm", "events"], "Briefing, central banks, crop progress & SWOT, earnings, events"],
     ["tools", "Tools", ["breakouts", "health"], "Breakout scanner and system health"]];
   function wsOf(g) { for (var i = 0; i < WS.length; i++) if (WS[i][2].indexOf(g) >= 0) return WS[i]; return WS[0]; }

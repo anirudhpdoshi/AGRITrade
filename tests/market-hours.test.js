@@ -24,3 +24,6 @@ A.strictEqual(M.bond(at('2027-10-11T10:00:00-04:00')),false);A.strictEqual(M.us(
 A.strictEqual(M.holiday('grain',at('2026-12-25T10:00:00-05:00'),at('2026-12-27T20:00:00-05:00')).n,'Christmas Day');
 A.strictEqual(M.holiday('us',at('2027-01-16T10:00:00-05:00'),at('2027-01-19T09:30:00-05:00')).n,'Martin Luther King Jr. Day');
 console.log('market-hours ok');
+// NSE (IST clock) + 2026 holiday
+A.strictEqual(M.nse(at('2026-12-02T10:00:00+05:30')),true);A.strictEqual(M.nse(at('2026-12-02T15:31:00+05:30')),false);A.strictEqual(M.nse(at('2026-12-25T10:00:00+05:30')),false);
+console.log('nse ok');

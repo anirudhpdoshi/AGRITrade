@@ -377,3 +377,50 @@ tr.evkey td{background:rgba(255,209,102,.07)}tr.evkey .evev{font-weight:600}
 .pp-st.hol::before{content:"";width:7px;height:7px;border-radius:2px;background:#ff5a52;box-shadow:0 0 0 2px rgba(255,90,82,.22);animation:none}
 .dk-gc .dk-h{flex-direction:column;align-items:flex-start}.dk-gc .pp-st{order:-1;margin-bottom:2px}
 .dk-gc .pp-st{white-space:normal!important;overflow:visible}
+/* ===== India Markets (owner brief, Dec 1 2026) — same section + glass-tile language as Desk ===== */
+#panel-india .in-wrap{display:flex;flex-direction:column;gap:14px}
+.in-hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;padding:2px 2px 0}
+.in-hd h2{margin:0;font:700 22px "IBM Plex Sans",sans-serif;letter-spacing:-.01em}
+.in-sub{display:block;color:var(--s-mut);font-size:12.5px;margin-top:2px}.in-sub small{font-size:11.5px}
+.in-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:500 11.5px "IBM Plex Mono",monospace;color:var(--s-mut)}
+.in-src{border-bottom:1px dotted currentColor;cursor:help}
+.in-q{display:inline-block;font:700 9.5px "IBM Plex Mono",monospace;letter-spacing:.06em;border-radius:4px;padding:1px 6px;border:1px solid currentColor}
+.in-q.q-delayed{color:#e8b93d}.in-q.q-eod{color:#8fb3d9}.in-q.q-stale{color:#ff7a72}.in-q.q-live{color:#34d27b}
+.dk-sec.in-pulse{--ac:#ff9f43}.dk-sec.in-g-broad{--ac:#5aa9ff}.dk-sec.in-g-bank{--ac:#2ec4b6}.dk-sec.in-g-sector{--ac:#b18cff}.dk-sec.in-g-theme{--ac:#f2c14e}
+.dk-sec.in-str{--ac:#34d27b}.dk-sec.in-fr{--ac:#e8b93d}.dk-sec.in-det{--ac:#6ed2eb}
+.in-t{cursor:pointer}.in-t .dk-v{font-size:21px}.in-t.in-big .dk-v{font-size:26px}
+.in-sp{display:block;width:100%;height:28px;margin:6px 0 2px}
+.in-pc{font:500 11px "IBM Plex Mono",monospace;color:var(--s-mut);margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.in-pc b{color:var(--s-ink,#e8eef4);font-weight:600}
+.in-w52{display:flex;justify-content:space-between;gap:6px;font:500 10.5px "IBM Plex Mono",monospace;color:var(--s-mut);margin-top:3px}
+.in-chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.in-ch{font:700 9.5px "IBM Plex Mono",monospace;letter-spacing:.03em;border-radius:4px;padding:1px 6px}
+.in-ch.up{color:#0f3d24!important;background:#5fe39b!important}.in-ch.dn{color:#4a0f0f!important;background:#ff8f8a!important}
+.in-pt{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.in-br{grid-column:span 2}.in-brn{font:600 15px "IBM Plex Sans",sans-serif;margin:4px 0}.in-brn .up{color:var(--s-up)}.in-brn .dn{color:var(--s-dn)}
+.in-bar{display:flex;height:8px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.08)}.in-bar i.up{background:var(--s-up)}.in-bar i.dn{background:var(--s-dn);margin-left:auto}
+.in-ll{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.in-ll small{color:var(--s-mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
+.in-ll ul,.in-fr ul,.in-sl{list-style:none;margin:4px 0 0;padding:0}
+.in-ll li,.in-fr li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;font-size:12.5px}
+.in-ll li b,.in-fr li b{font:600 12px "IBM Plex Mono",monospace}.in-ll li b.up,.in-fr li b.up,.in-sl b.up{color:var(--s-up)}.in-ll li b.dn,.in-fr li b.dn,.in-sl b.dn{color:var(--s-dn)}
+.in-note{color:var(--s-mut);font-size:11.5px;margin:6px 14px 12px;line-height:1.45}
+.dk-gc .in-note{margin:8px 0 0}
+.in-sl{padding:6px 14px 4px}.in-sl li{display:grid;grid-template-columns:24px minmax(110px,190px) 1fr 74px;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer}
+.in-sl li:hover{background:rgba(255,255,255,.03)}.in-rk{font:600 11px "IBM Plex Mono",monospace;color:var(--s-mut);text-align:right}.in-nm{font:600 12.5px "IBM Plex Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.in-bx{position:relative;height:10px;background:linear-gradient(90deg,transparent calc(50% - .5px),rgba(255,255,255,.18) calc(50% - .5px),rgba(255,255,255,.18) calc(50% + .5px),transparent calc(50% + .5px))}
+.in-bx i{position:absolute;top:0;bottom:0;border-radius:3px}.in-bx i.up{background:linear-gradient(90deg,rgba(52,210,123,.35),#34d27b)}.in-bx i.dn{background:linear-gradient(270deg,rgba(255,107,107,.35),#ff6b6b)}
+.in-sl b{font:600 12px "IBM Plex Mono",monospace;text-align:right}
+.in-per{margin-left:auto}
+.in-fr{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:4px 14px 0}.in-fr h4{margin:4px 0;font:600 12px "IBM Plex Sans",sans-serif;color:var(--s-mut);text-transform:uppercase;letter-spacing:.06em}
+.in-fr li{justify-content:flex-start}.in-fr li .in-nm{flex:1}
+.in-dt{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:6px 14px 4px}
+.in-dv{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:8px}.in-dv .dk-v{font-size:28px}.in-dl .dk-tg{margin-bottom:6px}
+.in-ch2{width:100%;height:auto;display:block}.in-cl{font:500 11px "IBM Plex Mono",monospace;color:var(--s-mut);margin-top:2px}
+.in-lv{width:100%;border-collapse:collapse;font:500 12px "IBM Plex Mono",monospace}.in-lv th,.in-lv td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right;white-space:nowrap}
+.in-lv th:first-child{text-align:left;font-family:"IBM Plex Sans",sans-serif;font-weight:600}.in-lv thead th{color:var(--s-mut);font:600 10px "IBM Plex Sans",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.in-lv td.up{color:var(--s-up)}.in-lv td.dn{color:var(--s-dn)}
+.in-rt{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-top:10px}.in-rt div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:6px 8px;text-align:center}
+.in-rt small{display:block;color:var(--s-mut);font:600 10px "IBM Plex Sans",sans-serif}.in-rt b{font:600 13px "IBM Plex Mono",monospace}.in-rt b.up{color:var(--s-up)}.in-rt b.dn{color:var(--s-dn)}
+@media (max-width:900px){.in-dt,.in-fr{grid-template-columns:minmax(0,1fr)}.in-br{grid-column:auto}.in-sl li{grid-template-columns:22px minmax(90px,130px) 1fr 64px}}
+
+/* India is one page: no side menu, like Desk */
+body.on-india #app-frame{grid-template-columns:minmax(0,1fr)!important}body.on-india #app-frame>#gnav{display:none!important}

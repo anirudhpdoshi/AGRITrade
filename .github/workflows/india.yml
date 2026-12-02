@@ -1,0 +1,30 @@
+name: India markets
+# India Markets index radar (scripts/india.py): every 15 min through the NSE session (09:15–15:30 IST = 03:45–10:00 UTC)
+# plus an end-of-day pass. Publishes india.json to the `india` branch.
+on:
+  schedule:
+    - cron: "4,19,34,49 3-9 * * 1-5"
+    - cron: "12 10,11 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: india-markets
+  cancel-in-progress: false
+jobs:
+  india:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+      - name: Unit tests (levels, flags, returns)
+        run: python tests/test_india.py
+      - name: Fetch and publish india.json
+        run: python scripts/india.py

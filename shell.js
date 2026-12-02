@@ -18,7 +18,7 @@
     events: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     policy: '<path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7zM19 7l-3 6a3 3 0 0 0 6 0l-3-6zM8 21h8"/>', usm: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
     aidebt: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4M10 10h4v4h-4z"/>',
-    breakouts: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>', health: '<path d="M3 12h4l3-8 4 16 3-8h4"/>'
+    india: '<path d="M4 19h16M6 19V9l6-5 6 5v10M10 19v-5h4v5"/>', breakouts: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>', health: '<path d="M3 12h4l3-8 4 16 3-8h4"/>'
   };
   IC.intel2 = IC.intel; IC.desk = IC.overview; IC.eqd = IC.indices; IC.fx = IC.fx;
   /* hero instrument marks — simple shapes, coloured, no photos */
@@ -75,7 +75,7 @@
   }
   /* trading session per tile (MKT in desk-main.js: regular hours + exchange holidays, ET) */
   var SES = { corn: "grain", soybeans: "grain", wheat: "grain", usdcad: "fx", spx: "us", ixic: "us", dji: "us", rut: "us", vix: "us", fed: null, boc: null };
-  var SESN = { grain: "CBOT grains", fx: "FX market", fut: "CME Globex futures", us: "US stock market", bond: "Treasury / bond market" };
+  var SESN = { grain: "CBOT grains", fx: "FX market", fut: "CME Globex futures", us: "US stock market", bond: "Treasury / bond market", nse: "NSE (India)" };
   function sesOf(k) { return k in SES ? SES[k] : /^ust|s2s10s|ca2y|usca2y/.test(k) ? "bond" : "fut"; }
   var NX = {};
   function nextFlip(ty) {   /* when the session next opens / closes: 15-minute steps, then to the minute; cached a minute */
@@ -158,7 +158,7 @@
     ["en", "Crude Oil", ["wti", "brent", "wcs", "brentwti"], "wti", '<path d="M12 3c4 5.5 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6.5 6-12z"/>']];
   var EQG = [["eq", "Equities & Volatility", ["spx", "w:ndx", "ixic", "dji", "rut", "vix"], "spx", '<path d="M4 20V14M9 20V9M14 20v-6M19 20V5M3 20h18"/>']];
   var WSP = { desk: "desk", corn: "grains", soybeans: "grains", wheat: "grains", positioning: "grains", fx: "fx", indices: "eqd", world: "eqd", treasury: "eqd", aidebt: "eqd", macro: "macro",
-    overview: "intel", policy: "intel", intel: "intel", usm: "intel", events: "intel", breakouts: "tools", health: "tools" };
+    overview: "intel", policy: "intel", intel: "intel", usm: "intel", events: "intel", breakouts: "tools", health: "tools", india: "india" };
   function wsNow() { var a = doc.querySelector(".tab-panel.active"); return a ? WSP[a.id.replace("panel-", "")] || "desk" : "desk"; }
   var lastH = "";
   function paintHero() {
@@ -277,7 +277,7 @@
     if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); palette(!pal || pal.hidden); return; }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "/") { e.preventDefault(); palette(true); return; }
-    if (/^[1-7]$/.test(e.key)) { ws(+e.key - 1); return; }
+    if (/^[1-8]$/.test(e.key)) { ws(+e.key - 1); return; }
     if (e.key === "b" || e.key === "B") { var bb = doc.querySelector('#gnav .gnav-b[data-gnav="breakouts"]'); if (bb) bb.click(); return; }
     if (e.key === "h" || e.key === "H") { var hb = doc.querySelector('#gnav .gnav-b[data-gnav="health"]'); if (hb) hb.click(); }
   });
@@ -311,7 +311,7 @@
     if (GSW._h !== h) { GSW.innerHTML = h; GSW._h = h; }
   }
   function onDesk() { var a = doc.querySelector(".tab-panel.active"), id = a ? a.id.replace("panel-", "") : "", gr = /^(corn|soybeans|wheat)$/.test(id);
-    doc.body.classList.toggle("on-desk", id === "desk"); doc.body.classList.toggle("on-grains", gr); gsw(gr, id); brk(); var w = wsNow(); if (w !== LWS) { LWS = w; paintHero(); } }
+    doc.body.classList.toggle("on-desk", id === "desk"); doc.body.classList.toggle("on-india", id === "india"); doc.body.classList.toggle("on-grains", gr); gsw(gr, id); brk(); var w = wsNow(); if (w !== LWS) { LWS = w; paintHero(); } }
   var LWS = "";
   /* Breakouts as a header trigger (Tools pill folds into it): live count of today's events */
   function brk() { var R = doc.getElementById("ah-r"), hp = doc.getElementById("ah-hp"); if (!R || !hp) return; var e = doc.getElementById("ah-bk");

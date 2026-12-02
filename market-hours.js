@@ -60,15 +60,22 @@
   function us(t) { var p = et(t), r = rule("us", p.d); if (!WK[p.wd] || r === X) return false; return p.m >= 570 && p.m < (typeof r === "number" ? r : 960); }
   /* Treasury yield indices (SIFMA calendar) */
   function bond(t) { var p = et(t), r = rule("bond", p.d); if (!WK[p.wd] || r === X) return false; return p.m >= 480 && p.m < (typeof r === "number" ? r : 1020); }
-  var FN = { grain: grain, fut: fut, fx: fx, us: us, bond: bond };
+  /* NSE cash & index session, 09:15–15:30 IST Mon–Fri (owner, India Markets brief Dec 1 2026). Holidays from NSE's circular
+     "Trading holidays for the calendar year 2026"; the 2027 list is issued by NSE in December and goes here when published. */
+  var FI = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "numeric", hourCycle: "h23" });
+  function ist(t) { var p = {}; FI.formatToParts(new Date(t == null ? Date.now() : t)).forEach(function (x) { p[x.type] = x.value; }); return { wd: p.weekday, m: (+p.hour % 24) * 60 + (+p.minute), d: p.year + "-" + p.month + "-" + p.day }; }
+  var NSEH = { "2026-12-25": "Christmas" };
+  function nse(t) { var p = ist(t); return !!WK[p.wd] && !NSEH[p.d] && p.m >= 555 && p.m < 930; }
+  var FN = { grain: grain, fut: fut, fx: fx, us: us, bond: bond, nse: nse };
   /* the holiday that touches this market today or before its next open (for the label), and today's early close */
   function holiday(ty, t, until) {
+    if (ty === "nse") { var a = ist(t).d, b = ist(until == null ? t : until).d; for (var j = 0; j < 8; j++) { if (NSEH[a]) return { d: a, n: NSEH[a], full: true }; if (a >= b) break; a = shift(a, 1); } return null; }
     var p = et(t), d = p.d, end = et(until == null ? t : until).d, hit = null;
     for (var i = 0; i < 8 && !hit; i++) { var r = rule(ty, d); if (r === X || r === N || (r && typeof r === "object" && r.h) || (ty === "fut" && r && r.e && i === 0)) hit = { d: d, n: H[d].n, full: r === X }; if (d >= end) break; d = shift(d, 1); }
     return hit;
   }
   function early(ty, t) { var p = et(t), r = rule(ty, p.d); if (typeof r === "number") return { m: r, n: H[p.d].n }; if (r && r.e) return { m: r.e, n: H[p.d].n }; if (r && r.h) return { m: r.h, n: H[p.d].n, halt: 1 }; return null; }
-  var MKT = { grain: grain, fut: fut, fx: fx, us: us, bond: bond, holiday: holiday, early: early, et: et, H: H };
+  var MKT = { grain: grain, fut: fut, fx: fx, us: us, bond: bond, nse: nse, holiday: holiday, early: early, et: et, ist: ist, H: H, NSEH: NSEH };
   root.MKT = MKT;
   if (typeof module !== "undefined" && module.exports) module.exports = MKT;
 })(typeof window !== "undefined" ? window : globalThis);
