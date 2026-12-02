@@ -53,6 +53,7 @@ def parse_daily(lines):
     for l in lines:
         if "Daily Trends in FPI Investments" in l: mode = "cash"; continue
         if "Daily Trends in FPI Derivative Trades" in l: mode = "der"; continue
+        if "Reporting Date" in l and "Debt/Equity" in l: mode = "cash"; continue      # archive pages carry the table without the title
         if not l.startswith("|"): continue
         c = [x.strip() for x in l.strip("|").split("|")]
         if c and re.match(r"\d\d-[A-Z][a-z]{2}-\d{4}$", c[0]):
@@ -93,6 +94,19 @@ def parse_year(lines):
     return yr, out
 
 
+ARCH = BASE + "Archive.aspx"
+
+
+def archive_month(sess, last_day):
+    """NSDL's archive returns every reporting date of a month up to the date asked (an ASP.NET postback: the page's hidden
+    fields + hdnDate + the 'View Report' event)."""
+    h = sess.get(ARCH, headers=H, timeout=40).text
+    f = {k: v for k, v in re.findall(r'<input[^>]*name="([^"]+)"[^>]*value="([^"]*)"', h) if k != "txtDate"}
+    f.update(hdnDate=last_day.strftime("%d-%b-%Y"), hdnFlag="", __EVENTTARGET="btnSubmit1", __EVENTARGUMENT="")
+    r = sess.post(ARCH, data=f, headers=H, timeout=90); r.raise_for_status()
+    return parse_daily(text_rows(r.text))
+
+
 def get(u):
     req = urllib.request.Request(u, headers=H)
     with urllib.request.urlopen(req, timeout=40) as r:
@@ -118,15 +132,34 @@ def main():
                 if len(json.dumps(v)) >= len(json.dumps(old)) * 0.8: daily[d] = v   # never replace a fuller day with less
         except Exception as e:
             errs.append(f"{page}: {type(e).__name__}: {str(e)[:100]}")
+    # one-time backfill of daily history from Jan 2025 (owner, Dec 2: trend and average lines need history); a few months per run
+    import calendar, requests
+    done = set(prev.get("backfilled") or []); todo = []
+    y, m = 2025, 1
+    while (y, m) < (now.year, now.month):
+        k = "%d-%02d" % (y, m)
+        if k not in done: todo.append((k, y, m))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    sess = requests.Session()
+    for k, y, m in todo[:8]:
+        try:
+            got = archive_month(sess, datetime(y, m, calendar.monthrange(y, m)[1]))
+            for d, v in got.items():
+                if d not in daily: daily[d] = {"cash": v["cash"], "der": {}, **({"fx": v["fx"]} if v.get("fx") else {})}
+            if got: done.add(k)
+            else: errs.append(f"archive {k}: no rows")
+            time.sleep(1.5)
+        except Exception as e:
+            errs.append(f"archive {k}: {type(e).__name__}: {str(e)[:80]}")
     try:
         yr, ym = parse_year(text_rows(get(BASE + "Yearwise.aspx?RptType=6")))
         months.update(ym)
     except Exception as e:
         errs.append(f"Yearwise: {type(e).__name__}: {str(e)[:100]}")
-    daily = dict(sorted(daily.items())[-400:])
+    daily = dict(sorted(daily.items())[-600:])
     body = {"updated_at": now.isoformat(), "source": "NSDL FPI Monitor (www.fpi.nsdl.co.in) — custodian-confirmed FPI trades; a reporting date covers trades of the previous trading day(s)",
             "units": {"cash": "₹ crore: [gross purchases, gross sales, net, net US$ million]", "der": "[buy contracts, buy ₹ crore, sell contracts, sell ₹ crore, open-interest contracts, open-interest ₹ crore]"},
-            "daily": daily, "months": dict(sorted(months.items())), "errors": errs}
+            "daily": daily, "months": dict(sorted(months.items())), "backfilled": sorted(done), "errors": errs}
     print(f"inflows: {len(daily)} reporting days (latest {max(daily) if daily else '-'}), {len(months)} months, errors {errs}")
     if not daily and not months: sys.exit("nothing parsed")
     if dry:

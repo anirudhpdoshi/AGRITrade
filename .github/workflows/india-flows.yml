@@ -19,6 +19,7 @@ jobs:
         with: { fetch-depth: 1 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - run: pip install -q requests
       - name: Parser test
         run: python tests/test_india_flows.py
       - name: Fetch and publish inflows.json
