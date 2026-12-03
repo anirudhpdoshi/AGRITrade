@@ -593,3 +593,20 @@ td.ixc-vs,.ixc-leg .ixc-vs{outline:1px solid #9d93e6;outline-offset:-2px;color:#
 .ieod-pt td,.ieod-pt th{white-space:nowrap}.ieod-pt td:first-child{position:sticky;left:0;background:var(--panel,#0e141b)}
 .in-fc rect.fii{fill:#6aa9ff;opacity:.8}.in-fc rect.dii{fill:#f2b84b;opacity:.8}
 .ieod-bu{display:inline-block;padding:1px 6px;border-radius:3px;font:600 10.5px "IBM Plex Sans",sans-serif;white-space:nowrap}
+
+/* quote tiles (owner, Dec 2): session label never runs under the DELAYED badge; empty footer takes no space */
+.pp-c.qr-on{padding-top:24px}.qr-on>.dk-h{padding-top:16px}.qr-on>.qr-b{top:6px}
+.qr-on .pp-st{display:block;max-width:100%;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.qr-on .pp-st::before{display:inline-block;margin-right:5px;vertical-align:1px}
+.qr-t:empty{display:none}
+
+/* US vs Canada yields table + chart (owner, Dec 2) */
+.dk-yt2{container-type:inline-size}.dk-ylay{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:18px;align-items:start}
+.dk-ytw{overflow-x:auto}.dk-ytx th,.dk-ytx td{padding:5px 7px}.dk-ytx td.v{color:var(--s-ink,#e8eef4);font-weight:600}.dk-ytx td.d{font-size:11.5px}
+.dk-ytx .g{border-left:1px solid rgba(255,255,255,.08)}.dk-ytx thead th.gh{text-align:center;border-bottom:2px solid}.dk-ytx thead th.gh.us{border-color:#4fc3f7;color:#4fc3f7}.dk-ytx thead th.gh.ca{border-color:#ff6b6b;color:#ff6b6b}.dk-ytx thead th.gh.sp{border-color:#e8a33d;color:#e8a33d}
+.dk-ych{margin:0}.dk-ych figcaption{display:flex;gap:14px;font-size:11px;color:var(--s-mut);margin:2px 0 4px}.dk-ych figcaption i{display:inline-block;width:16px;height:2px;margin-right:5px;vertical-align:middle}
+.dk-ych i.us{background:#4fc3f7}.dk-ych i.ca{background:#ff6b6b}.dk-ych i.dash{background:repeating-linear-gradient(90deg,var(--s-mut) 0 4px,transparent 4px 7px)}
+.dk-ysv{width:100%;height:auto;display:block}.dk-ysv .yg{stroke:rgba(255,255,255,.07)}.dk-ysv .ya{fill:var(--s-mut);font:10px "IBM Plex Mono",monospace}.dk-ysv .yl{fill:var(--s-mut);font:600 10.5px "IBM Plex Sans",sans-serif}
+.dk-ysv .yb{fill:#e8a33d;opacity:.8}.dk-ysv .yv{fill:#e8a33d;font:600 10px "IBM Plex Mono",monospace}
+@container (max-width:1150px){.dk-ylay{grid-template-columns:1fr}.dk-ych{max-width:640px}.dk-ytx th,.dk-ytx td{padding:5px 5px}}
+.dk-ych i.spb{background:#e8a33d;height:8px;width:8px;border-radius:1px}.dk-ych figcaption{flex-wrap:wrap}

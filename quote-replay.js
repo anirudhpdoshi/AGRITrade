@@ -94,7 +94,7 @@
         if (p != null && isFinite(n) && n !== p) flash(t, n > p); if (isFinite(n)) last[id] = n; }
     });
   }
-  function liveFoot(t, k) { var s = src(k), u = s && s.upd ? Date.parse(s.upd) : NaN; foot(t, isFinite(u) ? "Updated " + ago(Date.now() - u) : ""); }
+  function liveFoot(t) { foot(t, ""); }   /* owner, Dec 2: no "Updated …" line on the tiles; each tile keeps its own "h:mm ET (Xm delay)" line */
 
   /* ---------- the 5 s cycle ---------- */
   function tick() {

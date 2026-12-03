@@ -112,8 +112,45 @@
       (r.bias ? '<div class="fs-s">Agri read: <b class="' + r.bias[1] + '">' + r.bias[0] + "</b>" + (r.crops.length ? " · " + esc(r.crops.join(", ")) : "") + "</div>" : "") + (r.why ? '<div class="fs-why"><b>Why it matters</b> ' + esc(r.why) + "</div>" : "") + (r.n ? '<div class="fs-s">+' + r.n + " more report" + (r.n > 1 ? "s" : "") + " of the same story (" + esc(r.more.slice(0, 3).join(", ")) + ")</div>" : "") + "</li>";
   }
   function modeBar() {
-    var D = window.INTEL && INTEL._data && INTEL._data(), n = D && D.items ? intelRows(2).length : 0;
-    return '<div class="fr-modes" role="tablist" aria-label="Feed view"><button type="button" role="tab" data-frm="all" aria-selected="' + (FM === "all") + '">All</button><button type="button" role="tab" data-frm="agri" aria-selected="' + (FM === "agri") + '">Agri intel' + (n ? " <small>" + n + " in 48h</small>" : "") + "</button></div>";
+    var D = window.INTEL && INTEL._data && INTEL._data(), n = D && D.items ? intelRows(2).length : 0, nb = catRows("bonds", 2).length, nt = catRows("trade", 2).length;
+    function bt(k, lab, c) { return '<button type="button" role="tab" data-frm="' + k + '" aria-selected="' + (FM === k) + '">' + lab + (c ? " <small>" + c + " in 48h</small>" : "") + "</button>"; }
+    return '<div class="fr-modes" role="tablist" aria-label="Feed view">' + bt("all", "All") + bt("agri", "Agri intel", n) + bt("bonds", "Bonds &amp; yields", nb) + bt("trade", "Trade &amp; tariffs", nt) + "</div>";
+  }
+  /* Bonds & yields and Trade & tariffs (owner, Dec 2): the North America briefing's "Central bank & rates" and "Trade & tariffs"
+     wires (US, Canada, cross-border desks) plus desk-feed items on the same subjects, newest first, one row per story */
+  var CATRX = { bonds: /\b(yields?|treasur(y|ies)|bonds?|gilts?|bunds?|JGBs?|T-bills?|curve|auction|basis points|bps?\b|Fed\b|Fed's|FOMC|Federal Reserve|Bank of Canada|BoC\b|ECB|BoJ|Bank of England|rate (cut|hike|decision)s?|rate[- ]hikes?|rate[- ]cuts?|policy rate|interest[- ]rates?|CORRA|SOFR|Macklem|Lagarde|Ueda|Bessent|hawkish|dovish|monetary|inflation|\bCPI\b)/i,
+    trade: /tariff|\btrade (deal|war|talks|deficit|surplus|balance|agreement|policy|tensions?|data)|\bexports?\b|\bimports?\b|USMCA|CUSMA|customs|\bduties\b|\bduty\b|sanction|\bWTO\b|anti-dumping|countervailing|quota/i };
+  var ITC = {};   /* itemOf() parses HTML: once per feed item */
+  setInterval(function () { if (Object.keys(ITC).length > 3000) ITC = {}; }, 600000);
+  var CATSEC = { bonds: "policy", trade: "trade" }, CATTAG = { bonds: "rates", trade: "trade" };
+  function catRows(kind, days) {
+    var lim = Date.now() - days * 864e5, out = [], seen = {}, rx = CATRX[kind];
+    function add(r) { var k = (r.url || r.txt).toLowerCase().slice(0, 90); if (seen[k] || !(r.t >= lim) || r.t > Date.now() + 60000) return; seen[k] = 1; out.push(r); }
+    var J = window.BRIEFING && BRIEFING._data && BRIEFING._data();
+    if (J && J.desks) ["us", "ca", "both"].forEach(function (dk) { var d = J.desks[dk]; if (!d) return;
+      ((d.sections && d.sections[CATSEC[kind]]) || []).concat((d.top || []).filter(function (c) { return (c.tags || []).indexOf(CATTAG[kind]) >= 0 || rx.test(c.title || ""); })).forEach(function (c) {
+        if (!rx.test(c.title || "")) return;   /* the briefing files by desk; only stories that are actually about rates / trade */
+        add({ t: Date.parse(c.ts), src: "Wire · " + ({ us: "US", ca: "Canada", both: "US–Canada" })[dk], txt: c.title, url: c.url, why: c.why || "", n: c.n || 1 }); }); });
+    feed().forEach(function (m) { var ck = m.id + "|" + m.t, it = ITC[ck] || (ITC[ck] = itemOf(m)); if (!it.txt || !rx.test(it.txt)) return; add({ t: m.t, src: it.src, txt: it.txt, url: it.url, why: (META[m.id] || {}).why || "", n: 1 }); });
+    return out.sort(function (a, b) { return b.t - a.t; });
+  }
+  function ysnap() {   /* Bonds & yields: today's US/Canada 2Y and 10Y and the 10Y spread, change on the day (bp) */
+    var Y = window.DATA && DATA.fx && DATA.fx.ysm, H = Y && Y.hist; if (!H || H.length < 2) return "";
+    var a = H[H.length - 1], b = H[H.length - 2], f = function (c, t) { var v = a[c] && a[c][t], p = b[c] && b[c][t]; return v == null ? null : [v, p == null ? null : (v - p) * 100]; };
+    var bp = function (x) { return x == null ? "" : '<small class="' + (x > 0 ? "up" : x < 0 ? "dn" : "") + '">' + (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(Math.round(x)) + " bp</small>"; };
+    var cells = [["US 2Y", f("us", "2Y")], ["US 10Y", f("us", "10Y")], ["CA 2Y", f("ca", "2Y")], ["CA 10Y", f("ca", "10Y")]].map(function (x) { return x[1] ? "<span><b>" + x[0] + "</b> " + x[1][0].toFixed(2) + "% " + bp(x[1][1]) + "</span>" : ""; }).join("");
+    var u = f("us", "10Y"), c = f("ca", "10Y"), sp = u && c ? (u[0] - c[0]) * 100 : null, sp0 = u && c && u[1] != null && c[1] != null ? sp - (u[1] - c[1]) : null;
+    return '<div class="fr-ys" title="Official closes ' + esc(a.d) + ' (US Treasury par curve; Bank of Canada). Desk › US vs Canada yields has every tenor.">' + cells + (sp != null ? "<span><b>10Y spread</b> " + (sp > 0 ? "+" : "") + Math.round(sp) + " bp " + bp(sp0 != null ? sp - sp0 : null) + "</span>" : "") + '<em>close ' + esc(a.d) + "</em></div>";
+  }
+  function catHTML(kind) {
+    var now = Date.now(), R = catRows(kind, 7).slice(0, 120), lab = kind === "bonds" ? "Bonds &amp; yields" : "Trade &amp; tariffs";
+    var li = R.map(function (r) { var tm = day(r.t) === day(now) ? hm(r.t) : new Date(r.t).toLocaleDateString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric" }) + " " + hm(r.t), tn = tone({ h: r.txt }, "");
+      return '<li class="fs-i' + tn + '" data-t="' + r.t + '"><div class="fs-h">' + dot(tn) + "<b>" + esc(r.src) + "</b><span>" + tm + "</span></div>" +
+        (r.url ? '<a class="fs-t" href="' + (window.safeUrl ? safeUrl(r.url) : "#") + '" target="_blank" rel="noopener noreferrer">' + esc(r.txt) + ' <span class="fs-ext">↗</span></a>' : '<div class="fs-t">' + esc(r.txt) + "</div>") +
+        (r.n > 1 ? '<div class="fs-s">+' + (r.n - 1) + " more report" + (r.n > 2 ? "s" : "") + " of the same story</div>" : "") + (r.why ? '<div class="fs-why"><b>Why it matters</b> ' + esc(r.why) + "</div>" : "") + "</li>"; }).join("");
+    return '<div class="fr-head"><span class="fr-title">Feed</span><span class="fr-live"><i></i>' + lab + "</span></div>" + modeBar() + (kind === "bonds" ? ysnap() : "") +
+      '<ul class="fr-list fs">' + (li || '<li class="fr-empty">No ' + lab + " stories in the last 7 days.</li>") + "</ul>" +
+      '<div class="fr-foot">' + lab + " · last 7 days · newest first · North America briefing wires and desk feed</div>";
   }
   function foldIntel(R) {   /* the same story from several outlets within 2 days is one row with "+N more reports" */
     var K2 = [];
@@ -132,6 +169,7 @@
   }
   function cardHTML(ctx) {
     if (FM === "agri") return agriHTML();
+    if (FM === "bonds" || FM === "trade") return catHTML(FM);
     var now = Date.now(), seen = {}, kept = [];
     var L = feed().filter(function (m) { return m.t <= now + 60000; }).slice().sort(function (a, b) { return b.t - a.t; });
     /* the same story from several sources within 3 hours is one row with "+N" (FEED-05/08) */
@@ -271,7 +309,7 @@
 
   var css = document.createElement("style");
   css.textContent =
-    ".fr-modes{display:flex;gap:6px;margin:6px 0 8px}.fr-modes button{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;padding:4px 12px;border:1px solid var(--line2,#2a3442);border-radius:999px;color:var(--muted,#8a97a8)}" +
+    ".fr-modes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.fr-ys{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 10px;margin:0 0 8px;border:1px solid var(--line2,#2a3442);border-radius:8px;font:500 12px \"IBM Plex Mono\",monospace;color:var(--ink,#e8eef4)}.fr-ys b{font:700 11px \"IBM Plex Sans\",sans-serif;color:var(--muted,#8a97a8)}.fr-ys small{font-size:11px}.fr-ys small.up{color:var(--up,#34d27b)}.fr-ys small.dn{color:var(--dn,#ff6b6b)}.fr-ys em{font-style:normal;color:var(--faint,#6b7686);font-size:10.5px;width:100%}.fr-modes button{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;padding:4px 12px;border:1px solid var(--line2,#2a3442);border-radius:999px;color:var(--muted,#8a97a8)}" +
     ".fr-modes button[aria-selected=true]{background:#ffb84d;border-color:#ffb84d;color:#101825}.fr-modes small{font-weight:600;opacity:.8;margin-left:4px}" +
     ".fs-in .fs-ext{font-size:11px;opacity:.7}.fs-v{border-color:rgba(63,185,127,.6)!important;color:#3fb97f!important}.fs-s b.up{color:var(--green,#3fb97f)}.fs-s b.dn{color:var(--red,#ff6b6b)}" +
     ".fr-foot{font-size:11px;color:var(--faint,#6b778a);padding:8px 2px 2px;line-height:1.4}" +

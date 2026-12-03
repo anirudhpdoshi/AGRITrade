@@ -95,7 +95,7 @@
       return [soon ? "open soon" : "open", soon ? "Closes in " + dur(left) : "Open" + (ec ? " · " + eTxt : ""), SESN[ty] + " open" + (fin ? " · closes " + day(n.at) + " ET" : "") + (ec ? " · " + ec.n + " schedule" : "")]; }
     var hol = MKT.holiday && MKT.holiday(ty, now, fin ? n.at : now);
     if (hol) return ["hol", "Holiday · " + hol.n + (fin ? " · opens " + (left < 864e5 ? "in " + dur(left) : day(n.at)) : ""), SESN[ty] + " closed for " + hol.n + (fin ? " · opens " + day(n.at) + " ET" : "") + " (exchange holiday calendar)"];
-    return ["shut", "Opens in " + (fin ? dur(left) + " · " + day(n.at) : "—"), SESN[ty] + " closed" + (fin ? " · opens " + day(n.at) + " ET" : "") + " (regular hours and exchange holidays, ET)"];
+    return ["shut", fin ? "Opens " + day(n.at) + " ET" : "Closed", SESN[ty] + " closed" + (fin ? " · opens " + day(n.at) + " ET (in " + dur(left) + ")" : "") + " (regular hours and exchange holidays, ET)"];   /* compact so it clears the DELAYED badge (owner, Dec 2) */
   }
   function stTick() { [].forEach.call(doc.querySelectorAll("[data-ppst]"), function (e) { var r = stText(e.getAttribute("data-ppst")); if (!r) return; e.className = "pp-st " + r[0]; e.title = r[2]; if (e.textContent !== r[1]) e.textContent = r[1]; }); }
   setInterval(stTick, 1000);
