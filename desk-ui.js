@@ -96,8 +96,8 @@
      (US Treasury par curve, Bank of Canada benchmarks and T-bills); change = vs the previous official close. A tenor a country
      does not publish (no GoC 20-year benchmark) is left blank, never filled in. */
   var YT = ["1M", "3M", "1Y", "2Y", "3Y", "5Y", "10Y", "20Y", "30Y"], YL = { "1M": "1 month", "3M": "3 month", "1Y": "1 year", "2Y": "2 year", "3Y": "3 year", "5Y": "5 year", "10Y": "10 year", "20Y": "20 year", "30Y": "30 year" };
-  /* US vs Canada yields (owner, Dec 2): tenors as rows; US, Canada and the spread side by side, each with its change over
-     1 day, 7 days and 1 month (bp), and a chart of both curves (today solid, a month ago dashed) with the spread beneath */
+  /* US vs Canada yields (owner, Dec 2): tenors are the COLUMNS; United States, Canada and the spread are the ROWS, each with its
+     change over 1 day, 7 days and 1 month (bp) beneath it; a labelled chart of both curves with the spread band between them */
   function ytab() {
     var Y = root.DATA && DATA.fx && DATA.fx.ysm, H = Y && Y.hist; if (!H || !H.length) return "";
     var DAY = 864e5, tms = function (d) { return Date.parse(d + "T12:00:00Z"); };
@@ -106,38 +106,52 @@
     function refBack(S, days) { if (S.length < 2) return null; var cut = tms(S[S.length - 1].d) - days * DAY; for (var i = S.length - 2; i >= 0; i--) if (tms(S[i].d) <= cut + 3600e3) return S[i]; return null; }
     function deltas(S, k) { if (!S.length) return null; var c = S[S.length - 1], m = k === "sp" ? 1 : 100, r1 = S.length > 1 ? S[S.length - 2] : null, r7 = refBack(S, 7), r30 = refBack(S, 30);
       return { v: c.v, d: c.d, d1: r1 ? (c.v - r1.v) * m : null, d7: r7 ? (c.v - r7.v) * m : null, d30: r30 ? (c.v - r30.v) * m : null, m30: r30 ? r30.v : null }; }
-    var bp = function (x) { if (x == null || !isFinite(x)) return "—"; var r = Math.round(x); return (r > 0 ? "+" : r < 0 ? "−" : "") + nf(Math.abs(r), 0); };
-    var cell = function (x) { return '<td class="r d ' + cls(x) + '">' + bp(x) + "</td>"; };
     var R = YT.map(function (t) { return { t: t, us: deltas(ser(t, "us"), "us"), ca: deltas(ser(t, "ca"), "ca"), sp: deltas(ser(t, "sp"), "sp") }; }).filter(function (r) { return r.us || r.ca; });
     if (!R.length) return "";
-    var last = H[H.length - 1].d;
-    var rows = R.map(function (r) { var u = r.us, c = r.ca, sp = r.sp;
-      return "<tr><th>" + YL[r.t] + "</th>" +
-        '<td class="r v">' + (u ? nf(u.v, 2) + "%" : "—") + "</td>" + cell(u && u.d1) + cell(u && u.d7) + cell(u && u.d30) +
-        '<td class="r v g">' + (c ? nf(c.v, 2) + "%" : "—") + "</td>" + cell(c && c.d1) + cell(c && c.d7) + cell(c && c.d30) +
-        '<td class="r v g"><b>' + (sp ? bp(sp.v) : "—") + "</b></td>" + cell(sp && sp.d1) + cell(sp && sp.d7) + cell(sp && sp.d30) + "</tr>"; }).join("");
-    /* chart: x = tenor (even spacing), y = yield %; spread bars (bp) in the lower band */
-    var W = 560, L = 40, Rr = 14, T = 16, YH = 170, SB = 214, SH = 64, n = R.length, X = function (i) { return L + (n > 1 ? i * (W - L - Rr) / (n - 1) : 0); };
+    var last = H[H.length - 1].d, bpS = function (x) { if (x == null || !isFinite(x)) return "—"; var r = Math.round(x); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r); };
+    var mx = 1; R.forEach(function (r) { ["us", "ca", "sp"].forEach(function (k) { var z = r[k]; if (z) ["d1", "d7", "d30"].forEach(function (q) { if (z[q] != null) mx = Math.max(mx, Math.abs(z[q])); }); }); });
+    function pill(x) { if (x == null || !isFinite(x)) return '<td class="yd na">—</td>'; var a = Math.min(1, Math.abs(x) / mx), c = x > 0.5 ? "52,210,123" : x < -0.5 ? "255,99,99" : "143,157,179";
+      return '<td class="yd"><span style="background:rgba(' + c + "," + (0.1 + a * 0.42).toFixed(2) + ");color:rgb(" + c + ')">' + bpS(x) + "</span></td>"; }
+    var G = [["us", "United States", "Treasury par yield", "#4fc3f7", function (z) { return nf(z.v, 2) + "%"; }],
+             ["ca", "Canada", "BoC T-bill / GoC benchmark", "#ff6b6b", function (z) { return nf(z.v, 2) + "%"; }],
+             ["sp", "Spread US − CA", "basis points (bp)", "#f5b041", function (z) { return bpS(z.v); }]];
+    var body = G.map(function (g) {
+      var main = '<tr class="ym" style="--gc:' + g[3] + '"><th scope="row"><span class="yn">' + g[1] + "</span><small>" + g[2] + "</small></th>" + R.map(function (r) { var z = r[g[0]]; return '<td class="yv">' + (z ? g[4](z) : "—") + "</td>"; }).join("") + "</tr>";
+      return '<tbody class="yg" style="--gc:' + g[3] + '">' + main + [["d1", "1 day"], ["d7", "7 days"], ["d30", "1 month"]].map(function (q) {
+        return '<tr class="ys"><th scope="row">Δ ' + q[1] + " <small>bp</small></th>" + R.map(function (r) { var z = r[g[0]]; return pill(z && z[q[0]]); }).join("") + "</tr>"; }).join("") + "</tbody>"; }).join("");
+    var table = '<div class="ytw"><table class="ytx no-tx no-nf"><thead><tr><th class="yc">Tenor</th>' + R.map(function (r) { return "<th>" + r.t + "</th>"; }).join("") + "</tr></thead>" + body + "</table></div>";
+
+    /* chart: both curves (today solid with value labels, a month ago dashed), the spread as a shaded band with its bp at every tenor */
+    var W = 900, L = 60, Rr = 84, T = 26, B = 300, n = R.length, X = function (i) { return L + (n > 1 ? i * (W - L - Rr) / (n - 1) : 0); };
     var vals = []; R.forEach(function (r) { [r.us, r.ca].forEach(function (z) { if (z) { vals.push(z.v); if (z.m30 != null) vals.push(z.m30); } }); });
-    var lo = Math.floor(Math.min.apply(null, vals) * 2) / 2 - 0.25, hi = Math.ceil(Math.max.apply(null, vals) * 2) / 2 + 0.25, Yv = function (v) { return T + (hi - v) / (hi - lo) * (YH - T); };
-    function line(k, now, cl, dash) { var pts = []; R.forEach(function (r, i) { var z = r[k]; var v = z ? (now ? z.v : z.m30) : null; if (v != null) pts.push(X(i).toFixed(1) + "," + Yv(v).toFixed(1)); });
-      return pts.length > 1 ? '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + cl + '" stroke-width="' + (dash ? 1.4 : 2.4) + '"' + (dash ? ' stroke-dasharray="4 4" opacity=".7"' : "") + "/>" : ""; }
-    var g = "", st = Math.max(0.25, Math.round((hi - lo) / 4 * 4) / 4);
-    for (var y = Math.ceil(lo / st) * st; y <= hi; y += st) g += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Yv(y).toFixed(1) + '" y2="' + Yv(y).toFixed(1) + '" class="yg"/><text x="' + (L - 6) + '" y="' + (Yv(y) + 3.5).toFixed(1) + '" text-anchor="end" class="ya">' + y.toFixed(2) + "%</text>";
-    var dots = R.map(function (r, i) { return [["us", "#4fc3f7"], ["ca", "#ff6b6b"]].map(function (q) { var z = r[q[0]]; return z ? '<circle cx="' + X(i).toFixed(1) + '" cy="' + Yv(z.v).toFixed(1) + '" r="3" fill="' + q[1] + '"><title>' + (q[0] === "us" ? "US " : "Canada ") + YL[r.t] + ": " + nf(z.v, 2) + "% (1M ago " + (z.m30 != null ? nf(z.m30, 2) + "%" : "—") + ")</title></circle>" : ""; }).join(""); }).join("");
-    var spv = R.map(function (r) { return r.sp ? r.sp.v : null; }).filter(function (v) { return v != null; }), smx = Math.max.apply(null, spv.map(Math.abs).concat([1])), bw = Math.min(28, (W - L - Rr) / n * 0.55);
-    var bars = R.map(function (r, i) { if (!r.sp) return ""; var h = Math.abs(r.sp.v) / smx * (SH - 14), y0 = SB + SH - 12;
-      return '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + (y0 - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" class="yb"><title>Spread ' + YL[r.t] + ": " + bp(r.sp.v) + " bp · 1D " + bp(r.sp.d1) + " · 7D " + bp(r.sp.d7) + " · 1M " + bp(r.sp.d30) + "</title></rect>" +
-        '<text x="' + X(i).toFixed(1) + '" y="' + (y0 - h - 3).toFixed(1) + '" text-anchor="middle" class="yv">' + bp(r.sp.v) + "</text>"; }).join("");
-    var xl = R.map(function (r, i) { return '<text x="' + X(i).toFixed(1) + '" y="' + (YH + 16) + '" text-anchor="middle" class="ya">' + r.t + "</text>"; }).join("");
-    var svg = '<svg class="dk-ysv rl-off" viewBox="0 0 ' + W + " " + (SB + SH) + '" role="img" aria-label="US and Canada yield curves today and a month ago, with the US minus Canada spread">' + g +
-      line("us", false, "#4fc3f7", 1) + line("ca", false, "#ff6b6b", 1) + line("us", true, "#4fc3f7") + line("ca", true, "#ff6b6b") + dots + xl +
-      '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + (SB + SH - 12) + '" y2="' + (SB + SH - 12) + '" class="yg"/>' + bars + "</svg>";
-    return '<div class="dk-yt dk-yt2"><div class="dk-yh"><b>US vs Canada yields &amp; spread</b><span>official close ' + esc(last) + " · yields in %, changes and spread in bp · spread = US − Canada · 7D and 1M compare with the last close on or before that date</span></div>" +
-      '<div class="dk-ylay"><div class="dk-ytw"><table class="dk-ytt dk-ytx no-tx no-nf"><thead><tr><th rowspan="2">Tenor</th><th colspan="4" class="gh us">United States</th><th colspan="4" class="gh ca g">Canada</th><th colspan="4" class="gh sp g">Spread (US − CA)</th></tr>' +
-      '<tr><th class="r">Yield</th><th class="r">1D</th><th class="r">7D</th><th class="r">1M</th><th class="r g">Yield</th><th class="r">1D</th><th class="r">7D</th><th class="r">1M</th><th class="r g">bp</th><th class="r">1D</th><th class="r">7D</th><th class="r">1M</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
-      '<figure class="dk-ych"><figcaption><span><i class="us"></i>US</span><span><i class="ca"></i>Canada</span><span><i class="dash"></i>1 month ago</span><span><i class="spb"></i>Spread US − Canada, bp (bars)</span></figcaption>' + svg + "</figure></div>" +
-      '<p class="dk-gnote">US: Treasury par curve. Canada: Bank of Canada T-bills (1M–1Y) and GoC benchmarks (2Y–10Y; 30Y = long benchmark). No Government of Canada 20-year benchmark is published, so the 20-year spread is not shown.</p></div>';
+    var lo = Math.floor(Math.min.apply(null, vals) * 2) / 2 - 0.5, hi = Math.ceil(Math.max.apply(null, vals) * 2) / 2 + 0.25, Yv = function (v) { return T + (hi - v) / (hi - lo) * (B - T); };
+    function pts(k, now) { var o = []; R.forEach(function (r, i) { var z = r[k], v = z ? (now ? z.v : z.m30) : null; if (v != null) o.push([X(i), Yv(v), v, i]); }); return o; }
+    function path(P) { if (P.length < 2) return ""; var d = "M" + P[0][0].toFixed(1) + "," + P[0][1].toFixed(1);   /* gentle monotone-ish curve */
+      for (var i = 1; i < P.length; i++) { var a = P[i - 1], b = P[i], cx = (a[0] + b[0]) / 2; d += " C" + cx.toFixed(1) + "," + a[1].toFixed(1) + " " + cx.toFixed(1) + "," + b[1].toFixed(1) + " " + b[0].toFixed(1) + "," + b[1].toFixed(1); } return d; }
+    var U = pts("us", true), C = pts("ca", true), U0 = pts("us", false), C0 = pts("ca", false);
+    var both = R.map(function (r, i) { return r.us && r.ca ? [X(i), Yv(r.us.v), Yv(r.ca.v), r.sp ? r.sp.v : null, r.t] : null; }).filter(Boolean);
+    var band = both.length > 1 ? '<path d="' + path(both.map(function (p) { return [p[0], p[1]]; })) + " L" + both.slice().reverse().map(function (p) { return p[0].toFixed(1) + "," + p[2].toFixed(1); }).join(" L") + ' Z" fill="url(#ysBand)"/>' : "";
+    var grid = "", step = (hi - lo) > 3 ? 1 : 0.5;
+    for (var y = Math.ceil(lo / step) * step; y <= hi + 1e-9; y += step) grid += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Yv(y).toFixed(1) + '" y2="' + Yv(y).toFixed(1) + '" class="ygl"/><text x="' + (L - 10) + '" y="' + (Yv(y) + 4).toFixed(1) + '" text-anchor="end" class="yax">' + y.toFixed(1) + "%</text>";
+    var xt = R.map(function (r, i) { return '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + T + '" y2="' + B + '" class="ygl v"/><text x="' + X(i).toFixed(1) + '" y="' + (B + 22) + '" text-anchor="middle" class="ytk">' + r.t + "</text>"; }).join("");
+    var spl = both.map(function (p) { if (p[3] == null) return ""; var ym = (p[1] + p[2]) / 2;
+      return '<g class="ysp"><rect x="' + (p[0] - 23).toFixed(1) + '" y="' + (ym - 11).toFixed(1) + '" width="46" height="22" rx="11"/><text x="' + p[0].toFixed(1) + '" y="' + (ym + 5).toFixed(1) + '" text-anchor="middle">' + bpS(p[3]) + "</text></g>"; }).join("");
+    function lbl(P, cl, above) { return P.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5" fill="' + cl + '" class="ydot"/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + (above ? -13 : 24)).toFixed(1) + '" text-anchor="middle" class="yvl" fill="' + cl + '">' + nf(p[2], 2) + "</text>"; }).join(""); }
+    function endTag(P, cl, name) { if (!P.length) return ""; var p = P[P.length - 1]; return '<text x="' + (W - Rr + 16) + '" y="' + (p[1] + 5).toFixed(1) + '" class="yend" fill="' + cl + '">' + name + "</text>"; }
+    var svg = '<svg class="ysv rl-off" viewBox="0 0 ' + W + " " + (B + 52) + '" role="img" aria-label="US and Canada government yield curves, today and one month ago, with the US minus Canada spread in basis points">' +
+      '<defs><linearGradient id="ysBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3f7" stop-opacity=".22"/><stop offset="1" stop-color="#ff6b6b" stop-opacity=".22"/></linearGradient>' +
+      '<filter id="ysGlow" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+      grid + xt + band +
+      '<path d="' + path(U0) + '" class="yl0" stroke="#4fc3f7"/><path d="' + path(C0) + '" class="yl0" stroke="#ff6b6b"/>' +
+      '<path d="' + path(U) + '" class="yl1" stroke="#4fc3f7" filter="url(#ysGlow)"/><path d="' + path(C) + '" class="yl1" stroke="#ff6b6b" filter="url(#ysGlow)"/>' +
+      spl + lbl(U, "#4fc3f7", true) + lbl(C, "#ff6b6b", false) + endTag(U, "#4fc3f7", "US") + endTag(C, "#ff6b6b", "Canada") +
+      '<text x="14" y="' + ((T + B) / 2).toFixed(1) + '" class="yat" transform="rotate(-90 14 ' + ((T + B) / 2).toFixed(1) + ')" text-anchor="middle">Yield (%)</text>' +
+      '<text x="' + ((L + W - Rr) / 2).toFixed(1) + '" y="' + (B + 46) + '" class="yat" text-anchor="middle">Tenor</text>' +
+      "</svg>";
+    return '<div class="dk-yt dk-yt3"><div class="yhd"><div><b>US vs Canada yields &amp; spread</b><span>Official close ' + esc(last) + " · yields in % · spread and changes in basis points · Δ 7 days and Δ 1 month compare with the last close on or before that date</span></div>" +
+      '<div class="ylg"><span><i style="background:#4fc3f7"></i>United States</span><span><i style="background:#ff6b6b"></i>Canada</span><span><i class="b"></i>Spread US − CA (bp chips)</span><span><i class="d"></i>1 month ago</span></div></div>' +
+      table + '<figure class="ych">' + svg + "</figure>" +
+      '<p class="dk-gnote">US: Treasury par curve. Canada: Bank of Canada T-bills (1M–1Y) and GoC benchmarks (2Y–10Y; 30Y = long benchmark). Canada publishes no 20-year benchmark, so the 20-year Canada and spread cells are blank.</p></div>';
   }
   /* session high/low from World Markets only when it quotes the same level as the desk */
   function hlw(id, last, tol) { var w = W(id); if (!w || w.low == null || w.high == null || !(w.high > w.low) || !isFinite(last) || Math.abs(w.last - last) > tol) return null; return [+w.low, +w.high]; }
