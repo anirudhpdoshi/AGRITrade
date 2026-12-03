@@ -45,9 +45,11 @@ def sec_6k(b, since, day=None):
         doc, desc = R["primaryDocument"][i], (R["primaryDocDescription"][i] or "")
         txt = (doc + " " + desc).lower()
         # results-day 6-K: named for earnings/results, or (TD files its release as an exhibit, e.g. ex994.htm) an exhibit filed on the scheduled day
-        if any(w in txt for w in ("earning", "result", "quarter", "q1", "q2", "q3", "q4")) or (day and R["filingDate"][i] == day and "ex99" in txt.replace("-", "").replace(".", "")):
-            acc = R["accessionNumber"][i].replace("-", "")
+        acc = R["accessionNumber"][i].replace("-", "")
+        if any(w in txt for w in ("earning", "result", "quarter", "q1", "q2", "q3", "q4")):
             out.append({"at": R["acceptanceDateTime"][i], "u": f"https://www.sec.gov/Archives/edgar/data/{int(CIK[b])}/{acc}/{doc}", "t": desc or doc})
+        elif day and R["filingDate"][i] == day:   # results day: TD files its release as an exhibit to a plainly named 6-K — link the filing
+            out.append({"at": R["acceptanceDateTime"][i], "u": f"https://www.sec.gov/Archives/edgar/data/{int(CIK[b])}/{acc}/", "t": "Form 6-K filed on the results day"})
     return out
 
 
