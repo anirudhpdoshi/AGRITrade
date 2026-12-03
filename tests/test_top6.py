@@ -8,7 +8,7 @@ for s in S.values():
 for g in D["guidance"]:
     assert g["b"] in B and g["kpi"] in K and g["src"] in S and S[g["src"]]["b"] == g["b"], g["id"]
     assert g["type"] in ("formal", "qualitative", "strategic") and g["stmt"] and g["loc"] and g["per"] and g["st"], g["id"]
-    assert g["st"] in ("Active", "Reaffirmed", "Raised", "Lowered", "Withdrawn", "Expired", "Superseded"), g["id"]
+    assert g["st"] in ("Active", "Reaffirmed", "Raised", "Lowered", "Withdrawn", "Expired", "Superseded", "Completed"), g["id"]
     if g.get("lo") is not None and g.get("hi") is not None: assert g["lo"] <= g["hi"], g["id"]
 for r in D["revisions"]:
     assert r["g"] in G and (not r.get("src") or r["src"] in S), r
@@ -27,7 +27,9 @@ for P in D["earnings"]["periods"]:
     for b, v in P["banks"].items():
         assert b in B and v["src"] in S
         for k in ("rev", "ni"):
-            assert sum(x[k][0] for x in v["seg"]) == v[k][0], (P["per"], b, k)
+            vals = [x[k][0] for x in v["seg"]]
+            if None not in vals:   # a segment line the bank does not publish for the period stays empty, never estimated
+                assert sum(vals) == v[k][0], (P["per"], b, k)
         for x in v["seg"]:
             assert x["bk"] in D["earnings"]["buckets"] and x["src"] in S and S[x["src"]]["b"] == b, (b, x["n"])
 print("earnings comparison ok:", [len(P["banks"]) for P in D["earnings"]["periods"]])

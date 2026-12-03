@@ -33,7 +33,7 @@ def live(u):
         return False
 
 
-def sec_6k(b, since):
+def sec_6k(b, since, day=None):
     try:
         j = requests.get(f"https://data.sec.gov/submissions/CIK{CIK[b]}.json", headers=desknet.sec_ua(Accept="application/json"), timeout=30).json()
     except Exception:
@@ -43,7 +43,9 @@ def sec_6k(b, since):
         if R["form"][i] != "6-K" or R["filingDate"][i] < since:
             continue
         doc, desc = R["primaryDocument"][i], (R["primaryDocDescription"][i] or "")
-        if any(w in (doc + " " + desc).lower() for w in ("earning", "result", "quarter", "q1", "q2", "q3", "q4")):
+        txt = (doc + " " + desc).lower()
+        # results-day 6-K: named for earnings/results, or (TD files its release as an exhibit, e.g. ex994.htm) an exhibit filed on the scheduled day
+        if any(w in txt for w in ("earning", "result", "quarter", "q1", "q2", "q3", "q4")) or (day and R["filingDate"][i] == day and "ex99" in txt.replace("-", "").replace(".", "")):
             acc = R["accessionNumber"][i].replace("-", "")
             out.append({"at": R["acceptanceDateTime"][i], "u": f"https://www.sec.gov/Archives/edgar/data/{int(CIK[b])}/{acc}/{doc}", "t": desc or doc})
     return out
@@ -58,8 +60,8 @@ def main():
         prev = {}
     seen = prev.get("released", {})
     for e in D["events"]:
-        if not e.get("next"):
-            continue
+        if not e.get("next") and e.get("d", "") < (now.date() - timedelta(days=1)).isoformat():
+            continue   # keep watching the day after a release so the column still gets its link
         b, d = e["b"], e["d"]
         if now.date().isoformat() < d:                       # not due yet
             continue
@@ -74,7 +76,7 @@ def main():
                 hit = {"u": u, "t": "Bank results document", "via": "bank"}
                 break
         if not hit and b in CIK:
-            ks = sec_6k(b, (datetime.fromisoformat(d) - timedelta(days=1)).date().isoformat())
+            ks = sec_6k(b, (datetime.fromisoformat(d) - timedelta(days=1)).date().isoformat(), d)
             if ks:
                 hit = {"u": ks[0]["u"], "t": ks[0]["t"], "via": "SEC 6-K", "sec_at": ks[0]["at"]}
         if hit:

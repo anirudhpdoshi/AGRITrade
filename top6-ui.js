@@ -55,7 +55,7 @@
     rows.forEach(function (b) {
       h += '<div class="t6-hr">' + chip(b.id) + "</div>";
       cols.forEach(function (k) {
-        var g = D.guidance.filter(function (x) { return x.b === b.id && x.seg === "Enterprise" && (x.kpi === k || (k === "pcl" && x.kpi === "pcl_imp")) && x.st !== "Expired"; })[0];
+        var g = D.guidance.filter(function (x) { return x.b === b.id && x.seg === "Enterprise" && (x.kpi === k || (k === "pcl" && x.kpi === "pcl_imp")) && ["Expired", "Superseded", "Completed"].indexOf(x.st) < 0; })[0];   /* the guidance in force */
         if (!g) { h += '<div class="t6-c t6-na" title="No guidance captured for this KPI">Not explicitly disclosed</div>'; return; }
         var A = actualFor(g), r = A ? reading(g, A.v) : null;
         h += '<div class="t6-c ' + (r ? "t6-" + r[0] : "t6-q") + '" title="' + esc(g.stmt + " — " + g.per + (A ? " · latest " + A.a.per + " " + A.a.basis + ": " + num(A.v, g.kpi) : "")) + '"><b>' + esc(g.val) + "</b><span>" + esc(g.per) + "</span>" +
@@ -127,7 +127,7 @@
   function g$(a) { return !a || a[0] == null || a[1] == null || a[1] <= 0 || a[0] < 0 ? null : (a[0] / a[1] - 1) * 100; }
   function yoy(a) { var g = g$(a); return g == null ? '<span class="t6-mu">—</span>' : '<span class="' + (g >= 0 ? "t6-up" : "t6-dn") + '">' + (g >= 0 ? "+" : "−") + Math.abs(g).toFixed(1) + "%</span>"; }
   function sw(attr, cur, opts) { return '<span class="t6-sw">' + opts.map(function (o) { return '<button type="button" ' + attr + '="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + "</button>"; }).join("") + "</span>"; }
-  function opTot(B, k) { return B.seg.filter(function (x) { return x.bk !== "corp"; }).reduce(function (t, x) { return t + x[k][0]; }, 0); }
+  function opTot(B, k) { return B.seg.filter(function (x) { return x.bk !== "corp"; }).reduce(function (t, x) { return t == null || x[k][0] == null ? null : t + x[k][0]; }, 0); }   /* null when a segment figure is not published */
   function ratio(id, per, k, basis) { var r = null; D.actuals.forEach(function (a) { if (a.b === id && a.per === per && a.basis === basis && a.v[k]) r = a.v[k]; }); return r; }
   function pending(id, P) {   /* column state for a bank with no figures for this period */
     var rel = LIVE && LIVE.released ? Object.keys(LIVE.released).map(function (k) { return LIVE.released[k]; }).filter(function (r) { return r.b === id; }).pop() : null;
@@ -149,7 +149,7 @@
     var bk = Object.keys(E.buckets);
     function segRows(k) { return bk.map(function (q) { return row('<span class="t6-sd" style="background:' + BKC[q] + '"></span>' + esc(E.buckets[q]), function (id, B) {
       var xs = B.seg.filter(function (x) { return x.bk === q; }); if (!xs.length) return '<span class="t6-mu">No segment</span>';
-      var v = xs.reduce(function (t, x) { return t + x[k][0]; }, 0), pv = xs.every(function (x) { return x[k][1] != null; }) ? xs.reduce(function (t, x) { return t + x[k][1]; }, 0) : null;
+      var v = xs.reduce(function (t, x) { return t == null || x[k][0] == null ? null : t + x[k][0]; }, 0); if (v == null) return '<span class="t6-mu" title="Not published by segment for this period">Not published</span>'; var pv = xs.every(function (x) { return x[k][1] != null; }) ? xs.reduce(function (t, x) { return t + x[k][1]; }, 0) : null;
       return "<b>" + M(v) + "</b> " + (q !== "corp" ? '<span class="t6-mu">' + (v / opTot(B, k) * 100).toFixed(1) + "%</span> " : "") + yoy([v, pv]); }); }).join(""); }
     function segDetail(k) { return bk.map(function (q) { return row('<span class="t6-sd" style="background:' + BKC[q] + '"></span>' + esc(E.buckets[q]), function (id, B) {
       var xs = B.seg.filter(function (x) { return x.bk === q; }); if (!xs.length) return '<span class="t6-mu">—</span>';
@@ -178,6 +178,7 @@
       return '<div class="t6-ebr"><span class="t6-ebl">' + chip(id) + '</span><span class="t6-ebt"><i style="width:' + (Math.max(0, a[0]) / max * 100).toFixed(1) + "%;background:" + bank(id).c + '"></i></span><b>' + Bn(a[0]) + "</b>" + yoy(a) + "</div>"; }).join("") + "</div>"; }
     var chart = '<details class="t6-cd"' + (SHUT.chart ? "" : " open") + ' data-t6cd><summary>Charts — revenue, net income and segment mix</summary><div class="t6-e2">' + bars(rv, mR, "Revenue (" + basisL + ")") + bars(nv, mN, "Net income (" + basisL + ")") + "</div>" +
       '<div class="t6-mx">' + srt.map(function (id) { var B = P0.banks[id], T = opTot(B, "rev");
+        if (T == null) return '<div class="t6-mxr"><span class="t6-ebl">' + chip(id) + '</span><span class="t6-mu">Segment revenue not published for this period</span></div>';
         return '<div class="t6-mxr"><span class="t6-ebl">' + chip(id) + '</span><span class="t6-mxb">' + bk.filter(function (q) { return q !== "corp"; }).map(function (q) { var v = B.seg.filter(function (x) { return x.bk === q; }).reduce(function (t, x) { return t + x.rev[0]; }, 0), sh = v / T * 100;
           return sh > 0 ? '<i style="width:' + sh.toFixed(2) + "%;background:" + BKC[q] + '" title="' + esc(E.buckets[q] + ": C$" + M(v) + "M · " + sh.toFixed(1) + "%") + '">' + (sh >= 9 ? sh.toFixed(0) + "%" : "") + "</i>" : ""; }).join("") + '</span><span class="t6-mu t6-cp">Revenue mix</span></div>'; }).join("") +
       '</div><div class="t6-lg">' + bk.filter(function (q) { return q !== "corp"; }).map(function (q) { return '<span style="--sw:' + BKC[q] + '" class="t6-lgs">' + esc(E.buckets[q]) + "</span>"; }).join("") + "</div></details>";
@@ -276,7 +277,7 @@
       ".t6-tw{overflow-x:auto}.t6-t{width:100%;border-collapse:collapse;font-size:12.5px}.t6 .t6-t th{text-align:left;color:var(--faint);font:600 11.5px inherit;letter-spacing:0;text-transform:none;padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}.t6 .t6-t td{font-family:inherit;text-align:left;white-space:normal;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}.t6 .t6-t td .t6-bk,.t6 .t6-t td .t6-as,.t6 .t6-t td .t6-r{white-space:nowrap}.t6-v,.t6-n{font-variant-numeric:tabular-nums;font-weight:600}" +
       ".t6-au td{min-width:90px}.t6-au td:nth-child(13){min-width:240px}.t6-src{color:var(--cyan);text-decoration:none}.t6-src:hover{text-decoration:underline}.t6-loc{display:block;color:var(--faint);font-size:11.5px}" +
       ".t6-ty{font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid var(--line2)}.t6-ty-formal{color:var(--cyan)}.t6-ty-qualitative{color:var(--amber)}.t6-ty-strategic{color:#a78bfa}" +
-      ".t6-st{font-size:11.5px;font-weight:600}.t6-st-active,.t6-st-reaffirmed{color:var(--green)}.t6-st-expired,.t6-st-superseded{color:var(--faint)}.t6-ch{font-size:11.5px;font-weight:700}.t6-ch-introduced{color:var(--cyan)}.t6-ch-reaffirmed{color:var(--green)}.t6-ch-expired{color:var(--faint)}.t6-ch-first{color:var(--muted)}.t6-ch-raised{color:var(--green)}.t6-ch-lowered{color:var(--red)}" +
+      ".t6-st{font-size:11.5px;font-weight:600}.t6-st-active,.t6-st-reaffirmed,.t6-st-raised{color:var(--green)}.t6-st-completed{color:var(--cyan)}.t6-st-lowered{color:var(--red)}.t6-st-expired,.t6-st-superseded{color:var(--faint)}.t6-ch{font-size:11.5px;font-weight:700}.t6-ch-introduced{color:var(--cyan)}.t6-ch-reaffirmed{color:var(--green)}.t6-ch-expired{color:var(--faint)}.t6-ch-first{color:var(--muted)}.t6-ch-raised{color:var(--green)}.t6-ch-lowered{color:var(--red)}" +
       ".t6-hm{display:grid;grid-template-columns:110px repeat(var(--nc),minmax(118px,1fr));gap:4px;overflow-x:auto}.t6-hh{font-size:11.5px;color:var(--faint);font-weight:600;padding:2px 4px}.t6-hr{display:flex;align-items:center}" +
       ".t6-c{border-radius:6px;padding:7px 8px;display:flex;flex-direction:column;gap:2px;font-size:11.5px;border:1px solid var(--line);background:var(--panel2);min-height:62px}.t6-c b{font-size:13px;color:var(--ink)}.t6-c span{color:var(--faint)}.t6-c i{font-style:normal;color:var(--muted)}" +
       ".t6-c.t6-g{background:color-mix(in srgb,var(--green) 20%,var(--panel2));border-color:color-mix(in srgb,var(--green) 45%,transparent)}.t6-c.t6-w{background:color-mix(in srgb,var(--cyan) 14%,var(--panel2))}.t6-c.t6-b{background:color-mix(in srgb,var(--red) 20%,var(--panel2));border-color:color-mix(in srgb,var(--red) 45%,transparent)}.t6-c.t6-na{color:var(--faint);justify-content:center;font-size:11px}" +

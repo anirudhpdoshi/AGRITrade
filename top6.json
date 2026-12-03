@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-02",
+ "as_of": "2026-12-03",
  "note": "Curated from each bank's own documents (investor-day decks and transcripts, annual reports, quarterly releases). Every line carries its source, page or slide and the date it was published. Analyst consensus is not part of this module. FY = each bank's fiscal year ending Oct 31, not the calendar year.",
  "banks": [
   {
@@ -148,6 +148,24 @@
    "t": "National Bank Q3 2026 press release (results)",
    "d": "2026-08-26",
    "u": "https://www.nbc.ca/content/dam/bnc/a-propos-de-nous/relations-investisseurs/resultats-trimestriels/2026/comm-q3-2026.pdf"
+  },
+  "RY_Q426": {
+   "b": "RY",
+   "t": "RBC Q4 & fiscal 2026 results release",
+   "d": "2026-12-03",
+   "u": "https://www.newswire.ca/news-releases/royal-bank-of-canada-reports-fourth-quarter-and-2026-results-864012592.html"
+  },
+  "TD_Q426": {
+   "b": "TD",
+   "t": "TD Q4 & fiscal 2026 results release",
+   "d": "2026-12-03",
+   "u": "https://www.newswire.ca/news-releases/td-bank-group-reports-fourth-quarter-and-fiscal-2026-results-852490887.html"
+  },
+  "CM_Q426": {
+   "b": "CM",
+   "t": "CIBC Q4 & fiscal 2026 results release",
+   "d": "2026-12-03",
+   "u": "https://www.newswire.ca/news-releases/cibc-announces-fourth-quarter-and-fiscal-2026-results-843548172.html"
   }
  },
  "kpis": {
@@ -263,7 +281,8 @@
    "who": "Dave McKay, President & CEO",
    "stmt": "Confirming our medium-term objectives — ROE: 16%+",
    "asm": "Slide 34 lists a normalized credit environment and a higher global tax rate among the factors on the path to premium ROE",
-   "st": "Active"
+   "st": "Superseded",
+   "st_note": "The Q4 2026 release states the ROE objective as 17%+ (see RY-12)"
   },
   {
    "id": "RY-3",
@@ -420,7 +439,8 @@
    "who": "Raymond Chun, President & CEO",
    "stmt": "Fiscal 2026 — adjusted ROE: 13%",
    "asm": "Listed in the slide notes (not transcribed here)",
-   "st": "Active"
+   "st": "Completed",
+   "st_note": "Fiscal 2026 has ended — see Actual vs Guidance"
   },
   {
    "id": "TD-2",
@@ -438,7 +458,8 @@
    "who": "Raymond Chun, President & CEO",
    "stmt": "Fiscal 2026 — adjusted EPS growth: 6-8%",
    "asm": "Listed in the slide notes (not transcribed here)",
-   "st": "Active"
+   "st": "Completed",
+   "st_note": "Fiscal 2026 has ended — see Actual vs Guidance"
   },
   {
    "id": "TD-3",
@@ -455,7 +476,8 @@
    "loc": "Slide 10",
    "who": "Raymond Chun, President & CEO",
    "stmt": "Fiscal 2026 — adjusted expense growth: 3-4%",
-   "st": "Active"
+   "st": "Completed",
+   "st_note": "Fiscal 2026 has ended — see Actual vs Guidance"
   },
   {
    "id": "TD-4",
@@ -470,7 +492,8 @@
    "loc": "Slide 10",
    "who": "Raymond Chun, President & CEO",
    "stmt": "Fiscal 2026 — positive operating leverage",
-   "st": "Active"
+   "st": "Completed",
+   "st_note": "Fiscal 2026 has ended — see Actual vs Guidance"
   },
   {
    "id": "TD-5",
@@ -486,7 +509,8 @@
    "loc": "Slide 10",
    "who": "Raymond Chun, President & CEO",
    "stmt": "Fiscal 2026 — PCL ratio: 40-50 bps",
-   "st": "Active"
+   "st": "Completed",
+   "st_note": "Fiscal 2026 has ended — see Actual vs Guidance"
   },
   {
    "id": "TD-6",
@@ -501,7 +525,8 @@
    "loc": "Slide 10",
    "who": "Raymond Chun, President & CEO",
    "stmt": "Fiscal 2026 — CET1 ratio: 13%",
-   "st": "Active"
+   "st": "Completed",
+   "st_note": "Fiscal 2026 has ended — see Actual vs Guidance"
   },
   {
    "id": "TD-7",
@@ -517,7 +542,8 @@
    "loc": "Slide 10",
    "who": "Raymond Chun, President & CEO",
    "stmt": "Incremental NCIB: $6-7B",
-   "st": "Active"
+   "st": "Completed",
+   "st_note": "Fiscal 2026 has ended — see Actual vs Guidance"
   },
   {
    "id": "TD-8",
@@ -533,7 +559,8 @@
    "loc": "Slide not recorded",
    "stmt": "Fiscal 2029 — adjusted ROE: 16%",
    "asm": "Listed in the slide notes (not transcribed here)",
-   "st": "Active"
+   "st": "Superseded",
+   "st_note": "Revised in the Q4 2026 release (see TD-15)"
   },
   {
    "id": "TD-9",
@@ -549,7 +576,8 @@
    "src": "TD_ID25",
    "loc": "Slide not recorded",
    "stmt": "Adjusted EPS CAGR to fiscal 2029: 7-10%",
-   "st": "Active"
+   "st": "Superseded",
+   "st_note": "Revised in the Q4 2026 release (see TD-16)"
   },
   {
    "id": "TD-10",
@@ -612,7 +640,7 @@
    "src": "TD_ID25",
    "loc": "Slide not recorded",
    "stmt": "U.S. Retail fiscal 2026 adjusted ROE: 9.5%",
-   "st": "Active"
+   "st": "Completed"
   },
   {
    "id": "TD-14",
@@ -1073,6 +1101,151 @@
    "loc": "Page 26",
    "stmt": "CET1 capital ratio: strong",
    "st": "Active"
+  },
+  {
+   "id": "RY-12",
+   "b": "RY",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "17%+",
+   "lo": 17,
+   "type": "formal",
+   "per": "Medium term",
+   "src": "RY_Q426",
+   "loc": "Highlights",
+   "who": "Not explicitly disclosed",
+   "stmt": "ROE of 17.4% … above our financial medium-term objective of 17%+",
+   "st": "Raised",
+   "st_note": "Was 16%+ at Investor Day 2025; the date of the change is not captured here"
+  },
+  {
+   "id": "TD-17",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "15%+ (adjusted)",
+   "type": "formal",
+   "per": "FY2027",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2027 and fiscal 2029 targets",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2027 — adjusted ROE: 15%+",
+   "st": "Active",
+   "lo": 15,
+   "basis": "adjusted"
+  },
+  {
+   "id": "TD-18",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "8–10% (adjusted)",
+   "type": "formal",
+   "per": "FY2027",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2027 and fiscal 2029 targets",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2027 — Y/Y adjusted diluted EPS growth: 8-10%",
+   "st": "Active",
+   "lo": 8,
+   "hi": 10,
+   "basis": "adjusted"
+  },
+  {
+   "id": "TD-19",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "oplev",
+   "val": "Positive (adjusted)",
+   "type": "qualitative",
+   "per": "FY2027",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2027 and fiscal 2029 targets",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2027 — adjusted operating leverage: positive",
+   "st": "Active",
+   "lo": 0,
+   "basis": "adjusted"
+  },
+  {
+   "id": "TD-20",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "cet1",
+   "val": "13%",
+   "type": "formal",
+   "per": "FY2027",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2027 and fiscal 2029 targets",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2027 — CET1 ratio: 13%",
+   "st": "Active",
+   "lo": 13
+  },
+  {
+   "id": "TD-21",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "buyback",
+   "val": "About $10B+",
+   "type": "formal",
+   "per": "FY2027",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2027 and fiscal 2029 targets",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2027 — share buyback: ~$10 billion+ (subject to market conditions and regulatory approvals)",
+   "st": "Active",
+   "lo": 10
+  },
+  {
+   "id": "TD-15",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "About 17% (adjusted)",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2027 and fiscal 2029 targets",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2029 medium-term target — adjusted ROE: ~17%",
+   "st": "Active",
+   "lo": 17,
+   "basis": "adjusted",
+   "st_note": "Raised from 16%"
+  },
+  {
+   "id": "TD-16",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "8%+ (adjusted)",
+   "type": "strategic",
+   "per": "Medium term (to FY2029)",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2027 and fiscal 2029 targets",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2029 medium-term target — adjusted diluted EPS growth: 8%+",
+   "st": "Active",
+   "lo": 8,
+   "basis": "adjusted",
+   "st_note": "Was a 7–10% CAGR"
+  },
+  {
+   "id": "TD-22",
+   "b": "TD",
+   "seg": "Enterprise",
+   "kpi": "payout",
+   "val": "40–50%",
+   "type": "strategic",
+   "per": "Medium term (to FY2029)",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2027 and fiscal 2029 targets",
+   "who": "Raymond Chun, President & CEO",
+   "stmt": "Fiscal 2029 medium-term target — dividend payout ratio: 40-50%",
+   "st": "Active",
+   "lo": 40,
+   "hi": 50
   }
  ],
  "revisions": [
@@ -1268,6 +1441,67 @@
    "v": "Mid-30s bps by FY2028",
    "src": "BMO_ID26",
    "loc": "Slide 26"
+  },
+  {
+   "g": "RY-12",
+   "d": "2026-12-03",
+   "ch": "Raised",
+   "v": "16%+ → 17%+",
+   "src": "RY_Q426",
+   "loc": "Highlights",
+   "note": "First seen in the Q4 2026 release; the date RBC changed it is not captured"
+  },
+  {
+   "g": "RY-2",
+   "d": "2026-12-03",
+   "ch": "Superseded",
+   "v": "16%+",
+   "src": "RY_Q426",
+   "note": "Replaced by 17%+"
+  },
+  {
+   "g": "TD-15",
+   "d": "2026-12-03",
+   "ch": "Raised",
+   "v": "16% → ~17% (FY2029, adjusted)",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2029 targets"
+  },
+  {
+   "g": "TD-16",
+   "d": "2026-12-03",
+   "ch": "Revised",
+   "v": "7–10% CAGR → 8%+ growth",
+   "src": "TD_Q426",
+   "loc": "Fiscal 2029 targets"
+  },
+  {
+   "g": "TD-17",
+   "d": "2026-12-03",
+   "ch": "Introduced",
+   "v": "15%+ for FY2027",
+   "src": "TD_Q426"
+  },
+  {
+   "g": "TD-18",
+   "d": "2026-12-03",
+   "ch": "Introduced",
+   "v": "8–10% for FY2027",
+   "src": "TD_Q426"
+  },
+  {
+   "g": "TD-21",
+   "d": "2026-12-03",
+   "ch": "Introduced",
+   "v": "~$10B+ buyback in FY2027",
+   "src": "TD_Q426"
+  },
+  {
+   "g": "TD-1",
+   "d": "2026-10-31",
+   "ch": "Completed",
+   "v": "Fiscal 2026 ended",
+   "note": "Result: 14.6% adjusted (see assessment)"
   }
  ],
  "actuals": [
@@ -1829,6 +2063,424 @@
      "Financial highlights"
     ]
    }
+  },
+  {
+   "b": "RY",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "RY_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     16.9,
+     "Highlights"
+    ],
+    "cet1": [
+     13.3,
+     "Highlights"
+    ],
+    "pcl": [
+     33,
+     "Highlights (PCL on loans)"
+    ],
+    "eps": [
+     4.08,
+     "Highlights"
+    ],
+    "ni": [
+     5785,
+     "Highlights"
+    ],
+    "rev": [
+     18245,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "RY",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "RY_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     17.1,
+     "Highlights"
+    ],
+    "eps": [
+     4.13,
+     "Highlights"
+    ],
+    "ni": [
+     5860,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "RY",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "src": "RY_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     17.4,
+     "Highlights"
+    ],
+    "cet1": [
+     13.3,
+     "Highlights"
+    ],
+    "pcl": [
+     36,
+     "Highlights (PCL on loans)"
+    ],
+    "payout": [
+     42,
+     "Highlights"
+    ],
+    "eps_g": [
+     15.0,
+     "Platform-derived from diluted EPS $16.18 vs $14.07"
+    ],
+    "eps": [
+     16.18,
+     "Highlights"
+    ],
+    "ni": [
+     23103,
+     "Highlights"
+    ],
+    "rev": [
+     72196,
+     "Highlights"
+    ]
+   },
+   "fy": true
+  },
+  {
+   "b": "RY",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "src": "RY_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     17.6,
+     "Highlights"
+    ],
+    "eps": [
+     16.4,
+     "Highlights"
+    ],
+    "ni": [
+     23405,
+     "Highlights"
+    ]
+   },
+   "fy": true
+  },
+  {
+   "b": "TD",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "TD_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     14.1,
+     "Highlights"
+    ],
+    "eff": [
+     52.3,
+     "Highlights"
+    ],
+    "cet1": [
+     14.0,
+     "Highlights"
+    ],
+    "pcl": [
+     42,
+     "Highlights"
+    ],
+    "eps": [
+     2.43,
+     "Highlights"
+    ],
+    "ni": [
+     4203,
+     "Highlights"
+    ],
+    "rev": [
+     16743,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "TD",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "TD_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     14.1,
+     "Highlights"
+    ],
+    "eff": [
+     57.8,
+     "Highlights (net of ISE)"
+    ],
+    "eps": [
+     2.44,
+     "Highlights"
+    ],
+    "ni": [
+     4215,
+     "Highlights"
+    ],
+    "rev": [
+     16722,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "TD",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "src": "TD_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     14.5,
+     "Highlights"
+    ],
+    "eff": [
+     52.1,
+     "Highlights"
+    ],
+    "cet1": [
+     14.0,
+     "Highlights"
+    ],
+    "pcl": [
+     41,
+     "Highlights"
+    ],
+    "eps": [
+     9.94,
+     "Highlights"
+    ],
+    "ni": [
+     17112,
+     "Highlights"
+    ],
+    "rev": [
+     66010,
+     "Highlights"
+    ]
+   },
+   "fy": true
+  },
+  {
+   "b": "TD",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "src": "TD_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     14.6,
+     "Highlights"
+    ],
+    "eps_g": [
+     19.8,
+     "Platform-derived from adjusted EPS $10.03 vs $8.37"
+    ],
+    "eps": [
+     10.03,
+     "Highlights"
+    ],
+    "ni": [
+     17270,
+     "Highlights"
+    ],
+    "rev": [
+     66314,
+     "Highlights"
+    ]
+   },
+   "fy": true
+  },
+  {
+   "b": "CM",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "CM_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     14.8,
+     "Highlights"
+    ],
+    "eff": [
+     55.2,
+     "Highlights"
+    ],
+    "cet1": [
+     13.2,
+     "Highlights"
+    ],
+    "pcl": [
+     39,
+     "Highlights"
+    ],
+    "oplev": [
+     0.0,
+     "Highlights"
+    ],
+    "payout": [
+     44.0,
+     "Highlights"
+    ],
+    "eps": [
+     2.41,
+     "Highlights"
+    ],
+    "ni": [
+     2333,
+     "Highlights"
+    ],
+    "rev": [
+     8183,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "CM",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "CM_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     15.9,
+     "Highlights"
+    ],
+    "eff": [
+     53.8,
+     "Highlights"
+    ],
+    "oplev": [
+     2.4,
+     "Highlights"
+    ],
+    "payout": [
+     41.1,
+     "Highlights"
+    ],
+    "eps": [
+     2.58,
+     "Highlights"
+    ],
+    "ni": [
+     2485,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "CM",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "src": "CM_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     16.6,
+     "Highlights"
+    ],
+    "eff": [
+     53.8,
+     "Highlights"
+    ],
+    "cet1": [
+     13.2,
+     "Highlights"
+    ],
+    "pcl": [
+     38,
+     "Highlights"
+    ],
+    "oplev": [
+     1.3,
+     "Highlights"
+    ],
+    "payout": [
+     39.9,
+     "Highlights"
+    ],
+    "eps_g": [
+     24.0,
+     "Platform-derived from diluted EPS $10.63 vs $8.57"
+    ],
+    "eps": [
+     10.63,
+     "Highlights"
+    ],
+    "ni": [
+     10307,
+     "Highlights"
+    ],
+    "rev": [
+     32955,
+     "Highlights"
+    ]
+   },
+   "fy": true
+  },
+  {
+   "b": "CM",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "src": "CM_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     16.6,
+     "Highlights"
+    ],
+    "eff": [
+     52.6,
+     "Highlights"
+    ],
+    "oplev": [
+     3.5,
+     "Highlights"
+    ],
+    "payout": [
+     40.0,
+     "Highlights"
+    ],
+    "eps_g": [
+     23.2,
+     "Platform-derived from adjusted EPS $10.61 vs $8.61"
+    ],
+    "eps": [
+     10.61,
+     "Highlights"
+    ],
+    "ni": [
+     10289,
+     "Highlights"
+    ]
+   },
+   "fy": true
   }
  ],
  "assess": [
@@ -1901,6 +2553,98 @@
    "by": "platform",
    "v": "45.0% adjusted",
    "src": "CM_AR25"
+  },
+  {
+   "g": "RY-12",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "bank",
+   "v": "17.4% reported (17.6% adjusted) vs 17%+",
+   "src": "RY_Q426",
+   "loc": "Highlights"
+  },
+  {
+   "g": "RY-1",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "+15.0% diluted EPS growth vs 7%+",
+   "src": "RY_Q426"
+  },
+  {
+   "g": "RY-3",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "42% payout",
+   "src": "RY_Q426",
+   "loc": "Highlights"
+  },
+  {
+   "g": "TD-1",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "bank",
+   "v": "14.6% adjusted vs 13% — \"exceeded\"",
+   "src": "TD_Q426",
+   "loc": "CEO message"
+  },
+  {
+   "g": "TD-2",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "bank",
+   "v": "about +19.8% adjusted vs 6–8% — \"exceeded\"",
+   "src": "TD_Q426",
+   "loc": "CEO message"
+  },
+  {
+   "g": "TD-5",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "41 bps vs 40–50 bps",
+   "src": "TD_Q426"
+  },
+  {
+   "g": "TD-6",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "14.0% vs 13%",
+   "src": "TD_Q426"
+  },
+  {
+   "g": "CM-1",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "+24.0% diluted EPS growth (above the 7–10% range)",
+   "src": "CM_Q426"
+  },
+  {
+   "g": "CM-2",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "16.6% vs 15%+",
+   "src": "CM_Q426"
+  },
+  {
+   "g": "CM-3",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "+1.3% reported (+3.5% adjusted)",
+   "src": "CM_Q426"
+  },
+  {
+   "g": "CM-4",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "40.0% adjusted (39.9% reported)",
+   "src": "CM_Q426"
   }
  ],
  "commentary": [
@@ -2015,6 +2759,46 @@
    "kind": "paraphrase",
    "src": "BMO_ID26",
    "loc": "Slide 4"
+  },
+  {
+   "b": "RY",
+   "d": "2026-12-03",
+   "who": "Dave McKay, President & CEO",
+   "topic": "2027 outlook",
+   "q": "As we enter 2027, I am confident we will continue to build the bank of the future",
+   "kind": "quote",
+   "src": "RY_Q426",
+   "loc": "CEO message"
+  },
+  {
+   "b": "TD",
+   "d": "2026-12-03",
+   "who": "Raymond Chun, President & CEO",
+   "topic": "Fiscal 2026 targets",
+   "q": "we exceeded our fiscal 2026 Investor Day targets on key measures",
+   "kind": "quote",
+   "src": "TD_Q426",
+   "loc": "CEO message"
+  },
+  {
+   "b": "TD",
+   "d": "2026-12-03",
+   "who": "Raymond Chun, President & CEO",
+   "topic": "2027 outlook",
+   "q": "confident in the momentum we're carrying forward as we reimagine what banking can be",
+   "kind": "quote",
+   "src": "TD_Q426",
+   "loc": "CEO message"
+  },
+  {
+   "b": "CM",
+   "d": "2026-12-03",
+   "who": "Harry Culham, President & CEO",
+   "topic": "2027 outlook",
+   "q": "we are well positioned to continue to deliver sustainable performance and build enduring value for our stakeholders",
+   "kind": "quote",
+   "src": "CM_Q426",
+   "loc": "CEO message"
   }
  ],
  "events": [
@@ -2100,22 +2884,19 @@
    "b": "RY",
    "d": "2026-12-03",
    "t": "Q4 & FY2026 results",
-   "time": "6:00 AM ET · call 8:30 AM ET",
-   "next": true
+   "src": "RY_Q426"
   },
   {
    "b": "TD",
    "d": "2026-12-03",
    "t": "Q4 2026 results",
-   "time": "6:30 AM ET · call 9:30 AM ET",
-   "next": true
+   "src": "TD_Q426"
   },
   {
    "b": "CM",
    "d": "2026-12-03",
    "t": "Q4 2026 results",
-   "next": true,
-   "time": "5:30 AM ET · call 7:30 AM ET"
+   "src": "CM_Q426"
   },
   {
    "b": "NA",
@@ -2970,6 +3751,322 @@
         "note": "Corporate Services revenue is not shown in the release; it is total revenue minus the four operating groups (platform-derived)"
        }
       ]
+     },
+     "RY": {
+      "src": "RY_Q426",
+      "loc": "Highlights",
+      "rev": [
+       18245,
+       17209
+      ],
+      "rev_adj": [
+       null,
+       null
+      ],
+      "ni": [
+       5785,
+       5434
+      ],
+      "ni_adj": [
+       5860,
+       5554
+      ],
+      "eps": [
+       4.08,
+       3.76
+      ],
+      "eps_adj": [
+       4.13,
+       3.85
+      ],
+      "seg": [
+       {
+        "n": "Personal Banking",
+        "bk": "ca",
+        "rev": [
+         5311,
+         5178
+        ],
+        "ni": [
+         1970,
+         1887
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         2281,
+         2221
+        ],
+        "ni": [
+         902,
+         810
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         6528,
+         5900
+        ],
+        "ni": [
+         1364,
+         1284
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results",
+        "note": "Includes U.S. Wealth Management and City National"
+       },
+       {
+        "n": "Insurance",
+        "bk": "wealth",
+        "rev": [
+         345,
+         209
+        ],
+        "ni": [
+         203,
+         98
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         3884,
+         3611
+        ],
+        "ni": [
+         1399,
+         1431
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Corporate Support",
+        "bk": "corp",
+        "rev": [
+         -104,
+         90
+        ],
+        "ni": [
+         -53,
+         -76
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results"
+       }
+      ]
+     },
+     "TD": {
+      "src": "TD_Q426",
+      "loc": "Highlights",
+      "rev": [
+       16743,
+       15494
+      ],
+      "rev_adj": [
+       16722,
+       16028
+      ],
+      "ni": [
+       4203,
+       3280
+      ],
+      "ni_adj": [
+       4215,
+       3905
+      ],
+      "eps": [
+       2.43,
+       1.82
+      ],
+      "eps_adj": [
+       2.44,
+       2.18
+      ],
+      "seg": [
+       {
+        "n": "Canadian Personal and Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         5641,
+         5305
+        ],
+        "ni": [
+         2030,
+         1865
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information"
+       },
+       {
+        "n": "U.S. Banking",
+        "bk": "us",
+        "rev": [
+         4126,
+         3598
+        ],
+        "ni": [
+         1060,
+         719
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information"
+       },
+       {
+        "n": "Wealth Management and Insurance",
+        "bk": "wealth",
+        "rev": [
+         3965,
+         3788
+        ],
+        "ni": [
+         733,
+         699
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information"
+       },
+       {
+        "n": "Wholesale Banking",
+        "bk": "cm",
+        "rev": [
+         2432,
+         2200
+        ],
+        "ni": [
+         627,
+         494
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information"
+       },
+       {
+        "n": "Corporate",
+        "bk": "corp",
+        "rev": [
+         579,
+         603
+        ],
+        "ni": [
+         -247,
+         -497
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information"
+       }
+      ]
+     },
+     "CM": {
+      "src": "CM_Q426",
+      "loc": "Highlights",
+      "rev": [
+       8183,
+       7576
+      ],
+      "rev_adj": [
+       null,
+       null
+      ],
+      "ni": [
+       2333,
+       2180
+      ],
+      "ni_adj": [
+       2485,
+       2188
+      ],
+      "eps": [
+       2.41,
+       2.2
+      ],
+      "eps_adj": [
+       2.58,
+       2.21
+      ],
+      "seg": [
+       {
+        "n": "Personal and Business Banking",
+        "bk": "ca",
+        "rev": [
+         3413,
+         3188
+        ],
+        "ni": [
+         925,
+         784
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables"
+       },
+       {
+        "n": "Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         1401,
+         1271
+        ],
+        "ni": [
+         687,
+         611
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables",
+        "note": "CIBC reports Commercial Banking as one segment in its Q4 2026 release; counted under Canadian personal & commercial"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         1534,
+         1383
+        ],
+        "ni": [
+         323,
+         260
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         1641,
+         1523
+        ],
+        "ni": [
+         602,
+         544
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables"
+       },
+       {
+        "n": "Corporate and Other",
+        "bk": "corp",
+        "rev": [
+         194,
+         211
+        ],
+        "ni": [
+         -204,
+         -19
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables"
+       }
+      ]
      }
     }
    },
@@ -3179,6 +4276,322 @@
         "loc": "Operating segment tables",
         "rev_derived": true,
         "note": "Corporate Services revenue is not shown in the release; it is total revenue minus the four operating groups (platform-derived)"
+       }
+      ]
+     },
+     "RY": {
+      "src": "RY_Q426",
+      "loc": "Highlights",
+      "rev": [
+       72196,
+       66605
+      ],
+      "rev_adj": [
+       null,
+       null
+      ],
+      "ni": [
+       23103,
+       20369
+      ],
+      "ni_adj": [
+       23405,
+       20870
+      ],
+      "eps": [
+       16.18,
+       14.07
+      ],
+      "eps_adj": [
+       16.4,
+       14.43
+      ],
+      "seg": [
+       {
+        "n": "Personal Banking",
+        "bk": "ca",
+        "rev": [
+         null,
+         null
+        ],
+        "ni": [
+         7725,
+         7105
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results (full-year revenue by segment not in the release)"
+       },
+       {
+        "n": "Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         null,
+         null
+        ],
+        "ni": [
+         3555,
+         3020
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results (full-year revenue by segment not in the release)"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         null,
+         null
+        ],
+        "ni": [
+         5286,
+         4289
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results (full-year revenue by segment not in the release)"
+       },
+       {
+        "n": "Insurance",
+        "bk": "wealth",
+        "rev": [
+         null,
+         null
+        ],
+        "ni": [
+         831,
+         828
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results (full-year revenue by segment not in the release)"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         null,
+         null
+        ],
+        "ni": [
+         5905,
+         5393
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results (full-year revenue by segment not in the release)"
+       },
+       {
+        "n": "Corporate Support",
+        "bk": "corp",
+        "rev": [
+         null,
+         null
+        ],
+        "ni": [
+         -199,
+         -266
+        ],
+        "src": "RY_Q426",
+        "loc": "Segment results (full-year revenue by segment not in the release)"
+       }
+      ]
+     },
+     "TD": {
+      "src": "TD_Q426",
+      "loc": "Highlights",
+      "rev": [
+       66010,
+       67777
+      ],
+      "rev_adj": [
+       66314,
+       61810
+      ],
+      "ni": [
+       17112,
+       20538
+      ],
+      "ni_adj": [
+       17270,
+       15025
+      ],
+      "eps": [
+       9.94,
+       11.56
+      ],
+      "eps_adj": [
+       10.03,
+       8.37
+      ],
+      "seg": [
+       {
+        "n": "Canadian Personal and Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         21835,
+         20686
+        ],
+        "ni": [
+         8094,
+         7317
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information"
+       },
+       {
+        "n": "U.S. Banking",
+        "bk": "us",
+        "rev": [
+         16161,
+         12940
+        ],
+        "ni": [
+         3987,
+         1941
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information"
+       },
+       {
+        "n": "Wealth Management and Insurance",
+        "bk": "wealth",
+        "rev": [
+         15734,
+         14562
+        ],
+        "ni": [
+         3168,
+         2789
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information"
+       },
+       {
+        "n": "Wholesale Banking",
+        "bk": "cm",
+        "rev": [
+         9876,
+         8392
+        ],
+        "ni": [
+         2543,
+         1610
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information"
+       },
+       {
+        "n": "Corporate",
+        "bk": "corp",
+        "rev": [
+         2404,
+         11197
+        ],
+        "ni": [
+         -680,
+         6881
+        ],
+        "src": "TD_Q426",
+        "loc": "Appendix A, segmented information",
+        "note": "FY2025 Corporate includes large one-time gains (reported revenue $11,197M, net income $6,881M), so reported FY2026 vs FY2025 totals fall"
+       }
+      ]
+     },
+     "CM": {
+      "src": "CM_Q426",
+      "loc": "Highlights",
+      "rev": [
+       32955,
+       29133
+      ],
+      "rev_adj": [
+       null,
+       null
+      ],
+      "ni": [
+       10307,
+       8454
+      ],
+      "ni_adj": [
+       10289,
+       8487
+      ],
+      "eps": [
+       10.63,
+       8.57
+      ],
+      "eps_adj": [
+       10.61,
+       8.61
+      ],
+      "seg": [
+       {
+        "n": "Personal and Business Banking",
+        "bk": "ca",
+        "rev": [
+         13226,
+         12031
+        ],
+        "ni": [
+         3643,
+         3060
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables"
+       },
+       {
+        "n": "Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         5435,
+         4966
+        ],
+        "ni": [
+         2447,
+         2241
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables",
+        "note": "CIBC reports Commercial Banking as one segment in its Q4 2026 release; counted under Canadian personal & commercial"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         5933,
+         5185
+        ],
+        "ni": [
+         1294,
+         1027
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         7360,
+         6148
+        ],
+        "ni": [
+         2978,
+         2255
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables"
+       },
+       {
+        "n": "Corporate and Other",
+        "bk": "corp",
+        "rev": [
+         1001,
+         803
+        ],
+        "ni": [
+         -55,
+         -129
+        ],
+        "src": "CM_Q426",
+        "loc": "Segment reconciliation tables"
        }
       ]
      }
