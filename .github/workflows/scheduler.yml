@@ -60,6 +60,10 @@ jobs:
               if [ $((m % 5)) -eq 2 ] && [ "$dow" -le 5 ] && [ "$h" -ge 13 ] && [ "$h" -le 22 ]; then fire breakouts.yml; fi
               # TOP 6 release watcher: every 5 min at :03 :08 … 09–14 UTC weekdays (4–10 AM ET, when the Big Six banks publish results)
               if [ $((m % 5)) -eq 3 ] && [ "$dow" -le 5 ] && [ "$h" -ge 9 ] && [ "$h" -le 14 ]; then fire top6-watch.yml; fi
+              # CFTC positioning for metals, WTI, Treasuries (cftc_more.json): Fri 20:45 + 23:45 UTC after the 3:30 PM ET release, Mon 12:15 UTC backstop
+              if { [ "$dow" -eq 5 ] && { { [ "$h" -eq 20 ] && [ "$m" -eq 45 ]; } || { [ "$h" -eq 23 ] && [ "$m" -eq 45 ]; }; }; } || { [ "$dow" -eq 1 ] && [ "$h" -eq 12 ] && [ "$m" -eq 15 ]; }; then fire cftc-more.yml; fi
+              # ranges & volatility cones (ranges.json): 22:10 UTC weekdays, after the US close
+              if [ "$dow" -le 5 ] && [ "$h" -eq 22 ] && [ "$m" -eq 10 ]; then fire ranges.yml; fi
               # global-grains: 12:20 and 17:20 UTC weekdays (after CONAB / USDA morning releases and the noon-ET WASDE)
               if [ "$m" -eq 20 ] && [ "$dow" -le 5 ] && { [ "$h" -eq 12 ] || [ "$h" -eq 17 ]; }; then fire global-grains.yml; fi
               # market cap (mcap.json): an hourly estimate through the US session (15:15–20:15 UTC), the final after the close at 21:25,
