@@ -16,7 +16,7 @@
     t = t.replace(/\b(us|u\.s\.|fy\d{4}|wa|oi|cot|cftc|ttm|gdp|ocf|fcf|api|tga)\b/gi, function (m) { return m.toUpperCase(); }).replace(/–fy/i, "–FY");
     return SHORT[t.toLowerCase()] || t;
   }
-  var SHORT = { "annual debt & borrowing": "Debt & borrowing", "24-month maturity concentration": "Maturities · 24M", "refinancing cost & interest impact": "Refinancing cost",
+  var SHORT = { "annual debt & borrowing": "Debt & borrowing", "24-month maturity concentration": "Up for renewal · 12/24M", "refinancing cost & interest impact": "Refinancing cost",
     "maturity composition & existing interest cost": "Maturity mix", "debt servicing capacity": "Servicing capacity", "forward borrowing need": "Borrowing need",
     "debt maturity & refinancing ladder": "Maturity ladder", "refinancing cost impact": "Refinancing cost", "debt sustainability": "Sustainability", "annual debt profile": "Debt profile" };
   var CFG = {
@@ -139,5 +139,5 @@
     "body.fxo .st-nav{border-bottom-color:#1a1a1a}" +
     "@media (max-width:760px){.st-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}";
   doc.head.appendChild(css);
-  root.SECTABS = { build: build, buildSub: buildSub };
+  root.SECTABS = { build: build, buildSub: buildSub, has: function (k) { return !!CFG[k]; } };
 })(window);
