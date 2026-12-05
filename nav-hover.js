@@ -26,6 +26,7 @@
       ["usmkt", null, "US snapshot & market cap", "S&P 500, Nasdaq, Dow, Russell with EMAs; snapshot, indexes, sectors, market cap"]],
     indices: [["indices", null, "US Indices · weekly & Nifty", "Weekly levels, wicks, returns, correlation, volatility cones, next-month ranges"]],
     treasury: [["treasury", null, "US Treasury", "Debt, auctions, maturities and refinancing risk, release schedule"]],
+    pmetals: [["pmetals", null, "Precious Metals", "Gold, silver, platinum, palladium, copper: quotes, volatility cones & ranges, CFTC positioning"]],
     top6: [["top6", null, "TOP 6", "RBC, TD, Scotiabank, BMO, CIBC, National Bank: guidance, revisions, actual vs guidance, commentary, audit trail"]],
     aidebt: [["aidebt", null, "AI Debt", "AI-company borrowing: issuers, instruments, funding mix, warning flags"]],
     events: [["events", null, "Events", "Today's and upcoming releases with countdowns and results"]],

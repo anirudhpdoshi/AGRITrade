@@ -10,10 +10,10 @@
   "use strict";
   var MK = {
     india: { panel: "india", branch: "india", file: "india.json", ses: "nse", title: "India Markets", sub: "NSE &amp; BSE indices", locale: "en-IN", pulse: ["nifty50", "banknifty", "sensex", "indiavix"],
-             strength: ["sector", "bank"], strTitle: "Sectoral and banking indices", tabs: [["overview", "Overview"], ["breakouts", "Breakouts"], ["fiidii", "FII / DII"], ["flows", "FPI flows"], ["options", "Options chain"], ["stockoi", "Stock OI"], ["hilo", "Highs & lows"], ["deals", "Bulk & block"]], flows: { branch: "inflows", file: "inflows.json" },
+             strength: ["sector", "bank"], strTitle: "Sectoral and banking indices", tabs: [["overview", "Overview"], ["breakouts", "Breakouts"], ["fiidii", "FII / DII"], ["flows", "FPI flows"], ["options", "Options chain"], ["vol", "Volatility &amp; ranges"], ["stockoi", "Stock OI"], ["hilo", "Highs & lows"], ["deals", "Bulk & block"]], flows: { branch: "inflows", file: "inflows.json" },
              src: "Yahoo Finance (delayed)", wait: "The data job runs every 15 minutes in the NSE session; the page fills in on its first run." },
     us: { panel: "usx", branch: "usx", file: "usx.json", ses: "us", title: "US Markets", sub: "US indices &amp; S&amp;P 500 sectors", locale: "en-US", pulse: ["spx", "ndx", "dji", "vix"],
-          strength: ["sector"], strTitle: "S&amp;P 500 sectors (Select Sector SPDR ETFs)", tabs: [["overview", "Overview"], ["options", "Options chain"]],
+          strength: ["sector"], strTitle: "S&amp;P 500 sectors (Select Sector SPDR ETFs)", tabs: [["overview", "Overview"], ["options", "Options chain"], ["vol", "Volatility &amp; ranges"], ["svol", "Stock volatility"]],
           src: "Yahoo Finance (delayed)", wait: "The data job runs every 15 minutes in the NYSE session; the page fills in on its first run." }
   };
   Object.keys(MK).forEach(function (key) { page(key, MK[key]); });
@@ -301,11 +301,11 @@
     var p = P(); if (!p || !active()) return;
     var h;
     if (!D) h = '<div class="in-wrap"><div class="in-hd"><div><h2>' + C.title + '</h2></div></div><p class="in-note">' + (err ? C.title + " data is not available yet (" + esc(String(err)) + "). " + C.wait : "Loading " + C.title + " data…") + "</p></div>";
-    else h = '<div class="in-wrap dk-v2">' + headStrip() + detail() + (V.tab === "breakouts" ? breakouts() : V.tab === "flows" ? flows() : V.tab === "options" ? (root.IXCHAIN ? IXCHAIN.html(KEY) : "") : /^(fiidii|hilo|deals|stockoi)$/.test(V.tab) ? (root.INDIAEOD ? INDIAEOD.html(V.tab) : "") : pulse() + radar() + strength() + fresh()) + "</div>";
+    else h = '<div class="in-wrap dk-v2">' + headStrip() + detail() + (V.tab === "breakouts" ? breakouts() : V.tab === "flows" ? flows() : V.tab === "options" ? (root.IXCHAIN ? IXCHAIN.html(KEY) : "") : V.tab === "vol" ? (root.RANGES ? RANGES.html(KEY === "india" ? "india" : "us") : "") : V.tab === "svol" ? (root.SVOL ? SVOL.html() : "") : /^(fiidii|hilo|deals|stockoi)$/.test(V.tab) ? (root.INDIAEOD ? INDIAEOD.html(V.tab) : "") : pulse() + radar() + strength() + fresh()) + "</div>";
     if (h === lastH) return; lastH = h;
     var y = root.scrollY, R = p.querySelector(":scope > .mk-root");   /* own root: cards other modules add to the page (US: index gamma) survive a redraw */
     if (!R) { p.innerHTML = ""; R = doc.createElement("div"); R.className = "mk-root"; p.appendChild(R); }
-    R.innerHTML = h; if (root.SHELL && SHELL.tick) SHELL.tick(); root.scrollTo(0, y);
+    R.innerHTML = h; if (root.RANGES && V.tab === "vol") RANGES.scan(R); if (root.SVOL && V.tab === "svol") SVOL.scan(R); if (root.SHELL && SHELL.tick) SHELL.tick(); root.scrollTo(0, y);
   }
   doc.addEventListener("click", function (e) {
     if (!e.target.closest || !e.target.closest("#panel-" + C.panel)) return;

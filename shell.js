@@ -20,7 +20,7 @@
     aidebt: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4M10 10h4v4h-4z"/>',
     india: '<path d="M4 19h16M6 19V9l6-5 6 5v10M10 19v-5h4v5"/>', usx: '<path d="M4 20V10M9 20V4M14 20v-8M19 20V7M3 20h18"/>', breakouts: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>', health: '<path d="M3 12h4l3-8 4 16 3-8h4"/>'
   };
-  IC.intel2 = IC.intel; IC.desk = IC.overview; IC.eqd = IC.indices; IC.fx = IC.fx; IC.earn = IC.usm; IC.top6 = '<path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10l10-6 10 6z"/>';
+  IC.intel2 = IC.intel; IC.desk = IC.overview; IC.eqd = IC.indices; IC.fx = IC.fx; IC.earn = IC.usm; IC.top6 = '<path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10l10-6 10 6z"/>'; IC.pmetals = '<path d="M4 16h7l-1.5-4h-4zM13 16h7l-1.5-4h-4zM8.5 10h7L14 6h-4zM3 19h18"/>';
   /* hero instrument marks — simple shapes, coloured, no photos */
   var HI = {
     corn: '<svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 4c4 0 6 5 6 11s-2 11-6 11-6-5-6-11 2-11 6-11z" fill="#f3c93a"/><path d="M13 9h6M12.5 13h7M12.5 17h7M13 21h6M16 5v21" stroke="#c99a12" stroke-width="1.1"/><path d="M10 15c-3 3-4 8-2 13 3-2 6-5 7-9M22 15c3 3 4 8 2 13-3-2-6-5-7-9" fill="#4caf50"/></svg>',
@@ -31,7 +31,7 @@
     gold: '<svg viewBox="0 0 32 32" width="30" height="30"><path d="M4 26l3-7h8l3 7zM14 26l3-7h8l3 7zM9 18l3-7h8l3 7z" fill="#f4c542" stroke="#b8860b" stroke-width=".8"/></svg>'
   };
   var HERO = [["corn", "Corn"], ["soybeans", "Soybeans"], ["wheat", "Wheat"], ["usdcad", "USD/CAD"], ["wti", "Crude oil"], ["gold", "Gold"]];
-  var GNAME = { grains: "Grains & Oilseeds", fx: "USD/CAD", usm: "US Earnings", aidebt: "AI Debt", top6: "TOP 6", health: "System" };
+  var GNAME = { grains: "Grains & Oilseeds", fx: "USD/CAD", usm: "US Earnings", aidebt: "AI Debt", top6: "TOP 6", pmetals: "Precious Metals", health: "System" };
 
   /* ---------- header ---------- */
   var hd = doc.createElement("header"); hd.id = "app-hd"; hd.setAttribute("role", "banner");
@@ -159,7 +159,7 @@
   var EQG = [["eq", "Equities & Volatility", ["spx", "w:ndx", "ixic", "dji", "rut", "vix"], "spx", '<path d="M4 20V14M9 20V9M14 20v-6M19 20V5M3 20h18"/>']];
   var WSP = { desk: "desk", corn: "grains", soybeans: "grains", wheat: "grains", positioning: "grains", fx: "fx", indices: "eqd", world: "eqd", treasury: "eqd", aidebt: "eqd", macro: "macro",
     overview: "intel", policy: "intel", intel: "intel", usm: "usx", events: "intel", breakouts: "tools", health: "tools", india: "india", usx: "usx",
-    earnings: "earn", top6: "earn", usmkt: "eqd", briefing: "intel" };   /* Earnings: search bar only, no market tiles (owner, Dec 2) */
+    earnings: "earn", top6: "earn", pmetals: "earn", usmkt: "eqd", briefing: "intel" };   /* Earnings: search bar only, no market tiles (owner, Dec 2) */
   function wsNow() { var a = doc.querySelector(".tab-panel.active"); return a ? WSP[a.id.replace("panel-", "")] || "none" : "desk"; }
   var lastH = "";
   function paintHero() {

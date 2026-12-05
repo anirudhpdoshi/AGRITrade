@@ -23,12 +23,14 @@
     ["india", "India Markets", ["india"], "NSE & BSE indices: pulse, index radar, sector strength, fresh highs & lows"],
     ["aidebt", "AI Debt", ["aidebt"], "AI-company debt raises, Jan 2021 – Nov 2026"],
     ["top6", "TOP 6", ["top6"], "Canada's six largest banks: forward guidance vs actuals, revisions, commentary, audit trail"],
+    ["pmetals", "Precious Metals", ["pmetals"], "Gold, silver, platinum, palladium and copper — quotes, volatility cones & ranges, CFTC positioning"],
     ["breakouts", "Breakouts", ["breakouts"], "Live stream: day highs/lows, 52-week, moving-average breaks"],
     ["health", "System Health", ["health"], "Data, API and scheduler health"]
   ];
   /* terminal IA (owner brief, Nov 30 2026; Dec 2: Equities & Debt split into US Markets, Earnings, World, Treasury, AI Debt) — keys 1–9 */
   var WS = [["desk", "Desk", ["desk"], "Live landing screen — US markets, grains, FX & rates, wire and events"],
     ["grains", "Grains", ["grains", "positioning"], "Corn · Soybeans · Wheat reports, positioning, roll & carry"],
+    ["pmetals", "Metals", ["pmetals"], "Precious metals — quotes, volatility cones & ranges, CFTC positioning"],
     ["fx", "FX & Rates", ["fx"], "USD/CAD spot, forwards, yield spreads, rates & policy, CAD positioning"],
     /* Equities & Debt broken into its own top menus (owner, Dec 2 2026) */
     ["usx", "US Markets", ["usx", "indices"], "US indices: pulse, index radar, sectors, breakouts · US indices weekly monitor"],

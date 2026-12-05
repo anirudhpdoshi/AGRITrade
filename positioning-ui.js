@@ -43,7 +43,7 @@
   var GR = ["corn", "soybeans", "wheat"], NAME = { corn: "Corn", soybeans: "Soybeans", wheat: "Wheat" };
   /* every report shows its own sections only (owner, Nov 22 2026): nothing appears under two tabs — CFTC, open interest and the
      futures roll each have their own report; Derivatives Positions shows the rest of the derivatives page */
-  var REPORTS = [["cftc", "CFTC Traders Positions"], ["exports", "Export Sales"], ["deriv", "Derivatives Positions"], ["chain", "Options Chain"],   /* Open Interest report hidden (owner, Nov 22 2026): the Options Chain carries OI per strike; mountOi kept */ ["roll", "Futures Roll & Carry"]];
+  var REPORTS = [["cftc", "CFTC Traders Positions"], ["exports", "Export Sales"], ["deriv", "Derivatives Positions"], ["chain", "Options Chain"],   /* Open Interest report hidden (owner, Nov 22 2026): the Options Chain carries OI per strike; mountOi kept */ ["roll", "Futures Roll & Carry"], ["x_metals", "Metals · CFTC"], ["x_energy", "WTI crude · CFTC"], ["x_rates", "Treasuries · CFTC"]];   /* owner, Dec 4 2026: same CFTC format beyond grains */
   var OWN = { cftc: ["cftc"], oi: ["oi"], roll: ["carry", "spc"], chain: ["chain"] };
   var KEY = "desk.positioning", UNA = "—";
   var st = { report: "cftc", commodity: "corn" };
@@ -242,6 +242,7 @@
     P.innerHTML = '<div class="pos-wrap">' + tabs + '<div class="pos-body"></div></div>';   /* commodity comes from the left price tiles */
     var body = P.querySelector(".pos-body");
     if (!body) return;
+    if (/^x_/.test(st.report)) { if (root.CFTCX) CFTCX.mount(body, st.report.slice(2)); else body.innerHTML = '<div class="tile wide"><p class="note">CFTC module not loaded.</p></div>'; return; }
     if (st.report === "cftc") mountCftc(body, k, G);
     else if (st.report === "exports") mountExports(body, k);
     else if (st.report === "deriv") mountDeriv(body, k);
