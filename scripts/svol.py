@@ -231,6 +231,16 @@ def main():
                     P[s] = d
             except Exception:
                 pass
+    for s in [x for x in syms if x not in P]:          # a batch can drop a ticker: retry one by one
+        try:
+            d = yf().Ticker(s).history(period="11y", interval="1d", auto_adjust=True).dropna(subset=["Open", "High", "Low", "Close"])
+            d = d[(d["Close"] > 0) & (d["Low"] > 0) & (d["High"] >= d["Low"])]
+            if insess and len(d) and d.index[-1].date() >= today:
+                d = d.iloc[:-1]
+            if len(d) > 300:
+                P[s] = d
+        except Exception:
+            pass
     print(f"prices: {len(P)}/{len(syms)} in {time.time() - t0:.0f}s")
 
     # IV + earnings (in-session run only)
@@ -397,6 +407,13 @@ def main():
             index[key] = {"val": r2(float(h.iloc[-1])), "date": h.index[-1].date().isoformat()} if len(h) else None
         except Exception:
             index[key] = None
+    try:                                                 # VIX from the range engine when Yahoo throttles this call
+        if not index.get("vix"):
+            iv = json.load(open(os.path.join(ROOT, "ranges.json")))["inst"]["SPX"].get("iv")
+            if iv and iv.get("val") is not None:
+                index["vix"] = {"val": iv["val"], "date": iv.get("date")}
+    except Exception:
+        pass
     try:
         rg = json.load(open(os.path.join(ROOT, "ranges.json")))["inst"]["SPX"]
         index["spx"] = {"rv": rg.get("rv"), "asof": rg.get("asof")}
@@ -405,7 +422,7 @@ def main():
 
     # backtest
     bt = backtest(R)
-    out = {"updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mode": "in-session" if ivmode else "close",
+    out = {"updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mode": ("options, in session" if insess else "options, last close quotes") if ivmode else "close",
            "asof": max((x["asof"] for x in out_rows), default=None),
            "universe": {"listed": len(syms), "used": len(out_rows), "src": U.get("src"), "list_asof": U.get("asof"),
                         "note": "Current S&P 500 members only (no point-in-time membership on Yahoo for removed names)."},
