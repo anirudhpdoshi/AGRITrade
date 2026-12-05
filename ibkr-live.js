@@ -91,7 +91,7 @@
     var b = doc.getElementById("ibkr-btn"), rc = doc.getElementById("kev-btn") || doc.getElementById("rc-btn"); if (!rc || !rc.parentNode) return null;
     if (!b) { b = doc.createElement("button"); b.type = "button"; b.id = "ibkr-btn"; b.className = "ibkr-btn"; b.setAttribute("aria-haspopup", "dialog"); }
     if (b.nextSibling !== rc) rc.parentNode.insertBefore(b, rc);   /* follow the Events button wherever the top bar puts it */
-    var h = '<i class="ib-dot s-' + ST.state + '"></i>IBKR <small>' + LAB[ST.state] + "</small>";
+    var h = '<i class="ib-dot s-' + ST.state + '"></i>IBKR' + (ST.state === "off" ? "" : " <small>" + LAB[ST.state] + "</small>");
     if (b._h !== h) { b.innerHTML = h; b._h = h; b.title = "IBKR live prices on this computer — " + LAB[ST.state]; }
     return b;
   }
@@ -116,7 +116,7 @@
       CFG.on = !CFG.on; ST.state = CFG.on ? "connecting" : "off"; ST.msg = ""; ST.acct = false; save(); panel()._h = ""; paint(); if (CFG.on) cycle(); else { clearTimeout(ST.timer); ST.q = {}; if (root.SHELL && SHELL.hero) SHELL.hero(); } }
   });
   var css = doc.createElement("style");
-  css.textContent = ".ibkr-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);padding:5px 10px;font:600 12.5px 'IBM Plex Sans',sans-serif;cursor:pointer;margin-right:6px}.ibkr-btn small{color:var(--muted);font-weight:500}" +
+  css.textContent = ".ibkr-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);padding:5px 9px;font:600 12px 'IBM Plex Sans',sans-serif;cursor:pointer;margin-right:4px;white-space:nowrap}.ibkr-btn small{color:var(--muted);font-weight:500}" +
     ".ib-dot{width:8px;height:8px;border-radius:50%;background:#8a94a6;display:inline-block}.ib-dot.s-live{background:#10b981;box-shadow:0 0 8px #10b981}.ib-dot.s-paused{background:#60a5fa}.ib-dot.s-login,.ib-dot.s-connecting{background:#f59e0b}.ib-dot.s-unreachable,.ib-dot.s-error{background:#ef4444}" +
     "#ibkr-panel{position:fixed;top:118px;right:16px;z-index:9000;width:min(860px,calc(100vw - 32px));max-height:75vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:14px 16px}" +
     ".ib-hd{display:flex;align-items:center;gap:10px}.ib-hd b{font-size:15px}.ib-st{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;color:var(--muted)}.ib-st.s-live{color:#10b981}.ib-st.s-unreachable,.ib-st.s-error{color:#ef4444}.ib-st.s-login{color:#f59e0b}" +

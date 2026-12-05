@@ -9,7 +9,7 @@ var DT={year:"numeric",month:"numeric",day:"numeric"},TM={hour:"numeric",minute:
 function w(def){return function(l,o){if(isNaN(this.getTime()))return "Invalid Date";o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=Z;var any=false;for(var x in o)if(HAS.test(x)){any=true;break;}if(!any)Object.assign(o,def);return fmt(l,o).format(this);};}
 D.toLocaleString=w(Object.assign({},DT,TM));D.toLocaleTimeString=w(TM);D.toLocaleDateString=w(DT);
 function G(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=Z;return fmt(l,o);}G.prototype=F.prototype;G.supportedLocalesOf=F.supportedLocalesOf;try{Intl.DateTimeFormat=G;}catch(e){}})();</script>
-<script>try{if(!localStorage.getItem("desk.theme.v2")){localStorage.setItem("desk.theme.v2","1");localStorage.setItem("desk.theme","light");}if(localStorage.getItem("desk.theme")!=="dark")document.documentElement.setAttribute("data-theme","light");}catch(e){document.documentElement.setAttribute("data-theme","light");}
+<script>try{if(!localStorage.getItem("desk.theme.v3")){localStorage.setItem("desk.theme.v2","1");localStorage.setItem("desk.theme.v3","1");localStorage.setItem("desk.theme","dark");}if(localStorage.getItem("desk.theme")!=="dark")document.documentElement.setAttribute("data-theme","light");}catch(e){}
 /* desk zoom (− / % / + in the header): applied before first paint so the page never jumps */
 /* no saved choice = Auto: scale with the screen so big monitors get bigger tiles and type (≤2000px wide stays 100%) */
 window.DESK_AUTOZ=function(){var w=window.innerWidth||1;return w<=2000?1:Math.min(2,Math.max(1,Math.round(w/1700/0.05)*0.05));};
@@ -400,7 +400,7 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script>(function(){var f=document.createElement("script");f.src="feed-rail.js?v="+Date.now();document.body.appendChild(f);})();</script>
 <script src="recap.js?v=20261201x"></script>
 <script src="key-events.js?v=20261205b"></script>
-<script src="ibkr-live.js?v=20261205a"></script>
+<script src="ibkr-live.js?v=20261205b"></script>
 <script src="range-ui.js?v=20261205e"></script>
 <script src="svol-ui.js?v=20261205b"></script>
 <script src="cftc-more-ui.js?v=20261205a"></script>
@@ -451,6 +451,7 @@ window.DESK_RL=RL;})();</script>
 <link rel="stylesheet" href="ui-polish.css?v=20261201x">
 <link rel="stylesheet" href="soft.css?v=20261130e">
 <link rel="stylesheet" href="shell.css?v=20261205a">
+<link rel="stylesheet" href="terminal.css?v=20261205a">
 <script src="shell.js?v=20261205c"></script>
 <script src="grain-months.js?v=20261202m"></script>
 <script src="desk-ui.js?v=20261205a"></script>

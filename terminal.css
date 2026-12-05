@@ -1,0 +1,86 @@
+/* terminal.css — AGRITrade institutional market-intelligence terminal (owner, Dec 5 2026, visual benchmark attached).
+   Loaded last, over every other stylesheet. Dark-native; the Light switch is the page inversion (desk.css), so the same
+   glass, edges and light follow automatically.
+   - one typeface everywhere (IBM Plex Sans, tabular figures), large numbers, compact labels;
+   - translucent glass panels on a deep navy field;
+   - price tiles are lit, not painted: bullish = emerald illumination with a fine neon-green edge, bearish = ruby with a
+     fine crimson edge, flat = smoked titanium / icy blue glass;
+   - a tick glows the number briefly (no flashing backgrounds); reduced-motion users get no animation. */
+:root{
+  --bg:#04070d; --panel:rgba(15,23,38,.80); --panel2:rgba(10,16,27,.86); --line:rgba(130,165,215,.12); --line2:rgba(130,165,215,.20);
+  --ink:#eef3fa; --muted:#aab8cb; --faint:#8494aa;
+  --green:#2ee59d; --red:#ff4d6d; --cyan:#5cc8ff; --amber:#e9b949; --call:#2ee59d; --put:#ff4d6d;
+  --s-bg:#04070d; --s-card:rgba(15,23,38,.80); --s-card2:rgba(18,28,45,.80); --s-line:rgba(130,165,215,.12); --s-up:#2ee59d; --s-dn:#ff4d6d; --s-acc:#2f7bff; --s-ink:#eef3fa; --s-mut:#aab8cb;
+  --t-em:46,229,157; --t-ru:255,77,109; --t-ti:150,192,238; --acc:#2f7bff; --acc-rgb:47,123,255;
+  --glass:linear-gradient(180deg,rgba(24,36,56,.60),rgba(9,15,26,.74));
+}
+html body{background:
+  radial-gradient(1100px 520px at 8% -8%,rgba(47,123,255,.14),transparent 62%),
+  radial-gradient(900px 480px at 96% 0%,rgba(46,229,157,.07),transparent 60%),
+  radial-gradient(1000px 640px at 50% 112%,rgba(255,77,109,.05),transparent 60%),#04070d!important;background-attachment:fixed!important;color:var(--ink)}
+
+/* one typeface, tabular figures */
+html body,html body *:not(code):not(pre):not(kbd):not(samp),html body svg text{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif!important}
+html body{font-variant-numeric:tabular-nums}
+html body .up,html body .pos{color:var(--green)!important}html body .dn,html body .neg{color:var(--red)!important}
+
+/* glass panels */
+html body :is(.tile,.rail-card,.mcard,.dash-card,.ad-sec,.tq-p,.hl-sec,.pi-card,.ev-card,.w-card,.sn-card,.kev-panel,#kev-panel,#ibkr-panel){
+  background:var(--glass)!important;border:1px solid rgba(130,170,230,.14)!important;border-radius:12px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.34)!important;-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15)}
+html body .tab-panel .tile{filter:none}
+html body :is(.tile,.rail-card) :is(.tile,.mcard,.dash-card){box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* section heads: white, compact, a thin electric-blue bar */
+html body .tile>h2,html body .tile>h3:first-child,html body .rail-title>span:first-child{font:600 14.5px/1.3 "IBM Plex Sans",sans-serif!important;letter-spacing:.005em!important;text-transform:none!important;
+  color:#f3f7fc!important;border-left:2px solid var(--acc)!important;padding-left:9px}
+html body .tile>h2 .h2note,html body .tile>h3 .h2note{font:400 12px "IBM Plex Sans",sans-serif!important;color:var(--faint)!important}
+
+/* labels: compact, consistent */
+html body :is(.dk-t,.pp-n,.sl,.rg-h4,th){letter-spacing:.03em}
+html body table th{font-size:11.5px!important;font-weight:600!important;color:var(--faint)!important;text-transform:uppercase}
+html body table tbody tr:hover td{background:rgba(var(--acc-rgb),.05)}
+
+/* ---- price tiles: lit, not painted ---- */
+html body .pp-c{--tc:var(--t-ti)}
+html body .pp-c:has(.pp-d.up){--tc:var(--t-em)}html body .pp-c:has(.pp-d.dn){--tc:var(--t-ru)}
+html body .dk-gc.t-up,html body .dk-c.t-up{--tc:var(--t-em)}html body .dk-gc.t-dn,html body .dk-c.t-dn{--tc:var(--t-ru)}html body .dk-gc.t-fl,html body .dk-c.t-fl{--tc:var(--t-ti)}
+html body :is(.pp-c,.dk-gc.t-up,.dk-gc.t-dn,.dk-gc.t-fl){position:relative;overflow:hidden;
+  background:radial-gradient(130% 95% at 100% 100%,rgba(var(--tc),.19),transparent 58%),linear-gradient(165deg,rgba(var(--tc),.09),rgba(13,20,33,.74) 42%,rgba(7,12,21,.84))!important;
+  border:1px solid rgba(var(--tc),.40)!important;border-radius:12px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 24px rgba(var(--tc),.06),0 0 0 1px rgba(var(--tc),.08),0 0 20px -2px rgba(var(--tc),.20)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);transition:box-shadow .5s ease,border-color .5s ease}
+/* fine neon edge along the top, fading at the corners */
+html body :is(.pp-c,.dk-gc.t-up,.dk-gc.t-dn,.dk-gc.t-fl)::before{content:"";position:absolute;left:10%;right:10%;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(var(--tc),.95),transparent);box-shadow:0 0 10px rgba(var(--tc),.75)}
+html body :is(.pp-c,.dk-gc.t-up,.dk-gc.t-dn,.dk-gc.t-fl):hover{border-color:rgba(var(--tc),.62)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 26px rgba(var(--tc),.09),0 0 0 1px rgba(var(--tc),.14),0 0 28px rgba(var(--tc),.28)!important}
+html body .dk-tiles{gap:10px!important;padding:4px 2px!important}
+html body #pb-hero{gap:10px!important}
+/* numbers: large and legible; labels compact */
+html body .pp-v{font:600 22px/1.15 "IBM Plex Sans",sans-serif!important;letter-spacing:-.01em;color:#f6f9fd}
+html body .dk-gc .dk-v,html body .in-t .dk-v{font:600 24px/1.12 "IBM Plex Sans",sans-serif!important;letter-spacing:-.01em;color:#f6f9fd}
+html body .in-t.in-big .dk-v{font-size:26px!important}
+html body :is(.pp-d,.pp-p,.dk-d){font-weight:600!important}
+html body .dk-gc .dk-t,html body .pp-n button{font:600 12px "IBM Plex Sans",sans-serif!important;letter-spacing:.04em;text-transform:uppercase;color:#dfe7f1!important}
+html body .pp-c.old{opacity:.92}
+/* a tick: the number glows once — no flashing background */
+html body .qr-fu{border-color:rgba(var(--t-em),.75)!important}html body .qr-fd{border-color:rgba(var(--t-ru),.75)!important}
+html body .qr-fu :is(.dk-v,.pp-v){color:#f6f9fd!important;animation:tmGlowU 1.6s ease-out}
+html body .qr-fd :is(.dk-v,.pp-v){color:#f6f9fd!important;animation:tmGlowD 1.6s ease-out}
+@keyframes tmGlowU{0%{text-shadow:0 0 14px rgba(46,229,157,.9),0 0 2px rgba(46,229,157,.9)}100%{text-shadow:0 0 0 rgba(46,229,157,0)}}
+@keyframes tmGlowD{0%{text-shadow:0 0 14px rgba(255,77,109,.9),0 0 2px rgba(255,77,109,.9)}100%{text-shadow:0 0 0 rgba(255,77,109,0)}}
+/* live sparklines inside tiles breathe softly while their market is open */
+html body .qr-on:not(.qr-cl) :is(.pp-sp,.dk-sp) :is(path,polyline){filter:drop-shadow(0 0 3px rgba(var(--tc),.65));animation:tmLine 3.2s ease-in-out infinite}
+@keyframes tmLine{0%,100%{filter:drop-shadow(0 0 2px rgba(var(--tc),.45))}50%{filter:drop-shadow(0 0 5px rgba(var(--tc),.85))}}
+
+/* navigation: electric-blue active pill */
+html body .ws-s[aria-pressed="true"]{background:linear-gradient(180deg,#3584ff,#1f5fe0)!important;color:#fff!important;box-shadow:0 0 0 1px rgba(140,185,255,.45),0 0 18px rgba(47,123,255,.45)!important}
+html body .ws-s:not([aria-pressed="true"]):hover{background:rgba(var(--acc-rgb),.12)!important;color:#fff!important}
+html body :is(.pm-tabs,.in-tabs,.sub-tabs) button[aria-selected="true"],html body .rg-sw button[aria-pressed="true"]{color:#fff!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
+html body .rg-chips button[aria-pressed="true"]{border-color:var(--acc)!important;background:rgba(var(--acc-rgb),.16)!important;color:#fff!important}
+
+/* inputs and buttons: glass */
+html body :is(input[type=search],input[type=text],select,.ib-ctl input){background:rgba(10,16,27,.8)!important;border:1px solid rgba(130,170,230,.2)!important;color:var(--ink)!important;border-radius:8px}
+html body :is(.kev-btn,.ibkr-btn,.rc-btn){background:rgba(15,23,38,.7)!important;border:1px solid rgba(130,170,230,.2)!important;color:var(--ink)!important;border-radius:9px!important}
+
+@media (prefers-reduced-motion:reduce){html body *{animation:none!important;transition:none!important}}
