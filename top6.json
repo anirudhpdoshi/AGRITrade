@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-03",
+ "as_of": "2026-12-05",
  "note": "Curated from each bank's own documents (investor-day decks and transcripts, annual reports, quarterly releases). Every line carries its source, page or slide and the date it was published. Analyst consensus is not part of this module. FY = each bank's fiscal year ending Oct 31, not the calendar year.",
  "banks": [
   {
@@ -166,6 +166,18 @@
    "t": "CIBC Q4 & fiscal 2026 results release",
    "d": "2026-12-03",
    "u": "https://www.newswire.ca/news-releases/cibc-announces-fourth-quarter-and-fiscal-2026-results-843548172.html"
+  },
+  "NA_Q426": {
+   "b": "NA",
+   "t": "National Bank Q4 & 2026 annual results release",
+   "d": "2026-12-04",
+   "u": "https://www.newswire.ca/news-releases/national-bank-of-canada-reports-its-fourth-quarter-and-2026-annual-results-and-raises-its-quarterly-dividend-by-11-cents-to-1-43-per-share-809510320.html"
+  },
+  "NA_CALL26": {
+   "b": "NA",
+   "t": "National Bank Q4 2026 earnings call and strategic update — transcript (Investing.com)",
+   "d": "2026-12-04",
+   "u": "https://www.investing.com/news/transcripts/earnings-call-transcript-national-bank-of-canada-tops-q4-2026-eps-forecast-93CH-5067590"
   }
  },
  "kpis": {
@@ -1246,6 +1258,218 @@
    "st": "Active",
    "lo": 40,
    "hi": 50
+  },
+  {
+   "id": "NA-5",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "About 18.5%",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Laurent Ferreira, President & CEO; Marie Chantal Gingras, CFO",
+   "stmt": "Fiscal 2029 target ROE of approximately 18.5%",
+   "st": "Active",
+   "lo": 18,
+   "hi": 19,
+   "interp": true
+  },
+  {
+   "id": "NA-6",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "About 12% (3-year CAGR)",
+   "type": "strategic",
+   "per": "To FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Marie Chantal Gingras, CFO",
+   "stmt": "EPS CAGR around 12% to fiscal 2029",
+   "st": "Active",
+   "lo": 11,
+   "hi": 13,
+   "interp": true
+  },
+  {
+   "id": "NA-7",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "eff",
+   "val": "About 45%",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Marie Chantal Gingras, CFO",
+   "stmt": "Efficiency ratio of about 45% in fiscal 2029",
+   "st": "Active",
+   "lo": 44,
+   "hi": 46,
+   "interp": true
+  },
+  {
+   "id": "NA-8",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "cet1",
+   "val": "Around 13%",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Marie Chantal Gingras, CFO",
+   "stmt": "CET1 ratio around 13%",
+   "st": "Active",
+   "lo": 12.5,
+   "hi": 13.5,
+   "interp": true
+  },
+  {
+   "id": "NA-9",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "payout",
+   "val": "Low 40s",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Marie Chantal Gingras, CFO",
+   "stmt": "Dividend payout ratio in the low 40s",
+   "st": "Active",
+   "lo": 40,
+   "hi": 43,
+   "interp": true
+  },
+  {
+   "id": "NA-10",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "pcl_imp",
+   "val": "25–35 bps",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Marie Chantal Gingras, CFO",
+   "stmt": "Impaired PCL of 25 to 35 basis points",
+   "st": "Active",
+   "lo": 25,
+   "hi": 35
+  },
+  {
+   "id": "NA-11",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "eps_g",
+   "val": "About 10%",
+   "type": "formal",
+   "per": "FY2027",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Marie Chantal Gingras, CFO",
+   "stmt": "About 10% EPS growth for fiscal 2027",
+   "st": "Active",
+   "lo": 9,
+   "hi": 11,
+   "interp": true
+  },
+  {
+   "id": "NA-12",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "roe",
+   "val": "17%+",
+   "type": "formal",
+   "per": "FY2027",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Marie Chantal Gingras, CFO",
+   "stmt": "ROE of 17% or more in fiscal 2027",
+   "st": "Active",
+   "lo": 17
+  },
+  {
+   "id": "NA-13",
+   "b": "NA",
+   "seg": "Enterprise",
+   "kpi": "eff",
+   "val": "Improve about 125 bps",
+   "type": "formal",
+   "per": "FY2027",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Marie Chantal Gingras, CFO",
+   "stmt": "Efficiency ratio improving about 125 basis points in fiscal 2027",
+   "st": "Active"
+  },
+  {
+   "id": "NA-14",
+   "b": "NA",
+   "seg": "Personal Banking",
+   "kpi": "roe",
+   "val": "22%+",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Laurent Ferreira, President & CEO; Marie Chantal Gingras, CFO",
+   "stmt": "Personal Banking ROE of 22% or more",
+   "st": "Active",
+   "lo": 22,
+   "st_note": "The CFO first said \"29 plus\" and corrected it to \"22 plus\""
+  },
+  {
+   "id": "NA-15",
+   "b": "NA",
+   "seg": "Commercial Banking",
+   "kpi": "roe",
+   "val": "15%+",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Marie Chantal Gingras, CFO",
+   "stmt": "Commercial Banking ROE of 15% or higher",
+   "st": "Active",
+   "lo": 15
+  },
+  {
+   "id": "NA-16",
+   "b": "NA",
+   "seg": "Wealth Management",
+   "kpi": "roe",
+   "val": "About 60%",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Laurent Ferreira, President & CEO",
+   "stmt": "Wealth Management ROE of around 60%",
+   "st": "Active",
+   "lo": 58,
+   "hi": 62,
+   "interp": true
+  },
+  {
+   "id": "NA-17",
+   "b": "NA",
+   "seg": "Capital Markets",
+   "kpi": "roe",
+   "val": "About 20%",
+   "type": "strategic",
+   "per": "FY2029",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks",
+   "who": "Laurent Ferreira, President & CEO",
+   "stmt": "Capital Markets ROE of around 20%",
+   "st": "Active",
+   "lo": 19,
+   "hi": 21,
+   "interp": true
   }
  ],
  "revisions": [
@@ -1502,6 +1726,43 @@
    "ch": "Completed",
    "v": "Fiscal 2026 ended",
    "note": "Result: 14.6% adjusted (see assessment)"
+  },
+  {
+   "g": "NA-5",
+   "d": "2026-12-04",
+   "ch": "Introduced",
+   "v": "~18.5% ROE by FY2029",
+   "src": "NA_CALL26",
+   "note": "New strategic plan; the 15–20% adjusted ROE objective (NA-2) was the last one captured"
+  },
+  {
+   "g": "NA-6",
+   "d": "2026-12-04",
+   "ch": "Introduced",
+   "v": "~12% EPS CAGR to FY2029",
+   "src": "NA_CALL26",
+   "note": "The prior objective was 5–10% adjusted EPS growth (NA-1)"
+  },
+  {
+   "g": "NA-11",
+   "d": "2026-12-04",
+   "ch": "Introduced",
+   "v": "~10% EPS growth FY2027",
+   "src": "NA_CALL26"
+  },
+  {
+   "g": "NA-12",
+   "d": "2026-12-04",
+   "ch": "Introduced",
+   "v": "17%+ ROE FY2027",
+   "src": "NA_CALL26"
+  },
+  {
+   "g": "NA-7",
+   "d": "2026-12-04",
+   "ch": "Introduced",
+   "v": "~45% efficiency FY2029",
+   "src": "NA_CALL26"
   }
  ],
  "actuals": [
@@ -2481,6 +2742,140 @@
     ]
    },
    "fy": true
+  },
+  {
+   "b": "NA",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "NA_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     15.3,
+     "Highlights"
+    ],
+    "eff": [
+     52.2,
+     "Highlights"
+    ],
+    "cet1": [
+     13.2,
+     "Highlights"
+    ],
+    "pcl_imp": [
+     26,
+     "Highlights (impaired loans)"
+    ],
+    "payout": [
+     40.4,
+     "Highlights"
+    ],
+    "eps": [
+     3.13,
+     "Highlights"
+    ],
+    "ni": [
+     1256,
+     "Highlights"
+    ],
+    "rev": [
+     3945,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "NA",
+   "per": "Q4 2026",
+   "end": "2026-10-31",
+   "src": "NA_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     16.1,
+     "Highlights"
+    ],
+    "eff": [
+     50.0,
+     "Highlights"
+    ],
+    "eps": [
+     3.29,
+     "Highlights"
+    ],
+    "ni": [
+     1319,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "NA",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "fy": true,
+   "src": "NA_Q426",
+   "basis": "reported",
+   "v": {
+    "roe": [
+     15.7,
+     "Highlights"
+    ],
+    "eff": [
+     52.0,
+     "Highlights"
+    ],
+    "cet1": [
+     13.2,
+     "Highlights"
+    ],
+    "payout": [
+     40.4,
+     "Highlights"
+    ],
+    "eps": [
+     12.52,
+     "Highlights"
+    ],
+    "ni": [
+     5051,
+     "Highlights"
+    ],
+    "rev": [
+     15798,
+     "Highlights"
+    ]
+   }
+  },
+  {
+   "b": "NA",
+   "per": "FY2026",
+   "end": "2026-10-31",
+   "fy": true,
+   "src": "NA_Q426",
+   "basis": "adjusted",
+   "v": {
+    "roe": [
+     16.5,
+     "Highlights"
+    ],
+    "eff": [
+     49.9,
+     "Highlights"
+    ],
+    "eps_g": [
+     16.8,
+     "Platform-derived from adjusted EPS $13.17 vs $11.28"
+    ],
+    "eps": [
+     13.17,
+     "Highlights"
+    ],
+    "ni": [
+     5304,
+     "Highlights"
+    ]
+   }
   }
  ],
  "assess": [
@@ -2645,6 +3040,32 @@
    "by": "platform",
    "v": "40.0% adjusted (39.9% reported)",
    "src": "CM_Q426"
+  },
+  {
+   "g": "NA-1",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "+16.8% adjusted (above the 5–10% range)",
+   "src": "NA_Q426"
+  },
+  {
+   "g": "NA-2",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "16.5% adjusted",
+   "src": "NA_Q426",
+   "loc": "Highlights"
+  },
+  {
+   "g": "NA-3",
+   "per": "FY2026",
+   "res": "Met",
+   "by": "platform",
+   "v": "40.4%",
+   "src": "NA_Q426",
+   "loc": "Highlights"
   }
  ],
  "commentary": [
@@ -2799,6 +3220,26 @@
    "kind": "quote",
    "src": "CM_Q426",
    "loc": "CEO message"
+  },
+  {
+   "b": "NA",
+   "d": "2026-12-04",
+   "who": "Laurent Ferreira, President & CEO",
+   "topic": "Strategic plan",
+   "q": "our new strategic plan, unveiled today, builds on this momentum and our differentiated profile.",
+   "kind": "quote",
+   "src": "NA_Q426",
+   "loc": "CEO message"
+  },
+  {
+   "b": "NA",
+   "d": "2026-12-04",
+   "who": "Laurent Ferreira, President & CEO",
+   "topic": "2027 outlook",
+   "q": "Expects better GDP growth in 2027 if trade tensions ease, a more moderate pace of mortgage originations and softer housing, low double-digit commercial loan growth, some normalization in global markets revenue, and slower balance-sheet growth at ABA",
+   "kind": "paraphrase",
+   "src": "NA_CALL26",
+   "loc": "Earnings call, prepared remarks"
   }
  ],
  "events": [
@@ -2902,8 +3343,7 @@
    "b": "NA",
    "d": "2026-12-04",
    "t": "Q4 & FY2026 results + strategic update",
-   "next": true,
-   "time": "5:30 AM ET · call 8:00 AM ET"
+   "src": "NA_Q426"
   }
  ],
  "earnings": {
@@ -4067,6 +4507,121 @@
         "loc": "Segment reconciliation tables"
        }
       ]
+     },
+     "NA": {
+      "src": "NA_Q426",
+      "loc": "Highlights",
+      "rev": [
+       3945,
+       3698
+      ],
+      "rev_adj": [
+       3945,
+       3698
+      ],
+      "ni": [
+       1256,
+       1059
+      ],
+      "ni_adj": [
+       1319,
+       1159
+      ],
+      "eps": [
+       3.13,
+       2.57
+      ],
+      "eps_adj": [
+       3.29,
+       2.82
+      ],
+      "seg": [
+       {
+        "n": "Personal Banking",
+        "bk": "ca",
+        "rev": [
+         784,
+         721
+        ],
+        "ni": [
+         116,
+         60
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         800,
+         772
+        ],
+        "ni": [
+         296,
+         279
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         991,
+         877
+        ],
+        "ni": [
+         292,
+         256
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         1058,
+         1019
+        ],
+        "ni": [
+         497,
+         489
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "ABA Bank",
+        "bk": "us",
+        "rev": [
+         271,
+         272
+        ],
+        "ni": [
+         108,
+         107
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results",
+        "note": "National Bank re-segmented in fiscal 2026: Credigy moved into Capital Markets and ABA Bank (Cambodia) is a standalone segment"
+       },
+       {
+        "n": "Other",
+        "bk": "corp",
+        "rev": [
+         41,
+         37
+        ],
+        "ni": [
+         -53,
+         -132
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
+       }
+      ]
      }
     }
    },
@@ -4592,6 +5147,121 @@
         ],
         "src": "CM_Q426",
         "loc": "Segment reconciliation tables"
+       }
+      ]
+     },
+     "NA": {
+      "src": "NA_Q426",
+      "loc": "Highlights",
+      "rev": [
+       15798,
+       13980
+      ],
+      "rev_adj": [
+       15798,
+       14027
+      ],
+      "ni": [
+       5051,
+       4017
+      ],
+      "ni_adj": [
+       5304,
+       4479
+      ],
+      "eps": [
+       12.52,
+       10.07
+      ],
+      "eps_adj": [
+       13.17,
+       11.28
+      ],
+      "seg": [
+       {
+        "n": "Personal Banking",
+        "bk": "ca",
+        "rev": [
+         3034,
+         2741
+        ],
+        "ni": [
+         447,
+         328
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Commercial Banking",
+        "bk": "ca",
+        "rev": [
+         3150,
+         2840
+        ],
+        "ni": [
+         1239,
+         846
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Wealth Management",
+        "bk": "wealth",
+        "rev": [
+         3788,
+         3295
+        ],
+        "ni": [
+         1121,
+         973
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "Capital Markets",
+        "bk": "cm",
+        "rev": [
+         4622,
+         4225
+        ],
+        "ni": [
+         2044,
+         1909
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
+       },
+       {
+        "n": "ABA Bank",
+        "bk": "us",
+        "rev": [
+         1079,
+         1025
+        ],
+        "ni": [
+         466,
+         450
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results",
+        "note": "National Bank re-segmented in fiscal 2026: Credigy moved into Capital Markets and ABA Bank (Cambodia) is a standalone segment"
+       },
+       {
+        "n": "Other",
+        "bk": "corp",
+        "rev": [
+         125,
+         -146
+        ],
+        "ni": [
+         -266,
+         -489
+        ],
+        "src": "NA_Q426",
+        "loc": "Segment results"
        }
       ]
      }
