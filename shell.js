@@ -305,7 +305,7 @@
   var GSW = null;
   function gsw(on, cur) {
     if (!GSW) { GSW = doc.createElement("div"); GSW.id = "gsw"; GSW.setAttribute("role", "group"); GSW.setAttribute("aria-label", "Commodity");
-      GSW.addEventListener("click", function (e) { var b = e.target.closest("[data-gsw]"); if (!b) return; var k = b.getAttribute("data-gsw"), a = doc.querySelector(".tab-panel.active"), sb = a && a.querySelector('.subbtn[aria-selected="true"]');
+      GSW.addEventListener("click", function (e) { var b = e.target.closest("[data-gsw]"); if (!b) return; var k = b.getAttribute("data-gsw"), a = doc.querySelector(".tab-panel.active"), sb = a && /^panel-(corn|soybeans|wheat)$/.test(a.id) && a.querySelector('.subbtn[aria-selected="true"]');   /* from a non-commodity grains page: that grain's overview */
         if (root.DESK_NAV) DESK_NAV.go(k, sb ? sb.getAttribute("data-sub") : "overview", "grains", true); }); }
     var pg = doc.getElementById("app-page"), m = pg && pg.querySelector("main"); if (pg && m && GSW.parentNode !== pg) pg.insertBefore(GSW, m);
     GSW.hidden = !on; if (!on) return;
@@ -313,7 +313,8 @@
     if (GSW._h !== h) { GSW.innerHTML = h; GSW._h = h; }
   }
   function onDesk() { var a = doc.querySelector(".tab-panel.active"), id = a ? a.id.replace("panel-", "") : "", gr = /^(corn|soybeans|wheat)$/.test(id);
-    doc.body.classList.toggle("on-desk", id === "desk"); doc.body.classList.toggle("on-india", id === "india"); doc.body.classList.toggle("on-grains", gr); gsw(gr, id); brk(); var w = wsNow(); if (w !== LWS) { LWS = w; paintHero(); } }
+    doc.body.classList.toggle("on-desk", id === "desk"); doc.body.classList.toggle("on-india", id === "india"); doc.body.classList.toggle("on-grains", gr);
+    gsw(gr || wsNow() === "grains" || id === "positioning", id); brk();   /* owner, Dec 4: the commodity switch never disappears inside the Grains menu */ var w = wsNow(); if (w !== LWS) { LWS = w; paintHero(); } }
   var LWS = "";
   /* Breakouts as a header trigger (Tools pill folds into it): live count of today's events */
   function brk() { var R = doc.getElementById("ah-r"), hp = doc.getElementById("ah-hp"); if (!R || !hp) return; var e = doc.getElementById("ah-bk");

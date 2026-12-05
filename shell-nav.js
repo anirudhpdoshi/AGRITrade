@@ -49,9 +49,12 @@
   var nav = doc.createElement("nav"); nav.id = "sn"; nav.setAttribute("aria-label", "Section menu");
   main.insertBefore(nav, main.firstChild);
   var LBL = { corn: "Corn · Soybeans · Wheat", fx: "USD/CAD", macro: "US · Canada macro" };
+  function grainLab() {   /* the rail names the grain on screen (owner, Dec 4): its reports below are that grain's */
+    var a = doc.querySelector(".tab-panel.active"), m = a && /^panel-(corn|soybeans|wheat)$/.exec(a.id);
+    return m ? { corn: "Corn (ZC)", soybeans: "Soybeans (ZS)", wheat: "Wheat (ZW)" }[m[1]] : LBL.corn; }
   function pagesOf(g) {
     var M = (root.GNAV_MAP || {})[g] || [], seen = {}, out = [];
-    M.forEach(function (e) { if (seen[e[0]]) return; seen[e[0]] = 1; var lab = LBL[e[0]] || (M.filter(function (x) { return x[0] === e[0] && !x[1]; })[0] || e)[2]; out.push([e[0], lab, e[3]]); });
+    M.forEach(function (e) { if (seen[e[0]]) return; seen[e[0]] = 1; var lab = e[0] === "corn" ? grainLab() : LBL[e[0]] || (M.filter(function (x) { return x[0] === e[0] && !x[1]; })[0] || e)[2]; out.push([e[0], lab, e[3]]); });
     return out;
   }
   function l3Row(P) {   /* the visible report-tab row of the page's open section */

@@ -1,0 +1,92 @@
+/* key-events.js — Key events at the top right of every page (owner, Dec 4 2026: "events near the top right corner … key events
+   with Today / Tomorrow / Next 7 days / 14 days on top, easily reached from the desk; OABA dates part of key events").
+   A header button (next to Recap) shows the next key event's countdown; it opens a panel with the four windows, a Key-only
+   switch and every event from the desk calendar (USDA, CFTC, StatCan/AAFC, macro releases, central banks, contract dates, OABA).
+   Times are ET. Nothing here is invented: the rows are the calendar the Events page already uses (EVENTS.on). */
+(function (root) {
+  "use strict";
+  var doc = root.document, W = "d1", KO = true, OPEN = false;
+  try { W = localStorage.getItem("desk.kev.w") || "d1"; KO = localStorage.getItem("desk.kev.ko") !== "0"; } catch (e) {}
+  var WIN = [["d1", "Today", 0, 1], ["d2", "Tomorrow", 1, 2], ["w1", "Next 7 days", 0, 7], ["w2", "Next 14 days", 0, 14]];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function dayET(t) { return new Date(t).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); }
+  function isKey(e) { var lb = String(e.label || "");
+    if (e.kind === "oaba") return true;
+    if (/close · settlement|session (opens|closes)|daily (USD\/CAD )?rate|House of Commons sits/i.test(lb)) return false;   /* routine, every day */
+    if (/(House|Senate|NoChamber)( floor| hearing|:)/i.test(lb) && !/agricultur|farm|USDA|crop|grain|tariff|trade/i.test(lb)) return false;   /* Congress: only farm and trade business */
+    return !!(root.DeskCore && DeskCore.keyReport(e)) || /^H/i.test(e.impact || "") || !!e.high; }
+  function cd(t) { var s = Math.max(0, Math.round((t - Date.now()) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return (d ? d + "d " : "") + ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2) + ":" + ("0" + x).slice(-2); }
+  var CACHE = { at: 0, L: [] };
+  function events() {   /* 15 days from today, de-duplicated, sorted; cached for 30 s */
+    if (Date.now() - CACHE.at < 30000 && CACHE.L.length) return CACHE.L;
+    var now = Date.now(), L = [], seen = {};
+    if (!root.EVENTS || !EVENTS.on) return L;
+    for (var d = 0; d < 15; d++) { var day; try { day = EVENTS.on(now + d * 864e5) || []; } catch (x) { day = []; }
+      day.forEach(function (e) { var lb = String(e.label || "").replace(/<[^>]+>/g, "").trim();
+        if (!lb || e.t == null || e.kind === "desk" || /refresh|desk data|server/i.test(lb)) return;
+        var k = e.t + "|" + lb; if (seen[k]) return; seen[k] = 1; L.push({ t: e.t, lb: lb, e: e, key: isKey(e), ad: !!e.allday, oaba: e.kind === "oaba" }); }); }
+    L.sort(function (a, b) { return a.t - b.t; });
+    CACHE = { at: Date.now(), L: L }; return L;
+  }
+  function inWin(o, w, now) { var today = dayET(now), a = Date.parse(today + "T12:00:00Z") + w[2] * 864e5, b = Date.parse(today + "T12:00:00Z") + w[3] * 864e5;
+    var od = Date.parse(dayET(o.t) + "T12:00:00Z"); return od >= a && od < b; }
+  function nextKey() { var now = Date.now(); return events().filter(function (o) { return o.key && !o.ad && o.t > now; })[0] || null; }
+
+  function btn() {
+    var b = doc.getElementById("kev-btn");
+    if (!b) { var rc = doc.getElementById("rc-btn"); if (!rc || !rc.parentNode) return null;
+      b = doc.createElement("button"); b.type = "button"; b.id = "kev-btn"; b.className = "kev-btn"; b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false");
+      rc.parentNode.insertBefore(b, rc); }
+    var n = nextKey(), today = events().filter(function (o) { return o.key && dayET(o.t) === dayET(Date.now()); }).length;
+    var h = '★ Events' + (today ? ' <small>' + today + " today</small>" : "") + (n ? ' <b data-kevcd="' + n.t + '">' + cd(n.t) + "</b>" : "");
+    if (b._h !== h) { b.innerHTML = h; b._h = h; b.title = n ? "Next key event: " + n.lb + " — " + new Date(n.t).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }) + " ET" : "Key events"; }
+    return b;
+  }
+  function panelHTML() {
+    var now = Date.now(), w = WIN.filter(function (x) { return x[0] === W; })[0] || WIN[0], all = events(), rows = all.filter(function (o) { return inWin(o, w, now) && (!KO || o.key); });
+    var cnt = function (x) { return all.filter(function (o) { return inWin(o, x, now) && (!KO || o.key); }).length; };
+    var last = "", tm = function (t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
+    var dl = function (t) { var d = dayET(t); return d === dayET(now) ? "Today" : d === dayET(now + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }); };
+    var li = rows.map(function (o) { var dd = dl(o.t), hd = dd !== last ? '<li class="kev-d">' + dd + "</li>" : ""; last = dd;
+      var past = o.ad ? dayET(o.t) < dayET(now) : o.t <= now;
+      return hd + '<li class="kev-r' + (past ? " past" : "") + (o.key ? " key" : "") + '"><time>' + (o.ad ? "All day" : tm(o.t) + " ET") + "</time><span>" +
+        (o.oaba ? '<i class="kev-tag oaba">OABA</i>' : o.key ? '<i class="kev-tag">★ Key</i>' : "") + esc(o.oaba ? o.lb.replace(/^OABA:\s*/, "") : o.lb) + "</span><b>" + (past ? "Released" : o.ad ? (dayET(o.t) === dayET(now) ? "Today" : "") : '<span data-kevcd="' + o.t + '">' + cd(o.t) + "</span>") + "</b></li>"; }).join("");
+    return '<div class="kev-h"><b>Key events</b><span>ET</span><button type="button" class="kev-x" data-kevx aria-label="Close">✕</button></div>' +
+      '<div class="kev-tabs" role="tablist">' + WIN.map(function (x) { return '<button type="button" role="tab" data-kevw="' + x[0] + '" aria-selected="' + (x[0] === W) + '">' + x[1] + " <small>" + cnt(x) + "</small></button>"; }).join("") + "</div>" +
+      '<label class="kev-ko"><input type="checkbox" data-kevko' + (KO ? " checked" : "") + "> Key events only <small>(USDA, CFTC, StatCan/AAFC, central banks, top-tier data, contract dates, OABA)</small></label>" +
+      '<ul class="kev-l">' + (li || '<li class="kev-e">No ' + (KO ? "key " : "") + "events in this window.</li>") + "</ul>" +
+      '<button type="button" class="kev-all" data-kevall>Open the full Events calendar ↗</button>';
+  }
+  function panel() { var p = doc.getElementById("kev-panel");
+    if (!OPEN) { if (p) p.hidden = true; return; }
+    if (!p) { p = doc.createElement("div"); p.id = "kev-panel"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Key events"); doc.body.appendChild(p); }
+    var h = panelHTML(); if (p._h !== h) { p.innerHTML = h; p._h = h; } p.hidden = false;
+    var b = doc.getElementById("kev-btn"); if (b) { var r = b.getBoundingClientRect(); p.style.top = Math.round(r.bottom + 8) + "px"; p.style.right = Math.max(12, Math.round(innerWidth - r.right)) + "px"; }
+  }
+  function save() { try { localStorage.setItem("desk.kev.w", W); localStorage.setItem("desk.kev.ko", KO ? "1" : "0"); } catch (e) {} }
+  doc.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.closest("#kev-btn")) { OPEN = !OPEN; doc.getElementById("kev-btn").setAttribute("aria-expanded", String(OPEN)); panel(); return; }
+    if (!t.closest("#kev-panel")) { if (OPEN) { OPEN = false; panel(); } return; }
+    var w = t.closest("[data-kevw]"); if (w) { W = w.getAttribute("data-kevw"); save(); panel(); return; }
+    if (t.closest("[data-kevx]")) { OPEN = false; panel(); return; }
+    if (t.closest("[data-kevall]")) { OPEN = false; panel(); if (root.DESK_NAV) DESK_NAV.go("events"); return; }
+  });
+  doc.addEventListener("change", function (e) { if (e.target.matches && e.target.matches("[data-kevko]")) { KO = e.target.checked; save(); panel(); } });
+  doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && OPEN) { OPEN = false; panel(); } });
+  setInterval(function () { btn(); [].forEach.call(doc.querySelectorAll("[data-kevcd]"), function (s) { var v = cd(+s.getAttribute("data-kevcd")); if (s.textContent !== v) s.textContent = v; }); if (OPEN && Date.now() - CACHE.at > 30000) panel(); }, 1000);
+  var css = doc.createElement("style"); css.id = "kev-css";
+  css.textContent = ".kev-btn{align-self:center;appearance:none;background:rgba(232,185,61,.08);border:1px solid #d9b46a;color:#e8c46a;border-radius:999px;padding:4px 12px;margin-right:8px;font:600 12.5px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
+    ".kev-btn small{font-weight:500;opacity:.85;margin-left:4px}.kev-btn b{font:700 12px 'IBM Plex Mono',monospace;margin-left:6px;color:#f3d27a}.kev-btn[aria-expanded=true]{background:rgba(232,185,61,.2)}" +
+    "#kev-panel{position:fixed;z-index:9000;width:min(520px,calc(100vw - 24px));max-height:72vh;display:flex;flex-direction:column;background:#0f1724;border:1px solid #2a3647;border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.45);color:#e8eef4;font:13px 'IBM Plex Sans',system-ui,sans-serif}" +
+    ".kev-h{display:flex;align-items:baseline;gap:8px;padding:12px 14px 6px}.kev-h b{font-size:15px}.kev-h span{color:#8f9db3;font-size:11.5px}.kev-x{margin-left:auto;background:none;border:0;color:#8f9db3;font-size:15px;cursor:pointer}" +
+    ".kev-tabs{display:flex;gap:4px;padding:4px 12px}.kev-tabs button{flex:1;background:#162132;border:1px solid #2a3647;color:#b9c5d6;border-radius:8px;padding:6px 4px;font:600 12px inherit;cursor:pointer}.kev-tabs button small{opacity:.7;font-weight:500}" +
+    ".kev-tabs button[aria-selected=true]{background:rgba(232,185,61,.16);border-color:#d9b46a;color:#f3d27a}.kev-ko{display:flex;gap:6px;align-items:center;padding:8px 14px;font-size:12px;color:#cfd8e3}.kev-ko small{color:#8f9db3}" +
+    ".kev-l{list-style:none;margin:0;padding:0 8px 8px;overflow:auto}.kev-d{padding:10px 6px 4px;font:700 11px 'IBM Plex Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e8b93d;border-bottom:1px solid #223045}" +
+    ".kev-r{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:baseline;padding:7px 6px;border-bottom:1px solid #1b2738}.kev-r time{font:12px 'IBM Plex Mono',monospace;color:#8f9db3}.kev-r b{font:600 12px 'IBM Plex Mono',monospace;color:#e8b93d;white-space:nowrap}" +
+    ".kev-r.key span{color:#f1f5f9;font-weight:600}.kev-r.past{opacity:.55}.kev-r.past b{color:#8f9db3}.kev-tag{font-style:normal;display:inline-block;margin-right:6px;padding:0 6px;border-radius:4px;background:rgba(232,185,61,.16);color:#f3d27a;font:700 10.5px 'IBM Plex Sans',sans-serif}" +
+    ".kev-tag.oaba{background:rgba(63,185,127,.16);color:#5fd39a}.kev-e{padding:16px;color:#8f9db3}.kev-all{margin:0 12px 12px;background:none;border:1px solid #2a3647;border-radius:8px;color:#9fd0ff;padding:7px;font:600 12px inherit;cursor:pointer}";
+  doc.head.appendChild(css);
+  root.KEYEVENTS = { open: function () { OPEN = true; btn(); panel(); } };
+})(window);

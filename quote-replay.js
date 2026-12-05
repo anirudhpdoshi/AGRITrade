@@ -81,18 +81,39 @@
   function restore(t) { t.classList.remove("qr-rp"); var v = valEl(t); if (!v || v.getAttribute("data-qr") !== "1" || !t._qrLive) return; v.textContent = t._qrLive.txt; v.removeAttribute("data-qr");
     var dEl = t.querySelector(".dk-d, .pp-d"), pEl = t.querySelector(".pp-p"); if (dEl && t._qrLive.d != null) dEl.innerHTML = t._qrLive.d; if (pEl && t._qrLive.p != null) pEl.innerHTML = t._qrLive.p; }
 
+  /* settled tile (owner, Dec 5): its market is closed and the closing print is in (the quote's time is at or after the close,
+     or 45 min have passed for the delayed feed to catch up). A settled tile shows CLOSED and no 5 s bar; when every tile on
+     screen is settled the cycle stops polling, and it starts again by itself when a market opens. */
+  var LC = {};
+  function lastClose(ty, now) { var c = LC[ty]; if (c && now - c.at < 60000) return c.v; var t = now - 300000, v = null;
+    for (var i = 0; i < 1300; i++, t -= 300000) if (MKT[ty](t)) { v = t + 300000; break; }
+    LC[ty] = { at: now, v: v }; return v; }
+  function settled(t, now) {
+    var e = t.querySelector("[data-dkts]"), stE = t.querySelector("[data-ppst]"), ty = e ? e.getAttribute("data-dkty") : stE ? stE.getAttribute("data-ppst") : "";
+    if (e && e.getAttribute("data-dkfk") === "daily") return true;
+    if (!ty || !root.MKT || !MKT[ty]) return false;
+    if (MKT[ty](now)) return false;
+    var lc = lastClose(ty, now); if (!lc) return true;
+    var ts = e ? +e.getAttribute("data-dkts") : NaN;
+    return (isFinite(ts) && ts >= lc - 20 * 60000) || now - lc > 45 * 60000;
+  }
+  var allSettled = false;
   /* one pass over every quote tile on screen: dress it, write replay values or live footers, flash real changes */
   function pass() {
     var all = [].filter.call(doc.querySelectorAll(SEL), function (t) { return t.offsetParent !== null; });   /* all layout reads first, then writes */
+    var now = Date.now(), nOpen = 0;
     all.forEach(function (t) {
       dress(t);
+      var cl = S.mode === "live" && settled(t, now); if (!cl) nOpen++;
+      t.classList.toggle("qr-cl", !!cl);
       var k = keyOf(t), v = valEl(t);
       if (S.mode === "replay") { var ok = applyReplay(t); badge(t, ok ? (S.play ? "REPLAY • 5s" : "PAUSED · REPLAY") : (S.play ? "DELAYED • 5s" : "PAUSED"), ok ? (S.play ? "rp" : "ps") : (S.play ? "dl" : "ps"));
         if (!ok) liveFoot(t, k); }
-      else { restore(t); badge(t, S.play ? "DELAYED • 5s" : "PAUSED", S.play ? "dl" : "ps"); liveFoot(t, k); }
+      else { restore(t); if (cl) badge(t, "CLOSED", "cl"); else badge(t, S.play ? "DELAYED • 5s" : "PAUSED", S.play ? "dl" : "ps"); liveFoot(t, k); }
       if (v) { var hostEl = t.parentNode && t.parentNode.closest("[id]"), id = k + "|" + (hostEl ? hostEl.id : ""), n = num(v.textContent), p = last[id];
         if (p != null && isFinite(n) && n !== p) flash(t, n > p); if (isFinite(n)) last[id] = n; }
     });
+    allSettled = S.mode === "live" && all.length > 0 && nOpen === 0;
   }
   function liveFoot(t) { foot(t, ""); }   /* owner, Dec 2: no "Updated …" line on the tiles; each tile keeps its own "h:mm ET (Xm delay)" line */
 
@@ -105,6 +126,7 @@
       try { if (root.WORLD && WORLD.poll) WORLD.poll(); } catch (e) {}
     }
     pass();
+    if (allSettled) stop();   /* every market on screen has closed and printed its close: nothing left to re-check */
   }
   function start() { stop(); if (!S.play || doc.hidden) return; t0 = Date.now(); timer = setInterval(tick, STEP); }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
@@ -117,7 +139,8 @@
   function ctrl() {
     var h = doc.getElementById("qr-ctl"); if (!h) { h = doc.createElement("div"); h.id = "qr-ctl"; h.setAttribute("role", "group"); h.setAttribute("aria-label", "Quote cycle");
       var host = doc.querySelector("#app-hd .ah-tools") || doc.querySelector("#app-hd") || doc.body, clk = doc.getElementById("ah-clock"); if (clk && clk.parentNode) clk.parentNode.insertBefore(h, clk.nextSibling); else host.appendChild(h); }
-    var html = '<button type="button" class="u-no qr-pp" data-qrpp aria-pressed="' + S.play + '" title="' + (S.play ? "Pause the 5-second cycle" : "Resume the 5-second cycle") + '">' + (S.play ? "❚❚" : "▶") + "</button>" +
+    var idle = S.mode === "live" && allSettled;
+    var html = '<button type="button" class="u-no qr-pp" data-qrpp aria-pressed="' + S.play + '" title="' + (idle ? "Markets on screen are closed and their closing prices are in — refresh stopped until a market opens" : S.play ? "Pause the 5-second cycle" : "Resume the 5-second cycle") + '">' + (idle ? "■" : S.play ? "❚❚" : "▶") + "</button>" +
       '<button type="button" class="u-no" data-qrm="live" aria-pressed="' + (S.mode === "live") + '" title="Current delayed quotes, re-checked every 5 seconds">Live</button>' +
       '<button type="button" class="u-no" data-qrm="replay" aria-pressed="' + (S.mode === "replay") + '" title="Step through the real 5-minute bars of the last 3 hours, one bar every 5 seconds">Replay 3h</button>';
     if (h._h !== html) { h.innerHTML = html; h._h = html; }
@@ -138,7 +161,7 @@
   doc.addEventListener("visibilitychange", function () { if (doc.hidden) stop(); else start(); });
   root.addEventListener("pagehide", stop);
   setInterval(function () { burst = 0; progress(); }, 100);
-  setInterval(function () { if (S.mode === "live") pass(); }, 1000);   /* "Updated Xs ago" counts up between cycles */
+  setInterval(function () { if (S.mode !== "live") return; pass(); if (S.play && !timer && !doc.hidden && !allSettled) start(); ctrl(); }, 1000);   /* resumes when a market opens */   /* "Updated Xs ago" counts up between cycles */
   ctrl(); start(); setTimeout(function () { if (S.mode === "replay") stepCursor(); pass(); }, 800);
   root.QREPLAY = { state: function () { return { mode: S.mode, play: S.play, cursor: cursor, timer: !!timer }; }, start: start, stop: stop };
 })(window);

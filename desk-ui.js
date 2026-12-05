@@ -256,6 +256,7 @@
     return sec("bd", "Bonds &amp; Yield Curves", '<button type="button" class="dk-l u-no" data-dkgo="fx:ysm">Spread monitor ↗</button>', BD + (yt ? '<div class="dk-gc dk-gcv">' + yt + "</div>" : ""));
   }
   /* ---------- Events (owner, Dec 1 2026): the next releases with a countdown; key grain reports marked ---------- */
+  /* (Dec 4) the desk's Events section moved to the ★ Events button at the top right (key-events.js) */
   function sEvents() {
     var now = Date.now(), L = [], seen = {};
     try { for (var d = 0; d < 8; d++) (EVENTS.on(now + d * 864e5) || []).forEach(function (e) {
@@ -287,7 +288,7 @@
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + sEvents() + '</div><aside class="dk-side">' + qK() + sOaba() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026) */
+    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + '</div><aside class="dk-side">' + qK() + sOaba() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026) */
     if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
     P.innerHTML = h; lastH = h; fillTs(); var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();
