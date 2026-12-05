@@ -19,9 +19,9 @@
     return LOAD; }
   var BAND = { "68": "68.27 %", "95": "95 %", "9992": "99.92 %" }, HZN = { d: "Next session", w: "Next week (5)", m: "Next month (21)" };
 
-  function coneSVG(e) {
-    var C = e.cone && e.cone[ST.lb]; if (!C || C.insufficient) return '<p class="rg-na">Not enough history for a ' + ST.lb.toUpperCase() + " calibration window (" + (C && C.have || 0) + " sessions).</p>";
-    var H = (D.horizons || []).filter(function (h) { return C.pct[h]; }); if (!H.length) return '<p class="rg-na">No cone for this window.</p>';
+  function coneSVG(e, LBX) {
+    var LBK = LBX || ST.lb, C = e.cone && e.cone[LBK]; if (!C || C.insufficient) return '<p class="rg-na">Not enough history for a ' + LBK.toUpperCase() + " calibration window (" + (C && C.have || 0) + " sessions).</p>";
+    var H = ((D && D.horizons) || ["1W", "2W", "1M", "2M", "1Q", "6M", "1Y"]).filter(function (h) { return C.pct[h]; }); if (!H.length) return '<p class="rg-na">No cone for this window.</p>';
     var W = 920, L = 64, R = 150, T = 30, B = 300, n = H.length, X = function (i) { return L + (n > 1 ? i * (W - L - R) / (n - 1) : 0); };
     var all = [], top = []; H.forEach(function (h) { all = all.concat(C.pct[h]); top = top.concat(C.pct[h].slice(0, 6)); if (C.cur[h] != null) { all.push(C.cur[h]); top.push(C.cur[h]); } }); if (e.iv) { all.push(e.iv.val); top.push(e.iv.val); }
     /* scale to the 95th percentile and today's readings; a historical max beyond that is drawn on the top edge (its value stays in the legend) */
@@ -48,7 +48,7 @@
     if (e.iv && e.iv.val != null && H.indexOf("1M") >= 0) { var ix = X(H.indexOf("1M")), iy = Y(e.iv.val);
       iv = '<path class="rg-iv" d="M' + ix + "," + (iy - 7) + " L" + (ix + 7) + "," + iy + " L" + ix + "," + (iy + 7) + " L" + (ix - 7) + "," + iy + ' Z"><title>' + esc(e.iv.label) + " " + f(e.iv.val, 2) + " (" + esc(e.iv.date) + ")</title></path>" +
         '<text class="rg-ivl" x="' + (ix - 11) + '" y="' + (iy + 18) + '" text-anchor="end">' + esc(e.iv.label.split(" ")[0]) + " " + f(e.iv.val, 1) + " (implied)</text>"; }
-    return '<svg class="rg-svg rl-off" viewBox="0 0 ' + W + " " + (B + 58) + '" role="img" aria-label="' + esc(e.name) + " volatility cone, " + ST.lb + ' calibration">' + g +
+    return '<svg class="rg-svg rl-off" viewBox="0 0 ' + W + " " + (B + 58) + '" role="img" aria-label="' + esc(e.name) + " volatility cone, " + LBK + ' calibration">' + g +
       area(0, 6, "rg-a0") + area(1, 5, "rg-a1") + area(2, 4, "rg-a2") + line(3, "rg-med") + line(0, "rg-mm") + line(6, "rg-mm") + cur + iv + xl + rl +
       (clip ? '<text class="rg-at" x="' + (L + 6) + '" y="' + (T - 10) + '">▲ historical maximum runs above this scale — its values are in the legend</text>' : "") +
       '<text class="rg-at" x="14" y="' + ((T + B) / 2) + '" transform="rotate(-90 14 ' + ((T + B) / 2) + ')" text-anchor="middle">Annualised realised volatility (%)</text>' +
@@ -142,6 +142,7 @@
     mount: function (el, group, key) { if (!el) return; MOUNTS.push({ el: el, g: group, k: key || null }); el.innerHTML = card(group, key); load().then(paint); },
     html: function (group) { load().then(paint); return '<div class="rg-mount" data-rgm="' + group + '">' + card(group) + "</div>"; },
     scan: function (scope) { [].forEach.call((scope || doc).querySelectorAll("[data-rgm]"), function (el) { if (!MOUNTS.some(function (m) { return m.el === el; })) { MOUNTS.push({ el: el, g: el.getAttribute("data-rgm") }); } }); load().then(paint); },
-    data: function () { return D; }
+    data: function () { return D; },
+    coneSVG: coneSVG
   };
 })(window);

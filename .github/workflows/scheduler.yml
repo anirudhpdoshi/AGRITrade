@@ -64,6 +64,8 @@ jobs:
               if { [ "$dow" -eq 5 ] && { { [ "$h" -eq 20 ] && [ "$m" -eq 45 ]; } || { [ "$h" -eq 23 ] && [ "$m" -eq 45 ]; }; }; } || { [ "$dow" -eq 1 ] && [ "$h" -eq 12 ] && [ "$m" -eq 15 ]; }; then fire cftc-more.yml; fi
               # ranges & volatility cones (ranges.json): 22:10 UTC weekdays, after the US close
               if [ "$dow" -le 5 ] && [ "$h" -eq 22 ] && [ "$m" -eq 10 ]; then fire ranges.yml; fi
+              # S&P 500 stock volatility (svol.json): 19:35 UTC in session (option chains + earnings) and 22:40 UTC after the close, weekdays
+              if [ "$dow" -le 5 ] && { { [ "$h" -eq 19 ] && [ "$m" -eq 35 ]; } || { [ "$h" -eq 22 ] && [ "$m" -eq 40 ]; }; }; then fire svol.yml; fi
               # global-grains: 12:20 and 17:20 UTC weekdays (after CONAB / USDA morning releases and the noon-ET WASDE)
               if [ "$m" -eq 20 ] && [ "$dow" -le 5 ] && { [ "$h" -eq 12 ] || [ "$h" -eq 17 ]; }; then fire global-grains.yml; fi
               # market cap (mcap.json): an hourly estimate through the US session (15:15–20:15 UTC), the final after the close at 21:25,
