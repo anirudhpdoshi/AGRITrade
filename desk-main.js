@@ -3059,6 +3059,33 @@ document.addEventListener('click', function(ev){ var b=ev.target.closest&&ev.tar
 function lastRelMs(key){ var C=DATA.release_cal&&DATA.release_cal[key]; if(!C) return null; var now=Date.now(), best=null;
   (C.dates||[]).forEach(function(x){ var p=x.split('T'), d=p[0].split('-'), h=(p[1]||'08:30').split(':'), t=zonedMs(+d[0],+d[1],+d[2],+h[0],+h[1],'America/Toronto'); if(t<=now&&(best==null||t>best)) best=t; });
   return best; }
+/* Release summary (owner, Dec 4: "data which is released to have the details summary like attached" — the Canada LFS layout):
+   headline verdict vs consensus and prior, the companion indicators released with it, streaks, year-ago and 12-reading context.
+   Built only from the desk's own series (DATA.macro); nothing estimated. Open by default for today's prints. */
+function relSummary(m,cons,t){
+  var H=(m.hist24||m.history)||[], vals=H.map(function(x){ return x[1]; }), n=vals.length; if(n<2) return '';
+  var today=t&&new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Toronto'})===new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'});
+  var verdict=function(mm,c){ if(c==null) return '<span class="rs-v na">N/A</span>'; var d=mm.value-c, inl=Math.abs(d)<Math.pow(10,-mm.dec)/2, better=mm.good==='down'?d<0:d>0;
+    return '<span class="rs-v '+(inl?'inl':better?'beat':'miss')+'">'+(inl?'IN LINE':better?'BEAT':'MISS')+'</span>'; };
+  var kv=function(mm,c){ var Hh=(mm.hist24||mm.history)||[];
+    return '<div class="rs-k"><div class="rs-kh"><b>'+esc(mm.name)+(mm.measure?' <small>'+esc(mm.measure)+'</small>':'')+'</b>'+verdict(mm,c)+'</div><div class="rs-kv">'+mval(mm,mm.value)+'</div>'+
+      '<div class="rs-kl">'+(c!=null?'Consensus: '+mval(mm,c)+' | ':'')+'Previous'+(Hh[Hh.length-2]?' ('+esc(Hh[Hh.length-2][0])+')':'')+': '+mval(mm,mm.prior)+(mm.rev?' (rev. from '+mval(mm,mm.rev.from)+')':'')+
+      (c!=null?' | '+sgn(mm.value-c,mm.dec)+' vs consensus':'')+'</div></div>'; };
+  var info=(typeof MACRO_INFO!=='undefined'&&MACRO_INFO[m.key])||[], rel=(info[2]||[]).map(mfind).filter(function(r){ return r&&r.period===m.period; });
+  var heads=kv(m,cons)+rel.slice(0,4).map(function(r){ var C=typeof consensusFor==='function'?consensusFor(r):null; return kv(r,C&&C.consensus!=null?C.consensus:null); }).join('');
+  var st=streakText(m), lines=[];
+  if(cons!=null){ var d=m.value-cons; lines.push('<b>Verdict:</b> '+mval(m,m.value)+' against a '+mval(m,cons)+' consensus — '+(Math.abs(d)<Math.pow(10,-m.dec)/2?'in line':sgn(d,m.dec)+' '+(d>0?'above':'below'))+'; '+(m.chg>0?'up':m.chg<0?'down':'unchanged')+' from '+mval(m,m.prior)+' prior.'); }
+  else lines.push('<b>Print:</b> '+mval(m,m.value)+', '+(m.chg>0?'up':m.chg<0?'down':'unchanged')+' from '+mval(m,m.prior)+'. Consensus not captured for this print.');
+  if(st.length) lines.push('<b>Streak:</b> '+st.join('; ')+'.');
+  var mo=/^[A-Z][a-z]{2} '?\d{2}$/.test(String(H[n-1][0]||'').trim());
+  if(n>=13&&mo){ var ya=vals[n-13]; lines.push('<b>Year ago:</b> '+esc(H[n-13][0])+' was '+mval(m,ya)+' — '+(m.value>ya?'higher':m.value<ya?'lower':'the same')+' now ('+sgn(m.value-ya,m.dec)+').'); }
+  var w=vals.slice(-12), hi=Math.max.apply(null,w), lo=Math.min.apply(null,w), a12=w.reduce(function(a,c){ return a+c; },0)/w.length;
+  lines.push('<b>Context:</b> '+w.length+'-reading range '+mval(m,lo)+' to '+mval(m,hi)+(m.value>=hi?' — matches the high':m.value<=lo?' — matches the low':'')+'; '+w.length+'-reading average '+mval(m,+a12.toFixed(m.dec+1))+' ('+(m.value>a12?'above':'below')+').');
+  if(rel.length) lines.push('<b>Released with it:</b> '+rel.map(function(r){ return esc(r.name)+' '+mval(r,r.value)+' ('+(r.chg>0?'up':r.chg<0?'down':'unch.')+' from '+mval(r,r.prior)+')'; }).join(' · ')+'.');
+  if(/cpi|pce|trim|median/.test(m.key)) lines.push('<b>Policy:</b> '+(m.value>2.05?'above':m.value<1.95?'below':'at')+' the 2% '+(m.group==='us'?'Fed':'BoC')+' target by '+fmt(Math.abs(m.value-2),1)+' pp.');
+  return '<details class="rel-sum"'+(today?' open':'')+'><summary>Release summary</summary><div class="rs-heads">'+heads+'</div><div class="rs-det"><h5>Detailed breakdown</h5>'+lines.map(function(l){ return '<p>'+l+'</p>'; }).join('')+'</div></details>';
+}
+document.addEventListener('click',function(ev){ if(ev.target.closest&&ev.target.closest('.rel-sum')) ev.stopPropagation(); },true);
 function fxReleasesHTML(){
   var now=Date.now(), M=(DATA.macro||[]).filter(function(m){ return !m.chart_only&&(MGEO==='both'||m.group===MGEO); });
   var L=M.map(function(m){ var rt=lastRelMs(m.key), seen=m.seen_at?Date.parse(m.seen_at):null, t=rt||seen; return {m:m, t:t, waiting:!!(rt&&(!seen||seen<rt-5*60000))}; })
@@ -3074,6 +3101,7 @@ function fxReleasesHTML(){
       (m.gap?'<div class="read" style="margin-top:4px"><b>'+esc(mdLabel(m.gap.period+'-01'))+' released'+(m.gap.mm!=null?': '+sgn(m.gap.mm,1)+'% m/m':'')+'</b> — no 12-month change published (year-earlier index not collected)</div>':'')+
       '<div class="read" style="margin-top:4px">'+(x.waiting?'Released by the agency; the desk still shows the previous print until the source posts it · ':'')+(cons!=null&&!x.waiting?'Consensus '+mval(m,cons)+' · ':'')+'prior '+mval(m,m.prior)+'</div>'+
       (H.length>1?releaseSVG(r)+'<p class="read" style="font-size:13px">'+releaseRead(r)+'</p>':'')+
+      relSummary(m,x.waiting?null:cons,x.t)+
       (/^(us|ca)_(core_)?cpi$/.test(m.key)&&cpiHas(m.group)?cpiDeepBtn(m.group):'')+'</div>'; }).join('');
   var gb=function(v,l){ return '<button data-mgeo="'+v+'" aria-pressed="'+(MGEO===v)+'">'+l+'</button>'; };
   return '<div class="tile wide" data-src="macro"><div class="tile-head"><h2>Latest releases <span class="h2note">— newest first by official release time · same data as the Macro dashboard · click any card for its full history</span></h2>'+
