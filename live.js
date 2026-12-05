@@ -482,8 +482,11 @@
     var before = Object.assign({}, DATA.meta.asof);
     if (mergeLive(L)) rerender(before); else paintStrip();
   }
+  var lastLivePoll = 0;
   function pollLive(force) {
     if ((document.hidden && !force) || window.DESK_LOCKED) return Promise.resolve();
+    if (!force && Date.now() - lastLivePoll < 25000) return Promise.resolve();   /* the 5 s tile cycle asks often; the fast lane changes about once a minute */
+    lastLivePoll = Date.now();
     var h = { Accept: "application/vnd.github.raw+json" };
     if (liveEtag) h["If-None-Match"] = liveEtag;
     return fetch(LIVE_API, { headers: h, cache: "no-store" })

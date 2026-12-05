@@ -28,6 +28,7 @@ window.fetch=function(u,o){var s=typeof u==="string"?u:"";if(!s||!/\.json(\?|$)|
 var k=s.replace(/([?&])(t|_)=\d+&?/,"$1").replace(/[?&]$/,"")+"|"+JSON.stringify(o&&o.headers||{}),now=Date.now(),h=M[k];
 if(h&&now-h.t<4000)return h.p.then(function(r){return r.clone();});
 var p=F.apply(this,arguments);M[k]={t:now,p:p};p.catch(function(){delete M[k];});return p.then(function(r){return r.clone();});};})();</script>
+<script src="net-gov.js?v=20261205a"></script>
 <script>/* plain price digits until motion.js (loaded async) installs the ticket formatter; a render before it must not throw */
 window.QTFMT=window.QTFMT||function(v,d){v=+v;return isFinite(v)?'<span class="qt-a">'+v.toLocaleString("en-US",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})+"</span>":"";};</script>
 <script>
@@ -399,6 +400,7 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script>(function(){var f=document.createElement("script");f.src="feed-rail.js?v="+Date.now();document.body.appendChild(f);})();</script>
 <script src="recap.js?v=20261201x"></script>
 <script src="key-events.js?v=20261205b"></script>
+<script src="ibkr-live.js?v=20261205a"></script>
 <script src="range-ui.js?v=20261205e"></script>
 <script src="svol-ui.js?v=20261205b"></script>
 <script src="cftc-more-ui.js?v=20261205a"></script>
@@ -449,7 +451,7 @@ window.DESK_RL=RL;})();</script>
 <link rel="stylesheet" href="ui-polish.css?v=20261201x">
 <link rel="stylesheet" href="soft.css?v=20261130e">
 <link rel="stylesheet" href="shell.css?v=20261205a">
-<script src="shell.js?v=20261205b"></script>
+<script src="shell.js?v=20261205c"></script>
 <script src="grain-months.js?v=20261202m"></script>
 <script src="desk-ui.js?v=20261205a"></script>
 <script src="market-ui.js?v=20261205a"></script>
