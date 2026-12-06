@@ -33,11 +33,27 @@
     var od = Date.parse(dayET(o.t) + "T12:00:00Z"); return od >= a && od < b; }
   function nextKey() { var now = Date.now(); return events().filter(function (o) { return o.key && !o.ad && o.t > now; })[0] || null; }
 
+  /* top-right corner of the page (owner, Dec 4 + Dec 6 2026): in the Feed panel's header, beside the live clock; when the
+     Feed panel is collapsed or hidden, in the top bar before Recap. The Feed panel redraws its header, so a watcher puts
+     the button straight back. */
+  var OBS = null;
+  function place(b) {
+    var hd = doc.querySelector(".fr-head"), top = hd && hd.offsetParent !== null && hd.getBoundingClientRect().width > 0;
+    if (top) {
+      if (b.parentNode !== hd) { hd.insertBefore(b, hd.querySelector(".fr-live")); b._h = ""; }
+      b.classList.add("kev-top");
+      var root_ = hd.parentNode;
+      if (root_ && (!OBS || OBS._r !== root_) && root.MutationObserver) { if (OBS) OBS.disconnect(); OBS = new MutationObserver(function () { var h2 = doc.querySelector(".fr-head"); if (h2 && b.parentNode !== h2) btn(); }); OBS._r = root_; OBS.observe(root_, { childList: true }); }
+    } else {
+      var rc = doc.getElementById("rc-btn"); if (!rc || !rc.parentNode) return;
+      if (b.parentNode !== rc.parentNode) rc.parentNode.insertBefore(b, rc);
+      b.classList.remove("kev-top");
+    }
+  }
   function btn() {
     var b = doc.getElementById("kev-btn");
-    if (!b) { var rc = doc.getElementById("rc-btn"); if (!rc || !rc.parentNode) return null;
-      b = doc.createElement("button"); b.type = "button"; b.id = "kev-btn"; b.className = "kev-btn"; b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false");
-      rc.parentNode.insertBefore(b, rc); }
+    if (!b) { b = doc.createElement("button"); b.type = "button"; b.id = "kev-btn"; b.className = "kev-btn"; b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false"); }
+    place(b);
     var n = nextKey(), today = events().filter(function (o) { return o.key && dayET(o.t) === dayET(Date.now()); }).length;
     var h = '★ Events' + (today ? ' <small>' + today + " today</small>" : "") + (n ? ' <b data-kevcd="' + n.t + '">' + cd(n.t) + "</b>" : "");
     if (b._h !== h) { b.innerHTML = h; b._h = h; b.title = n ? "Next key event: " + n.lb + " — " + new Date(n.t).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }) + " ET" : "Key events"; }
@@ -67,7 +83,9 @@
   function save() { try { localStorage.setItem("desk.kev.w", W); localStorage.setItem("desk.kev.ko", KO ? "1" : "0"); } catch (e) {} }
   doc.addEventListener("click", function (e) {
     var t = e.target;
-    if (t.closest("#kev-btn")) { OPEN = !OPEN; doc.getElementById("kev-btn").setAttribute("aria-expanded", String(OPEN)); panel(); return; }
+    if (t.closest("#kev-btn")) { OPEN = !OPEN;
+      if (OPEN) { var now = Date.now(), all = events(), has = function (x) { return all.some(function (o) { return inWin(o, x, now) && (!KO || o.key); }); };   /* open on the nearest window that has something */
+        var cur = WIN.filter(function (x) { return x[0] === W; })[0]; if (cur && !has(cur)) { var f = WIN.filter(has)[0]; if (f) W = f[0]; } } doc.getElementById("kev-btn").setAttribute("aria-expanded", String(OPEN)); panel(); return; }
     if (!t.closest("#kev-panel")) { if (OPEN) { OPEN = false; panel(); } return; }
     var w = t.closest("[data-kevw]"); if (w) { W = w.getAttribute("data-kevw"); save(); panel(); return; }
     if (t.closest("[data-kevx]")) { OPEN = false; panel(); return; }
@@ -78,7 +96,7 @@
   setInterval(function () { btn(); [].forEach.call(doc.querySelectorAll("[data-kevcd]"), function (s) { var v = cd(+s.getAttribute("data-kevcd")); if (s.textContent !== v) s.textContent = v; }); if (OPEN && Date.now() - CACHE.at > 30000) panel(); }, 1000);
   var css = doc.createElement("style"); css.id = "kev-css";
   css.textContent = ".kev-btn{align-self:center;appearance:none;background:rgba(232,185,61,.08);border:1px solid #d9b46a;color:#e8c46a;border-radius:999px;padding:4px 12px;margin-right:8px;font:600 12.5px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
-    ".kev-btn small{font-weight:500;opacity:.85;margin-left:4px}.kev-btn b{font:700 12px 'IBM Plex Mono',monospace;margin-left:6px;color:#f3d27a}.kev-btn[aria-expanded=true]{background:rgba(232,185,61,.2)}" +
+    ".fr-head .kev-btn.kev-top{margin:0 10px 0 auto;padding:3px 11px;font-size:12px}" + ".kev-btn small{font-weight:500;opacity:.85;margin-left:4px}.kev-btn b{font:700 12px 'IBM Plex Mono',monospace;margin-left:6px;color:#f3d27a}.kev-btn[aria-expanded=true]{background:rgba(232,185,61,.2)}" +
     "#kev-panel{position:fixed;z-index:9000;width:min(520px,calc(100vw - 24px));max-height:72vh;display:flex;flex-direction:column;background:#0f1724;border:1px solid #2a3647;border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.45);color:#e8eef4;font:13px 'IBM Plex Sans',system-ui,sans-serif}" +
     ".kev-h{display:flex;align-items:baseline;gap:8px;padding:12px 14px 6px}.kev-h b{font-size:15px}.kev-h span{color:#8f9db3;font-size:11.5px}.kev-x{margin-left:auto;background:none;border:0;color:#8f9db3;font-size:15px;cursor:pointer}" +
     ".kev-tabs{display:flex;gap:4px;padding:4px 12px}.kev-tabs button{flex:1;background:#162132;border:1px solid #2a3647;color:#b9c5d6;border-radius:8px;padding:6px 4px;font:600 12px inherit;cursor:pointer}.kev-tabs button small{opacity:.7;font-weight:500}" +
