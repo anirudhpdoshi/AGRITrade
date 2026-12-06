@@ -28,6 +28,7 @@ window.fetch=function(u,o){var s=typeof u==="string"?u:"";if(!s||!/\.json(\?|$)|
 var k=s.replace(/([?&])(t|_)=\d+&?/,"$1").replace(/[?&]$/,"")+"|"+JSON.stringify(o&&o.headers||{}),now=Date.now(),h=M[k];
 if(h&&now-h.t<4000)return h.p.then(function(r){return r.clone();});
 var p=F.apply(this,arguments);M[k]={t:now,p:p};p.catch(function(){delete M[k];});return p.then(function(r){return r.clone();});};})();</script>
+<script src="features.js?v=20261206a"></script>
 <script src="net-gov.js?v=20261205a"></script>
 <script>/* plain price digits until motion.js (loaded async) installs the ticket formatter; a render before it must not throw */
 window.QTFMT=window.QTFMT||function(v,d){v=+v;return isFinite(v)?'<span class="qt-a">'+v.toLocaleString("en-US",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})+"</span>":"";};</script>
@@ -121,7 +122,7 @@ body.locked > :not(#gateOverlay){filter:blur(14px);pointer-events:none;user-sele
     var o=await unseal(v);
     btn.disabled=false; err.textContent="";
     if(o===null){ err.textContent="Desk passcode is not configured on this site (sealed vault missing) — it stays locked."; return; }
-    if(o){ fails=0; unlock(); if(window.LIVE_CONFIG && o.finnhub) window.LIVE_CONFIG.finnhubKey=o.finnhub; if(o.finnhub){ try{ window.dispatchEvent(new Event("desk:keys")); }catch(e){} } }
+    if(o){ fails=0; unlock(); if(o.mods && o.mods.ibkr && window.DESK_FEATURES && DESK_FEATURES.ibkrLive && !window.IBKR_LIVE){ try{ var sc=document.createElement("script"); sc.src=URL.createObjectURL(new Blob([o.mods.ibkr],{type:"text/javascript"})); document.body.appendChild(sc); }catch(e){} } if(window.LIVE_CONFIG && o.finnhub) window.LIVE_CONFIG.finnhubKey=o.finnhub; if(o.finnhub){ try{ window.dispatchEvent(new Event("desk:keys")); }catch(e){} } }
     else { fails++; inp.value=""; err.textContent="Incorrect passcode."+(fails>=5?" Locked for 30 s.":""); if(fails>=5){ coolUntil=Date.now()+30000; fails=0; } }
   });
   lk.addEventListener("click", function(){ lock("manual"); });
@@ -400,7 +401,6 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script>(function(){var f=document.createElement("script");f.src="feed-rail.js?v="+Date.now();document.body.appendChild(f);})();</script>
 <script src="recap.js?v=20261201x"></script>
 <script src="key-events.js?v=20261205b"></script>
-<script src="ibkr-live.js?v=20261205b"></script>
 <script src="range-ui.js?v=20261205e"></script>
 <script src="svol-ui.js?v=20261205b"></script>
 <script src="cftc-more-ui.js?v=20261205a"></script>

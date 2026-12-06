@@ -14,6 +14,7 @@
 (function (root) {
   "use strict";
   var doc = root.document;
+  if (!root.DESK_FEATURES || !root.DESK_FEATURES.ibkrLive || root.DESK_LOCKED) return;   /* feature flag + passcode (owner, Dec 6 2026) */
   var CFG = { on: false, url: "https://localhost:5000" };
   try { var s = JSON.parse(localStorage.getItem("desk.ibkr") || "{}"); if (s.url) CFG.url = s.url; CFG.on = !!s.on; } catch (e) {}
   function save() { try { localStorage.setItem("desk.ibkr", JSON.stringify(CFG)); } catch (e) {} }
@@ -67,7 +68,7 @@
       if (Date.now() - ST.tickle > 55000) { ST.tickle = Date.now(); fetch(CFG.url.replace(/\/+$/, "") + "/v1/api/tickle", { method: "POST", credentials: "omit" }).catch(function () {}); }
       ST.timer = setTimeout(cycle, live.length ? 2000 : 60000);
     }).catch(function (e) {
-      if (e !== 0) { ST.state = "unreachable"; ST.acct = false; ST.msg = "Can't reach the IBKR gateway at " + CFG.url + "."; }
+      if (e !== 0) { ST.state = "unreachable"; ST.acct = false; ST.msg = "Live prices come only from the IBKR gateway on your own computer, and it can't be reached from here (" + CFG.url + ") — the desk shows delayed rates."; }
       paint(); ST.timer = setTimeout(cycle, 15000);
     });
   }
@@ -86,7 +87,7 @@
   /* top-bar button and board */
   function fmt(v, d) { return v == null ? "—" : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  var LAB = { off: "off", connecting: "connecting…", live: "live", paused: "market closed", login: "log in", unreachable: "not reachable", error: "error" };
+  var LAB = { off: "off", connecting: "connecting…", live: "live", paused: "market closed", login: "log in", unreachable: "delayed only", error: "error" };
   function btn() {
     var b = doc.getElementById("ibkr-btn"), rc = doc.getElementById("kev-btn") || doc.getElementById("rc-btn"); if (!rc || !rc.parentNode) return null;
     if (!b) { b = doc.createElement("button"); b.type = "button"; b.id = "ibkr-btn"; b.className = "ibkr-btn"; b.setAttribute("aria-haspopup", "dialog"); }
@@ -125,8 +126,13 @@
     ".ib-how{font-size:12.5px;color:var(--ink);margin:6px 0 8px 18px;padding:0}.ib-how li{margin:3px 0}.ib-t{width:100%;border-collapse:collapse;font-size:12.5px}.ib-t th,.ib-t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ib-t th:first-child{text-align:left}.ib-t thead th{color:var(--faint)}.ib-t small{color:var(--faint);font-weight:500}.ib-t .up{color:var(--green)}.ib-t .dn{color:var(--red)}" +
     ".pp-ib{font:700 9.5px 'IBM Plex Sans',sans-serif;color:#10b981;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}";
   doc.head.appendChild(css);
-  setInterval(btn, 2000); btn();
+  var BT = setInterval(btn, 2000); btn();
   if (CFG.on) setTimeout(cycle, 1500);
+  root.addEventListener("desk:lock", function () {   /* the desk re-locked: stop, forget the prices, remove the controls */
+    clearTimeout(ST.timer); CFG.on = false; ST.q = {}; ST.state = "off";
+    ["ibkr-btn", "ibkr-panel"].forEach(function (id) { var e = doc.getElementById(id); if (e) e.remove(); });
+    clearInterval(BT); root.IBKR_LIVE = null; if (root.SHELL && SHELL.hero) SHELL.hero();
+  });
   doc.addEventListener("visibilitychange", function () { if (!doc.hidden && CFG.on) cycle(); });
   root.IBKR_LIVE = { patch: patch, state: function () { return ST.state; }, quotes: function () { return ST.q; } };
 })(window);

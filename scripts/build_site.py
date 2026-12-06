@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
-FILES = ["index.html", "core.js", "net-gov.js", "market-hours.js", "quote-replay.js", "ixchain-ui.js", "top6-ui.js", "key-events.js", "ibkr-live.js", "ranges.json", "cftc_more.json", "range-ui.js", "cftc-more-ui.js", "pm-ui.js", "svol-ui.js", "svol.json", "svol_cones.json", "top6.json", "india-eod-ui.js", "market-ui.js", "desk.css", "desk-main.js", "spread-chart.js", "desk-theme.css", "ui-protocol.css", "ui-polish.css", "soft.css", "cues-ui.js", "ma-core.js", "shell.js", "shell.css", "terminal.css", "desk-ui.js", "grain-months.js", "chart-labels.js", "signals-ui.js", "crop-ui.js", "snapshot-ui.js", "recap.js", "zoom.js", "gamma-ui.js", "chain-ui.js", "gex-ui.js", "steady.js", "live.js", "direct.js", "motion.js", "numfmt.js", "ysm.js", "tx-period.js", "ai-debt-v2.js", "regions-ui.js", "indices-ui.js", "indices-data.json", "mcap-ui.js", "mcap.json", "metals-ui.js", "metals.json", "geo-maps.json", "fwd.js", "world-ui.js", "kb.js", "gg-ui.js", "events-ui.js", "fed-ui.js", "cpi-ui.js", "pricechart-ui.js", "narrative-ui.js", "nav-ui.js", "nav-hover.js", "shell-nav.js", "macro-table.js", "macro-nav.js", "usm-cal.js", "usm-nav.js", "earn-lock.js", "health-ui.js", "intel-ui.js", "policy-ui.js", "briefing-ui.js", "glossary.js", "side-top.js", "pricechart.js", "feed-rail.js", "ma-signal.js", "grains-ui.js", "grain-prices.js", "volcone.js", "fxforecast.js", "sectabs.js", "breakouts-ui.js", "price-sync.js", "history-nav.js", "rows-ui.js", "obs-ui.js", "swot-ui.js", "tabs-ui.js", "optflow-ui.js", "macro-ind.js", "earnings-ui.js", "tracker-ui.js", "treasury-ui.js", "positioning-ui.js", "us-debt-dashboard.json", "ai-debt.json", "ai-debt-enhancement.json", "co-engine.js", "company-ui.js", "world-paths.json", "data.json"]
+FILES = ["index.html", "core.js", "features.js", "net-gov.js", "market-hours.js", "quote-replay.js", "ixchain-ui.js", "top6-ui.js", "key-events.js", "ranges.json", "cftc_more.json", "range-ui.js", "cftc-more-ui.js", "pm-ui.js", "svol-ui.js", "svol.json", "svol_cones.json", "top6.json", "india-eod-ui.js", "market-ui.js", "desk.css", "desk-main.js", "spread-chart.js", "desk-theme.css", "ui-protocol.css", "ui-polish.css", "soft.css", "cues-ui.js", "ma-core.js", "shell.js", "shell.css", "terminal.css", "desk-ui.js", "grain-months.js", "chart-labels.js", "signals-ui.js", "crop-ui.js", "snapshot-ui.js", "recap.js", "zoom.js", "gamma-ui.js", "chain-ui.js", "gex-ui.js", "steady.js", "live.js", "direct.js", "motion.js", "numfmt.js", "ysm.js", "tx-period.js", "ai-debt-v2.js", "regions-ui.js", "indices-ui.js", "indices-data.json", "mcap-ui.js", "mcap.json", "metals-ui.js", "metals.json", "geo-maps.json", "fwd.js", "world-ui.js", "kb.js", "gg-ui.js", "events-ui.js", "fed-ui.js", "cpi-ui.js", "pricechart-ui.js", "narrative-ui.js", "nav-ui.js", "nav-hover.js", "shell-nav.js", "macro-table.js", "macro-nav.js", "usm-cal.js", "usm-nav.js", "earn-lock.js", "health-ui.js", "intel-ui.js", "policy-ui.js", "briefing-ui.js", "glossary.js", "side-top.js", "pricechart.js", "feed-rail.js", "ma-signal.js", "grains-ui.js", "grain-prices.js", "volcone.js", "fxforecast.js", "sectabs.js", "breakouts-ui.js", "price-sync.js", "history-nav.js", "rows-ui.js", "obs-ui.js", "swot-ui.js", "tabs-ui.js", "optflow-ui.js", "macro-ind.js", "earnings-ui.js", "tracker-ui.js", "treasury-ui.js", "positioning-ui.js", "us-debt-dashboard.json", "ai-debt.json", "ai-debt-enhancement.json", "co-engine.js", "company-ui.js", "world-paths.json", "data.json"]
 
 
 def b64(b):
@@ -28,6 +28,11 @@ def seal(pw, key):
         print("::warning title=desk gate::DESK_PASSCODE secret missing - desk cannot be unlocked")
         return None
     payload = {"gate": 1}
+    # IBKR local live mode (owner, Dec 6 2026): sealed in the vault, never published in the clear, and only while the
+    # feature flag in features.js is on — it then runs only after the passcode decrypts the vault.
+    if re.search(r"ibkrLive\s*:\s*true", (ROOT / "features.js").read_text()):
+        payload["mods"] = {"ibkr": (ROOT / "ibkr-live.js").read_text()}
+        print("::notice title=feature::IBKR live sealed in the vault")
     if not key:
         print("::notice title=stream key::not set - live stream disabled")
     elif not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", key):
@@ -102,6 +107,8 @@ def main():
         for p in OUT.rglob("*"):
             if p.is_file() and s in p.read_text(errors="ignore"):
                 sys.exit(f"ABORT: a secret value was found in {p.name} - nothing published")
+    if (OUT / "ibkr-live.js").exists():
+        sys.exit("ABORT: ibkr-live.js must only be published sealed in the vault")
     print("::notice title=published::", sorted(p.name for p in OUT.iterdir()))
 
 
