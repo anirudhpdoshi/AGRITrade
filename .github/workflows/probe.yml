@@ -1,22 +1,20 @@
-name: Data source probe
-# Manual diagnostics: runs scripts/probe.py (checked-in code only) and saves its output to the sec-audit branch.
+name: Probe overnight prints
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/probe_overnight.py, .github/workflows/probe.yml]
 permissions:
   contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q requests yfinance
-      - run: python scripts/probe.py > probe.txt 2>&1 || true
-        env:
-          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      - run: pip install -q yfinance
+      - run: python scripts/probe_overnight.py
       - run: |
-          git init -q r && cd r && git config user.name desk-audit-bot && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          git fetch -q origin sec-audit && git checkout -q -b sec-audit FETCH_HEAD
-          cp ../probe.txt . && git add probe.txt && git commit -qm "probe $(date -u +%FT%TZ)" && git push -q origin HEAD:sec-audit
+          git config user.name "desk-data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan probe; git rm -rq --cached . ; git add probe_overnight.txt; git commit -qm "probe overnight"; git push -f origin probe
