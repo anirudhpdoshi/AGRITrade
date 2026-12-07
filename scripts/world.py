@@ -67,6 +67,12 @@ UNIVERSE = [
     I("ixic", "Nasdaq Composite", "Indices", "Americas", "us", "^IXIC", "NYSE", "USD"),
     I("dji", "Dow Jones Industrial", "Indices", "Americas", "us", "^DJI", "NYSE", "USD"),
     I("rut", "Russell 2000", "Indices", "Americas", "us", "^RUT", "NYSE", "USD"),
+    # equity index futures (owner, Dec 6 2026: "show futures for all so it will update") — CME Globex, ~23 h Sun–Fri,
+    # so the desk moves overnight while the cash indices hold their last close
+    I("es", "S&P 500 E-mini (fut.)", "Indices", "Americas", "us", "ES=F", "CME", "USD", 2, note="front-month CME futures, ~23 h Sun–Fri"),
+    I("nq", "Nasdaq-100 E-mini (fut.)", "Indices", "Americas", "us", "NQ=F", "CME", "USD", 2, note="front-month CME futures, ~23 h Sun–Fri"),
+    I("ym", "Dow E-mini (fut.)", "Indices", "Americas", "us", "YM=F", "CME", "USD", 0, note="front-month CBOT futures, ~23 h Sun–Fri"),
+    I("rty", "Russell 2000 E-mini (fut.)", "Indices", "Americas", "us", "RTY=F", "CME", "USD", 2, note="front-month CME futures, ~23 h Sun–Fri"),
     I("tsx", "S&P/TSX Composite", "Indices", "Americas", "ca", "^GSPTSE", "TSX", "CAD"),
     I("ftse", "FTSE 100", "Indices", "Europe", "gb", "^FTSE", "LSE", "GBP"),
     I("dax", "DAX", "Indices", "Europe", "de", "^GDAXI", "XETRA", "EUR"),

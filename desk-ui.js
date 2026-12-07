@@ -231,6 +231,7 @@
     var body = USM.map(function (q) { var x = q[0] ? rd(T(q[0])) : null, w = W(q[1]);
       if (!x && w && w.last != null) x = { v: nf(w.last, 2), ab: w.chg != null ? sg(w.chg, 2) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, tip: w.name + " · " + (w.provider || "World Markets") };
       if (!x) return ""; return card({ k: q[0] || q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !q[0] && w ? w.ts : null, tip: x.tip }); }).join("");
+    body += [["es", "S&P 500 fut (ES)", 2], ["nq", "Nasdaq 100 fut (NQ)", 2], ["ym", "Dow fut (YM)", 0], ["rty", "Russell 2000 fut (RTY)", 2]].map(function (f) { return tw(f[0], f[1], f[2], "fut", "world"); }).join("");   /* live ~23 h (owner, Dec 6 2026) */
     return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
   }
   function sEnergy() {
