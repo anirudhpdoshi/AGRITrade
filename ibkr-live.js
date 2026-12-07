@@ -23,19 +23,26 @@
     ["ZC", "Corn", "corn", 0.01, 4, "grain", 0], ["ZS", "Soybeans", "soybeans", 0.01, 4, "grain", 0], ["ZW", "Chicago wheat", "wheat", 0.01, 4, "grain", 0],
     ["KE", "KC wheat", null, 0.01, 4, "grain", 0], ["ZM", "Soybean meal", null, 1, 1, "grain", 0], ["ZL", "Soybean oil", null, 1, 2, "grain", 0],
     ["GC", "Gold", "gold", 1, 1, "fut", 0], ["SI", "Silver", "silver", 1, 3, "fut", 0], ["PL", "Platinum", "platinum", 1, 1, "fut", 0], ["HG", "Copper", null, 1, 4, "fut", 0],
-    ["CL", "WTI crude", "wti", 1, 2, "fut", 1], ["NG", "Natural gas", "natgas", 1, 3, "fut", 1], ["6C", "Canadian dollar fut.", null, 1, 5, "fut", 0]
+    ["CL", "WTI crude", "wti", 1, 2, "fut", 1], ["NG", "Natural gas", "natgas", 1, 3, "fut", 1], ["6C", "Canadian dollar fut.", null, 1, 5, "fut", 0],
+    ["NIFTY", "GIFT Nifty (NSE IX)", null, 1, 1, "giftnifty", 0, 746362467]   /* owner, Dec 6 2026; IBKR lists it as SGX NSE IFSC Nifty 50 */
   ];
   var ST = { state: CFG.on ? "connecting" : "off", msg: "", fut: {}, futAt: 0, q: {}, acct: false, timer: 0, tickle: 0, warm: {} };
   var MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function api(p, o) { return fetch(CFG.url.replace(/\/+$/, "") + "/v1/api/" + p, Object.assign({ cache: "no-store", credentials: "omit" }, o || {})).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
-  function open(ses) { var M = root.MKT; if (!M || !M[ses]) return true; try { return M[ses](); } catch (e) { return true; } }
+  function giftOpen() {   /* NSE IX GIFT Nifty: 6:30 AM–3:40 PM and 4:35 PM–2:45 AM IST, Mon–Fri (the night session runs into Saturday 2:45 AM) */
+    var p = {}; new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var m = (+p.hour % 24) * 60 + (+p.minute), wd = p.weekday, wk = ["Mon", "Tue", "Wed", "Thu", "Fri"].indexOf(wd) >= 0;
+    if (m < 165) return ["Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(wd) >= 0; return wk && ((m >= 390 && m < 940) || m >= 995); }
+  function open(ses) { if (ses === "giftnifty") return giftOpen(); var M = root.MKT; if (!M || !M[ses]) return true; try { return M[ses](); } catch (e) { return true; } }
   function num(v) { if (v == null) return null; var x = parseFloat(String(v).replace(/^[A-Za-z]+/, "").replace(/,/g, "")); return isFinite(x) ? x : null; }
   function monthOf(exp, off) { var y = +String(exp).slice(0, 4), m = +String(exp).slice(4, 6) - 1 + off; if (m > 11) { m -= 12; y++; } return MO[m] + " '" + String(y).slice(2); }
   function todayN() { var d = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }); return +d.replace(/-/g, ""); }
   function tileMonth(k) { var t = doc.querySelector('.pb-t[data-pc="' + k + '"]'); if (!t) return null; var m = (t.textContent || "").match(/[A-Z][a-z]{2} '\d\d/); return m ? m[0] : null; }
   function pick(sym, tk, off) {   /* the contract the tile shows when it names a month; else the front contract with 3+ weeks to expiry */
-    var L = (ST.fut[sym] || []).slice().sort(function (a, b) { return a.expirationDate - b.expirationDate; }), want = tk && tileMonth(tk), t = todayN();
+    var spec = INS.filter(function (i) { return i[0] === sym; })[0], uc = spec && spec[7];
+    var L = (ST.fut[sym] || []).filter(function (c) { return !uc || +c.underlyingConid === uc; }).slice().sort(function (a, b) { return a.expirationDate - b.expirationDate; }), want = tk && tileMonth(tk), t = todayN();
     if (want) { var m = L.filter(function (c) { return monthOf(c.expirationDate, off) === want; })[0]; if (m) return m; }
+    if (spec && spec[5] === "giftnifty") return L.filter(function (c) { return c.expirationDate >= todayN(); })[0] || null;   /* trades actively to expiry */
     return L.filter(function (c) { return c.expirationDate > t + 21; })[0] || L[0] || null;
   }
   function loadFut() {
