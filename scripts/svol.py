@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ranges import rstd, pct_rank, r2  # noqa: E402
+from ranges import rstd, pct_rank, r2, ema_set  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT, OUTC = os.path.join(ROOT, "svol.json"), os.path.join(ROOT, "svol_cones.json")
@@ -288,7 +288,7 @@ def main():
                    "mcap": r2(meta[s]["sh"] * C[-1] / 1e9, 1) if meta[s].get("sh") else None,
                    "rv": {str(h): r2(rv[h][-1], 1) for h, _ in HZ},
                    "rk": {lb: (cn[lb].get("rank", {}) if not cn[lb].get("insufficient") else {}) for lb, _ in LB},
-                   "ewma": r2(ewma(r), 1), "yz21": yz(O, H, L, C)}
+                   "ewma": r2(ewma(r), 1), "yz21": yz(O, H, L, C), "ema": ema_set(C)}
             try:
                 row["garch21"] = garch21(r)
             except Exception:

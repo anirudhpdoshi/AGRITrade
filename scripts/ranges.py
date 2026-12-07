@@ -79,6 +79,20 @@ def r2(v, d=2):
     return None if v is None or v != v or v in (float("inf"), float("-inf")) else round(float(v), d)
 
 
+def ema_set(C, spans=(9, 50, 100, 200)):
+    """exponential moving averages of the daily close (alpha = 2 / (n + 1), seeded with the first n-day simple mean);
+    a span is left out when the history is shorter than it (owner, Dec 6 2026: EMA 9 / 50 / 100 / 200 on the cones)."""
+    out = {}
+    for n in spans:
+        if len(C) < n + 5:
+            continue
+        a, e = 2.0 / (n + 1), float(np.mean(C[:n]))
+        for x in C[n:]:
+            e = a * x + (1 - a) * e
+        out[str(n)] = r2(e, 4)
+    return out
+
+
 def engine(dates, O, H, L, C, prim):
     r = np.diff(np.log(C))                       # r[i] = return into session i+1
     n = len(C)
@@ -89,6 +103,7 @@ def engine(dates, O, H, L, C, prim):
     for x in r:
         v = lam * v + (1 - lam) * x * x
     out["ewma"] = r2(math.sqrt(v) * SQ * 100)
+    out["ema"] = ema_set(C)
     hl = np.log(H[1:] / L[1:]) ** 2
     out["park20"] = r2(math.sqrt(hl[-20:].mean() / (4 * math.log(2))) * SQ * 100) if len(hl) >= 20 else None
 

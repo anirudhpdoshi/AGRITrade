@@ -58,6 +58,17 @@
     if (rule("fx", p.d) === X) return false; if (p.m >= 1020 && rule("fx", shift(p.d, 1)) === X) return false; return true; }
   /* NYSE / Nasdaq cash session */
   function us(t) { var p = et(t), r = rule("us", p.d); if (!WK[p.wd] || r === X) return false; return p.m >= 570 && p.m < (typeof r === "number" ? r : 960); }
+  /* US equities 23/5 (owner, Dec 6 2026): Nasdaq and NYSE Arca overnight session 9:00 PM–4:00 AM ET from Sun Dec 6 2026,
+     pre-market 4:00–9:30, core 9:30–4:00, after-hours 4:00–8:00 PM; 8–9 PM is the daily maintenance gap. The overnight session
+     starting at 9 PM belongs to the next trading day, so it runs Sun–Thu nights and not into a full US holiday. */
+  var US23 = "2026-12-06";
+  function usSess(t) { var p = et(t), r = rule("us", p.d);
+    if (p.m >= 1260) { var n = shift(p.d, 1); return p.d >= US23 && WK[wdOf(n)] && rule("us", n) !== X ? "overnight" : null; }
+    if (!WK[p.wd] || r === X) return null;
+    var close = typeof r === "number" ? r : 960, ext = typeof r === "number" ? r + 240 : 1200;
+    if (p.m < 240) { return p.d > US23 && rule("us", p.d) !== X ? "overnight" : null; }
+    if (p.m < 570) return "pre"; if (p.m < close) return "regular"; if (p.m < ext) return "post"; return null; }
+  function us23(t) { return !!usSess(t); }
   /* Treasury yield indices (SIFMA calendar) */
   function bond(t) { var p = et(t), r = rule("bond", p.d); if (!WK[p.wd] || r === X) return false; return p.m >= 480 && p.m < (typeof r === "number" ? r : 1020); }
   /* NSE cash & index session, 09:15–15:30 IST Mon–Fri (owner, India Markets brief Dec 1 2026). Holidays from NSE's circular
@@ -75,7 +86,7 @@
     return hit;
   }
   function early(ty, t) { var p = et(t), r = rule(ty, p.d); if (typeof r === "number") return { m: r, n: H[p.d].n }; if (r && r.e) return { m: r.e, n: H[p.d].n }; if (r && r.h) return { m: r.h, n: H[p.d].n, halt: 1 }; return null; }
-  var MKT = { grain: grain, fut: fut, fx: fx, us: us, bond: bond, nse: nse, holiday: holiday, early: early, et: et, ist: ist, H: H, NSEH: NSEH };
+  var MKT = { grain: grain, fut: fut, fx: fx, us: us, us23: us23, usSess: usSess, bond: bond, nse: nse, holiday: holiday, early: early, et: et, ist: ist, H: H, NSEH: NSEH };
   root.MKT = MKT;
   if (typeof module !== "undefined" && module.exports) module.exports = MKT;
 })(typeof window !== "undefined" ? window : globalThis);

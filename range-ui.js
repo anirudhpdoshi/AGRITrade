@@ -99,11 +99,12 @@
       '<div class="rg-sub"><b>' + esc(e.name) + "</b> " + f(e.last, pd(e.last || 1)) + " " + esc(e.unit) + " · close " + esc(e.asof) + " · " + e.sessions.toLocaleString() + " sessions since " + esc(e.first) + (e.stale ? ' · <span class="rg-stale">last run failed — showing the previous result</span>' : "") + " " + rk + "</div>" +
       '<div class="rg-grid"><div class="rg-cone"><div class="rg-h4">Volatility cone — ' + ST.lb.toUpperCase() + ' calibration <span>shaded: 5th–95th and 25th–75th percentile · line: median · dashed: min / max · amber: today · ◆ implied</span></div>' + coneSVG(e) + "</div>" +
       '<div class="rg-side"><div class="rg-h4">Realised-vol windows &amp; estimators</div>' + rvBlock(e) + "</div></div>" +
-      '<div class="rg-h4">Range forecast — where the close should land</div>' + rangeTable(e) + seasonBlock(e) +
+      '<div class="rg-h4">Range forecast — where the close should land</div>' + rangeTable(e) + (root.LEVELS ? LEVELS.block(k, e, pd(e.last || 1)) : "") + seasonBlock(e) +
       '<div class="stamp">ranges.json · ' + esc(D.source || "") + " · computed " + esc(new Date(D.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + " ET" +
       (/grains|oilseeds|metals/.test(group) ? " · continuous front-month futures: a roll day can add an artificial move" : "") + " · educational, not a trading signal</div></div>";
   }
   var MOUNTS = [];
+  if (root.LEVELS) LEVELS.onload(function () { paint(); });
   function paint() { MOUNTS = MOUNTS.filter(function (m) { return doc.body.contains(m.el); }); MOUNTS.forEach(function (m) { var h = card(m.g, m.k); if (m.el._h !== h) { m.el.innerHTML = h; m.el._h = h; } }); }
   doc.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-rgk],[data-rglb]"); if (!b) return;
