@@ -152,7 +152,34 @@ def feeds(A):
         ("policy", "Policy intelligence", "Central-bank sites", "As published", lambda t: t.astimezone(UTC).weekday() != 5, 40, PO.get("updated_at")),
         ("intel", "Global intelligence", "News / agencies", "As published", lambda t: weekday_et(t) and 11 <= t.astimezone(UTC).hour <= 23, 90, I.get("updated_at")),
         ("earnings", "US earnings", "Financial Modeling Prep", "Delayed", weekday_et, 60 * 4, E.get("updated_at")),
+        ("ranges_closes", "Range engine — last closes per market", "Yahoo + India feed", "End of day", lambda t: True, "content", ranges_content(A)),
+        ("india_eod", "India option chains (NSE / BSE end of day)", "NSE / BSE bhavcopy", "End of day", lambda t: True, "content", india_eod_content(A)),
     ]
+
+
+def ranges_content(A):
+    """Owner, Dec 7 2026 (NIFTY stuck on Dec 4): content check, not file age — ranges.py lists every market whose last
+    close is behind the session that should be in."""
+    R = A.get("ranges") or {}
+    if not R.get("inst"):
+        return (False, None, "ranges.json missing")
+    lag = R.get("lagging") or []
+    return (not lag, R.get("updated_at"), "; ".join(f"{x['key']} has {x['have']}, expected {x['expected']}" for x in lag))
+
+
+def india_eod_content(A):
+    """The option chains must be for the latest NSE session once its files are due (~8:30 PM IST = 15:00 UTC)."""
+    I, E = A.get("india") or {}, A.get("india_eod") or {}
+    n = next((x for x in I.get("indices", []) if x.get("id") == "nifty50"), None)
+    spot = ((E.get("chains") or {}).get("NIFTY") or {}).get("spot")
+    if not n or spot is None:
+        return (False, E.get("updated_at"), "India chain or India feed missing")
+    sd = n.get("session_date")
+    due = datetime.fromisoformat(sd + "T15:00:00+00:00") if sd else None
+    if n.get("quality") != "EOD" or not due or NOW < due + timedelta(hours=1):
+        return (True, E.get("updated_at"), "")
+    ok = abs(float(spot) - float(n.get("last") or 0)) < 0.6
+    return (ok, E.get("updated_at"), "" if ok else f"chains are not for the {sd} session (chain spot {spot}, official close {n.get('last')})")
 
 
 def panel_api(A, prev):
@@ -166,6 +193,11 @@ def panel_api(A, prev):
         t = P(ts)
         age = round((NOW - t).total_seconds() / 60) if t else None
         on = bool(active(NOW))
+        if mx == "content":   # judged on what the file holds, not on its age
+            ok, at, note = ts
+            F.append({"id": fid, "label": label + (" — " + note if note else ""), "provider": prov, "delay": delay, "asof": at, "age_min": round((NOW - P(at)).total_seconds() / 60) if P(at) else None,
+                      "market_open": True, "status": "ok" if ok else ("stale" if at else "missing"), "fallback": not ok and bool(at)})
+            continue
         if mx in ("settle", "oi"):   # due by date, not by age: the last session's settlement / today's 8:23 snapshot
             due = last_settle_day() if mx == "settle" else last_oi_day()
             st = "missing" if t is None else "ok" if t.astimezone(TOR).date() >= due else "stale"
@@ -194,7 +226,7 @@ def panel_api(A, prev):
     lat = sorted(p["ms"] for p in up)
     score = {"providers_up": len(up), "providers": len(pr), "success_rate": round(100 * len(up) / max(1, len(pr)), 1),
              "median_ms": lat[len(lat) // 2] if lat else None, "stale": len(stale), "feeds_active": len(act), "blocks_failed": len(blocks["failed"])}
-    worst = "red" if (len(pr) - len(up) >= 3 or any(f["id"] in ("live", "fx_spot", "grains_quote", "options") and f["status"] in ("stale", "missing") for f in F)) \
+    worst = "red" if (len(pr) - len(up) >= 3 or any(f["id"] in ("live", "fx_spot", "grains_quote", "options", "ranges_closes", "india_eod") and f["status"] in ("stale", "missing") for f in F)) \
         else "amber" if (len(up) < len(pr) or stale or blocks["failed"]) else "green"
     # provider uptime over the stored history (7 days of checks)
     hist = [h for h in (prev.get("history") or []) if h.get("api")]
@@ -437,7 +469,8 @@ def main():
     sh("git", "fetch", "-q", "--depth", "1", "origin", "+refs/heads/main:refs/remotes/origin/main", check=False)
     A = {"data": artifact("main", "data.json"), "live": artifact("live", "live.json"), "world": artifact("world", "world.json"),
          "briefing": artifact("briefing", "briefing.json"), "policy": artifact("policyintel", "policy.json"),
-         "intel": artifact("intel", "intel.json"), "earnings": artifact("earnings", "earnings.json")}
+         "intel": artifact("intel", "intel.json"), "earnings": artifact("earnings", "earnings.json"),
+         "ranges": artifact("main", "ranges.json"), "india": artifact("india", "india.json"), "india_eod": artifact("indiaeod", "india_eod.json")}
     prev = artifact("health", "health.json") or {}
     api = panel_api(A, prev)
     try:

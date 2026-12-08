@@ -256,6 +256,45 @@ def india_patch(sym, D, O, H, L, C):
     return D, O, H, L, C
 
 
+def _wd_back(d, n):
+    from datetime import timedelta
+    while n > 0:
+        d -= timedelta(days=1)
+        if d.weekday() < 5:
+            n -= 1
+    return d
+
+
+def session_check(inst):
+    """Owner, Dec 7 2026: "make sure this does not happen again". Every instrument's last close is checked against the
+    session that should be in by now: Indian indices against the official session date in the India feed (exact); others
+    against the last weekday whose close is due (US cash 4:30 PM ET, futures 2:30 PM ET), with one weekday of grace for
+    holidays. Lagging ones are listed in ranges.json (the cards show a warning, health.py raises the alarm)."""
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("America/New_York"))
+    lag = []
+    for k, e in inst.items():
+        have = e.get("asof")
+        if not have:
+            continue
+        if e.get("sym") in ("^NSEI", "^NSEBANK", "^BSESN"):
+            x = (_IN or {}).get(e["sym"]) or {}
+            exp = x.get("session_date") if x.get("quality") in ("EOD", "close", "closed") else None
+            if exp and have < exp:
+                lag.append({"key": k, "have": have, "expected": exp, "why": "behind the official NSE / BSE close"})
+            continue
+        cut = (16, 30) if e.get("sym", "").startswith("^") else (14, 30)
+        d = now.date() if (now.weekday() < 5 and (now.hour, now.minute) >= cut) else _wd_back(now.date(), 1)
+        grace = _wd_back(d, 1).isoformat()
+        if have < grace:
+            lag.append({"key": k, "have": have, "expected": d.isoformat(), "why": "more than one session behind"})
+        e["stale_close"] = None
+    for x in lag:
+        inst[x["key"]]["stale_close"] = {"have": x["have"], "expected": x["expected"]}
+        print(f"! {x['key']}: last close {x['have']}, expected {x['expected']} ({x['why']})")
+    return lag
+
+
 def iv_last(sym):
     import yfinance as yf
     h = yf.Ticker(sym).history(period="1mo", interval="1d")["Close"].dropna()
@@ -297,6 +336,7 @@ def main():
                 out["inst"][k] = dict(prev["inst"][k], stale=True)
     if not out["inst"]:
         raise SystemExit("no instrument computed")
+    out["lagging"] = session_check(out["inst"])
     out["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     out["source"] = "Yahoo Finance daily OHLC (cash indices; continuous front-month futures for commodities); implied-vol indices from Cboe / NSE via Yahoo"
     if "--dry-run" in sys.argv:
