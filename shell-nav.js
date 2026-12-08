@@ -22,7 +22,9 @@
   /* ---------- one navigation path ---------- */
   var TOK = 0;
   function go(page, sub, g, exact) {
-    var tok = ++TOK, cur = activePanel();
+    var tok = ++TOK, cur = activePanel(), sec = null;
+    if (sub && sub.indexOf("#") > 0) { sec = sub.split("#")[1]; sub = sub.split("#")[0]; }   /* "prices#spc": open a section inside the sub-tab */
+    if (sec) setTimeout(function () { openSec(page === "corn" && GR.indexOf(activePanel()) >= 0 ? activePanel() : page, sub, sec, tok, Date.now()); }, 120);
     if (!exact && page === "corn" && GR.indexOf(cur) >= 0) page = cur;   /* generic grain entries follow the commodity on screen; the Corn/Soybeans/Wheat switch is exact (owner Dec 2: Corn never opened from another grain) */
     if (g) { var gb = gbar.querySelector('[data-gnav="' + g + '"]'); if (gb && group() !== g) gb.click(); }
     var tb = doc.getElementById("tabbtn-" + page), P = doc.getElementById("panel-" + page);
@@ -41,6 +43,14 @@
       }
       setTimeout(step, 40);
     })();
+  }
+  function openSec(page, sub, sec, tok, t0) {   /* select that section's tab and bring its first card into view */
+    if (tok !== TOK) return;
+    var P = doc.getElementById("panel-" + page), S = P && P.querySelector('[data-subpanel="' + sub + '"]');
+    var b = S && S.querySelector('.st-b[data-stk$="|' + sec + '"]');
+    if (!b) { if (Date.now() - t0 < 4000) setTimeout(function () { openSec(page, sub, sec, tok, t0); }, 120); return; }
+    if (b.getAttribute("aria-selected") !== "true") b.click();
+    setTimeout(function () { var el = S.querySelector(sec === "spc" ? ".spc-tile" : '[data-sec="' + sec + '"]') || S; el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 200);
   }
   function after() { setTimeout(function () { if (root.GNAV) try { GNAV.paint(); } catch (e) {} paint(false); }, 60); }
   root.DESK_NAV = { go: go };
