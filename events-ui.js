@@ -695,7 +695,13 @@
   document.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest(".tab-btn, [data-sub], [data-sec-v]")) setTimeout(function () { try { decorate(); } catch (e) {} }, 60); });
   window.addEventListener("desk:unlock", function () { base = null; setTimeout(function () { diff(); render(); paintBadge(); }, 800); });
   function unlog(fn) { var n = feed.length; feed = feed.filter(function (m) { return !fn(m); }); if (feed.length !== n) { store.set(FEED_KEY, feed); paintBadge(); if (active()) paintFeed(); } }
-  window.EVENTS = { today: function () { return todayEvents(Date.now()); }, on: todayEvents, landed: landed, decorate: decorate, render: render, log: log, unlog: unlog, _feed: function () { return feed; }, _diff: diff, _snap: snap, _base: function () { return base; } };
+  /* open one event on the Events page (owner, Dec 8 2026: clicking an event in the Feed's Key events takes you to it) */
+  function openAt(id, day) {
+    if (day) V.day = day; V.open = id || ""; V.imp = { H: true, M: true, L: true }; V.q = ""; saveV();
+    if (window.DESK_NAV) DESK_NAV.go("events");
+    [300, 900, 1800].forEach(function (ms) { setTimeout(function () { var r = document.querySelector('[data-evopen="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (r && !r._kvs) { r._kvs = 1; r.scrollIntoView({ behavior: "smooth", block: "center" }); r.classList.add("kv-flash"); setTimeout(function () { r.classList.remove("kv-flash"); }, 2400); } }, ms); });
+  }
+  window.EVENTS = { imp: imp, ccOf: ccOf, openAt: openAt, today: function () { return todayEvents(Date.now()); }, on: todayEvents, landed: landed, decorate: decorate, render: render, log: log, unlog: unlog, _feed: function () { return feed; }, _diff: diff, _snap: snap, _base: function () { return base; } };
   if (ready()) { lastDay = dayIso(Date.now()); render(); paintBadge(); diff(); hookToast(); }
   var evcss = document.createElement("style");
   evcss.textContent = ".evdays{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line);margin:-4px -4px 10px}.evday{background:none;border:0;border-bottom:2px solid transparent;color:var(--text);padding:8px 4px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font:600 13.5px 'IBM Plex Sans',sans-serif}.evday[aria-pressed=true]{background:rgba(110,168,255,.08);border-bottom-color:#6ea8ff}" +

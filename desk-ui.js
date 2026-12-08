@@ -303,7 +303,7 @@
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + '</div><aside class="dk-side">' + (root.KEYEVENTS && KEYEVENTS.deskHTML ? KEYEVENTS.deskHTML() : "") + qK() + sOaba() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026) */
+    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + '</div><aside class="dk-side">' + qK() + sOaba() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026) */
     if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
     P.innerHTML = h; lastH = h; fillTs(); if (root.KEYEVENTS && KEYEVENTS.fill) KEYEVENTS.fill(P); var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();

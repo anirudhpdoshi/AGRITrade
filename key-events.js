@@ -39,7 +39,7 @@
   var OBS = null;
   function place(b) {
     var hd = doc.querySelector(".fr-head"), top = hd && hd.offsetParent !== null && hd.getBoundingClientRect().width > 0;
-    var onDesk = !!doc.querySelector("#panel-desk.active"); b.style.display = onDesk ? "none" : "";
+    var inRail = rail(); b.style.display = inRail ? "none" : "";   /* the Feed shows Key events itself; the button is for a collapsed Feed */
     if (top) {
       if (b.parentNode !== hd) { hd.insertBefore(b, hd.querySelector(".fr-live")); b._h = ""; }
       b.classList.add("kev-top");
@@ -78,24 +78,51 @@
   /* Desk card (owner, Dec 6 2026: "on the desk as a proper positioned item with countdown"): top of the Desk's right column.
      Big countdown to the next key event, Today / Tomorrow / Next 7 / Next 14 days with counts, the window's key events.
      Countdown digits are filled by the 1-second tick, so the Desk's own redraw only runs when the list changes. */
-  var DW = null;
   function fillCd(scope) { [].forEach.call((scope || doc).querySelectorAll("[data-kevcd]"), function (e) { var v = cd(+e.getAttribute("data-kevcd")); if (e.textContent !== v) e.textContent = v; }); }
-  function deskHTML() {
-    var now = Date.now(), all = events().filter(function (o) { return o.key; }), n = nextKey();
-    var has = function (x) { return all.some(function (o) { return inWin(o, x, now); }); };
-    if (!DW || !WIN.some(function (x) { return x[0] === DW; })) { var f = WIN.filter(has)[0]; DW = f ? f[0] : "w1"; }
-    var w = WIN.filter(function (x) { return x[0] === DW; })[0], rows = all.filter(function (o) { return inWin(o, w, now); });
-    var cnt = function (x) { return all.filter(function (o) { return inWin(o, x, now); }).length; };
-    var tm = function (t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
-    var dl = function (t) { var d = dayET(t); return d === dayET(now) ? "Today" : d === dayET(now + 864e5) ? "Tomorrow" : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }); };
-    var MAX = 7, last = "", li = rows.slice(0, MAX).map(function (o) { var dd = dl(o.t), hd = dd !== last && DW !== "d1" && DW !== "d2" ? '<li class="kd-d">' + dd + "</li>" : ""; last = dd;
-      var past = o.ad ? dayET(o.t) < dayET(now) : o.t <= now;
-      return hd + '<li class="kd-r' + (past ? " past" : "") + '"><time>' + (o.ad ? "All day" : tm(o.t)) + "</time><span>" + (o.oaba ? '<i class="kev-tag oaba">OABA</i>' : "") + esc(o.oaba ? o.lb.replace(/^OABA:\s*/, "") : o.lb) + "</span><b" + (past || o.ad ? ">" + (past ? "Released" : "") : ' data-kevcd="' + o.t + '">') + "</b></li>"; }).join("");
-    var nx = n ? '<div class="kd-next"><div class="kd-nl"><span>Next key event</span><b>' + esc(n.oaba ? n.lb.replace(/^OABA:\s*/, "") : n.lb) + "</b><small>" + dl(n.t) + " · " + tm(n.t) + ' ET</small></div><div class="kd-cd" data-kevcd="' + n.t + '"></div></div>' : '<div class="kd-next"><div class="kd-nl"><span>Next key event</span><b>None in the next 14 days</b></div></div>';
-    return '<section class="dk-q dk-sec dk-kev" aria-label="Key events"><header><h3>Key events <small>ET</small></h3><button type="button" class="dk-l u-no" data-kevall>All events ↗</button></header>' + nx +
-      '<div class="kd-tabs" role="tablist">' + WIN.map(function (x) { return '<button type="button" role="tab" data-kdw="' + x[0] + '" aria-selected="' + (x[0] === DW) + '">' + x[1].replace("Next ", "") + " <small>" + cnt(x) + "</small></button>"; }).join("") + "</div>" +
-      '<ul class="kd-l">' + (li || '<li class="kd-e">No key events in this window.</li>') + "</ul>" + (rows.length > MAX ? '<button type="button" class="kd-more" data-kdmore>+' + (rows.length - MAX) + " more in this window</button>" : "") + "</section>";
+  /* Key events at the top of the Feed (owner, Dec 8 2026: "start the feed with the events, feeds below the key events; the
+     key events must have this view [the Events calendar]; take the user to the page if an event is clicked").
+     Calendar look: Yesterday / Today / Tomorrow / 7 / 14 days with High-Medium-Low counts, then each high-importance or key
+     grain event with its time, country flag, importance, forecast / previous and a countdown. A click opens that event on
+     the Events page. The countdowns are filled by the 1-second tick; the block survives the Feed's own redraws. */
+  var DW = null, RWIN = [["yday", "Yesterday", -1, 0], ["today", "Today", 0, 1], ["tom", "Tomorrow", 1, 2], ["d7", "7 days", 0, 7], ["d14", "14 days", 0, 14]];
+  function impOf(o) { try { return root.EVENTS && EVENTS.imp ? EVENTS.imp(o.e) : (o.key ? "H" : "L"); } catch (x) { return o.key ? "H" : "L"; } }
+  function ccOf(o) { try { return root.EVENTS && EVENTS.ccOf ? EVENTS.ccOf(o.e) : o.e.cc; } catch (x) { return o.e && o.e.cc; } }
+  function evAll() {   /* yesterday + the next 14 days */
+    var now = Date.now(), L = events().slice(), seen = {}; L.forEach(function (o) { seen[o.t + "|" + o.lb] = 1; });
+    try { (EVENTS.on(now - 864e5) || []).forEach(function (e) { var lb = String(e.label || "").replace(/<[^>]+>/g, "").trim(); if (!lb || e.t == null || e.kind === "desk" || seen[e.t + "|" + lb]) return; L.unshift({ t: e.t, lb: lb, e: e, key: isKey(e), ad: !!e.allday, oaba: e.kind === "oaba" }); }); } catch (x) {}
+    return L;
   }
+  function inR(o, w, now) { var a = Date.parse(dayET(now) + "T12:00:00Z") + w[2] * 864e5, b = Date.parse(dayET(now) + "T12:00:00Z") + w[3] * 864e5, od = Date.parse(dayET(o.t) + "T12:00:00Z"); return od >= a && od < b; }
+  function railHTML() {
+    var now = Date.now(), all = evAll(), n = nextKey(), sel = function (o) { return o.key || impOf(o) === "H"; };
+    if (!DW) { var f = RWIN.slice(1).filter(function (x) { return all.some(function (o) { return sel(o) && inR(o, x, now) && o.t >= now - 36e5; }); })[0]; DW = f ? f[0] : "tom"; }
+    var w = RWIN.filter(function (x) { return x[0] === DW; })[0], rows = all.filter(function (o) { return sel(o) && inR(o, w, now); });
+    var cnt = function (x) { var c = { H: 0, M: 0, L: 0 }; all.forEach(function (o) { if (inR(o, x, now)) c[impOf(o)] = (c[impOf(o)] || 0) + 1; }); return '<span class="kr-c"><i class="h">' + c.H + '</i><i class="m">' + c.M + '</i><i class="l">' + c.L + "</i></span>"; };
+    var tm = function (t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
+    var dl = function (t) { var d = dayET(t); return d === dayET(now) ? "Today" : d === dayET(now + 864e5) ? "Tomorrow" : d === dayET(now - 864e5) ? "Yesterday" : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }); };
+    var IMN = { H: "High", M: "Med", L: "Low" }, MAX = 8, last = "";
+    var li = rows.slice(0, MAX).map(function (o) { var I = impOf(o), cc = ccOf(o), past = o.ad ? dayET(o.t) < dayET(now) : o.t <= now, e = o.e || {};
+      var dd = dl(o.t), hd = dd !== last && (DW === "d7" || DW === "d14") ? '<div class="kr-d">' + dd + "</div>" : ""; last = dd;
+      var meta = [e.fc ? "fc " + esc(e.fc) : "", e.prev ? "prev " + esc(e.prev) : ""].filter(Boolean).join(" · ");
+      return hd + '<button type="button" class="kr-r' + (past ? " past" : "") + '" data-krid="' + esc(e.id || "") + '" title="Open on the Events page"><time>' + (o.ad ? "All day" : tm(o.t)) + '</time><span class="kr-ev">' +
+        (cc && root.flag ? root.flag(cc, 13) + " " : "") + '<b>' + esc((o.oaba ? o.lb.replace(/^OABA:\s*/, "") : o.lb).replace(/^(USD|CAD) /, "")) + "</b>" + (o.oaba ? ' <i class="kev-tag oaba">OABA</i>' : "") +
+        '<small><em class="kr-i i' + I + '">' + IMN[I] + "</em>" + (meta ? " " + meta : "") + "</small></span>" +
+        (past || o.ad ? '<span class="kr-cd done">' + (past ? "Out" : "") + "</span>" : '<span class="kr-cd" data-kevcd="' + o.t + '"></span>') + "</button>"; }).join("");
+    var nx = n ? '<button type="button" class="kd-next" data-krid="' + esc(n.e && n.e.id || "") + '"><div class="kd-nl"><span>Next key event</span><b>' + esc((n.oaba ? n.lb.replace(/^OABA:\s*/, "") : n.lb).replace(/^(USD|CAD) /, "")) + "</b><small>" + dl(n.t) + " · " + tm(n.t) + ' ET</small></div><div class="kd-cd" data-kevcd="' + n.t + '"></div></button>' : "";
+    return '<div class="kr-hd"><b>Key events</b><small>ET</small><button type="button" data-krall>All events ↗</button></div>' + nx +
+      '<div class="kr-tabs" role="tablist">' + RWIN.map(function (x) { return '<button type="button" role="tab" data-krw="' + x[0] + '" aria-selected="' + (x[0] === DW) + '">' + x[1] + cnt(x) + "</button>"; }).join("") + "</div>" +
+      '<div class="kr-l">' + (li || '<p class="kr-e">No high-importance events in this window.</p>') + "</div>" + (rows.length > MAX ? '<button type="button" class="kr-more" data-krall>+' + (rows.length - MAX) + " more on the Events page</button>" : "");
+  }
+  var KR = null, KRH = "", KROBS = null;
+  function rail() {
+    var hd = doc.querySelector(".fr-head"); if (!hd || !hd.parentNode) return false;
+    if (!KR) { KR = doc.createElement("section"); KR.id = "kev-rail"; KR.className = "kev-rail"; KR.setAttribute("aria-label", "Key events"); }
+    var h = railHTML(); if (h !== KRH) { KR.innerHTML = h; KRH = h; fillCd(KR); }
+    if (KR.previousSibling !== hd) hd.parentNode.insertBefore(KR, hd.nextSibling);
+    if (root.MutationObserver && (!KROBS || KROBS._r !== hd.parentNode)) { if (KROBS) KROBS.disconnect(); KROBS = new MutationObserver(function () { var h2 = doc.querySelector(".fr-head"); if (h2 && KR.previousSibling !== h2) rail(); }); KROBS._r = hd.parentNode; KROBS.observe(hd.parentNode, { childList: true }); }
+    return hd.offsetParent !== null;
+  }
+  function openEv(id, day) { if (root.EVENTS && EVENTS.openAt) EVENTS.openAt(id, day); else if (root.DESK_NAV) DESK_NAV.go("events"); }
   function panel() { var p = doc.getElementById("kev-panel");
     if (!OPEN) { if (p) p.hidden = true; return; }
     if (!p) { p = doc.createElement("div"); p.id = "kev-panel"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Key events"); doc.body.appendChild(p); }
@@ -108,9 +135,9 @@
     if (t.closest("#kev-btn")) { OPEN = !OPEN;
       if (OPEN) { var now = Date.now(), all = events(), has = function (x) { return all.some(function (o) { return inWin(o, x, now) && (!KO || o.key); }); };   /* open on the nearest window that has something */
         var cur = WIN.filter(function (x) { return x[0] === W; })[0]; if (cur && !has(cur)) { var f = WIN.filter(has)[0]; if (f) W = f[0]; } } doc.getElementById("kev-btn").setAttribute("aria-expanded", String(OPEN)); panel(); return; }
-    var dw = t.closest("[data-kdw]"); if (dw) { DW = dw.getAttribute("data-kdw"); try { root.dispatchEvent(new Event("kev:change")); } catch (x) {} return; }
-    if (t.closest("[data-kdmore]")) { W = DW; KO = true; OPEN = true; btn(); panel(); return; }
-    if (t.closest(".dk-kev [data-kevall]")) { if (root.DESK_NAV) DESK_NAV.go("events"); return; }
+    var rw = t.closest("[data-krw]"); if (rw) { DW = rw.getAttribute("data-krw"); rail(); return; }
+    var rr = t.closest("#kev-rail [data-krid]"); if (rr) { var day = DW === "yday" || DW === "today" || DW === "tom" ? DW : null; openEv(rr.getAttribute("data-krid"), day || (DW === "d7" ? "d7" : DW === "d14" ? "d14" : null)); return; }
+    if (t.closest("#kev-rail [data-krall]")) { openEv("", DW === "yday" || DW === "today" || DW === "tom" || DW === "d7" || DW === "d14" ? DW : null); return; }
     if (!t.closest("#kev-panel")) { if (OPEN) { OPEN = false; panel(); } return; }
     var w = t.closest("[data-kevw]"); if (w) { W = w.getAttribute("data-kevw"); save(); panel(); return; }
     if (t.closest("[data-kevx]")) { OPEN = false; panel(); return; }
@@ -138,6 +165,21 @@
     ".dk-kev .kd-l{list-style:none;margin:0;padding:0}.dk-kev .kd-d{padding:8px 2px 3px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#e9b949}" +
     ".dk-kev .kd-r{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px solid rgba(130,165,215,.1);font-size:12.5px}.dk-kev .kd-r time{color:#8f9db3}.dk-kev .kd-r span{color:#e6edf6}.dk-kev .kd-r b{color:#f3d27a;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}" +
     ".dk-kev .kd-r.past{opacity:.55}.dk-kev .kd-r.past b{color:#8f9db3}.dk-kev .kd-e{padding:10px 2px;color:#8f9db3;font-size:12.5px}.dk-kev .kd-more{margin-top:6px;background:none;border:0;color:#9fd0ff;font:600 12px 'IBM Plex Sans',sans-serif;cursor:pointer;padding:2px}";
+  css.textContent += ".kev-rail{margin:8px 10px 12px;padding:10px 10px 8px;border:1px solid rgba(130,170,230,.16);border-radius:12px;background:linear-gradient(180deg,rgba(24,36,56,.6),rgba(9,15,26,.72))}" +
+    ".kev-rail .kr-hd{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}.kev-rail .kr-hd b{font-size:14px;color:#9be37a}.kev-rail .kr-hd small{color:#8494aa;font-size:11px}.kev-rail .kr-hd button{margin-left:auto;background:none;border:1px solid rgba(130,170,230,.25);border-radius:7px;color:#cfe0ff;font:600 11.5px 'IBM Plex Sans',sans-serif;padding:3px 8px;cursor:pointer}" +
+    ".kev-rail .kd-next{display:flex;width:100%;text-align:left;align-items:center;gap:10px;padding:9px 11px;margin:2px 0 8px;border-radius:10px;border:1px solid rgba(233,185,73,.38);background:linear-gradient(120deg,rgba(233,185,73,.12),rgba(233,185,73,.02));cursor:pointer;color:inherit}" +
+    ".kev-rail .kd-nl{flex:1;min-width:0}.kev-rail .kd-nl span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#e9b949}.kev-rail .kd-nl b{display:block;font-size:13.5px;color:#f3f7fc;margin:2px 0}.kev-rail .kd-nl small{color:#aab8cb;font-size:11.5px}" +
+    ".kev-rail .kd-cd{font:700 22px/1 'IBM Plex Sans',sans-serif;color:#f6d27a;font-variant-numeric:tabular-nums;white-space:nowrap}" +
+    ".kev-rail .kr-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:6px}.kev-rail .kr-tabs button{background:rgba(22,33,50,.7);border:1px solid rgba(130,170,230,.16);color:#b9c5d6;border-radius:8px;padding:5px 2px 4px;font:600 11px 'IBM Plex Sans',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}" +
+    ".kev-rail .kr-tabs button[aria-selected=true]{background:rgba(47,123,255,.18);border-color:#2f7bff;color:#fff}.kev-rail .kr-c{display:flex;gap:2px}.kev-rail .kr-c i{font-style:normal;font-size:9.5px;font-weight:700;min-width:14px;padding:0 3px;border-radius:3px;color:#fff;text-align:center}" +
+    ".kev-rail .kr-c i.h{background:#d64545}.kev-rail .kr-c i.m{background:#c99a1c}.kev-rail .kr-c i.l{background:#3b5b9a}" +
+    ".kev-rail .kr-l{display:flex;flex-direction:column}.kev-rail .kr-d{padding:7px 2px 2px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#e9b949}" +
+    ".kev-rail .kr-r{display:grid;grid-template-columns:58px 1fr auto;gap:8px;align-items:start;text-align:left;width:100%;padding:6px 3px;border:0;border-bottom:1px solid rgba(130,165,215,.1);background:none;color:inherit;cursor:pointer;font:12.5px 'IBM Plex Sans',sans-serif;border-radius:6px}" +
+    ".kev-rail .kr-r:hover{background:rgba(47,123,255,.08)}.kev-rail .kr-r time{color:#8f9db3;padding-top:1px}.kev-rail .kr-ev b{color:#e6edf6;font-weight:600}.kev-rail .kr-ev small{display:block;color:#8494aa;font-size:11px;margin-top:2px}" +
+    ".kev-rail .kr-i{font-style:normal;font-weight:700;font-size:10px;padding:0 5px;border-radius:3px;color:#fff;margin-right:4px}.kev-rail .kr-i.iH{background:#d64545}.kev-rail .kr-i.iM{background:#c99a1c}.kev-rail .kr-i.iL{background:#3b5b9a}" +
+    ".kev-rail .kr-cd{color:#f3d27a;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}.kev-rail .kr-cd.done{color:#8f9db3}.kev-rail .kr-r.past{opacity:.6}" +
+    ".kev-rail .kr-e{color:#8f9db3;font-size:12px;margin:8px 2px}.kev-rail .kr-more{margin-top:5px;background:none;border:0;color:#9fd0ff;font:600 11.5px 'IBM Plex Sans',sans-serif;cursor:pointer}" +
+    "tr.kv-flash td{animation:kvFlash 2.4s ease-out}@keyframes kvFlash{0%{background:rgba(233,185,73,.35)}100%{background:transparent}}";
   doc.head.appendChild(css);
-  root.KEYEVENTS = { open: function () { OPEN = true; btn(); panel(); }, deskHTML: deskHTML, fill: fillCd };
+  root.KEYEVENTS = { open: function () { OPEN = true; btn(); panel(); }, rail: rail, fill: fillCd };
 })(window);
