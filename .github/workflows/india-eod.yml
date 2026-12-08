@@ -8,6 +8,9 @@ on:
     - cron: "30 16 * * 1-5"
     - cron: "0 3 * * 2-6"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/india_eod.py, .github/workflows/india-eod.yml]
 permissions:
   contents: write
 concurrency:

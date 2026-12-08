@@ -220,7 +220,40 @@ def hist(sym, years=15):
     h = yf.Ticker(sym).history(period=f"{years}y", interval="1d", auto_adjust=False)
     h = h.dropna(subset=["Open", "High", "Low", "Close"])
     h = h[(h["Close"] > 0) & (h["High"] >= h["Low"]) & (h["Open"] > 0) & (h["Low"] > 0)]
-    return [d.date().isoformat() for d in h.index], h["Open"].values.astype(float), h["High"].values.astype(float), h["Low"].values.astype(float), h["Close"].values.astype(float)
+    D, O, H, L, C = [d.date().isoformat() for d in h.index], h["Open"].values.astype(float), h["High"].values.astype(float), h["Low"].values.astype(float), h["Close"].values.astype(float)
+    if sym in ("^NSEI", "^NSEBANK", "^BSESN"):
+        D, O, H, L, C = india_patch(sym, D, O, H, L, C)
+    return D, O, H, L, C
+
+
+_IN = None
+
+
+def india_patch(sym, D, O, H, L, C):
+    """Yahoo's daily bars for the Indian indices can lag a session (Dec 7 2026: NIFTY still ended Dec 4). The desk's own
+    India feed (india.json, `india` branch) carries the official session open / high / low / close once NSE / BSE close:
+    append it when it is a newer session, or correct the same session's bar."""
+    global _IN
+    try:
+        if _IN is None:
+            import urllib.request
+            with urllib.request.urlopen("https://raw.githubusercontent.com/anirudhpdoshi/AGRITrade/india/india.json", timeout=20) as r:
+                _IN = {x.get("sym"): x for x in json.load(r).get("indices", [])}
+        x = _IN.get(sym)
+        if not x or x.get("quality") not in ("EOD", "close", "closed") or not x.get("session_date"):
+            return D, O, H, L, C
+        row = [float(x[k]) for k in ("open", "high", "low", "last")]
+        if not all(v > 0 for v in row) or not row[1] >= row[2]:
+            return D, O, H, L, C
+        sd = x["session_date"]
+        if sd > D[-1]:
+            D = D + [sd]; O, H, L, C = (np.append(a_, v) for a_, v in zip((O, H, L, C), row))
+            print(f"  {sym}: appended official {sd} close {row[3]} from the India feed")
+        elif sd == D[-1]:
+            O[-1], H[-1], L[-1], C[-1] = row
+    except Exception as e:
+        print(f"  {sym}: India feed patch skipped ({type(e).__name__})")
+    return D, O, H, L, C
 
 
 def iv_last(sym):

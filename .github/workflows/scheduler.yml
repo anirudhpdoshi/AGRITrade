@@ -64,6 +64,9 @@ jobs:
               if { [ "$dow" -eq 5 ] && { { [ "$h" -eq 20 ] && [ "$m" -eq 45 ]; } || { [ "$h" -eq 23 ] && [ "$m" -eq 45 ]; }; }; } || { [ "$dow" -eq 1 ] && [ "$h" -eq 12 ] && [ "$m" -eq 15 ]; }; then fire cftc-more.yml; fi
               # ranges & volatility cones (ranges.json): 22:10 UTC weekdays, after the US close
               if [ "$dow" -le 5 ] && [ "$h" -eq 22 ] && [ "$m" -eq 10 ]; then fire ranges.yml; fi
+              # India end-of-day files (GitHub cron for india-eod.yml runs hours late or not at all): 19:50 and 22:05 IST weekdays, 08:35 IST retry
+              if [ "$dow" -le 5 ] && { { [ "$h" -eq 14 ] && [ "$m" -eq 20 ]; } || { [ "$h" -eq 16 ] && [ "$m" -eq 35 ]; }; }; then fire india-eod.yml; fi
+              if [ "$dow" -ge 2 ] && [ "$dow" -le 6 ] && [ "$h" -eq 3 ] && [ "$m" -eq 5 ]; then fire india-eod.yml; fi
               # S&P 500 stock volatility (svol.json): 19:35 UTC in session (option chains + earnings) and 22:40 UTC after the close, weekdays
               if [ "$dow" -le 5 ] && { { [ "$h" -eq 19 ] && [ "$m" -eq 35 ]; } || { [ "$h" -eq 22 ] && [ "$m" -eq 40 ]; }; }; then fire svol.yml; fi
               # global-grains: 12:20 and 17:20 UTC weekdays (after CONAB / USDA morning releases and the noon-ET WASDE)
