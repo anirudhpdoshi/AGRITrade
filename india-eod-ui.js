@@ -47,15 +47,17 @@
     var k0 = function (v) { return v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 2 }); };
     var kS = function (v) { var a = Math.abs(v); return (v > 0 ? "+" : v < 0 ? "−" : "") + (a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + "k" : a.toFixed(0)); };
     var mx = Math.max.apply(null, SEG.map(function (g) { var v = g[2](last); return v == null ? 0 : Math.abs(v); }).concat([1]));
-    var sum = '<table class="sg-sum"><tbody>' + SEG.map(function (g) { var v = g[2](last), w = v == null ? 0 : Math.max(2, Math.abs(v) / mx * 46);
+    var sum = '<table class="sg-sum zm-no"><tbody>' + SEG.map(function (g) { var v = g[2](last), w = v == null ? 0 : Math.max(2, Math.abs(v) / mx * 46);
       return "<tr><th>" + g[0] + '</th><td class="sg-b"><span class="sg-z"></span>' + (v == null ? "" : '<i class="' + (v >= 0 ? "p" : "n") + '" style="width:' + w.toFixed(1) + "%;" + (v >= 0 ? "left:50%" : "right:50%") + '"></i>') + '</td><td class="r ' + cls(v) + '">' + (v == null ? '<span class="sg-na">not published yet</span>' : k0(v)) + "</td></tr>"; }).join("") + "</tbody></table>";
     var panels = SEG.map(function (g) {
       var ds = Object.keys(g[3]).sort().filter(function (d) { return g[2](d) != null; }).slice(-20), v = ds.map(g[2]);
       if (!ds.length) return '<div class="sg-p"><div class="sg-h"><b>' + g[0] + "</b><small>" + g[1] + '</small></div><p class="sg-na">Builds from the next NSE file.</p></div>';
-      var n = v.length, W = 300, H = 128, top = 18, bot = 20, m = Math.max.apply(null, v.map(Math.abs).concat([1])), z = top + (H - top - bot) / 2, sc = (H - top - bot) / 2 / m, bw = Math.min(22, (W - 8) / n * 0.68);
+      var hiV = Math.max.apply(null, v), loV = Math.min.apply(null, v);
+      var n = v.length, W = 300, H = 136, top = 18, bot = 30, m = Math.max.apply(null, v.map(Math.abs).concat([1])), z = top + (H - top - bot) / 2, sc = (H - top - bot) / 2 / m, bw = Math.min(22, (W - 8) / n * 0.68);
       var bars = v.map(function (x, i) { var cx = 4 + (W - 8) * (i + 0.5) / n, h = Math.max(1, Math.abs(x) * sc), y = x >= 0 ? z - h : z;
-        var ly = x >= 0 ? y - 3 : y + h + 9, fs = n > 14 ? 7.5 : 9;
-        return '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" class="' + (x >= 0 ? "p" : "n") + '"><title>' + fdate(ds[i]) + ": ₹" + k0(x) + ' cr</title></rect><text x="' + cx.toFixed(1) + '" y="' + ly.toFixed(1) + '" class="sg-l ' + (x >= 0 ? "p" : "n") + '" font-size="' + fs + '" text-anchor="middle">' + kS(x) + "</text>"; }).join("");
+        var ly = x >= 0 ? y - 3 : y + h + 9, fs = n > 14 ? 8.5 : 9.5, step = n > 14 ? 3 : n > 8 ? 2 : 1;   /* labels: every bar when few, else every 2nd / 3rd plus the latest, the high and the low */
+        var show = i === n - 1 || x === hiV || x === loV || (n - 1 - i) % step === 0;
+        return '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" class="' + (x >= 0 ? "p" : "n") + '"><title>' + fdate(ds[i]) + ": ₹" + k0(x) + ' cr</title></rect><text x="' + cx.toFixed(1) + '" y="' + ly.toFixed(1) + '" class="sg-l ' + (x >= 0 ? "p" : "n") + '" font-size="' + fs + '" text-anchor="middle"' + (show ? "" : ' style="display:none"') + ">" + kS(x) + "</text>"; }).join("");
       var dl = '<text x="4" y="' + (H - 4) + '" class="sg-ax">' + fdate(ds[0]) + '</text><text x="' + (W - 4) + '" y="' + (H - 4) + '" class="sg-ax" text-anchor="end">' + fdate(ds[n - 1]) + "</text>";
       var s5 = v.slice(-5).reduce(function (a, b) { return a + b; }, 0), s20 = v.reduce(function (a, b) { return a + b; }, 0), st = 1;
       for (var i = n - 2; i >= 0 && Math.sign(v[i]) === Math.sign(v[n - 1]); i--) st++;
