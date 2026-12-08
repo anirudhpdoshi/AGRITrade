@@ -99,16 +99,29 @@
   /* US vs Canada yields (owner, Dec 2): tenors are the COLUMNS; United States, Canada and the spread are the ROWS, each with its
      change over 1 day, 7 days and 1 month (bp) beneath it; a labelled chart of both curves with the spread band between them */
   function ytab() {
-    var Y = root.DATA && DATA.fx && DATA.fx.ysm, H = Y && Y.hist; if (!H || !H.length) return "";
+    var Y = root.DATA && DATA.fx && DATA.fx.ysm, H0 = Y && Y.hist; if (!H0 || !H0.length) return "";
     var DAY = 864e5, tms = function (d) { return Date.parse(d + "T12:00:00Z"); };
-    function ser(t, k) { var o = []; H.forEach(function (e) { var u = e.us && e.us[t], c = e.ca && e.ca[t];
+    /* delayed live (owner, Dec 8 2026: "delayed live as per delayed feed received"): the fast lane's US yields (CBOE yield
+       indexes via Yahoo; 2Y from 2-year note futures, 1Y / 20Y interpolated — marked ≈) become today's US point; Canada has
+       no intraday source, so it keeps its official close and today's spread = live US − Canada's last close. */
+    var YL = (DATA.fx && DATA.fx.yields_live) || {}, YC = (DATA.fx && DATA.fx.yields_live_ca) || {}, lastOff = H0[H0.length - 1], liveRow = null, liveTs = null, EST = {};
+    Object.keys(YL).forEach(function (t) { var e = YL[t]; if (!e || e.stale || e.y == null || !e.ts) return;
+      var d = new Date(e.ts).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); if (d <= lastOff.d) return;
+      if (!liveRow) liveRow = { d: d, us: {}, ca: {}, live: true };
+      var off = lastOff.us && lastOff.us[t];   /* 3M: ^IRX is a discount-basis rate — carry its move onto the official (bond-equivalent) close */
+      liveRow.us[t] = e.basis && e.basis !== "official close" && off != null && e.chg_bp != null ? Math.round((off + e.chg_bp / 100) * 1000) / 1000 : e.y; if (e.method && e.method !== "index") EST["us" + t] = 1; if (!liveTs || e.ts > liveTs) liveTs = e.ts; });
+    Object.keys(YC).forEach(function (t) { var e = YC[t]; if (!liveRow || !e || e.stale || e.y == null || !e.ts) return;
+      var d = new Date(e.ts).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); if (d !== liveRow.d) return; liveRow.ca[t] = e.y; EST["ca" + t] = 1; });
+    var H = liveRow ? H0.concat([liveRow]) : H0;
+    function caAt(e, t) { if (e.ca && e.ca[t] != null) return e.ca[t]; return e.live ? lastOff.ca && lastOff.ca[t] : undefined; }
+    function ser(t, k) { var o = []; H.forEach(function (e) { var u = e.us && e.us[t], c = k === "sp" ? caAt(e, t) : e.ca && e.ca[t];
       var v = k === "us" ? u : k === "ca" ? c : (u != null && c != null ? (u - c) * 100 : null); if (v != null && isFinite(v)) o.push({ d: e.d, v: v }); }); return o; }
     function refBack(S, days) { if (S.length < 2) return null; var cut = tms(S[S.length - 1].d) - days * DAY; for (var i = S.length - 2; i >= 0; i--) if (tms(S[i].d) <= cut + 3600e3) return S[i]; return null; }
     function deltas(S, k) { if (!S.length) return null; var c = S[S.length - 1], m = k === "sp" ? 1 : 100, r1 = S.length > 1 ? S[S.length - 2] : null, r7 = refBack(S, 7), r30 = refBack(S, 30);
       return { v: c.v, d: c.d, d1: r1 ? (c.v - r1.v) * m : null, d7: r7 ? (c.v - r7.v) * m : null, d30: r30 ? (c.v - r30.v) * m : null, m30: r30 ? r30.v : null }; }
     var R = YT.map(function (t) { return { t: t, us: deltas(ser(t, "us"), "us"), ca: deltas(ser(t, "ca"), "ca"), sp: deltas(ser(t, "sp"), "sp") }; }).filter(function (r) { return r.us || r.ca; });
     if (!R.length) return "";
-    var last = H[H.length - 1].d, bpS = function (x) { if (x == null || !isFinite(x)) return "—"; var r = Math.round(x); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r); };
+    var last = lastOff.d, bpS = function (x) { if (x == null || !isFinite(x)) return "—"; var r = Math.round(x); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r); };
     var mx = 1; R.forEach(function (r) { ["us", "ca", "sp"].forEach(function (k) { var z = r[k]; if (z) ["d1", "d7", "d30"].forEach(function (q) { if (z[q] != null) mx = Math.max(mx, Math.abs(z[q])); }); }); });
     function pill(x) { if (x == null || !isFinite(x)) return '<td class="yd na">—</td>'; var a = Math.min(1, Math.abs(x) / mx), c = x > 0.5 ? "52,210,123" : x < -0.5 ? "255,99,99" : "143,157,179";
       return '<td class="yd"><span style="background:rgba(' + c + "," + (0.1 + a * 0.42).toFixed(2) + ");color:rgb(" + c + ')">' + bpS(x) + "</span></td>"; }
@@ -116,7 +129,8 @@
              ["ca", "Canada", "BoC T-bill / GoC benchmark", "#ff6b6b", function (z) { return nf(z.v, 2) + "%"; }],
              ["sp", "Spread US − CA", "basis points (bp)", "#f5b041", function (z) { return bpS(z.v); }]];
     var body = G.map(function (g) {
-      var main = '<tr class="ym" style="--gc:' + g[3] + '"><th scope="row"><span class="yn">' + g[1] + "</span><small>" + g[2] + "</small></th>" + R.map(function (r) { var z = r[g[0]]; return '<td class="yv">' + (z ? g[4](z) : "—") + "</td>"; }).join("") + "</tr>";
+      var main = '<tr class="ym" style="--gc:' + g[3] + '"><th scope="row"><span class="yn">' + g[1] + "</span><small>" + g[2] + "</small></th>" + R.map(function (r) { var z = r[g[0]], lv = z && liveRow && z.d === liveRow.d, es = lv && (EST["us" + r.t] || (g[0] === "ca" && EST["ca" + r.t]));
+        return '<td class="yv' + (lv ? " ylive" : "") + '"' + (lv ? ' title="' + (es ? "Estimated from the delayed feed" : "Delayed live") + (g[0] === "sp" ? " · US live − Canada official close" : "") + '"' : "") + ">" + (es ? "≈" : "") + (z ? g[4](z) : "—") + "</td>"; }).join("") + "</tr>";
       return '<tbody class="yg" style="--gc:' + g[3] + '">' + main + [["d1", "1 day"], ["d7", "7 days"], ["d30", "1 month"]].map(function (q) {
         return '<tr class="ys"><th scope="row">Δ ' + q[1] + " <small>bp</small></th>" + R.map(function (r) { var z = r[g[0]]; return pill(z && z[q[0]]); }).join("") + "</tr>"; }).join("") + "</tbody>"; }).join("");
     var table = '<div class="ytw"><table class="ytx no-tx no-nf"><thead><tr><th class="yc">Tenor</th>' + R.map(function (r) { return "<th>" + r.t + "</th>"; }).join("") + "</tr></thead>" + body + "</table></div>";
@@ -148,7 +162,7 @@
       '<text x="14" y="' + ((T + B) / 2).toFixed(1) + '" class="yat" transform="rotate(-90 14 ' + ((T + B) / 2).toFixed(1) + ')" text-anchor="middle">Yield (%)</text>' +
       '<text x="' + ((L + W - Rr) / 2).toFixed(1) + '" y="' + (B + 46) + '" class="yat" text-anchor="middle">Tenor</text>' +
       "</svg>";
-    return '<div class="dk-yt dk-yt3"><div class="yhd"><div><b>US vs Canada yields &amp; spread</b><span>Official close ' + esc(last) + " · yields in % · spread and changes in basis points · Δ 7 days and Δ 1 month compare with the last close on or before that date</span></div>" +
+    return '<div class="dk-yt dk-yt3"><div class="yhd"><div><b>US vs Canada yields &amp; spread</b><span>' + (liveRow ? '<em class="ylv-tag">● Delayed live ' + esc(new Date(liveTs).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })) + " ET</em> US (≈ estimated tenors) · Canada and the rest: official close " + esc(last) : "Official close " + esc(last)) + " · yields in % · spread and changes in basis points · Δ 7 days and Δ 1 month compare with the last close on or before that date</span></div>" +
       '<div class="ylg"><span><i style="background:#4fc3f7"></i>United States</span><span><i style="background:#ff6b6b"></i>Canada</span><span><i class="b"></i>Spread US − CA (bp chips)</span><span><i class="d"></i>1 month ago</span></div></div>' +
       table + '<figure class="ych">' + svg + "</figure>" +
       '<p class="dk-gnote">US: Treasury par curve. Canada: Bank of Canada T-bills (1M–1Y) and GoC benchmarks (2Y–10Y; 30Y = long benchmark). Canada publishes no 20-year benchmark, so the 20-year Canada and spread cells are blank.</p></div>';
