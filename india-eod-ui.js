@@ -30,6 +30,42 @@
 
   /* ---------- FII / DII: cash (provisional) and participant-wise derivatives positions ---------- */
   function avg(a, k) { return a.map(function (_, i) { if (i < k - 1) return null; var s = 0; for (var j = i - k + 1; j <= i; j++) s += a[j]; return s / k; }); }
+  /* Net buy / (sell) by segment with a labelled trend (owner, Dec 8 2026: "review our data matches and show trend with labels
+     for each of the segments"). Same six lines as NSE's daily FII / DII summary: FII cash, DII cash (NSE provisional) and
+     FII index futures, index options, stock futures, stock options (NSE FII derivatives statistics: buy − sell value).
+     Each panel: the latest net, last 20 sessions as bars with every value labelled, 5- and n-session sums and the streak. */
+  function segTrends() {
+    var C = D.cash_hist || {}, F = D.fo_hist || {};
+    var SEG = [["FII CM", "Cash market", function (d) { return C[d] && C[d].FII ? C[d].FII.net : null; }, C],
+      ["DII CM", "Cash market", function (d) { return C[d] && C[d].DII ? C[d].DII.net : null; }, C],
+      ["FII Idx Fut", "Index futures", function (d) { return F[d] && F[d].idx_fut ? F[d].idx_fut.net : null; }, F],
+      ["FII Idx Opt", "Index options", function (d) { return F[d] && F[d].idx_opt ? F[d].idx_opt.net : null; }, F],
+      ["FII Stk Fut", "Stock futures", function (d) { return F[d] && F[d].stk_fut ? F[d].stk_fut.net : null; }, F],
+      ["FII Stk Opt", "Stock options", function (d) { return F[d] && F[d].stk_opt ? F[d].stk_opt.net : null; }, F]];
+    var all = Object.keys(C).concat(Object.keys(F)).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort(), last = all[all.length - 1];
+    if (!last) return "";
+    var k0 = function (v) { return v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 2 }); };
+    var kS = function (v) { var a = Math.abs(v); return (v > 0 ? "+" : v < 0 ? "−" : "") + (a >= 1000 ? (a / 1000).toFixed(a >= 10000 ? 0 : 1) + "k" : a.toFixed(0)); };
+    var mx = Math.max.apply(null, SEG.map(function (g) { var v = g[2](last); return v == null ? 0 : Math.abs(v); }).concat([1]));
+    var sum = '<table class="sg-sum"><tbody>' + SEG.map(function (g) { var v = g[2](last), w = v == null ? 0 : Math.max(2, Math.abs(v) / mx * 46);
+      return "<tr><th>" + g[0] + '</th><td class="sg-b"><span class="sg-z"></span>' + (v == null ? "" : '<i class="' + (v >= 0 ? "p" : "n") + '" style="width:' + w.toFixed(1) + "%;" + (v >= 0 ? "left:50%" : "right:50%") + '"></i>') + '</td><td class="r ' + cls(v) + '">' + (v == null ? '<span class="sg-na">not published yet</span>' : k0(v)) + "</td></tr>"; }).join("") + "</tbody></table>";
+    var panels = SEG.map(function (g) {
+      var ds = Object.keys(g[3]).sort().filter(function (d) { return g[2](d) != null; }).slice(-20), v = ds.map(g[2]);
+      if (!ds.length) return '<div class="sg-p"><div class="sg-h"><b>' + g[0] + "</b><small>" + g[1] + '</small></div><p class="sg-na">Builds from the next NSE file.</p></div>';
+      var n = v.length, W = 300, H = 128, top = 18, bot = 20, m = Math.max.apply(null, v.map(Math.abs).concat([1])), z = top + (H - top - bot) / 2, sc = (H - top - bot) / 2 / m, bw = Math.min(22, (W - 8) / n * 0.68);
+      var bars = v.map(function (x, i) { var cx = 4 + (W - 8) * (i + 0.5) / n, h = Math.max(1, Math.abs(x) * sc), y = x >= 0 ? z - h : z;
+        var ly = x >= 0 ? y - 3 : y + h + 9, fs = n > 14 ? 7.5 : 9;
+        return '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" class="' + (x >= 0 ? "p" : "n") + '"><title>' + fdate(ds[i]) + ": ₹" + k0(x) + ' cr</title></rect><text x="' + cx.toFixed(1) + '" y="' + ly.toFixed(1) + '" class="sg-l ' + (x >= 0 ? "p" : "n") + '" font-size="' + fs + '" text-anchor="middle">' + kS(x) + "</text>"; }).join("");
+      var dl = '<text x="4" y="' + (H - 4) + '" class="sg-ax">' + fdate(ds[0]) + '</text><text x="' + (W - 4) + '" y="' + (H - 4) + '" class="sg-ax" text-anchor="end">' + fdate(ds[n - 1]) + "</text>";
+      var s5 = v.slice(-5).reduce(function (a, b) { return a + b; }, 0), s20 = v.reduce(function (a, b) { return a + b; }, 0), st = 1;
+      for (var i = n - 2; i >= 0 && Math.sign(v[i]) === Math.sign(v[n - 1]); i--) st++;
+      var lv = v[n - 1], isLast = ds[n - 1] === last;
+      return '<div class="sg-p"><div class="sg-h"><b>' + g[0] + "</b><small>" + g[1] + '</small><span class="sg-v ' + cls(lv) + '">₹' + k0(lv) + ' cr</span></div>' +
+        '<svg class="sg-svg rl-off" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + g[0] + ' daily net, ₹ crore"><line x1="0" x2="' + W + '" y1="' + z.toFixed(1) + '" y2="' + z.toFixed(1) + '" class="sg-0"/>' + bars + dl + "</svg>" +
+        '<div class="sg-f"><span>' + (lv >= 0 ? "Buying" : "Selling") + " " + st + " session" + (st > 1 ? "s" : "") + ' in a row</span><span>5-day <b class="' + cls(s5) + '">' + kS(s5) + "</b></span><span>" + n + '-day <b class="' + cls(s20) + '">' + kS(s20) + "</b></span>" + (isLast ? "" : '<span class="sg-na">latest: ' + fdate(ds[n - 1]) + "</span>") + "</div></div>"; }).join("");
+    return sec("sg", "FII / DII net buy / (sell) by segment <small>₹ crore · " + esc(fdate(last)) + "</small>", '<div class="sg-wrap">' + sum + '<div class="sg-grid">' + panels + "</div></div>",
+      "Cash market: NSE provisional FII / DII figures. Derivatives: NSE FII derivatives statistics, net = buy value − sell value for the day. History builds from the NSE daily files (a one-time catch-up of up to 60 sessions runs over the next few updates). Bars show up to the last 20 sessions, each labelled in ₹ crore (k = thousand).");
+  }
   function fiidii() {
     need(); if (!D) return sec("fd", "FII / DII", wait());
     var H = D.cash_hist || {}, days = Object.keys(H).sort(), L = days.length ? H[days[days.length - 1]] : null;
@@ -45,7 +81,7 @@
       var rows = hd.slice().reverse().map(function (d) { var x = H[d]; return "<tr><td>" + fdate(d) + '</td><td class="r ' + cls(x.FII && x.FII.net) + '">' + sg(x.FII && x.FII.net, 0) + '</td><td class="r ' + cls(x.DII && x.DII.net) + '">' + sg(x.DII && x.DII.net, 0) + "</td></tr>"; }).join("");
       ch = '<table class="in-lv no-nf no-tx"><thead><tr><th>Date</th><th class="r">FII net ₹ cr</th><th class="r">DII net ₹ cr</th></tr></thead><tbody>' + rows + "</tbody></table>";
     }
-    var A = sec("fd", "FII / DII cash flows <small>₹ crore</small>", cash + (ch || ""), "History builds one day at a time from " + fdate(days[0]) + " (NSE publishes only the latest day). FPI history from the depository (NSDL) is on the FPI flows tab.");
+    var A = segTrends() + sec("fd", "FII / DII cash flows <small>₹ crore</small>", cash + (ch || ""), "History builds one day at a time from " + fdate(days[0]) + " (NSE publishes only the latest day). FPI history from the depository (NSDL) is on the FPI flows tab.");
     /* participant-wise OI */
     var P = D.part_oi || {}, PH = D.part_hist || {}, pd = Object.keys(PH).sort(), prevD = pd.filter(function (d) { return d < D.day; }).pop(), PP = prevD ? PH[prevD] : null;
     var who = ["FII", "DII", "Pro", "Client"], g = function (o, k) { return o ? o[k] || 0 : null; };
@@ -132,5 +168,10 @@
     if (b.hasAttribute("data-ieodhl")) V.hl = b.getAttribute("data-ieodhl"); else V.dl = b.getAttribute("data-ieoddl");
     try { localStorage.setItem("desk.ieod", JSON.stringify(V)); } catch (x) {} repaint();
   });
+  (function () { var c = doc.createElement("style"); c.textContent = ".sg-wrap{padding:6px 14px 4px}.sg-sum{width:100%;max-width:640px;border-collapse:collapse;font-size:13px;margin:4px 0 12px}.sg-sum th{text-align:left;font-weight:600;color:var(--ink);padding:5px 6px;white-space:nowrap;width:120px}.sg-sum td{padding:5px 6px}.sg-sum td.r{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;width:130px}" +
+    ".sg-b{position:relative;height:18px}.sg-b .sg-z{position:absolute;left:50%;top:2px;bottom:2px;width:1px;background:var(--line2)}.sg-b i{position:absolute;top:4px;height:10px;border-radius:2px}.sg-b i.p{background:#2ee59d}.sg-b i.n{background:#ff4d6d}" +
+    ".sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.sg-p{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.sg-h{display:flex;align-items:baseline;gap:8px}.sg-h b{font-size:13.5px;color:var(--ink)}.sg-h small{color:var(--faint);font-size:11.5px}.sg-v{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}" +
+    ".sg-svg{width:100%;height:auto;display:block;margin:4px 0}.sg-svg rect.p{fill:rgba(46,229,157,.75)}.sg-svg rect.n{fill:rgba(255,77,109,.75)}.sg-l.p{fill:#7ff0c0}.sg-l.n{fill:#ff9aac}.sg-0{stroke:var(--line2)}.sg-ax{fill:var(--faint);font-size:9.5px}" +
+    ".sg-f{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted)}.sg-na{color:var(--faint);font-size:11.5px}.sg-sum .up,.sg-p .up{color:var(--green)}.sg-sum .dn,.sg-p .dn{color:var(--red)}"; doc.head.appendChild(c); })();
   root.INDIAEOD = { html: function (t) { return t === "fiidii" ? fiidii() : t === "hilo" ? hilo() : t === "stockoi" ? stockoi() : deals(); }, data: function () { need(); return D; }, err: function () { return err; } };
 })(window);

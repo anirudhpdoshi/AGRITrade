@@ -25,5 +25,5 @@ jobs:
         with: { fetch-depth: 1 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q requests
+      - run: pip install -q requests pandas xlrd
       - run: python scripts/india_eod.py

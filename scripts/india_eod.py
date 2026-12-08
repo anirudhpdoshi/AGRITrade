@@ -66,6 +66,34 @@ def num(x):
         return None
 
 
+FII_SEG = {"INDEX FUTURES": "idx_fut", "INDEX OPTIONS": "idx_opt", "STOCK FUTURES": "stk_fut", "STOCK OPTIONS": "stk_opt"}
+
+
+def fii_stats(raw):
+    """NSE 'FII derivatives statistics' .xls: per segment buy contracts, buy ₹ cr, sell contracts, sell ₹ cr, OI contracts,
+    OI ₹ cr. Returns {segment: {buy, sell, net, oi, oi_val}} in ₹ crore (net = buy − sell); None when unreadable."""
+    import pandas as pd
+    df = pd.read_excel(io.BytesIO(raw), header=None)
+    out = {}
+    for _, row in df.iterrows():
+        cells = [c for c in row.tolist() if not (isinstance(c, float) and c != c)]
+        if not cells or not isinstance(cells[0], str):
+            continue
+        k = FII_SEG.get(cells[0].strip().upper())
+        if not k or k in out:
+            continue
+        nums = []
+        for c in cells[1:]:
+            try:
+                nums.append(float(str(c).replace(",", "")))
+            except ValueError:
+                pass
+        if len(nums) >= 4:
+            out[k] = {"buy": round(nums[1], 2), "sell": round(nums[3], 2), "net": round(nums[1] - nums[3], 2),
+                      "oi": nums[4] if len(nums) > 4 else None, "oi_val": round(nums[5], 2) if len(nums) > 5 else None}
+    return out if len(out) >= 2 else None
+
+
 def get(s, url, **kw):
     r = s.get(url, headers=H, timeout=60, **kw); r.raise_for_status(); return r
 
@@ -343,6 +371,36 @@ def main():
                     continue
     except Exception as e:
         errs.append(f"participant: {type(e).__name__}: {str(e)[:100]}")
+    # FII derivatives by segment, ₹ crore (owner, Dec 8 2026: trend for each segment — Idx Fut, Idx Opt, Stk Fut, Stk Opt):
+    # NSE's daily FII derivatives statistics file; net = buy value − sell value. Backfills up to 60 sessions once, a few per run.
+    body["fo_hist"] = dict(prev.get("fo_hist") or {})
+    try:
+        want = [d for d in last_days(day, 60) if d.isoformat() not in body["fo_hist"]]
+        for i, d in enumerate(want[:25]):
+            try:
+                r = s.get(NSA + f"fo/fii_stats_{d:%d-%b-%Y}.xls", headers=H, timeout=60)
+                if r.status_code != 200 or len(r.content) < 500:
+                    continue
+                v = fii_stats(r.content)
+                if v:
+                    body["fo_hist"][d.isoformat()] = v
+            except Exception as e:
+                if d == day:
+                    errs.append(f"fii stats {d}: {type(e).__name__}: {str(e)[:80]}")
+            time.sleep(0.6)
+        body["fo_hist"] = dict(sorted(body["fo_hist"].items())[-400:])
+    except Exception as e:
+        errs.append(f"fii stats: {type(e).__name__}: {str(e)[:100]}")
+    # participant OI history for the trend (backfill a few sessions per run, up to 60)
+    try:
+        for d in [d for d in last_days(day, 60) if d.isoformat() not in body["part_hist"]][:15]:
+            try:
+                body["part_hist"][d.isoformat()] = participant(get(s, NSA + f"nsccl/fao_participant_oi_{d:%d%m%Y}.csv").text)
+            except Exception:
+                pass
+            time.sleep(0.6)
+    except Exception as e:
+        errs.append(f"participant backfill: {type(e).__name__}: {str(e)[:100]}")
     # FII / DII cash (NSE provisional, the day's figures)
     try:
         j = get(s, "https://www.nseindia.com/api/fiidiiTradeReact").json()
