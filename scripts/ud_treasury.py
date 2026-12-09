@@ -100,6 +100,12 @@ def _next_slots(now):
             {"name": "Monthly Treasury Statement", "t": nxt_monthly(UST_MTS_BDAY, (14, 0)).isoformat(), "note": "8th business day, 2:00 PM ET"}]
 
 
+def _late_window(last, slot):
+    """Treasury releases sometimes post after their usual time: for 3 h after each release slot, re-check every 30 min
+    so a late file is picked up the same afternoon instead of 12 h later."""
+    return bool(last) and UDC.NOW - slot < timedelta(hours=3) and UDC.NOW - datetime.fromisoformat(last) >= timedelta(minutes=30)
+
+
 def _due(last, slot):
     return not last or datetime.fromisoformat(last) < slot
 
@@ -111,7 +117,7 @@ def ust(D, N):
     last = meta.get("ust_checked")
     D["ust_sched"] = {"next": _next_slots(UDC.NOW), "src": "https://fiscaldata.treasury.gov/release-calendar/"}
     slot = max(_last_daily_slot(UDC.NOW, UST_DAILY), _last_monthly_slot(UDC.NOW, UST_MSPD_BDAY, UST_MSPD_AT))
-    if not _due(last, slot) and UDC.NOW - datetime.fromisoformat(last) < timedelta(hours=12):
+    if not _due(last, slot) and UDC.NOW - datetime.fromisoformat(last) < timedelta(hours=12) and not _late_window(last, slot):
         print(f"  up to date with the {slot:%a %H:%M} ET publication - skipping")
         return False
     pen = _fd("v2/accounting/od/debt_to_penny", sort="-record_date", **{"page[size]": 1})[0]
@@ -447,7 +453,7 @@ def ust_dashboard(D, N):
     last6 = meta.get("ust_dashboard_checked")
     last_mts = meta.get("ust_dashboard_mts_checked")
     fslot = max(_last_daily_slot(UDC.NOW, UST_DAILY + UST_AUCTION), _last_monthly_slot(UDC.NOW, UST_MSPD_BDAY, UST_MSPD_AT))
-    do_fast = _due(last6, fslot) or UDC.NOW - datetime.fromisoformat(last6) >= timedelta(hours=12)
+    do_fast = _due(last6, fslot) or UDC.NOW - datetime.fromisoformat(last6) >= timedelta(hours=12) or _late_window(last6, fslot)
     mslot = _last_monthly_slot(UDC.NOW, UST_MTS_BDAY, UST_MTS_AT)
     do_mts = _due(last_mts, mslot) or (UDC.NOW - mslot < timedelta(days=3) and UDC.NOW - datetime.fromisoformat(last_mts) >= timedelta(hours=3))   # after each MTS release, re-check for 3 days (holiday shifts)
     if not do_fast and not do_mts:

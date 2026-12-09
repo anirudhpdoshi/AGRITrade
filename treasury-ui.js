@@ -298,7 +298,7 @@
     }).join("");
     var totals = "<tr class=\"tot\"><td>Total in window</td>" + yrs.map(function (y) { var s = 0; keys.forEach(function (k) { if (k.slice(0, 4) === y) s += W[k]; }); return "<td>" + B(s) + "</td>"; }).join("") + "</tr>";
     var wall = '<section class="tq-p tq-wall"><div class="tq-ph"><h2>24-month maturity concentration</h2><span>principal maturing in the 24 months after the MSPD statement date, $ billions · bills at maturity value' + (past.length ? " · greyed months have already matured and rolled; refreshes when Treasury publishes the next monthly statement (early each month)" : "") + '</span></div>' +
-      '<div class="tbl-scroll"><table class="tq-t"><thead><tr><th>Month</th>' + yrs.map(function (y) { return "<th>" + y + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + totals + "</tbody></table></div></section>";
+      '<div class="tbl-scroll"><table class="tq-t no-tx"><thead><tr><th>Month</th>' + yrs.map(function (y) { return "<th>" + y + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + totals + "</tbody></table></div></section>";
     var fwdSum = "";
     if (D && D.forward_borrowing_need) {
       var f27 = D.forward_borrowing_need.fy2027, f28 = D.forward_borrowing_need.fy2028;

@@ -56,13 +56,13 @@ jobs:
 
       - name: Commit if changed
         run: |
-          if git diff --quiet -- data.json; then
+          if git diff --quiet -- data.json us-debt-dashboard.json; then
             echo "No data changes."
             exit 0
           fi
           git config user.name  "desk-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json
+          git add data.json us-debt-dashboard.json   # Treasury tab dashboard (TGA, refinancing, forward need) — was never committed before Dec 9 2026
           git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           git push
