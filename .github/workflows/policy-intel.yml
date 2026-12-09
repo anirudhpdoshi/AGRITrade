@@ -4,6 +4,9 @@ name: Central bank policy intelligence
 # decision or minutes release is within 8 h (BoJ, ECB). The script skips the other overnight runs.
 # A failure here never touches the rest of the desk.
 on:
+  push:
+    branches: [main]
+    paths: ["scripts/data/policy_manual.json", "scripts/policy_intel.py"]
   schedule:
     - cron: "4,19,34,49 * * * 0-5"
   workflow_dispatch:
