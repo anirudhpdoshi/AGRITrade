@@ -225,6 +225,67 @@ def analyse(text):
 DIAG = {}
 
 
+MANUAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "policy_manual.json")
+
+
+def manual_docs(docs):
+    """Owner-supplied official texts (scripts/data/policy_manual.json: [{bank, type, title, link, published_at, text, via}])
+    for when a bank's own site refuses automated reads — scored exactly like a fetched document and labelled as supplied."""
+    try:
+        L = json.load(open(MANUAL))
+    except Exception:
+        return
+    for it in L:
+        text = (it.get("text") or "").strip()
+        if len(text) < 300 or it.get("bank") not in BANKS:
+            continue
+        did = hashlib.sha1(it["link"].encode()).hexdigest()[:12]
+        hsh = hashlib.sha256(text.encode()).hexdigest()[:16]
+        if did in docs and docs[did].get("hash") == hsh and docs[did].get("av") == AV:
+            continue
+        a = analyse(text)
+        docs[did] = {"id": did, "bank": it["bank"], "title": it["title"][:200], "type": it["type"], "url": it["link"], "page": it["link"], "published_at": it["published_at"],
+                     "fetched_at": NOW.isoformat(), "hash": hsh, "version": 1, "words": len(text.split()), "source_type": "official",
+                     "transcript_status": "official text, supplied (" + (it.get("via") or "owner") + ")", "speaker": speaker_of(it["title"], text, it["type"]),
+                     "excerpt": re.sub(r"\s+", " ", text)[:600], "voting_status": "NOT_APPLICABLE" if it["type"] in ("statement", "minutes") and it["bank"] != "boc" else VOTE.get(it["bank"], "UNKNOWN"), **a}
+        if it["type"] == "minutes":
+            docs[did]["summary"] = summarize(text)
+
+
+def decision_watch(status, allv):
+    """Owner, Dec 9 2026 ("BoC policy print is out and transcript intelligence did not update — fix for all central banks"):
+    for every calendar decision in the last 3 days whose release time has passed by 30 minutes, check that the policy
+    statement was captured; if not, record it (the Policy tab shows a banner, System health raises an alarm). For the BoC,
+    whose website refuses automated reads, the decision itself is taken from the Bank's official Valet API (target for the
+    overnight rate, series V39079) so the rate change still shows — the statement text cannot be scored until it is read."""
+    from zoneinfo import ZoneInfo
+    for c in CALENDAR:
+        bank, d, tm, tz, what, kind = c
+        if kind != "decision":
+            continue
+        due = dt.datetime.fromisoformat(d + "T" + (tm or "12:00") + ":00").replace(tzinfo=ZoneInfo(tz)) + dt.timedelta(minutes=30)
+        if not (NOW - dt.timedelta(days=3) <= due <= NOW):
+            continue
+        got = [x for x in allv if x["bank"] == bank and x["type"] == "statement" and (x.get("published_at") or "")[:10] >= d]
+        if got:
+            continue
+        miss = {"date": d, "what": what, "due": due.isoformat(), "why": "source blocked (" + ", ".join(status.get(bank, {}).get("blocked") or []) + ")" if status.get(bank, {}).get("blocked") else "not yet on the bank's feeds"}
+        if bank == "boc":
+            try:
+                j = requests.get("https://www.bankofcanada.ca/valet/observations/V39079/json?recent=40", headers=UA, timeout=20).json()
+                obs = [(o["d"], float(o["V39079"]["v"])) for o in j.get("observations", []) if o.get("V39079", {}).get("v")]
+                cur = [v for x, v in obs if x <= d]; prev = [v for x, v in obs if x < d]
+                if cur and prev and [x for x, _ in obs if x >= d]:
+                    after = next(v for x, v in obs if x >= d)
+                    ch = round((after - prev[-1]) * 100)
+                    miss["decision"] = {"rate": after, "change_bp": ch, "src": "Bank of Canada Valet, target for the overnight rate (V39079)",
+                                        "text": ("raised" if ch > 0 else "lowered" if ch < 0 else "held") + " the policy rate " + (f"by {abs(ch)} bp " if ch else "") + f"to {after:g}%"}
+            except Exception as e:
+                miss["decision_err"] = type(e).__name__
+        status.setdefault(bank, {}).setdefault("missing", []).append(miss)
+        print(f"! {bank}: {what} on {d} not captured — {miss['why']}" + (f"; Valet: {miss['decision']['text']}" if miss.get("decision") else ""))
+
+
 def get(url, timeout=12):
     try:
         r = requests.get(url, headers=UA, timeout=(5, timeout))
@@ -590,6 +651,11 @@ def main():
                 d["revised_from"] = {"hash": old["hash"], "fetched_at": old["fetched_at"], "score": old["score"]}
             docs[did] = d
             new += 1
+    manual_docs(docs)
+    for bank in BANKS:   # a bank whose every source refused us: say so instead of silently keeping old documents
+        src = status.get(bank, {}).get("sources") or {}
+        if src and all(v != 200 for v in src.values()):
+            status[bank]["blocked"] = sorted(set(str(v) for v in src.values()))
     allv = sorted(docs.values(), key=lambda d: d.get("published_at") or "", reverse=True)[:300]
     for d in allv:
         d["baseline"] = baselines(d, allv)
@@ -603,6 +669,7 @@ def main():
         stance[bank] = {"statement": {k: st[k] for k in ("id", "title", "score", "label", "published_at")} if st else None,
                         "speeches_since": len(since), "speeches_mean": round(sum(d["score"] for d in since) / len(since), 1) if since else None,
                         "latest": b[0]["id"] if b else None}
+    decision_watch(status, allv)
     body = {"updated_at": NOW.isoformat(), "calendar": [{"bank": c[0], "date": c[1], "time": c[2], "tz": c[3], "what": c[4], "kind": c[5]} for c in CALENDAR],
             "calendar_asof": CAL_ASOF, "banks": {k: {"name": v["name"], "cc": v["cc"]} for k, v in BANKS.items()},
             "status": status, "stance": stance, "docs": allv,

@@ -154,6 +154,7 @@ def feeds(A):
         ("earnings", "US earnings", "Financial Modeling Prep", "Delayed", weekday_et, 60 * 4, E.get("updated_at")),
         ("ranges_closes", "Range engine — last closes per market", "Yahoo + India feed", "End of day", lambda t: True, "content", ranges_content(A)),
         ("india_eod", "India option chains (NSE / BSE end of day)", "NSE / BSE bhavcopy", "End of day", lambda t: True, "content", india_eod_content(A)),
+        ("policy_statements", "Central-bank decision statements captured", "Central-bank sites", "Within 30 min of a decision", lambda t: True, "content", policy_content(A)),
     ]
 
 
@@ -165,6 +166,16 @@ def ranges_content(A):
         return (False, None, "ranges.json missing")
     lag = R.get("lagging") or []
     return (not lag, R.get("updated_at"), "; ".join(f"{x['key']} has {x['have']}, expected {x['expected']}" for x in lag))
+
+
+def policy_content(A):
+    """Owner, Dec 9 2026 (BoC print out, transcript intelligence not updated): every decision in the policy calendar must have
+    its statement captured within 30 min; policy_intel.py lists the misses (and banks whose sites refuse automated reads)."""
+    P = A.get("policy") or {}
+    if not P.get("status"):
+        return (False, None, "policy.json missing")
+    miss = [f"{b.upper()} {m['date']} statement not captured ({m['why']})" for b, s in P["status"].items() for m in s.get("missing") or []]
+    return (not miss, P.get("updated_at"), "; ".join(miss))
 
 
 def india_eod_content(A):
@@ -226,7 +237,7 @@ def panel_api(A, prev):
     lat = sorted(p["ms"] for p in up)
     score = {"providers_up": len(up), "providers": len(pr), "success_rate": round(100 * len(up) / max(1, len(pr)), 1),
              "median_ms": lat[len(lat) // 2] if lat else None, "stale": len(stale), "feeds_active": len(act), "blocks_failed": len(blocks["failed"])}
-    worst = "red" if (len(pr) - len(up) >= 3 or any(f["id"] in ("live", "fx_spot", "grains_quote", "options", "ranges_closes", "india_eod") and f["status"] in ("stale", "missing") for f in F)) \
+    worst = "red" if (len(pr) - len(up) >= 3 or any(f["id"] in ("live", "fx_spot", "grains_quote", "options", "ranges_closes", "india_eod", "policy_statements") and f["status"] in ("stale", "missing") for f in F)) \
         else "amber" if (len(up) < len(pr) or stale or blocks["failed"]) else "green"
     # provider uptime over the stored history (7 days of checks)
     hist = [h for h in (prev.get("history") or []) if h.get("api")]

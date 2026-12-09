@@ -224,6 +224,21 @@
   /* for Events: the minutes document published for a calendar entry (same bank, within a day of the scheduled time) */
   function minutesFor(bank, t) { return minutesDocs(bank).filter(function (d) { var p = Date.parse(d.published_at); return Math.abs(p - t) < 36 * 3600e3; })[0] || null; }
 
+  // A decision whose statement the reader could not capture (site blocked or not yet posted) is said plainly, never hidden behind older documents.
+  function gapHTML() {
+    var out = [];
+    Object.keys(J.status || {}).forEach(function (b) {
+      var s = J.status[b];
+      (s.missing || []).forEach(function (m) {
+        var dec = m.decision ? " The Bank's own rate data confirms it <b>" + esc(m.decision.text) + "</b> <small>(" + esc(m.decision.src) + ")</small>." : "";
+        out.push('<div class="pi-gap">⚠ <b>' + esc(bname(b)) + " — " + esc(m.what) + " (" + esc(m.date) + ")</b>: the policy statement is not in transcript intelligence yet — " + esc(m.why) + "." + dec +
+          (s.blocked ? " The bank's website refuses automated reads, so its statement text can't be scored automatically; the desk will not work around that block." : " Rechecked every 15 minutes.") + "</div>");
+      });
+      if (s.blocked && !(s.missing || []).length) out.push('<div class="pi-gap low">' + esc(bname(b)) + ": its website is refusing automated reads (" + esc(s.blocked.join(", ")) + "); documents shown are the last ones read.</div>");
+    });
+    return out.length ? '<div class="tile wide pi-gaps">' + out.join("") + "</div>" : "";
+  }
+
   function render() {
     if (!J) { P.innerHTML = '<div class="tile wide">' + (err ? '<div class="unreach">⚠ Sorry, we can’t be reached now <small>— policy intelligence did not load; retrying every minute</small></div>' : '<p class="note">Loading policy intelligence…</p>') + "</div>"; return; }
     var subs = [["monitor", "Stance monitor"], ["minutes", "Minutes & summaries"], ["transcript", "Transcript intelligence"], ["calendar", "Policy calendar"], ["markets", "Policy & markets"], ["wire", "North America wire"], ["parliament", "Parliament of Canada"], ["congress", "U.S. Congress"]];
@@ -234,7 +249,7 @@
       '<button class="pi-card pi-all ' + (V.bank === "all" ? "on" : "") + '" data-pib="all"><div class="pi-ch">All banks</div><div class="pi-sub">Fed · ECB · BoE · BoC · BoJ</div></button></aside><div class="pi-main"><div class="tile wide pi-head"><h2>Central bank policy intelligence <span class="h2note">— read from the banks’ own sites</span></h2>' +
       '<div class="pi-nav">' + subs.map(function (s) { var nw = s[0] === "minutes" ? newOf().some(function (d) { return d.type === "minutes"; }) : s[0] === "monitor" || s[0] === "transcript" ? newOf().length > 0 : false; return '<button data-pisub="' + s[0] + '" aria-pressed="' + (V.sub === s[0]) + '">' + s[1] + (nw ? " " + DOT : "") + "</button>"; }).join("") +
 '</div><div class="stamp">Updated ' + esc(new Date(J.updated_at).toLocaleString("en-US", { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + " ET</div></div>" +
-      (V.sub !== "transcript" && !BR[V.sub] ? freshHTML() : "") + (BR[V.sub] ? brH : V.sub === "minutes" ? minutesHTML() : V.sub === "calendar" ? calendarHTML() : V.sub === "transcript" ? transcriptHTML() : V.sub === "markets" ? marketsHTML() : monitorHTML()) +
+      gapHTML() + (V.sub !== "transcript" && !BR[V.sub] ? freshHTML() : "") + (BR[V.sub] ? brH : V.sub === "minutes" ? minutesHTML() : V.sub === "calendar" ? calendarHTML() : V.sub === "transcript" ? transcriptHTML() : V.sub === "markets" ? marketsHTML() : monitorHTML()) +
       '<div class="tile wide"><div class="stamp">Method: ' + esc(J.method || "") + " Evidence is quoted word-for-word with its paragraph number and the official link; voting status is shown only where it is certain for that date (BoC decides by consensus).</div></div></div></div>";
   }
   P.addEventListener("click", function (ev) {
