@@ -1,15 +1,15 @@
 {
- "title": "US Government Debt \u2014 Historical Borrowing, Maturity & Refinancing Risk",
- "prepared": "2026-11-12",
- "data_as_of": "2026-11-11",
+ "title": "US Government Debt — Historical Borrowing, Maturity & Refinancing Risk",
+ "prepared": "2026-12-09",
+ "data_as_of": "2026-12-08",
  "units_note": "All dollar figures in $ billions (B) or $ trillions (T) as labelled. Rates in percent per annum.",
  "sources": {
-  "debt_outstanding": "US Treasury, Bureau of the Fiscal Service, FiscalData API \u2014 Debt to the Penny (v2/accounting/od/debt_to_penny)",
-  "average_interest_rates": "US Treasury FiscalData API \u2014 Average Interest Rates on the Public Debt (v2/accounting/od/avg_interest_rates)",
-  "mspd": "US Treasury FiscalData API \u2014 Monthly Statement of the Public Debt, Table 1 (v1/debt/mspd/mspd_table_1) and Table 3 security-level (v1/debt/mspd/mspd_table_3)",
-  "auctions": "US Treasury FiscalData API \u2014 Treasury Securities Auctions (v1/accounting/od/auctions_query), total_accepted",
-  "receipts_outlays_interest": "US Treasury FiscalData API \u2014 Monthly Treasury Statement Table 5 (v1/accounting/mts/mts_table_5); cross-checked to FRED FYFR / FYONET / FYFSD (OMB data via FRED)",
-  "tga": "US Treasury FiscalData API \u2014 Daily Treasury Statement, Operating Cash Balance (v1/accounting/dts/operating_cash_balance)",
+  "debt_outstanding": "US Treasury, Bureau of the Fiscal Service, FiscalData API — Debt to the Penny (v2/accounting/od/debt_to_penny)",
+  "average_interest_rates": "US Treasury FiscalData API — Average Interest Rates on the Public Debt (v2/accounting/od/avg_interest_rates)",
+  "mspd": "US Treasury FiscalData API — Monthly Statement of the Public Debt, Table 1 (v1/debt/mspd/mspd_table_1) and Table 3 security-level (v1/debt/mspd/mspd_table_3)",
+  "auctions": "US Treasury FiscalData API — Treasury Securities Auctions (v1/accounting/od/auctions_query), total_accepted",
+  "receipts_outlays_interest": "US Treasury FiscalData API — Monthly Treasury Statement Table 5 (v1/accounting/mts/mts_table_5); cross-checked to FRED FYFR / FYONET / FYFSD (OMB data via FRED)",
+  "tga": "US Treasury FiscalData API — Daily Treasury Statement, Operating Cash Balance (v1/accounting/dts/operating_cash_balance)",
   "market_yields": "Federal Reserve (FRED): DGS2, DGS5, DGS10, DGS30, DTB3, DGS1, T5YIE, DTWEXBGS, BAMLH0A0HYM2, BAA10Y",
   "cbo": "Congressional Budget Office, The Budget and Economic Outlook: 2026 to 2036 (Feb 2026, publication 61882), Table 1-1; and An Update About CBO's Projections of the Budgetary Effects of Tariffs (Mar 2026, publication 62210)",
   "gdp": "Federal Reserve (FRED): GDP (nominal, quarterly, BEA via FRED); CBO FY GDP in Table 1-1"
@@ -22,8 +22,8 @@
   "scheduled_maturities": "From the MSPD security-level file as of the prior fiscal year-end: principal of marketable securities with maturity dates falling in the fiscal year. Excludes bills issued after that snapshot and redeemed within the year, so it is SMALLER than actual redemptions. Use for the forward/confirmed-maturity view, not the historical chart.",
   "wa_marketable_rate": "FiscalData average interest rates, security_desc='Total Marketable', at the fiscal year-end month (Sep 30). This is the weighted-average coupon/rate on marketable debt outstanding.",
   "fy_gdp": "Mean of the four quarterly nominal GDP prints in the fiscal year (BEA via FRED), used only for the historical debt-to-GDP ratios. CBO's FY GDP (Table 1-1) is used for CBO projections.",
-  "blended_refinancing_yield": "Estimate, not an official figure. Weights the Nov 9, 2026 market yields by the maturing principal by class: bills at the 3-month bill rate (DTB3 4.06%), notes at the mean of 2Y/5Y (4.62%), FRNs at 4.15%, TIPS at 4.50% (nominal-equivalent), bonds at 5.00%. See refinancing_cost for the components.",
-  "existing_cost_of_maturing_stock": "Estimate. Bills at the WA bill rate (3.87%, FiscalData avg_interest_rates Sep 2026); coupon-bearing maturing debt at its WA coupon (MSPD-derived). Bills' true issue yields are not in the MSPD (discount instruments), so this is an approximation, labelled as such.",
+  "blended_refinancing_yield": "Estimate, not an official figure. Weights the Dec 7, 2026 market yields by the maturing principal by class: bills at the 3-month bill rate (DTB3 4.26%), notes at the mean of 2Y/5Y (4.81%), FRNs at 4.15% (fixed assumption, Nov 2026), TIPS at 4.50% (nominal-equivalent, fixed assumption, Nov 2026), bonds at 5.00% (fixed assumption, Nov 2026). See refinancing_cost for the components.",
+  "existing_cost_of_maturing_stock": "Estimate. Bills at the WA bill rate (4.10%, FiscalData avg_interest_rates Nov 2026); coupon-bearing maturing debt at its WA coupon (MSPD-derived). Bills' true issue yields are not in the MSPD (discount instruments), so this is an approximation, labelled as such.",
   "total_debt_forward_estimate": "CBO projects debt held by the public only. Total debt shown = CBO debt held by the public + intragovernmental holdings ($7,747B at Sep 30, 2026) grown ~$0.2T/yr (recent trend). Labelled estimate, not a CBO figure.",
   "mandatory_discretionary_actual": "The MTS does not publish a mandatory/discretionary split. FY2026 mandatory/discretionary shown are CBO Feb 2026 baseline projections; a derived actual mandatory is also given (actual outlays minus CBO discretionary minus actual net interest) and labelled derived."
  },
@@ -294,88 +294,88 @@
   }
  ],
  "forward_maturity_schedule": {
-  "snapshot": "MSPD Table 3, Oct 31, 2026 (marketable securities only)",
-  "total_marketable_B": 31892.5,
-  "wam_months": 69.3,
-  "maturing_12M_B": 10919.4,
-  "maturing_24M_B": 14787.4,
+  "snapshot": "MSPD Table 3, Nov 30, 2026 (marketable securities only)",
+  "total_marketable_B": 32494.241,
+  "wam_months": 68.76,
+  "maturing_12M_B": 11204.8,
+  "maturing_24M_B": 15221.4,
   "maturing_by_fiscal_year_B": {
-   "2027": 10502.138,
-   "2028": 4061.551,
-   "2029": 2822.647,
-   "2030": 2043.665
+   "2027": 10386.623,
+   "2028": 4121.122,
+   "2029": 3038.202,
+   "2030": 2114.427
   },
   "maturing_by_month_B": {
-   "2026-11": 2580.849,
-   "2026-12": 2210.169,
-   "2027-01": 1485.808,
-   "2027-02": 998.407,
-   "2027-03": 615.118,
-   "2027-04": 852.485,
-   "2027-05": 341.125,
-   "2027-06": 283.44,
-   "2027-07": 419.607,
-   "2027-08": 368.967,
+   "2026-12": 3151.295,
+   "2027-01": 1936.66,
+   "2027-02": 1404.665,
+   "2027-03": 934.983,
+   "2027-04": 852.754,
+   "2027-05": 691.795,
+   "2027-06": 279.54,
+   "2027-07": 419.901,
+   "2027-08": 368.867,
    "2027-09": 346.162,
-   "2027-10": 417.226,
-   "2027-11": 342.55,
+   "2027-10": 417.489,
+   "2027-11": 400.658,
    "2027-12": 244.931,
-   "2028-01": 421.835,
+   "2028-01": 422.288,
    "2028-02": 345.918,
    "2028-03": 248.96,
-   "2028-04": 434.887,
+   "2028-04": 435.351,
    "2028-05": 350.791,
    "2028-06": 252.203,
-   "2028-07": 387.472,
+   "2028-07": 387.757,
    "2028-08": 358.928,
    "2028-09": 255.849,
-   "2028-10": 223.693
+   "2028-10": 361.946,
+   "2028-11": 351.677
   },
   "maturity_profile_by_tenor_B": {
-   "0-12M": 10919.4,
-   "12-24M": 3868.0
+   "0-12M": 11204.8,
+   "12-24M": 4016.6
   },
   "refinancing_profile": {
    "12M": {
-    "principal_B": 10919.4,
+    "principal_B": 11204.8,
     "by_class_B": {
-     "Bills Maturity Value": 7381.7,
-     "Notes": 2932.1,
+     "Bills Maturity Value": 7608.6,
+     "Notes": 2978.1,
      "Floating Rate Notes": 354.3,
-     "Inflation-Protected Securities": 221.7,
-     "Bonds": 29.6
+     "Inflation-Protected Securities": 223.0,
+     "Bonds": 40.7
     },
-    "coupon_bearing_B": 3183.4,
-    "wa_coupon_pct": 2.84
+    "coupon_bearing_B": 3241.9,
+    "wa_coupon_pct": 2.85
    },
    "24M": {
-    "principal_B": 14787.4,
+    "principal_B": 15221.4,
     "by_class_B": {
-     "Bills Maturity Value": 7381.7,
-     "Notes": 6248.5,
-     "Floating Rate Notes": 621.5,
-     "Inflation-Protected Securities": 472.4,
-     "Bonds": 63.4
+     "Bills Maturity Value": 7608.6,
+     "Notes": 6391.4,
+     "Floating Rate Notes": 682.8,
+     "Inflation-Protected Securities": 475.1,
+     "Bonds": 63.5
     },
-    "coupon_bearing_B": 6784.2,
-    "wa_coupon_pct": 2.93
+    "coupon_bearing_B": 6930.0,
+    "wa_coupon_pct": 2.98
    }
   }
  },
  "forward_borrowing_need": {
   "fy2027": {
-   "principal_maturing_B": 10502.1,
+   "principal_maturing_B": 10386.6,
    "cbo_deficit_B": -1887,
-   "expected_gross_issuance_B": 12389.1,
+   "expected_gross_issuance_B": 12273.6,
    "debt_held_public_B": 34005,
    "total_debt_estimate_B": 41952
   },
   "fy2028": {
-   "principal_maturing_B": 4061.6,
+   "principal_maturing_B": 4121.1,
    "cbo_deficit_B": -2080,
    "debt_held_public_B": 36093,
    "total_debt_estimate_B": 44240,
-   "expected_gross_issuance_B": 6141.6
+   "expected_gross_issuance_B": 6201.1
   }
  },
  "cbo_baseline": {
@@ -463,38 +463,38 @@
   }
  },
  "refinancing_cost": {
-  "existing_wa_marketable_rate_pct": 3.57,
-  "existing_wa_marketable_rate_date": "2026-10-31",
-  "wa_bill_rate_pct": 3.87,
-  "wa_bill_rate_date": "2026-09-30",
+  "existing_wa_marketable_rate_pct": 3.625,
+  "existing_wa_marketable_rate_date": "2026-11-30",
+  "wa_bill_rate_pct": 4.101,
+  "wa_bill_rate_date": "2026-11-30",
   "maturing_12M": {
-   "principal_B": 10919.4,
-   "wa_coupon_pct_coupon_bearing_only": 2.84,
-   "coupon_bearing_B": 3183.4,
-   "estimated_existing_cost_pct": 3.44,
-   "blended_refinancing_yield_pct": 4.22,
-   "incremental_annual_interest_B": 85.2,
-   "incremental_vs_all_marketable_avg_B": 71.0
+   "principal_B": 11204.8,
+   "wa_coupon_pct_coupon_bearing_only": 2.85,
+   "coupon_bearing_B": 3241.9,
+   "estimated_existing_cost_pct": 3.61,
+   "blended_refinancing_yield_pct": 4.41,
+   "incremental_annual_interest_B": 89.6,
+   "incremental_vs_all_marketable_avg_B": 88.0
   },
   "maturing_24M": {
-   "principal_B": 14787.4,
-   "wa_coupon_pct_coupon_bearing_only": 2.93,
-   "coupon_bearing_B": 6784.2,
-   "estimated_existing_cost_pct": 3.28,
-   "blended_refinancing_yield_pct": 4.32,
-   "incremental_annual_interest_B": 153.8
+   "principal_B": 15221.4,
+   "wa_coupon_pct_coupon_bearing_only": 2.98,
+   "coupon_bearing_B": 6930.0,
+   "estimated_existing_cost_pct": 3.41,
+   "blended_refinancing_yield_pct": 4.5,
+   "incremental_annual_interest_B": 165.9
   },
   "sensitivity_12M_B_per_year": {
-   "+50bps": 54.6,
-   "+100bps": 109.2,
-   "+200bps": 218.4
+   "+50bps": 56.0,
+   "+100bps": 112.0,
+   "+200bps": 224.1
   },
   "sensitivity_24M_B_per_year": {
-   "+50bps": 73.9,
-   "+100bps": 147.9,
-   "+200bps": 295.7
+   "+50bps": 76.1,
+   "+100bps": 152.2,
+   "+200bps": 304.4
   },
-  "cumulative_2yr_incremental_B": 125.4
+  "cumulative_2yr_incremental_B": 133.4
  },
  "servicing_capacity": {
   "fiscal_year": 2026,
@@ -511,51 +511,51 @@
   "mandatory_note": "CBO Feb 2026 baseline projection for FY2026, not an MTS actual; the MTS does not publish a mandatory/discretionary split. Actual FY2026 outlays ($7,396B) came in $53B below CBO's $7,449B projection.",
   "derived_mandatory_actual_B": 4374.0,
   "derived_mandatory_note": "Derived: actual outlays minus CBO discretionary projection minus actual net interest. Labelled derived, not published.",
-  "tga_balance_B": 922.633,
-  "tga_balance_date": "2026-11-09",
+  "tga_balance_B": 885.747,
+  "tga_balance_date": "2026-12-07",
   "tga_balance_source": "Daily Treasury Statement, operating_cash_balance, TGA Closing Balance (open_today_bal)",
-  "cash_after_interest_note": "Primary deficit (-$850B) is the cash shortfall before interest; the total deficit (-$1,992B) is after interest. The TGA balance ($923B) covers ~0.46 years of the total deficit at the FY2026 run-rate."
+  "cash_after_interest_note": "Primary deficit (-$850B) is the cash shortfall before interest; the total deficit (-$1,992B) is after interest. The TGA balance ($886B) covers ~0.44 years of the total deficit at the FY2026 run-rate."
  },
  "risk_indicators": {
   "DGS2": {
-   "value": 4.56,
-   "date": "2026-11-09"
+   "value": 4.79,
+   "date": "2026-12-07"
   },
   "DGS5": {
-   "value": 4.67,
-   "date": "2026-11-09"
+   "value": 4.84,
+   "date": "2026-12-07"
   },
   "DGS10": {
-   "value": 4.88,
-   "date": "2026-11-09"
+   "value": 5.01,
+   "date": "2026-12-07"
   },
   "DGS30": {
-   "value": 5.26,
-   "date": "2026-11-09"
+   "value": 5.37,
+   "date": "2026-12-07"
   },
   "T5YIE": {
-   "value": 2.25,
-   "date": "2026-11-10"
+   "value": 2.13,
+   "date": "2026-12-08"
   },
   "DTWEXBGS": {
-   "value": 121.8803,
-   "date": "2026-11-06"
+   "value": 124.5892,
+   "date": "2026-12-04"
   },
   "BAMLH0A0HYM2": {
-   "value": 3.34,
-   "date": "2026-11-09"
+   "value": 3.6,
+   "date": "2026-12-08"
   },
   "BAA10Y": {
-   "value": 1.51,
-   "date": "2026-11-09"
+   "value": 1.56,
+   "date": "2026-12-07"
   },
   "DTB3": {
-   "value": 4.06,
-   "date": "2026-11-09"
+   "value": 4.26,
+   "date": "2026-12-07"
   },
   "DGS1": {
-   "value": 4.38,
-   "date": "2026-11-09"
+   "value": 4.68,
+   "date": "2026-12-07"
   },
   "cbo_debt_held_public_pct_gdp_2036": 120.2,
   "cbo_debt_held_public_pct_gdp_2036_source": "CBO Feb 2026 baseline, Table 1-1",
@@ -563,26 +563,26 @@
   "total_debt_pct_gdp_fy2026_actual": 124.6
  },
  "current_snapshot_crosscheck": {
-  "total_debt_T": 40.56,
-  "total_debt_date": "2026-11-09",
-  "marketable_T": 31.892,
-  "marketable_date": "2026-10-31",
-  "maturing_12M_T": 10.919,
-  "maturing_24M_T": 14.787,
-  "wam_months": 69.3,
-  "wa_rate_pct": 3.57,
-  "mspd_date": "2026-10-31",
-  "note": "Reproduced exactly from the MSPD Oct 31, 2026 snapshot in this research (12M $10,919.4B, 24M $14,787.4B, WAM 69.3 mo, WA rate 3.57%)."
+  "total_debt_T": 40.827,
+  "total_debt_date": "2026-12-07",
+  "marketable_T": 32.494,
+  "marketable_date": "2026-11-30",
+  "maturing_12M_T": 11.205,
+  "maturing_24M_T": 15.221,
+  "wam_months": 68.8,
+  "wa_rate_pct": 3.625,
+  "mspd_date": "2026-11-30",
+  "note": "Reproduced exactly from the MSPD Nov 30, 2026 snapshot (12M $11,204.8B, 24M $15,221.4B, WAM 68.8 mo, WA rate 3.625%)."
  },
  "gaps_and_unverified": [
-  "Forward FY2028 maturities ($4,062B) are CONFIRMED maturities only \u2014 securities outstanding as of Oct 31, 2026. Bills issued during FY2027 that mature in FY2028 are not in the snapshot, so the FY2028 maturity and gross-issuance figures will rise as new bills are issued. The 12M/24M windows have the same property.",
-  "Gross marketable issuance is NOT published as a single annual official figure; it is the sum of auction awards (FiscalData auctions API) by issue-date fiscal year. Cross-check: FY2024 $28.4T and FY2025 $30.2T are consistent with Treasury/TBAC gross issuance figures, but no single Treasury table publishes the annual gross total \u2014 the Treasury Bulletin's financing tables (MTS Table 6) publish NET borrowing only.",
+  "Forward FY2028 maturities ($4,121B) are CONFIRMED maturities only — securities outstanding as of Nov 30, 2026. Bills issued during FY2027 that mature in FY2028 are not in the snapshot, so the FY2028 maturity and gross-issuance figures will rise as new bills are issued. The 12M/24M windows have the same property.",
+  "Gross marketable issuance is NOT published as a single annual official figure; it is the sum of auction awards (FiscalData auctions API) by issue-date fiscal year. Cross-check: FY2024 $28.4T and FY2025 $30.2T are consistent with Treasury/TBAC gross issuance figures, but no single Treasury table publishes the annual gross total — the Treasury Bulletin's financing tables (MTS Table 6) publish NET borrowing only.",
   "MTS does not publish a mandatory/discretionary split; FY2026 actual mandatory/discretionary are not available as an official series (OMB Historical Tables FY2028 not yet released). CBO baseline projections are used for the split and labelled as projections.",
   "CBO has NOT published a revised annual baseline after the March 2026 tariff ruling; the Feb 2026 FY2027-2028 deficits are likely understated by ~$150-200B/yr (estimate, not a CBO figure). The $2.0T/11yr figure is from CBO publication 62210.",
   "The blended refinancing yield (~4.2%) and the existing cost of the maturing stock (~3.4%) are estimates with stated methods, not official figures. Bills' issue yields are not published security-by-security in the MSPD.",
   "FRED GFDEBTN (quarterly total debt) lags: the FY2026-end (Sep 30, 2026) value is not yet published in FRED as of Nov 11, 2026; FiscalData Debt to the Penny is the authoritative source for it.",
   "FRED has no series for federal net interest payments by fiscal year (FYINT does not exist); net interest is from the Monthly Treasury Statement (gross interest on Treasury debt securities minus interest received by trust funds).",
-  "MTS for October 2026 is not yet published (as of Nov 11, 2026), so the last-12-months window is FY2026 (Oct 2025-Sep 2026).",
+  "MTS for November 2026 is not yet published (as of Dec 9, 2026), so the annual figures in this file run through FY2026 (Oct 2025–Sep 2026).",
   "MSPD Table 3 TIPS outstanding is the unadjusted face value (excludes inflation accrual ~$250B); the Table 1 marketable total includes it. The maturity schedule therefore slightly understates TIPS principal at maturity.",
   "CBO's debt-held-by-the-public projection for FY2026 ($32,095B) came in $330B below the actual ($32,425B) because the actual FY2026 deficit ($1,992B) exceeded CBO's projection ($1,853B)."
  ],
