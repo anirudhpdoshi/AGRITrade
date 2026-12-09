@@ -301,7 +301,7 @@
     var p = P(); if (!p || !active()) return;
     var h;
     if (!D) h = '<div class="in-wrap"><div class="in-hd"><div><h2>' + C.title + '</h2></div></div><p class="in-note">' + (err ? C.title + " data is not available yet (" + esc(String(err)) + "). " + C.wait : "Loading " + C.title + " data…") + "</p></div>";
-    else h = '<div class="in-wrap dk-v2">' + headStrip() + detail() + (V.tab === "breakouts" ? breakouts() : V.tab === "flows" ? flows() : V.tab === "options" ? (root.IXCHAIN ? IXCHAIN.html(KEY) : "") : V.tab === "vol" ? (root.RANGES ? RANGES.html(KEY === "india" ? "india" : "us") : "") : V.tab === "svol" ? (root.SVOL ? SVOL.html() : "") : /^(fiidii|hilo|deals|stockoi)$/.test(V.tab) ? (root.INDIAEOD ? INDIAEOD.html(V.tab) : "") : pulse() + radar() + strength() + fresh()) + "</div>";
+    else h = '<div class="in-wrap dk-v2">' + headStrip() + detail() + (V.tab === "breakouts" ? breakouts() : V.tab === "flows" ? flows() : V.tab === "options" ? (root.IXCHAIN ? IXCHAIN.html(KEY) : "") : V.tab === "vol" ? (root.RANGES ? RANGES.html(KEY === "india" ? "india" : "us") : "") : V.tab === "svol" ? (root.SVOL ? SVOL.html() : "") : /^(fiidii|hilo|deals|stockoi)$/.test(V.tab) ? (root.INDIAEOD ? INDIAEOD.html(V.tab) : "") : pulse() + radar() + strength() + fresh() + (KEY === "india" && root.INDIAEOD ? INDIAEOD.html("positioning") : "")) + "</div>";
     if (h === lastH) return; lastH = h;
     var y = root.scrollY, R = p.querySelector(":scope > .mk-root");   /* own root: cards other modules add to the page (US: index gamma) survive a redraw */
     if (!R) { p.innerHTML = ""; R = doc.createElement("div"); R.className = "mk-root"; p.appendChild(R); }

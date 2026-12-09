@@ -163,6 +163,9 @@
       "Options: PCR = put OI ÷ call OI (all expiries); call wall / put wall = most call OI above / most put OI below the stock in the nearest expiry. Outcome = the previous session's signal and the future's move since (from the second day collected). Index lists: NSE archive constituent files.");
   }
   doc.addEventListener("click", function (e) {
+    var o = e.target.closest && e.target.closest("[data-ieodoix],[data-ieodoex]");
+    if (o) { if (o.hasAttribute("data-ieodoix")) { OV.ix = o.getAttribute("data-ieodoix"); OV.ex = null; } else OV.ex = o.getAttribute("data-ieodoex");
+      try { localStorage.setItem("desk.ieod.oi", JSON.stringify({ ix: OV.ix })); } catch (x) {} repaint(); return; }
     var c = e.target.closest && e.target.closest("[data-ieodix],[data-ieodbu],[data-ieodso]");
     if (c) { if (c.hasAttribute("data-ieodix")) V.ix = c.getAttribute("data-ieodix"); else if (c.hasAttribute("data-ieodbu")) V.bu = c.getAttribute("data-ieodbu"); else V.so = c.getAttribute("data-ieodso");
       try { localStorage.setItem("desk.ieod", JSON.stringify(V)); } catch (x) {} repaint(); return; }
@@ -174,6 +177,74 @@
     ".sg-b{position:relative;height:18px}.sg-b .sg-z{position:absolute;left:50%;top:2px;bottom:2px;width:1px;background:var(--line2)}.sg-b i{position:absolute;top:4px;height:10px;border-radius:2px}.sg-b i.p{background:#2ee59d}.sg-b i.n{background:#ff4d6d}" +
     ".sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.sg-p{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.sg-h{display:flex;align-items:baseline;gap:8px}.sg-h b{font-size:13.5px;color:var(--ink)}.sg-h small{color:var(--faint);font-size:11.5px}.sg-v{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}" +
     ".sg-svg{width:100%;height:auto;display:block;margin:4px 0}.sg-svg rect.p{fill:rgba(46,229,157,.75)}.sg-svg rect.n{fill:rgba(255,77,109,.75)}.sg-l.p{fill:#7ff0c0}.sg-l.n{fill:#ff9aac}.sg-0{stroke:var(--line2)}.sg-ax{fill:var(--faint);font-size:9.5px}" +
-    ".sg-f{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted)}.sg-na{color:var(--faint);font-size:11.5px}.sg-sum .up,.sg-p .up{color:var(--green)}.sg-sum .dn,.sg-p .dn{color:var(--red)}"; doc.head.appendChild(c); })();
-  root.INDIAEOD = { html: function (t) { return t === "fiidii" ? fiidii() : t === "hilo" ? hilo() : t === "stockoi" ? stockoi() : deals(); }, data: function () { need(); return D; }, err: function () { return err; } };
+    ".pt-t{width:100%;border-collapse:collapse;font-size:12.5px}.pt-t th,.pt-t td{padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.pt-t thead th{color:var(--faint);font-weight:700;text-align:left}.pt-t .r{text-align:right;font-variant-numeric:tabular-nums}.pt-t tr.pt-g td,.pt-t tr.pt-g th{border-top:2px solid var(--line2)}.pt-w{font-size:14px;color:var(--ink);text-align:center;vertical-align:middle}.pt-i{font-weight:700}.pt-t .up{color:var(--green)}.pt-t .dn{color:var(--red)}" +
+    ".oi-ctl{display:flex;flex-wrap:wrap;gap:8px;padding:8px 14px 0}.oi-read{padding:6px 14px;font-size:13px;color:var(--ink);line-height:1.5}.oi-k{display:flex;gap:14px;padding:0 14px;font-size:11.5px;color:var(--muted)}.oi-k i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}" +
+    ".oi-svg{width:100%;height:auto;display:block;padding:0 8px}.oi-c,.oi-k i.oi-c{fill:#ff6b6b;background:#ff6b6b}.oi-p,.oi-k i.oi-p{fill:#2ee59d;background:#2ee59d}.oi-svg rect.cut{opacity:.38}.oi-gl{stroke:var(--line)}.oi-z{stroke:var(--line2)}.oi-ax{fill:var(--faint);font-size:10px}.oi-v{font-size:9.5px;font-weight:700}.oi-v.c{fill:#ff9a9a}.oi-v.p{fill:#7ff0c0}.oi-spot{stroke:#e9b949;stroke-dasharray:4 3}.oi-st{fill:#f6d27a;font-size:11px;font-weight:700}" +
+    ".oi-g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px 16px;padding:6px 14px}.oi-g4 h4{margin:4px 0;font-size:12.5px;color:var(--ink)}.oi-l{width:100%;border-collapse:collapse;font-size:12px}.oi-l th,.oi-l td{padding:3px 4px;border-bottom:1px solid var(--line);white-space:nowrap}.oi-l th{text-align:left;font-weight:600}.oi-l th small{color:var(--faint);font-weight:400}.oi-l .r{text-align:right;font-variant-numeric:tabular-nums}.oi-l .up{color:var(--green)}.oi-l .dn{color:var(--red)}" + ".sg-f{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted)}.sg-na{color:var(--faint);font-size:11.5px}.sg-sum .up,.sg-p .up{color:var(--green)}.sg-sum .dn,.sg-p .dn{color:var(--red)}"; doc.head.appendChild(c); })();
+  /* ---------- Positioning (owner, Dec 8 2026: "this type of report under the Indian market summary" + "added OI and
+     decreased OI under which strike prices — what market participants are positioning for") ---------- */
+  var PSEG = [["Index Futures", "Future Index Long", "Future Index Short", "f"], ["Index Calls", "Option Index Call Long", "Option Index Call Short", "c"], ["Index Puts", "Option Index Put Long", "Option Index Put Short", "p"],
+    ["Stock Futures", "Future Stock Long", "Future Stock Short", "f"], ["Stock Calls", "Option Stock Call Long", "Option Stock Call Short", "c"], ["Stock Puts", "Option Stock Put Long", "Option Stock Put Short", "p"]];
+  /* reading: futures and calls — more net long = bullish; puts — more net long puts = bearish (fewer = bullish) */
+  function readNC(v, k) { if (!v) return ["Neutral", ""]; var up = k === "p" ? v < 0 : v > 0; return up ? ["Bullish", "up"] : ["Bearish", "dn"]; }
+  function participants() {
+    var PH = D.part_hist || {}, ds = Object.keys(PH).sort(), d1 = ds[ds.length - 1], d0 = ds[ds.length - 2];
+    if (!d1 || !d0) return sec("pt", "FII / DII / Client / Pro positions", '<p class="in-note" style="padding:12px 14px">Needs two sessions of NSE participant-wise OI.</p>');
+    var A = PH[d1], B = PH[d0], who = [["FII", "FII"], ["DII", "DII"], ["Client", "Client"], ["Pro", "Pro"]];
+    var net = function (o, s) { return o && o[s[1]] != null && o[s[2]] != null ? o[s[1]] - o[s[2]] : null; };
+    var body = who.map(function (w) { return PSEG.map(function (s, i) { var n1 = net(A[w[0]], s), n0 = net(B[w[0]], s), nc = n1 != null && n0 != null ? n1 - n0 : null, r1 = readNC(nc, s[3]), r2 = readNC(n1, s[3]);
+      return '<tr class="' + (i === 0 ? "pt-g" : "") + '">' + (i === 0 ? '<th rowspan="6" class="pt-w">' + w[1] + "</th>" : "") + "<td>" + s[0] + '</td><td class="r ' + cls(nc) + '">' + sg(nc, 0) + '</td><td class="pt-i ' + r1[1] + '">' + r1[0] + '</td><td class="r ' + cls(n1) + '">' + sg(n1, 0) + '</td><td class="pt-i ' + r2[1] + '">' + r2[0] + '</td><td class="r">' + sg(n0, 0) + "</td></tr>"; }).join(""); }).join("");
+    return sec("pt", "FII / DII / Client / Pro positions <small>NSE participant-wise OI · " + esc(fdate(d1)) + " vs " + esc(fdate(d0)) + "</small>",
+      '<div class="tbl-scroll" style="padding:4px 14px"><table class="pt-t no-nf"><thead><tr><th>Participant</th><th>Segment</th><th class="r">Net change</th><th>Reading (change)</th><th class="r">Net OI</th><th>Reading (net OI)</th><th class="r">Prior net OI</th></tr></thead><tbody>' + body + "</tbody></table></div>",
+      "Net OI = long − short contracts (all expiries) from NSE's participant-wise open interest file; net change = today's net − the prior session's. Reading: futures and calls — a rise or a net-long book reads bullish; puts — a rise in net long puts or a net-long-put book reads bearish, a fall reads bullish. A reading describes positioning, not a forecast.");
+  }
+  var OV = { ix: "NIFTY", ex: null };
+  try { var ov0 = JSON.parse(localStorage.getItem("desk.ieod.oi") || "{}"); if (ov0.ix) OV.ix = ov0.ix; } catch (e) {}
+  /* colour = what it means for the index: calls — long build-up / short covering bullish; puts — the reverse */
+  function bu(doi, chg, put) { if (!doi || chg == null) return ["", ""]; var r = doi > 0 ? (chg >= 0 ? ["Long build-up", 1] : ["Short build-up", -1]) : (chg >= 0 ? ["Short covering", 1] : ["Long unwinding", -1]);
+    return [r[0], (put ? -r[1] : r[1]) > 0 ? "up" : "dn"]; }
+  function oiStrikes() {
+    var CH = D.chains || {}, ks = ["NIFTY", "BANKNIFTY", "SENSEX"].filter(function (k) { return CH[k]; }); if (!ks.length) return "";
+    if (!CH[OV.ix]) OV.ix = ks[0];
+    var C = CH[OV.ix], E = (C.expiries || []).filter(function (e) { return e.e > D.day; }).slice(0, 4); if (!E.length) E = (C.expiries || []).slice(0, 1);
+    var ex = E.filter(function (e) { return e.e === OV.ex; })[0] || E[0], S = C.spot, rows = ex.rows || [];
+    var near = rows.filter(function (r) { return r[3] != null || r[4] != null; }).sort(function (a, b) { return Math.abs(a[0] - S) - Math.abs(b[0] - S); }).slice(0, 25).sort(function (a, b) { return a[0] - b[0]; });
+    var top = function (col, sign) { return rows.filter(function (r) { return r[col] != null && (sign > 0 ? r[col] > 0 : r[col] < 0); }).sort(function (a, b) { return sign > 0 ? b[col] - a[col] : a[col] - b[col]; }).slice(0, 5); };
+    var li = function (list, col, leg) { if (!list.length) return '<p class="sg-na">None</p>'; return '<table class="oi-l no-nf"><tbody>' + list.map(function (r) { var x = r[leg], b = bu(r[col], x ? x[3] : null, leg === 2);
+      return "<tr><th>" + nf(r[0], 0) + (r[0] > S ? ' <small>above</small>' : r[0] < S ? ' <small>below</small>' : "") + '</th><td class="r ' + cls(r[col]) + '">' + sg(r[col], 0) + '</td><td class="r">' + (x ? nf(x[5], 0) : "—") + '</td><td class="' + b[1] + '">' + b[0] + "</td></tr>"; }).join("") + "</tbody></table>"; };
+    var ca = top(3, 1), cc = top(3, -1), pa = top(4, 1), pc = top(4, -1);
+    /* butterfly: call ΔOI above the axis side by side with put ΔOI, per strike */
+    var W = 940, H = 230, pl = 52, pr = 10, pt = 16, pb = 34, n = near.length, m = 1;
+    near.forEach(function (r) { m = Math.max(m, Math.abs(r[3] || 0), Math.abs(r[4] || 0)); });
+    var z = pt + (H - pt - pb) / 2, sc = (H - pt - pb) / 2 / m, cw = (W - pl - pr) / Math.max(n, 1), bw = Math.max(3, cw * 0.36), g = "";
+    [-1, -0.5, 0.5, 1].forEach(function (f) { var y = z - f * m * sc; g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="oi-gl"/><text x="' + (pl - 4) + '" y="' + (y + 3).toFixed(1) + '" class="oi-ax" text-anchor="end">' + sg(f * m / 1000, 0) + "k</text>"; });
+    g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + z.toFixed(1) + '" y2="' + z.toFixed(1) + '" class="oi-z"/>';
+    var big = m * 0.35;
+    near.forEach(function (r, i) { var x0 = pl + cw * i + cw / 2;
+      [[3, -bw, "c"], [4, 0, "p"]].forEach(function (q) { var v = r[q[0]]; if (v == null) return; var h = Math.max(1, Math.abs(v) * sc), y = v >= 0 ? z - h : z;
+        g += '<rect x="' + (x0 + q[1]).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" class="oi-' + q[2] + (v < 0 ? " cut" : "") + '"><title>' + nf(r[0], 0) + (q[2] === "c" ? " call" : " put") + " ΔOI " + sg(v, 0) + "</title></rect>";
+        if (Math.abs(v) >= big) g += '<text x="' + (x0 + q[1] + bw / 2).toFixed(1) + '" y="' + (v >= 0 ? y - 3 : y + h + 9).toFixed(1) + '" class="oi-v ' + q[2] + '" text-anchor="middle">' + sg(v / 1000, 0) + "k</text>"; });
+      if (i % 2 === 0 || n <= 14) g += '<text x="' + x0.toFixed(1) + '" y="' + (H - pb + 14) + '" class="oi-ax" text-anchor="middle">' + nf(r[0], 0) + "</text>"; });
+    var sx = null; for (var i = 0; i < n - 1; i++) if (near[i][0] <= S && near[i + 1][0] >= S) sx = pl + cw * (i + 0.5) + cw * (S - near[i][0]) / (near[i + 1][0] - near[i][0]);
+    if (sx) g += '<line x1="' + sx.toFixed(1) + '" x2="' + sx.toFixed(1) + '" y1="' + pt + '" y2="' + (H - pb) + '" class="oi-spot"/><text x="' + (sx + 4).toFixed(1) + '" y="' + (H - pb - 5) + '" class="oi-st">Spot ' + nf(S, 1) + "</text>";
+    var read = [];
+    var why = function (r, col, leg, call) { var b = bu(r[col], r[leg] ? r[leg][3] : null)[0];
+      if (/Short build-up/.test(b)) return call ? " — call writing: sellers expect the index to stay below " + nf(r[0], 0) + ", a resistance zone" : " — put writing: sellers expect the index to hold above " + nf(r[0], 0) + ", a support zone";
+      if (/Long build-up/.test(b)) return call ? " — call buying: positioning for a move up through " + nf(r[0], 0) : " — put buying: hedges or bets on a move down to " + nf(r[0], 0);
+      return ""; };
+    if (ca[0]) read.push("Most call OI added at <b>" + nf(ca[0][0], 0) + "</b> (" + sg(ca[0][3], 0) + ", " + bu(ca[0][3], ca[0][1] ? ca[0][1][3] : null)[0].toLowerCase() + ")" + why(ca[0], 3, 1, true));
+    if (pa[0]) read.push("most put OI added at <b>" + nf(pa[0][0], 0) + "</b> (" + sg(pa[0][4], 0) + ", " + bu(pa[0][4], pa[0][2] ? pa[0][2][3] : null)[0].toLowerCase() + ")" + why(pa[0], 4, 2, false));
+    if (cc[0]) read.push("biggest call OI cut at <b>" + nf(cc[0][0], 0) + "</b> (" + sg(cc[0][3], 0) + ")");
+    if (pc[0]) read.push("biggest put OI cut at <b>" + nf(pc[0][0], 0) + "</b> (" + sg(pc[0][4], 0) + ")");
+    var tcA = rows.reduce(function (a, r) { return a + (r[3] || 0); }, 0), tpA = rows.reduce(function (a, r) { return a + (r[4] || 0); }, 0);
+    var exl = function (e) { return new Date(e.e + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }) + " · " + e.kind; };
+    var chips = '<div class="oi-ctl">' + seg("ieodoix", ks.map(function (k) { return [k, CH[k].name || k]; }), OV.ix) + seg("ieodoex", E.map(function (e) { return [e.e, exl(e)]; }), ex.e) + "</div>";
+    return sec("oi", "Where open interest moved — by strike <small>" + esc(C.name || OV.ix) + " · expiry " + esc(exl(ex)) + " · " + esc(fdate(D.day)) + "</small>", chips +
+      '<p class="oi-read">' + (read.length ? read.join("; ") + "." : "No OI change in the file for this expiry.") + " Net change this expiry: calls " + sg(tcA, 0) + ", puts " + sg(tpA, 0) + (tcA ? " (put / call added " + nf(tpA / tcA, 2) + ")" : "") + ".</p>" +
+      '<div class="oi-k"><span><i class="oi-c"></i>Call ΔOI</span><span><i class="oi-p"></i>Put ΔOI</span><span>solid = added · faded = reduced</span></div><svg class="oi-svg rl-off" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Change in open interest by strike">' + g + "</svg>" +
+      '<div class="oi-g4"><div><h4>Call OI added <small>strike · ΔOI · OI now · build-up</small></h4>' + li(ca, 3, 1) + "</div><div><h4>Put OI added</h4>" + li(pa, 4, 2) + "</div><div><h4>Call OI reduced</h4>" + li(cc, 3, 1) + "</div><div><h4>Put OI reduced</h4>" + li(pc, 4, 2) + "</div></div>",
+      "ΔOI = change in open interest (contracts) versus the previous session, from the " + esc(C.exchange || "NSE") + " end-of-day bhavcopy; columns: strike, ΔOI, OI now, and the build-up read from OI and premium together — OI up with premium up = long build-up (buyers), OI up with premium down = short build-up (writers), OI down with premium up = short covering, OI down with premium down = long unwinding.");
+  }
+  function positioning() { need(); if (!D) return sec("pt", "Positioning", wait()); return participants() + oiStrikes(); }
+  root.INDIAEOD = { html: function (t) { return t === "positioning" ? positioning() : t === "fiidii" ? fiidii() : t === "hilo" ? hilo() : t === "stockoi" ? stockoi() : deals(); }, data: function () { need(); return D; }, err: function () { return err; } };
 })(window);
