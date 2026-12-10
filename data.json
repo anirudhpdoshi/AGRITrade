@@ -23143,7 +23143,7 @@
   },
   "meta": {
    "built_at": "2026-10-22T14:28:00-04:00",
-   "updated_at": "2026-12-10T12:15:24-05:00",
+   "updated_at": "2026-12-10T12:20:33-05:00",
    "updated_by": "GitHub Action refresh",
    "asof": {
     "fx_spot": "2026-12-10T12:15:00-05:00",
@@ -23163,7 +23163,7 @@
     "releases": "2026-12-04T08:30:00-05:00",
     "macro": "2026-12-10T11:15:25-05:00",
     "exports": "2026-12-10T11:15:25-05:00",
-    "wasde": "2026-12-10T12:15:24-05:00",
+    "wasde": "2026-12-10T12:20:33-05:00",
     "canada": "2026-11-18T02:46:44-05:00",
     "ca_calendar": "2026-12-10T12:00:28-05:00",
     "sd_hist": "2026-12-10T06:15:34-05:00",
@@ -23191,46 +23191,10 @@
    },
    "last_run": {
     "ok": [
-     "oaba",
-     "seasonality_track",
-     "expired_track",
-     "policy_watch",
-     "fx_spot",
-     "fx_alpha",
-     "fx_closes",
-     "yields",
-     "spread_monitor",
-     "us_states",
-     "cftc_fx",
-     "cftc_grains",
-     "grains_quote",
-     "yields_live",
-     "energy",
-     "crosses",
-     "news",
-     "calendar",
-     "fed_odds",
-     "releases",
-     "macro",
-     "cpi_detail",
-     "grain_long",
-     "release_hist",
-     "macro_parts",
-     "settles",
-     "spreads",
-     "exports",
-     "wasde",
-     "ca_calendar",
-     "sd_hist",
-     "inputs",
-     "ext",
-     "fx_model",
-     "optflow",
-     "ust",
-     "ust_dashboard"
+     "wasde"
     ],
     "failed": [],
-    "at": "2026-12-10T12:15:24-05:00"
+    "at": "2026-12-10T12:20:33-05:00"
    },
    "releases_checked": "2026-12-10T12:00:28-05:00",
    "exports_checked": "2026-12-10T11:15:25-05:00",
@@ -23315,7 +23279,6 @@
     "at": "2026-12-10T11:15:25-05:00"
    },
    "bls_fast_at": "2026-12-10T11:15:25-05:00",
-   "wasde_checked": "2026-12-10T06:00:26-05:00",
    "ust_dashboard_checked": "2026-12-10T11:45:32-05:00",
    "ust_dashboard_mts_checked": "2026-11-12T12:00:25-05:00",
    "macro_checked": "2026-12-10T11:15:25-05:00",
@@ -23326,7 +23289,8 @@
    ],
    "us_states_checked": "2026-12-10T08:30:29-05:00",
    "ust_checked": "2026-12-10T06:00:26-05:00",
-   "oaba_checked": "2026-12-10T12:00:28-05:00"
+   "oaba_checked": "2026-12-10T12:00:28-05:00",
+   "wasde_checked": "2026-12-10T12:20:33-05:00"
   },
   "macro": [
    {
@@ -46014,8 +45978,8 @@
   },
   "wasde": {
    "corn": {
-    "report": "Nov 2026",
-    "prior_report": "Oct 2026",
+    "report": "Dec 2026",
+    "prior_report": "Nov 2026",
     "unit_note": "Acres in millions, yield in bu/ac, price in $/bu, otherwise million bushels",
     "new": {
      "my": "2026/27",
@@ -46023,7 +45987,7 @@
       [
        "Area Planted",
        null,
-       null
+       96.8
       ],
       [
        "Area Harvested",
@@ -46032,7 +45996,7 @@
       ],
       [
        "Yield per Acre",
-       181.2,
+       179.6,
        179.6
       ],
       [
@@ -46042,7 +46006,7 @@
       ],
       [
        "Production",
-       16034,
+       15893,
        15893
       ],
       [
@@ -46052,12 +46016,12 @@
       ],
       [
        "Total Supply",
-       18154,
+       18013,
        18013
       ],
       [
        "Feed & Residual",
-       6000,
+       5975,
        5975
       ],
       [
@@ -46067,28 +46031,28 @@
       ],
       [
        "Domestic Total",
-       13005,
+       12980,
        12980
       ],
       [
        "Exports",
-       3300,
-       3275
+       3275,
+       3175
       ],
       [
        "Total Use",
-       16305,
-       16255
+       16255,
+       16155
       ],
       [
        "Ending Stocks",
-       1849,
-       1758
+       1758,
+       1858
       ],
       [
        "Avg Farm Price",
        null,
-       null
+       4.6
       ]
      ]
     },
@@ -46098,7 +46062,7 @@
       [
        "Area Planted",
        null,
-       null
+       98.7
       ],
       [
        "Area Harvested",
@@ -46118,7 +46082,7 @@
       [
        "Production",
        16963,
-       16963
+       16964
       ],
       [
        "Imports",
@@ -46132,12 +46096,12 @@
       ],
       [
        "Feed & Residual",
-       6119,
+       6118,
        6118
       ],
       [
        "Food, Seed & Industrial",
-       6902,
+       6904,
        6904
       ],
       [
@@ -46163,11 +46127,11 @@
       [
        "Avg Farm Price",
        null,
-       null
+       4.16
       ]
      ]
     },
-    "source": "USDA PSD (FAS Open Data) · converted from metric to U.S. units"
+    "source": "USDA WASDE Dec 2026 (official report text, usda.gov/oce)"
    },
    "soybeans": {
     "report": "Dec 2026",
