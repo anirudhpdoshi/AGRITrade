@@ -64,7 +64,7 @@ def fx_closes(D, N):
 
 US_COLS = {"1M": "1 Mo", "2M": "2 Mo", "3M": "3 Mo", "4M": "4 Mo", "6M": "6 Mo", "1Y": "1 Yr", "2Y": "2 Yr", "3Y": "3 Yr", "5Y": "5 Yr", "7Y": "7 Yr",
            "10Y": "10 Yr", "20Y": "20 Yr", "30Y": "30 Yr"}
-CA_LABEL = {"2Y": "2 year", "5Y": "5 year", "10Y": "10 year", "30Y": "long"}
+CA_LABEL = {"2Y": "2 year", "3Y": "3 year", "5Y": "5 year", "10Y": "10 year", "30Y": "long"}
 
 
 def us_curve():
@@ -131,18 +131,43 @@ def yields(D, N):
     d0 = dates[-1]
     fx = D["fx"]
     fx["treasury"].update({k: v for k, v in us[d0].items()})
-    changed = []
-    for row in fx["rates"]:
-        t = row["t"]
-        if t not in CA_LABEL or t not in us[d0] or t not in ca[d0]:
-            continue  # 1Y / 20Y: no matching Canada benchmark — keep stored row
-        series = [(d, (us[d][t] - ca[d][t]) * 100) for d in dates if t in us[d] and t in ca[d]]
+    # owner, Dec 10 2026: one US vs Canada table across the app — 1M, 3M, 1Y (BoC T-bills), 2Y, 3Y, 5Y, 10Y, 30Y (GoC benchmarks;
+    # 30Y = long benchmark) with the spread and its change over 1 day, 1 week and 1 month. 20Y is US-only (no GoC 20-year
+    # benchmark), so it is not a spread row: the Desk curve table shows the US 20Y alone.
+    bh = {}
+    try:
+        bid = {"1M": "TB.CDN.30D.MID", "3M": "TB.CDN.90D.MID", "1Y": "TB.CDN.1Y.MID"}
+        for o in sorted(valet("observations/" + ",".join(bid.values()) + "/json?recent=45")["observations"], key=lambda o: o["d"]):
+            row_ = dict(bh[max(bh)]) if bh else {}   # the 1Y bill is not quoted every day: carry its last print forward
+            for t, c in bid.items():
+                v = _num((o.get(c) or {}).get("v"))
+                if v is not None and 0 <= v < 15:
+                    row_[t] = v
+            bh[o["d"]] = row_
+    except Exception as e:
+        print("  T-bill history skipped:", e)
+    old = {r["t"]: r for r in fx.get("rates") or []}
+    rows, changed = [], []
+    for t in ("1M", "3M", "1Y", "2Y", "3Y", "5Y", "10Y", "30Y"):
+        cas = bh if t in ("1M", "3M", "1Y") else ca
+        ds = [d for d in dates if t in us[d] and t in (cas.get(d) or {})]
+        if not ds:
+            if t in old and old[t].get("ca") is not None and t != "20Y":
+                rows.append(old[t])
+            continue
+        series = [(d, (us[d][t] - cas[d][t]) * 100) for d in ds]
         sp = [v for _, v in series]
-        row.update(us=round(us[d0][t], 3), ca=round(ca[d0][t], 3), sp=round(sp[-1], 1),
-                   dod=round(sp[-1] - sp[-2], 1) if len(sp) > 1 else None,
-                   wow=round(sp[-1] - sp[-6], 1) if len(sp) > 5 else None,
-                   pct=pctile(sp[-20:], sp[-1]), asof=d0)
+        dl = ds[-1]
+        def back(days):
+            cut = (datetime.fromisoformat(dl) - timedelta(days=days)).date().isoformat()
+            prev = [v for d, v in series if d <= cut]
+            return round(sp[-1] - prev[-1], 1) + 0.0 if prev else None
+        rows.append({"t": t, "us": round(us[dl][t], 3), "ca": round(cas[dl][t], 3), "sp": round(sp[-1], 1),
+                     "dod": round(sp[-1] - sp[-2], 1) + 0.0 if len(sp) > 1 else None, "wow": back(7), "mom": back(30),
+                     "pct": pctile(sp[-20:], sp[-1]), "asof": dl, **({"ca_src": "BoC " + t + " T-bill"} if t in ("1M", "3M", "1Y") else {})})
         changed.append(t)
+    if len(rows) >= 4:
+        fx["rates"] = rows
     fx["widest"] = max(fx["rates"], key=lambda r: r["sp"])["t"]
     D["meta"]["asof"]["yields"] = d0 + "T17:00:00-04:00"
     print("  tenors refreshed:", changed, "as of", d0)
@@ -165,9 +190,6 @@ def yields(D, N):
                    "nodes": {k: us[d0][k] for k in ("1M", "2M", "3M", "4M", "6M", "1Y", "2Y", "5Y") if k in us[d0]}},
             "ca": {"date": bdate, "src": "Bank of Canada: T-bill mid yields + GoC benchmark bonds",
                    "nodes": {**bills, **{k: cad[k] for k in ("2Y", "5Y") if k in cad}}, "bond_date": d0 if d0 in ca else max(ca), "node_dates": bdates}}
-        for row in fx["rates"]:   # the 1Y row had no Canada benchmark and was never refreshed: use the 1Y bills
-            if row["t"] == "1Y" and "1Y" in us[d0]:
-                row.update(us=round(us[d0]["1Y"], 3), ca=round(bills["1Y"], 3), sp=round((us[d0]["1Y"] - bills["1Y"]) * 100, 1), asof=d0, ca_src="BoC 1Y T-bill")
         print("  fwd inputs:", fx["fwd_inputs"]["us"]["nodes"], fx["fwd_inputs"]["ca"]["nodes"])
         # forward-curve history: the same inputs as they stood at each of the last official closes (spot = BoC close that day),
         # so the page can reprice yesterday's and last week's curves and show where forward pricing moved

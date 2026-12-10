@@ -164,9 +164,33 @@
       "</svg>";
     return '<div class="dk-yt dk-yt3"><div class="yhd"><div><b>US vs Canada yields &amp; spread</b><span>' + (liveRow ? '<em class="ylv-tag">● Delayed live ' + esc(new Date(liveTs).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })) + " ET</em> US (≈ estimated tenors) · Canada and the rest: official close " + esc(last) : "Official close " + esc(last)) + " · yields in % · spread and changes in basis points · Δ 7 days and Δ 1 month compare with the last close on or before that date</span></div>" +
       '<div class="ylg"><span><i style="background:#4fc3f7"></i>United States</span><span><i style="background:#ff6b6b"></i>Canada</span><span><i class="b"></i>Spread US − CA (bp chips)</span><span><i class="d"></i>1 month ago</span></div></div>' +
-      table + '<figure class="ych">' + svg + "</figure>" +
+      table + '<figure class="ych">' + svg + "</figure>" + curveSpreadsHTML() +
       '<p class="dk-gnote">US: Treasury par curve. Canada: Bank of Canada T-bills (1M–1Y) and GoC benchmarks (2Y–10Y; 30Y = long benchmark). Canada publishes no 20-year benchmark, so the 20-year Canada and spread cells are blank.</p></div>';
   }
+  /* curve spreads (owner, Dec 10 2026): 2s5s, 2s10s and 2s30s for each country and the US − Canada differential, official
+     closes, with the change over 1 day, 7 days and 1 month — same table style as the yields table, used on Desk and FX & Rates */
+  function curveSpreadsHTML() {
+    var Y = root.DATA && DATA.fx && DATA.fx.ysm, H = Y && Y.hist; if (!H || H.length < 2) return "";
+    var P = [["5Y", "2s5s"], ["10Y", "2s10s"], ["30Y", "2s30s"]], DAY = 864e5, tms = function (d) { return Date.parse(d + "T12:00:00Z"); };
+    function ser(c, far) { var o = []; H.forEach(function (e) { var a = c === "d" ? null : e[c]; if (c === "d") { var u = e.us || {}, k = e.ca || {}; if ([u["2Y"], u[far], k["2Y"], k[far]].every(function (v) { return v != null; })) o.push({ d: e.d, v: ((u[far] - u["2Y"]) - (k[far] - k["2Y"])) * 100 }); }
+      else if (a && a["2Y"] != null && a[far] != null) o.push({ d: e.d, v: (a[far] - a["2Y"]) * 100 }); }); return o; }
+    function back(S, days) { var cut = tms(S[S.length - 1].d) - days * DAY; for (var i = S.length - 2; i >= 0; i--) if (tms(S[i].d) <= cut + 3600e3) return S[i]; return null; }
+    function dz(S) { if (!S.length) return null; var c = S[S.length - 1], r1 = S.length > 1 ? S[S.length - 2] : null, r7 = back(S, 7), r30 = back(S, 30);
+      return { v: c.v, d: c.d, d1: r1 ? c.v - r1.v : null, d7: r7 ? c.v - r7.v : null, d30: r30 ? c.v - r30.v : null }; }
+    var G = [["us", "United States", "Treasury par yield", "#4fc3f7"], ["ca", "Canada", "GoC benchmarks", "#ff6b6b"], ["d", "US − Canada", "slope differential", "#f5b041"]];
+    var Z = {}, mx = 1, last = "";
+    G.forEach(function (g) { Z[g[0]] = P.map(function (p) { var z = dz(ser(g[0], p[0])); if (z) { last = z.d > last ? z.d : last; ["d1", "d7", "d30"].forEach(function (q) { if (z[q] != null) mx = Math.max(mx, Math.abs(z[q])); }); } return z; }); });
+    var bpS = function (x) { if (x == null || !isFinite(x)) return "—"; var r = Math.round(x); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r); };
+    function pill(x) { if (x == null || !isFinite(x)) return '<td class="yd na">—</td>'; var a = Math.min(1, Math.abs(x) / mx), c = x > 0.5 ? "52,210,123" : x < -0.5 ? "255,99,99" : "143,157,179";
+      return '<td class="yd"><span style="background:rgba(' + c + "," + (0.1 + a * 0.42).toFixed(2) + ");color:rgb(" + c + ')">' + bpS(x) + "</span></td>"; }
+    var body = G.map(function (g) {
+      return '<tbody class="yg" style="--gc:' + g[3] + '"><tr class="ym" style="--gc:' + g[3] + '"><th scope="row"><span class="yn">' + g[1] + "</span><small>" + g[2] + "</small></th>" +
+        Z[g[0]].map(function (z) { return '<td class="yv">' + (z ? bpS(z.v) : "—") + "</td>"; }).join("") + "</tr>" +
+        [["d1", "1 day"], ["d7", "7 days"], ["d30", "1 month"]].map(function (q) { return '<tr class="ys"><th scope="row">Δ ' + q[1] + " <small>bp</small></th>" + Z[g[0]].map(function (z) { return pill(z && z[q[0]]); }).join("") + "</tr>"; }).join("") + "</tbody>"; }).join("");
+    return '<div class="yhd yhd2"><div><b>Curve spreads</b><span>basis points · long tenor − 2Y · official close ' + esc(last) + "</span></div></div>" +
+      '<div class="ytw"><table class="ytx no-tx no-nf"><thead><tr><th class="yc">Spread</th>' + P.map(function (p) { return "<th>" + p[1] + "</th>"; }).join("") + "</tr></thead>" + body + "</table></div>";
+  }
+  root.curveSpreadsHTML = curveSpreadsHTML;
   /* session high/low from World Markets only when it quotes the same level as the desk */
   function hlw(id, last, tol) { var w = W(id); if (!w || w.low == null || w.high == null || !(w.high > w.low) || !isFinite(last) || Math.abs(w.last - last) > tol) return null; return [+w.low, +w.high]; }
   /* ---------- K · Breakouts window (owner, Dec 1 2026): fixed on Desk, refreshes with the scanner feed ---------- */
