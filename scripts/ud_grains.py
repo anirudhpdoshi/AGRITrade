@@ -1026,7 +1026,7 @@ def _wasde_parse(txt, k):
         return None
     word, spec = WASDE_LINES[k]
     L = txt[m.end():].splitlines()
-    st = next((i for i, ln in enumerate(L[:14]) if re.search(r"\b" + word + r"\b", ln)), 0)
+    st = next((i for i, ln in enumerate(L[:90]) if re.search(r"\b" + word + r"\b(?!\s*(?:and|oil|meal))", ln) and not re.search(r"feed grain", ln, re.I)), 0)
     out = {"old": {}, "new": {}, "prior": {}}
     used = set()
     for ln in L[st:st + 40]:
