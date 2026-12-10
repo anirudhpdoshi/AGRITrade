@@ -54,7 +54,7 @@ jobs:
               # refresh-data: quarter hours 11–22 UTC on weekdays; 00:30 UTC Tue–Sat
               if [ $((m % 15)) -eq 0 ] && [ "$dow" -le 5 ] && [ "$h" -ge 11 ] && [ "$h" -le 22 ]; then fire refresh-data.yml; fi
               if [ "$m" -eq 30 ] && [ "$h" -eq 0 ] && [ "$dow" -ge 2 ] && [ "$dow" -le 6 ]; then fire refresh-data.yml; fi
-              # macro release watch (owner, Dec 10 2026: CPI reached the desk 45 min after 8:30): from the desk's own release calendar
+              # release watch (owner, Dec 10 2026: CPI reached the desk 45 min after 8:30; WASDE missed at noon): from the desk's own release calendar
               # (data.json release_cal, re-read hourly), re-read the macro block 2, 6 and 12 min after every US/Canada release today
               if [ "$m" -eq 1 ] || [ ! -s /tmp/relw.txt ]; then
                 gh api "repos/$GH_REPO/contents/data.json" -H "Accept: application/vnd.github.raw" 2>/dev/null | python3 -c '
@@ -62,20 +62,32 @@ jobs:
           from zoneinfo import ZoneInfo
           T, U = ZoneInfo("America/Toronto"), dt.timezone.utc
           try:
-              cal = (json.load(sys.stdin).get("DATA") or {}).get("release_cal") or {}
+              D = json.load(sys.stdin).get("DATA") or {}
           except Exception:
-              cal = {}
-          today, out = dt.datetime.now(U).astimezone(T).date(), set()
+              D = {}
+          cal = D.get("release_cal") or {}
+          WASDE = (D.get("grain_long") or {}).get("wasde") or []
+          today, out = dt.datetime.now(U).astimezone(T).date(), {}
+          def add(x, blocks):
+              for k in (2, 6, 12):
+                  hm = (x + dt.timedelta(minutes=k)).astimezone(U).strftime("%H:%M")
+                  out[hm] = ",".join(sorted(set(out.get(hm, "").split(",") + blocks) - {""}))
           for v in cal.values():
               for t in (v or {}).get("dates") or []:
                   x = dt.datetime.fromisoformat(t).replace(tzinfo=T)
                   if x.date() == today:
-                      for k in (2, 6, 12):
-                          out.add((x + dt.timedelta(minutes=k)).astimezone(U).strftime("%H:%M"))
-          print("\n".join(sorted(out)) or "none")' > /tmp/relw.txt || echo none > /tmp/relw.txt
+                      add(x, ["macro", "cpi_detail"])
+          # grain releases (owner, Dec 10 2026: WASDE missed at noon): WASDE 12:00 ET on its dates; USDA export sales Thu 8:30 ET
+          for w in WASDE:
+              if w == today.isoformat():
+                  add(dt.datetime.fromisoformat(w + "T12:00").replace(tzinfo=T), ["wasde"])
+          if today.weekday() == 3:
+              add(dt.datetime.combine(today, dt.time(8, 30)).replace(tzinfo=T), ["exports"])
+          print("\n".join(k + " " + v for k, v in sorted(out.items())) or "none")' > /tmp/relw.txt || echo none > /tmp/relw.txt
               fi
-              if grep -qx "$(date -u +%H:%M)" /tmp/relw.txt; then
-                if gh workflow run refresh-data.yml --ref main -f force=macro,cpi_detail; then echo "$(date -u +%FT%TZ) dispatched refresh-data (macro release watch)"; else echo "::warning::release-watch dispatch failed"; fi
+              rw=$(grep "^$(date -u +%H:%M) " /tmp/relw.txt | cut -d' ' -f2)
+              if [ -n "$rw" ]; then
+                if gh workflow run refresh-data.yml --ref main -f force="$rw"; then echo "$(date -u +%FT%TZ) dispatched refresh-data ($rw release watch)"; else echo "::warning::release-watch dispatch failed"; fi
               fi
               # world-markets: :07 :22 :37 :52 Sun–Fri
               if [ $((m % 15)) -eq 7 ] && { [ "$dow" -le 5 ] || [ "$dow" -eq 7 ]; }; then fire world-markets.yml; fi
