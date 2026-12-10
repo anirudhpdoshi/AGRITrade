@@ -84,3 +84,19 @@ html body :is(input[type=search],input[type=text],select,.ib-ctl input){backgrou
 html body :is(.kev-btn,.ibkr-btn,.rc-btn){background:rgba(15,23,38,.7)!important;border:1px solid rgba(130,170,230,.2)!important;color:var(--ink)!important;border-radius:9px!important}
 
 @media (prefers-reduced-motion:reduce){html body *{animation:none!important;transition:none!important}}
+/* supply & demand tables (owner, Dec 10 2026: "numbers look blurry") — larger, heavier, full-contrast figures */
+table.sd-tbl{font-size:14.5px;font-variant-numeric:tabular-nums lining-nums;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+table.sd-tbl th{font-size:12px;font-weight:600;color:#c9d6e6;letter-spacing:.04em}
+table.sd-tbl td{padding:8px 12px;color:#e8eef7;font-weight:500}
+table.sd-tbl td.lbl{font-size:14px;color:#dbe4f0;font-weight:500}
+table.sd-tbl td b{color:#fff;font-weight:700}
+table.sd-tbl tr.sd-key td{font-weight:600}table.sd-tbl tr.sd-key td.lbl{color:#fff;font-weight:700}
+table.sd-tbl td .up,table.sd-tbl td.up{color:#3ee08f;font-weight:700}table.sd-tbl td .dn,table.sd-tbl td.dn{color:#ff6b81;font-weight:700}
+[data-src=wasde] .divbars .db-row{font-family:'IBM Plex Sans',sans-serif;font-size:13.5px;grid-template-columns:140px 1fr 80px;margin:5px 0}
+[data-src=wasde] .db-l{color:#dbe4f0}[data-src=wasde] .db-v{font-weight:700;font-variant-numeric:tabular-nums}
+[data-src=wasde] .db-v.up{color:#3ee08f}[data-src=wasde] .db-v.dn{color:#ff6b81}
+[data-src=wasde] .stamp{font-size:12px;color:#aebbd0}
+html[data-theme=light] table.sd-tbl td{color:#1d2633}html[data-theme=light] table.sd-tbl td b,html[data-theme=light] table.sd-tbl tr.sd-key td.lbl{color:#0b1220}
+html[data-theme=light] table.sd-tbl td.lbl,html[data-theme=light] [data-src=wasde] .db-l{color:#2a3547}html[data-theme=light] table.sd-tbl th{color:#3a4a61}
+html[data-theme=light] table.sd-tbl td .up,html[data-theme=light] table.sd-tbl td.up,html[data-theme=light] [data-src=wasde] .db-v.up{color:#0d8a4f}
+html[data-theme=light] table.sd-tbl td .dn,html[data-theme=light] table.sd-tbl td.dn,html[data-theme=light] [data-src=wasde] .db-v.dn{color:#c2253e}
