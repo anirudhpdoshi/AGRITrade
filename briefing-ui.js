@@ -215,7 +215,7 @@
   css.textContent =
     ".br-head{padding:16px 18px}.br-ht{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}.br-kick{font:600 11.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}" +
     ".br-title{margin:4px 0 2px;font-size:22px}.br-upd{font:11.5px 'IBM Plex Mono',monospace;color:var(--faint)}" +
-    ".br-sw{display:flex;gap:6px;flex-wrap:wrap}.br-sw button{appearance:none;font:600 13px inherit;font-family:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);cursor:pointer}" +
+    ".br-sw{display:flex;gap:6px;flex-wrap:wrap}.br-sw button{appearance:none;font-family:inherit;font-size:13px;font-weight:600;font-family:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);cursor:pointer}" +
     ".br-sw button[aria-selected=true]{background:#13304a;border-color:var(--cyan);color:#fff}" +
     ".br-s{margin:0 0 10px;font-size:14px;letter-spacing:.02em}.br-list{list-style:none;margin:0;padding:0}" +
     ".br-st{font-family:'IBM Plex Sans',system-ui,sans-serif;display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}.br-st:last-child{border-bottom:0}.br-n{flex:0 0 26px;height:26px;border-radius:50%;background:#13304a;color:#7dd8e6;font:600 13px 'IBM Plex Mono',monospace;display:grid;place-items:center}" +

@@ -360,5 +360,12 @@
     var g = e.target.closest("[data-dkgo]"); if (g) { e.stopPropagation(); if (root.DESK_NAV) DESK_NAV.go(g.getAttribute("data-dkgo"), "overview", "grains"); return; }
     var m = e.target.closest("[data-dkm]"); if (m) { var k = m.getAttribute("data-dkm"), n = mn(k); if (n > 1) { V.mode[k] = ((V.mode[k] || 0) + 1) % n; save(); lastH = ""; if (root.SHELL) SHELL.hero(); } }
   });
-  root.DESK_HOME = { paint: paint, grains: qB };
+  /* the Desk's quote tiles for another page (owner, Dec 10 2026: TOP 6 bank quotes "same like agri") — World Markets quotes,
+     same card, same colours; the as-of line is written in place because those pages have no Desk clock */
+  function strip(title, items, sty) {
+    var body = items.map(function (q) { return tw(q[0], q[1], q[2] == null ? 2 : q[2], sty || "us", "world"); }).join("");
+    if (!body) return "";
+    return sec("ext", title, "", body).replace(/<small class="dk-ts" data-dkts="(\d+)" data-dkty="([^"]*)" data-dkfk="([^"]*)"><\/small>/g, function (m, t, ty, fk) { return '<small class="dk-ts">' + esc(tsTxt(+t, ty, fk)) + "</small>"; });
+  }
+  root.DESK_HOME = { paint: paint, grains: qB, strip: strip };
 })(window);

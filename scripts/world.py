@@ -54,7 +54,8 @@ EXCHANGES = {
 }
 
 # ------------------------------------------------------------------ instrument universe (Yahoo symbols)
-SUSPECT_G = {"Indices": 9.0, "FX": 4.0, "Metals": 12.0, "Energy": 15.0, "Industrial & Ags": 10.0, "Rates & Vol": 60.0}   # % in one session
+QUIET_GROUPS = {"Canadian banks"}   # quote-only instruments: no move alerts, no closing summary
+SUSPECT_G = {"Canadian banks": 12.0, "Indices": 9.0, "FX": 4.0, "Metals": 12.0, "Energy": 15.0, "Industrial & Ags": 10.0, "Rates & Vol": 60.0}   # % in one session
 SUSPECT = {"natgas": 25.0, "vix": 60.0, "silver": 15.0, "palladium": 15.0, "platinum": 15.0}
 
 def I(id_, name, group, region, cc, sym, ex, ccy="", dec=2, kind="price", note="", alts=()):
@@ -74,6 +75,13 @@ UNIVERSE = [
     I("ym", "Dow E-mini (fut.)", "Indices", "Americas", "us", "YM=F", "CME", "USD", 0, note="front-month CBOT futures, ~23 h Sun–Fri"),
     I("rty", "Russell 2000 E-mini (fut.)", "Indices", "Americas", "us", "RTY=F", "CME", "USD", 2, note="front-month CME futures, ~23 h Sun–Fri"),
     I("tsx", "S&P/TSX Composite", "Indices", "Americas", "ca", "^GSPTSE", "TSX", "CAD"),
+    # TOP 6 Canadian banks (owner, Dec 10 2026: quotes on top of the TOP 6 page) — quotes only: no alerts, not on the World page
+    I("ry", "Royal Bank of Canada", "Canadian banks", "Americas", "ca", "RY.TO", "TSX", "CAD"),
+    I("td", "Toronto-Dominion Bank", "Canadian banks", "Americas", "ca", "TD.TO", "TSX", "CAD"),
+    I("bns", "Bank of Nova Scotia", "Canadian banks", "Americas", "ca", "BNS.TO", "TSX", "CAD"),
+    I("bmo", "Bank of Montreal", "Canadian banks", "Americas", "ca", "BMO.TO", "TSX", "CAD"),
+    I("cm", "CIBC", "Canadian banks", "Americas", "ca", "CM.TO", "TSX", "CAD"),
+    I("na", "National Bank of Canada", "Canadian banks", "Americas", "ca", "NA.TO", "TSX", "CAD"),
     I("ftse", "FTSE 100", "Indices", "Europe", "gb", "^FTSE", "LSE", "GBP"),
     I("dax", "DAX", "Indices", "Europe", "de", "^GDAXI", "XETRA", "EUR"),
     I("cac", "CAC 40", "Indices", "Europe", "fr", "^FCHI", "EPA", "EUR"),
@@ -637,12 +645,12 @@ def main():
             r["quality"] = "closed"; r["fresh"] = False
         if r.get("roll"):
             r["fresh"] = False; r["quality"] = r.get("quality", "") + " · contract roll"
-        evs = evaluate_alerts(r, state, now)
+        evs = [] if r.get("group") in QUIET_GROUPS else evaluate_alerts(r, state, now)
         for e in evs:
             e.update(delay_min=r["delay_min"], status=r["status_label"], provider=r["provider"], group=r["group"])
         new_events += evs
         # closing summary: once per cash market per session, after the regular close
-        if not (ex.get("fx") or ex.get("globex") or ex.get("grains") or ex.get("daily")) and ss["state"] == "closed" and r["session_date"]:
+        if r.get("group") not in QUIET_GROUPS and not (ex.get("fx") or ex.get("globex") or ex.get("grains") or ex.get("daily")) and ss["state"] == "closed" and r["session_date"]:
             day = closes.setdefault(r["session_date"], {})
             if id_ not in day and r.get("pct") is not None:
                 day[id_] = {"name": r["name"], "close": r["last"], "prev": r["prev_close"], "pct": round(r["pct"], 2), "at": now.isoformat()}

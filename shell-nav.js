@@ -10,7 +10,7 @@
   var doc = root.document, gbar = doc.getElementById("gnav"), main = doc.querySelector("main");
   if (!gbar || !main) return;
   var GR = ["corn", "wheat", "soybeans"], KEY = "desk.sn", MQ = root.matchMedia("(min-width:1021px)");
-  var L3 = ".pos-tabs,.it-tabs,.pi-nav,.w-tabs,.mon-tabs,.mn2-tabs,.st-nav,.ix-nav";
+  var L3 = ".pos-tabs,.it-tabs,.pi-nav,.w-tabs,.mon-tabs,.mn2-tabs,.st-nav,.ix-nav,.t6-tabs,.pm-tabs";   /* TOP 6 and Metals tabs join the side menu (owner, Dec 10 2026: one menu style across the app) */
   var ON = true;   /* the side layout is the only layout (owner, Dec 1 2026: "Classic layout" removed) */
   var RM = root.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -73,7 +73,9 @@
       return r.children.length > 1 && (!sp || sp.classList.contains("on")) && (r.offsetParent || r.classList.contains("sn-hide")) && !r.closest(".fxf-tile,.vcone-tile,.rail,aside,#sn"); });
     return rows[0] || null;
   }
-  var lastG = null, lastSig = "";
+  var lastG = null, lastSig = "", PT = 0;
+  /* hide the page's own tab row the moment it is (re)drawn — before the browser paints — so it never flashes on screen */
+  function markRow() { if (!on()) return; var P = doc.getElementById("panel-" + activePanel()), r = l3Row(P); if (r && !r.classList.contains("sn-hide")) { r.classList.add("sn-hide"); r.setAttribute("data-sn-row", "1"); } }
   function key(i, cls, attrs, label, note, cur) {
     return '<button type="button" class="sn-k ' + cls + '" style="--i:' + i + '" ' + attrs + (cur ? ' aria-current="page"' : "") + '><span class="sn-l">' + label + "</span>" + (note ? '<span class="sn-n">' + note + "</span>" : "") + "</button>";
   }
@@ -106,7 +108,9 @@
     doc.body.classList.toggle("sn-solo", i <= 1);
     var sig = html.replace(/ style="--i:\d+"/g, "");
     if (sig !== lastSig || play) { nav.innerHTML = html; lastSig = sig; }
-    if (play || g !== lastG) { nav.classList.remove("sn-play"); void nav.offsetWidth; if (!RM) nav.classList.add("sn-play"); }
+    /* the piano entrance plays once per menu switch; the class comes off afterwards, otherwise every quiet rebuild of the keys
+       (a page re-rendering under them) replayed it — the keys "hid and showed" (owner, Dec 10 2026) */
+    if (play || g !== lastG) { nav.classList.remove("sn-play"); void nav.offsetWidth; if (!RM) { nav.classList.add("sn-play"); clearTimeout(PT); PT = setTimeout(function () { nav.classList.remove("sn-play"); }, 1400); } }
     lastG = g;
   }
   nav.addEventListener("click", function (ev) {
@@ -135,12 +139,12 @@
   doc.addEventListener("click", function (ev) {
     if (!MQ.matches) return;
     var b = ev.target.closest && ev.target.closest(".gnav-b[data-gnav], #gnav-hc [data-hc]"); if (!b) return;
-    if (!ON) setOn(true, true); else setTimeout(function () { paint(true); }, 80);
+    if (!ON) setOn(true, true); else setTimeout(function () { paint(false); }, 80);
   });
   MQ.addEventListener ? MQ.addEventListener("change", function () { apply(); paint(true); }) : MQ.addListener(function () { apply(); paint(true); });
   /* pages re-render on their own clocks: keep the panel in step, cheaply */
   var mt = 0;
-  try { new MutationObserver(function (recs) { if (!on() || recs.every(function (r) { return nav.contains(r.target); })) return; clearTimeout(mt); mt = setTimeout(function () { paint(false); }, 120); }).observe(main, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected", "aria-pressed"] }); } catch (e) {}
+  try { new MutationObserver(function (recs) { if (!on() || recs.every(function (r) { return nav.contains(r.target); })) return; markRow(); clearTimeout(mt); mt = setTimeout(function () { paint(false); }, 120); }).observe(main, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected", "aria-pressed"] }); } catch (e) {}
   root.addEventListener("load", function () { apply(); paint(true); });
   /* when the feed or a narrow window leaves the page column under 980 px, the page's own right rail drops below the content
      instead of squeezing it (that squeeze is what cut prices and labels) */

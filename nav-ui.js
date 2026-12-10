@@ -115,8 +115,9 @@
     });
     var W = wsOf(g); [].forEach.call(wsBtn.querySelectorAll(".ws-s"), function (s) { s.setAttribute("aria-pressed", s.getAttribute("data-ws") === W[0] ? "true" : "false"); });
     [].forEach.call(bar.querySelectorAll(".gnav-b[data-gnav]"), function (b) { b.classList.toggle("ws-off", W[2].indexOf(b.getAttribute("data-gnav")) < 0); });
+    var TABBED = { top6: 1, metals: 1, pmetals: 1 };   /* pages whose report tabs live in the side menu (TOP 6, owner Dec 10 2026) keep it */
     var GM = root.GNAV_MAP || {};   /* a one-page menu needs no side rail — but a single group with sub-pages (FX & Rates: overview, derivatives, yield spreads, rates, forwards, minerals) keeps it */
-    doc.body.classList.toggle("ws-one", W[2].length === 1 && W[0] !== "desk" && (GM[W[2][0]] || []).length <= 1 && !(root.SECTABS && SECTABS.has && SECTABS.has(W[2][0])));   /* pages with section tabs (Treasury, AI Debt) keep the rail that lists them (owner, Dec 4) */
+    doc.body.classList.toggle("ws-one", W[2].length === 1 && W[0] !== "desk" && (GM[W[2][0]] || []).length <= 1 && !(root.SECTABS && SECTABS.has && SECTABS.has(W[2][0])) && !TABBED[W[2][0]]);   /* pages with section tabs (Treasury, AI Debt) keep the rail that lists them (owner, Dec 4) */
     var act = bar.querySelector('.gnav-b[data-gnav="' + g + '"]');   /* keep the active page visible in a narrow row */
     if (act && bar.scrollWidth > bar.clientWidth) { var br = bar.getBoundingClientRect(), ar = act.getBoundingClientRect(), padR = 12;
       if (ar.right > br.right - padR) bar.scrollLeft += ar.right - br.right + padR; else if (ar.left < br.left + wsBtn.offsetWidth + 24) bar.scrollLeft -= br.left + wsBtn.offsetWidth + 24 - ar.left; }
