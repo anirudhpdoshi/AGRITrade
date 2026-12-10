@@ -35,11 +35,11 @@
     if (v == null) return "";
     var over = max && Math.abs(v) > max, w = max ? Math.min(50, Math.abs(v) / max * 50) : 0, cls = v > 0 ? "heat" : v < 0 ? "cool" : "";
     var tip = it.n + ": " + sg(v, d) + (V.m === "mm" ? " in the month" : " over 12 months") + (p != null ? " (prior " + sg(p, d) + ")" : "");
-    return '<div class="cpi-r' + (it.g === "agg" ? " agg" : "") + '" data-cpic="' + esc(it.c) + '" role="button" tabindex="0" title="' + esc(tip + " · click for its history") + '">' +
+    return '<div class="cpi-r' + (it.g === "agg" ? " agg" : "") + '" title="' + esc(tip) + '">' +
       '<span class="cpi-n">' + esc(it.n) + "</span>" +
       '<span class="cpi-bw"><span class="cpi-z"></span><span class="cpi-b ' + cls + '" style="' + (v >= 0 ? "left:50%" : "right:50%") + ";width:" + w.toFixed(2) + '%"></span>' + (over ? '<span class="cpi-ov" style="' + (v >= 0 ? "right:0" : "left:0") + '" title="Beyond the scale">' + (v >= 0 ? "››" : "‹‹") + "</span>" : "") + "</span>" +
       '<span class="cpi-v">' + sg(v, d) + "</span>" +
-      '<span class="cpi-p">' + (p != null ? sg(p, d) : "") + "</span></div>";
+      '<span class="cpi-p">' + (p != null ? sg(p, d) : "") + '</span><span class="cpi-fh"><button type="button" class="mk-hist" data-cpic="' + esc(it.c) + '">Full history →</button></span></div>';
   }
 
   function scale(L) { var a = L.map(function (i) { return Math.abs(at(i, MO)); }).sort(function (x, y) { return x - y; }); if (!a.length) return 0.1;
@@ -61,7 +61,7 @@
         if (G.length) html += '<div class="cpi-gh">' + g[1] + "</div>" + G.map(function (i) { return row(i, mx2, d); }).join("");
       });
     }
-    return '<div class="cpi-hd"><span>Category</span><span class="cpi-axis"><span>fell</span><span>0</span><span>rose</span></span><span>' + mon(MO) + '</span><span>Prior</span></div>' + html;
+    return '<div class="cpi-hd"><span>Category</span><span class="cpi-axis"><span>fell</span><span>0</span><span>rose</span></span><span>' + mon(MO) + '</span><span>Prior</span><span></span></div>' + html;
   }
 
   var lastGeo = null;
@@ -132,10 +132,10 @@
     ".cpi-tg{font:600 12px 'IBM Plex Sans',sans-serif;padding:5px 10px;border:1px solid var(--line2);background:transparent;color:var(--muted);cursor:pointer}.cpi-seg .cpi-tg:first-child{border-radius:6px 0 0 6px}.cpi-seg .cpi-tg:last-child{border-radius:0 6px 6px 0;margin-left:-1px}.cpi-tg.on{background:rgba(232,185,61,.14);color:var(--ink);border-color:rgba(232,185,61,.6)}" +
     ".cpi-gap{margin:0 0 10px;padding:8px 12px;border:1px solid rgba(232,185,61,.5);background:rgba(232,185,61,.08);border-radius:8px;font-size:13px;color:var(--text)}" +
     ".cpi-ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.cpi-seg{display:inline-flex}" +
-    ".cpi-hd,.cpi-r{display:grid;grid-template-columns:minmax(150px,240px) minmax(120px,1fr) 64px 56px;gap:10px;align-items:center}" +
+    ".cpi-hd,.cpi-r{display:grid;grid-template-columns:minmax(150px,240px) minmax(120px,1fr) 64px 56px 96px;gap:10px;align-items:center}" +
     ".cpi-hd{font:700 10.5px 'IBM Plex Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:0 4px 6px;border-bottom:1px solid var(--line)}" +
     ".cpi-hd span:nth-child(n+3){text-align:right}.cpi-axis{display:flex;justify-content:space-between}" +
-    ".cpi-r{padding:3px 4px;min-height:24px;border-radius:4px;cursor:pointer}.cpi-r:hover{background:rgba(110,168,255,.07)}.cpi-r.agg .cpi-n{font-weight:700;color:var(--ink)}" +
+    ".cpi-r{padding:3px 4px;min-height:24px;border-radius:4px}.cpi-fh{text-align:right}.cpi-r:hover{background:rgba(110,168,255,.07)}.cpi-r.agg .cpi-n{font-weight:700;color:var(--ink)}" +
     ".cpi-n{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
     ".cpi-bw{position:relative;height:12px}.cpi-z{position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--line2)}" +
     ".cpi-b{position:absolute;top:0;height:12px;min-width:2px}.cpi-b.heat{background:#e8a33d;border-radius:0 4px 4px 0}.cpi-b.cool{background:#6ea8ff;border-radius:4px 0 0 4px}" +

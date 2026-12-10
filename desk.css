@@ -1126,3 +1126,9 @@ table.fmx-t thead th{vertical-align:bottom}
 .rs-det h5{margin:6px 0 4px;font:700 11.5px "IBM Plex Sans",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#e8b93d}.rs-det p{margin:0 0 6px;font-size:12.5px;line-height:1.5;color:var(--ink,#dbe4f0)}
 .pi-gaps{padding:10px 14px}.pi-gap{border-left:3px solid #ff4d6d;background:rgba(255,77,109,.08);padding:8px 10px;margin:4px 0;font-size:13px;line-height:1.45}.pi-gap.low{border-color:#e0a040;background:rgba(224,160,64,.07)}.pi-gap small{opacity:.75}
 html[data-theme=light] .pi-gap{background:#fff0f2}html[data-theme=light] .pi-gap.low{background:#fff8ec}
+/* "Full history" is the only way into the indicator detail pop-up (owner, Dec 10 2026) */
+.mk-hist{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;font:600 11px 'IBM Plex Sans',sans-serif;color:#d9b46a;white-space:nowrap;padding:1px 4px;border-radius:4px;vertical-align:middle;text-transform:none;letter-spacing:0}
+.mk-hist:hover{text-decoration:underline;background:rgba(217,180,106,.1)}.mk-hist:focus-visible{outline:2px solid #d9b46a;outline-offset:1px}
+html[data-theme=light] .mk-hist{color:#8a6414}
+.mcard{cursor:default}.mcard:hover{transform:none}
+.mk-click{cursor:default}.mk-click:hover{color:inherit}

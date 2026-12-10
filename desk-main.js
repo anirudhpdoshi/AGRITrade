@@ -1659,13 +1659,13 @@ function macroLinePanel(m, opt){
   if(opt.target!=null) refs.push({v:opt.target,label:'Target',color:'#8494ab',dash:'2 3'});
   [[24,'2Y avg','#e8a33d'],[36,'3Y avg','#c084fc'],[60,'5Y avg','#5fd598']].forEach(function(a){ var v=trailAvg(pts,a[0]); if(v!=null) refs.push({v:+v.toFixed(2),label:a[1],color:a[2]}); });
   var head=opt.headline(last, m);
-  return '<div class="mpanel has-flag">'+cflag(m.group)+'<h3 class="mp-h mk-click" data-mkey="'+m.key+'" title="Click for the full breakdown">'+head+' <span class="h2note">\u24d8</span></h3>'+
+  return '<div class="mpanel has-flag">'+cflag(m.group)+'<h3 class="mp-h mk-click" data-mkey="'+m.key+'">'+head+' '+'<button type="button" class="mk-hist" data-mhist="'+m.key+'">Full history \u2192</button>'+'</h3>'+
     lineChartSVG({series:[{pts:pts.slice(-60),color:opt.color,label:'Actual',width:2.2}], refs:refs, yLabel:opt.yLabel, dec:1, aria:head.replace(/<[^>]+>/g,'')})+
     nextReleaseHTML(m.key)+(opt.what==='CPI'&&cpiHas(m.group)?cpiDeepBtn(m.group):'')+'<div class="stamp">Latest '+esc(m.period)+' · dashed = trailing 2/3/5-yr averages'+(opt.target!=null?' · dotted = 2% target':'')+'</div></div>';
 }
 function macroKpiCard(title, us, ca, dec, unit){
   function row(flag, m){ if(!m) return ''; var ch=m.chg, flat=Math.abs(ch)<Math.pow(10,-dec)/2;
-    return '<div class="mkc mk-click" data-mkey="'+m.key+'" title="Click for the full breakdown"><div class="mkc-h">'+flagCcy(m.group,12)+' <b>'+flag+'</b> <span>'+esc(m.period)+'</span></div>'+
+    return '<div class="mkc mk-click" data-mkey="'+m.key+'"><div class="mkc-h">'+flagCcy(m.group,12)+' <b>'+flag+'</b> <span>'+esc(m.period)+'</span> '+'<button type="button" class="mk-hist" data-mhist="'+m.key+'">Full history \u2192</button>'+'</div>'+
       '<div class="mkc-v"><b>'+fmt(m.value,dec)+unit+'</b><span class="mkc-c '+(flat?'neu':cls(ch))+'">'+(flat?'unch.':sgn(ch,dec,unit==='%'?' pp':''))+'</span></div>'+nextReleaseHTML(m.key,true)+'</div>'; }
   return '<div class="dash-card"><div class="dk">'+title+'</div>'+(MGEO!=='ca'?row('US',us):'')+(MGEO!=='us'?row('CA',ca):'')+'</div>';
 }
@@ -2336,7 +2336,9 @@ document.addEventListener('click', function(ev){
   var a=t.closest('[data-mask]'); if(a){ var m=mfind(a.getAttribute('data-mask'));
     var q='Analyze this '+(m.group==='us'?'US':'Canada')+' '+m.name+' print for a USD/CAD and grain trader. Latest '+m.period+': '+m.value+m.unit+' '+(m.measure||'')+'; prior '+m.prior+'; last readings '+(m.hist24||m.history).map(function(x){ return x[0]+' '+x[1]; }).join(', ')+'. What does it mean for the BoC/Fed path and USD/CAD?';
     window.open('https://claude.ai/new?q='+encodeURIComponent(q),'_blank','noopener'); return; }
-  var k=t.closest('[data-mkey]'); if(k){ openMacroDetail(k.getAttribute('data-mkey')); }
+  /* owner, Dec 10 2026: the detail pop-up opens ONLY from a "Full history" button (or a related-indicator link inside the pop-up) —
+     clicking a chart, card, row or table cell no longer opens it */
+  var k=t.closest('[data-mhist]')||t.closest('#mdc-overlay .mdc-rel[data-mkey]'); if(k){ openMacroDetail(k.getAttribute('data-mhist')||k.getAttribute('data-mkey')); }
 });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeMacroDetail(); });
 
@@ -2955,8 +2957,8 @@ function macroCard(m){
   var mv=Math.abs(m.value)<Math.pow(10,-m.dec)/2?0:m.value;   /* no "-0.0" */
   var val=(m.measure==='m/m'&&mv>0?'+':'')+fmt(mv,m.dec)+u;
   var hist=m.history.map(function(h){ return h[0]+': '+fmt(h[1],m.dec)+u; }).join(' · ');
-  return '<div class="mcard has-flag" role="button" tabindex="0" data-mkey="'+m.key+'" title="'+esc('Click for the full breakdown · '+m.name+' — last '+m.history.length+' readings: '+hist)+'">'+
-    cflag(m.group)+'<div class="mk">'+esc(m.name)+(m.measure?' <span>'+m.measure+'</span>':'')+'</div>'+
+  return '<div class="mcard has-flag" data-mkey="'+m.key+'" title="'+esc(m.name+' — last '+m.history.length+' readings: '+hist)+'">'+
+    cflag(m.group)+'<div class="mk">'+esc(m.name)+(m.measure?' <span>'+m.measure+'</span>':'')+' '+'<button type="button" class="mk-hist" data-mhist="'+m.key+'">Full history \u2192</button>'+'</div>'+
     '<div class="mv">'+val+'</div>'+
     '<div class="mc '+tone+'">'+arrow+' '+(flat?'unch.':sgn(ch,m.dec,chU))+' <span>vs '+esc(m.history.length>1?m.history[m.history.length-2][0]:'prior')+'</span></div>'+
     macroSpark(m.history,col)+
@@ -3094,10 +3096,10 @@ function fxReleasesHTML(){
     var C=typeof consensusFor==='function'?consensusFor(m):null, cons=C&&C.consensus!=null?C.consensus:null;
     var r={unit:m.unit==='K'?'K':'%', dec:m.dec, consensus:x.waiting?null:cons, target:/cpi|pce|trim|median/.test(m.key)?2:null, target_label:m.group==='ca'?'BoC 2% target':'Fed 2% target', history:H};
     var diff=cons!=null&&!x.waiting?m.value-cons:null, better=diff!=null&&(m.good==='down'?diff<0:diff>0), inl=diff!=null&&Math.abs(diff)<Math.pow(10,-m.dec)/2;
-    return '<div class="rel mk-click" data-mkey="'+m.key+'" role="button" tabindex="0" title="Click for the full history — chart or table">'+
+    return '<div class="rel mk-click" data-mkey="'+m.key+'">'+
       '<div class="rel-when"><span class="rel-date">'+t.toLocaleString('en-US',{timeZone:'America/Toronto',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET</span><span class="rel-ago">'+(days<=0?'today':days===1?'yesterday':days+' days ago')+'</span><span class="chip inline">'+(m.group==='us'?'USD':'CAD')+'</span> '+flagCcy(m.group==='us'?'USD':'CAD',14)+'</div>'+
       '<div class="med">'+esc((m.group==='us'?'US ':'Canada ')+m.name)+' ('+esc(m.period)+') — '+mval(m,m.value)+(m.measure?' '+esc(m.measure):'')+
-        (x.waiting?' <span class="chip miss">NEW PRINT AWAITED</span>':diff!=null?' <span class="chip '+(inl?'inline':better?'beat':'miss')+'">'+(inl?'IN LINE':diff>0?'ABOVE':'BELOW')+' CONSENSUS</span>':'')+'</div>'+
+        (x.waiting?' <span class="chip miss">NEW PRINT AWAITED</span>':diff!=null?' <span class="chip '+(inl?'inline':better?'beat':'miss')+'">'+(inl?'IN LINE':diff>0?'ABOVE':'BELOW')+' CONSENSUS</span>':'')+' <button type="button" class="mk-hist" data-mhist="'+m.key+'">Full history \u2192</button></div>'+
       (m.gap?'<div class="read" style="margin-top:4px"><b>'+esc(mdLabel(m.gap.period+'-01'))+' released'+(m.gap.mm!=null?': '+sgn(m.gap.mm,1)+'% m/m':'')+'</b> — no 12-month change published (year-earlier index not collected)</div>':'')+
       '<div class="read" style="margin-top:4px">'+(x.waiting?'Released by the agency; the desk still shows the previous print until the source posts it · ':'')+(cons!=null&&!x.waiting?'Consensus '+mval(m,cons)+' · ':'')+'prior '+mval(m,m.prior)+'</div>'+
       (H.length>1?releaseSVG(r)+'<p class="read" style="font-size:13px">'+releaseRead(r)+'</p>':'')+

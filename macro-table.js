@@ -54,7 +54,7 @@
       '<th title="Shown only when the source has revised the prior print">Revised prior</th>' + th("sur", "Surprise", "Actual minus consensus") + (withChart ? "<th>Last 24</th>" : "") + th("rel", "Released") + th("next", "Next") + "<th>Source · freshness</th></tr></thead><tbody>" +
       L.map(function (r) {
         var m = r.m, age = r.t.seen ? Date.now() - r.t.seen : null;
-        return '<tr data-mkey="' + esc(r.key) + '" tabindex="0" title="Open full history"><td><b>' + esc(r.name) + '</b><small>' + esc(m.measure || "") + "</small></td><td>" + esc(r.period || "—") + (m.gap && m.gap.period ? '<small class="mt-wait">' + esc(new Date(m.gap.period + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" }).replace(" ", " '")) + " out" + (m.gap.mm != null ? ": " + (m.gap.mm > 0 ? "+" : "") + m.gap.mm + "% m/m" : "") + ", no y/y</small>" : "") + "</td>" +
+        return '<tr data-mkey="' + esc(r.key) + '"><td><b>' + esc(r.name) + '</b><small>' + esc(m.measure || "") + '</small> <button type="button" class="mk-hist" data-mhist="' + esc(r.key) + '">Full history →</button></td><td>' + esc(r.period || "—") + (m.gap && m.gap.period ? '<small class="mt-wait">' + esc(new Date(m.gap.period + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" }).replace(" ", " '")) + " out" + (m.gap.mm != null ? ": " + (m.gap.mm > 0 ? "+" : "") + m.gap.mm + "% m/m" : "") + ", no y/y</small>" : "") + "</td>" +
           "<td><b>" + fmtv(m, r.v) + "</b>" + (r.t.waiting ? '<small class="mt-wait">new print awaited</small>' : "") + "</td><td>" + (r.cons != null ? fmtv(m, r.cons) : '<span class="mt-na">—</span>') + "</td><td>" + fmtv(m, r.prior) + "</td>" +
           "<td>" + (r.rev != null ? fmtv(m, r.rev) + ' <small class="mt-rev">revised</small>' : '<span class="mt-na">—</span>') + '</td><td class="' + surCls(r) + '">' + (r.sur != null ? surF(m, r.sur) : '<span class="mt-na">—</span>') + "</td>" +
           (withChart ? "<td>" + spark(r.h) + "</td>" : "") +
@@ -64,8 +64,8 @@
   }
   function chartHTML(L) {
     return '<div class="mt-g">' + L.map(function (r) {
-      return '<button type="button" class="mt-c" data-mkey="' + esc(r.key) + '"><span class="mt-cn">' + esc(r.name) + " <small>" + esc(r.m.measure || "") + "</small></span>" + spark(r.h, 220, 56) +
-        '<span class="mt-cv"><b>' + fmtv(r.m, r.v) + "</b> " + esc(r.period || "") + (r.cons != null ? " · cons " + fmtv(r.m, r.cons) : "") + (r.sur != null ? ' · <span class="' + surCls(r) + '">surprise ' + surF(r.m, r.sur) + "</span>" : "") + "</span></button>";
+      return '<div class="mt-c" data-mkey="' + esc(r.key) + '"><span class="mt-cn">' + esc(r.name) + " <small>" + esc(r.m.measure || "") + '</small> <button type="button" class="mk-hist" data-mhist="' + esc(r.key) + '">Full history →</button></span>' + spark(r.h, 220, 56) +
+        '<span class="mt-cv"><b>' + fmtv(r.m, r.v) + "</b> " + esc(r.period || "") + (r.cons != null ? " · cons " + fmtv(r.m, r.cons) : "") + (r.sur != null ? ' · <span class="' + surCls(r) + '">surprise ' + surF(r.m, r.sur) + "</span>" : "") + "</span></div>";
     }).join("") + "</div>";
   }
   function tileHTML() {
@@ -95,7 +95,7 @@
     save(); mount();
   });
   doc.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("[data-mgeo]")) setTimeout(mount, 60); });
-  doc.addEventListener("keydown", function (ev) { var r = ev.key === "Enter" && ev.target.closest && ev.target.closest(".mt-t tr[data-mkey]"); if (r && root.openMacroDetail) openMacroDetail(r.getAttribute("data-mkey")); });
+
   var css = doc.createElement("style");
   css.textContent = ".mt-tile .tbl-scroll{max-height:560px;overflow:auto}.mt-t thead th{position:sticky;top:0;background:var(--panel);z-index:1}.mt-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 8px}.mt-seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden}" +
     ".mt-seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 12px 'IBM Plex Sans',sans-serif;padding:4px 10px;cursor:pointer}.mt-seg button+button{border-left:1px solid var(--line2)}" +
@@ -103,7 +103,7 @@
     ".mt-t{width:100%;border-collapse:collapse;font-size:13px}.mt-t th{font:700 10.5px 'IBM Plex Sans',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:default}" +
     ".mt-t th[data-mtsort]{cursor:pointer}.mt-t th[data-mtsort]:hover{color:#fff}.mt-t td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}.mt-t td small{display:block;color:var(--muted);font-size:11px}" +
     ".mt-t th,.mt-t td{text-align:right!important}.mt-t th:first-child,.mt-t td:first-child,.mt-t th:last-child,.mt-t td:last-child{text-align:left!important}.mt-t tbody tr{cursor:pointer}.mt-t tbody tr:hover,.mt-t tbody tr:focus{background:rgba(56,182,201,.08);outline:none}.mt-na{color:var(--faint)}.mt-rev{display:inline!important;color:#e8b93d!important}.mt-wait{color:#e8b93d!important}" +
-    ".mt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.mt-c{appearance:none;text-align:left;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px}" +
+    ".mt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.mt-c{display:block;cursor:default;appearance:none;text-align:left;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px}" +
     ".mt-c:hover{border-color:rgba(56,182,201,.6)}.mt-c svg{width:100%;height:56px}.mt-cn{font-weight:700;font-size:13px}.mt-cn small{color:var(--muted);font-weight:500}.mt-cv{font-size:12.5px;color:var(--muted)}.mt-cv b{color:#fff}";
   doc.head.appendChild(css);
 })(window);
