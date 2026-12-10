@@ -998,11 +998,82 @@ def _sd_values(k, raw):
     return {lab: rnd(lab, x) for lab, x in out.items()}
 
 
+WASDE_TXT = "https://www.usda.gov/oce/commodity/wasde/wasde{mmyy}.txt"   # the report itself, posted at 12:00 ET on release day
+# report line -> desk row; "+" rows are summed (WASDE splits Seed / Residual and Food / Seed where the desk shows one line)
+WASDE_LINES = {
+    "corn": ("CORN", [("Area Planted", r"area planted"), ("Area Harvested", r"area harvested"), ("Yield per Acre", r"yield per harvested acre"),
+                      ("Beginning Stocks", r"beginning stocks"), ("Production", r"production"), ("Imports", r"imports"), ("Total Supply", r"supply,? total"),
+                      ("Feed & Residual", r"feed and residual"), ("Food, Seed & Industrial", r"food,? ?seed ?& ?industrial"), ("Domestic Total", r"domestic,? total"),
+                      ("Exports", r"exports"), ("Total Use", r"use,? total"), ("Ending Stocks", r"ending stocks"), ("Avg Farm Price", r"avg\.? ?farm ?price")]),
+    "soybeans": ("SOYBEANS", [("Area Planted", r"area planted"), ("Area Harvested", r"area harvested"), ("Yield per Acre", r"yield per harvested acre"),
+                              ("Beginning Stocks", r"beginning stocks"), ("Production", r"production"), ("Imports", r"imports"), ("Total Supply", r"supply,? total"),
+                              ("Crushings", r"crushings"), ("Exports", r"exports"), ("Seed & Residual", r"seed"), ("Seed & Residual", r"residual"),
+                              ("Total Use", r"use,? total"), ("Ending Stocks", r"ending stocks"), ("Avg Farm Price", r"avg\.? ?farm ?price")]),
+    "wheat": ("WHEAT", [("Area Planted", r"area planted"), ("Area Harvested", r"area harvested"), ("Yield per Acre", r"yield per harvested acre"),
+                        ("Beginning Stocks", r"beginning stocks"), ("Production", r"production"), ("Imports", r"imports"), ("Total Supply", r"supply,? total"),
+                        ("Food, Seed & Industrial", r"food"), ("Food, Seed & Industrial", r"seed"), ("Feed & Residual", r"feed and residual"),
+                        ("Domestic Total", r"domestic,? total"), ("Exports", r"exports"), ("Total Use", r"use,? total"), ("Ending Stocks", r"ending stocks"),
+                        ("Avg Farm Price", r"avg\.? ?farm ?price")]),
+}
+
+
+def _wasde_parse(txt, k):
+    """{"old": {row: v}, "new": {row: v}} from the U.S. supply-and-use table of one crop in the WASDE text report.
+    Columns there: two years back, last year (Est.), this year (Proj.) last month, this year (Proj.) this month."""
+    title = {"corn": r"U\.S\. Feed Grain and Corn Supply and Use", "soybeans": r"U\.S\. Soybeans and Products Supply and Use", "wheat": r"U\.S\. Wheat Supply and Use"}[k]
+    m = re.search(title, txt, re.I)
+    if not m:
+        return None
+    word, spec = WASDE_LINES[k]
+    L = txt[m.end():].splitlines()
+    st = next((i for i, ln in enumerate(L[:14]) if re.search(r"\b" + word + r"\b", ln)), 0)
+    out = {"old": {}, "new": {}, "prior": {}}
+    used = set()
+    for ln in L[st:st + 40]:
+        clean = re.sub(r"\(\$/bu\)|\s\d{1,2}/(?=\s|$)", " ", ln)
+        nums = re.findall(r"(?<![\w/])-?\d[\d,]*\.?\d*(?![\w/])", clean)
+        lab_txt = re.sub(r"(?<![\w/])-?\d[\d,]*\.?\d*(?![\w/])", " ", clean).lower()
+        lab_txt = re.sub(r"\b(million|acres|bushels|bu)\b", " ", lab_txt)
+        lab_txt = re.sub(r"\s+", " ", lab_txt).strip()
+        if len(nums) < 4:
+            continue
+        for i, (row, rx) in enumerate(spec):
+            if i in used or not re.fullmatch(r"(?:" + word.lower() + r"\s+)?" + rx + r"\.?", lab_txt):
+                continue
+            v = [int(x.replace(",", "")) if "." not in x else _num(x) for x in nums[-4:]]
+            for col, j in (("old", 1), ("prior", 2), ("new", 3)):
+                out[col][row] = (out[col].get(row) or 0) + v[j] if row in out[col] or [r for r, _ in spec].count(row) > 1 else v[j]
+            used.add(i)
+            break
+        if re.search(r"avg\.?\s*farm", lab_txt):
+            break
+    return out if out["new"].get("Production") and out["new"].get("Ending Stocks") is not None else None
+
+
+def _wasde_official(D, label_date):
+    """The released WASDE from USDA's own text file — there the moment the report is out (PSD Online can lag by hours)."""
+    d = datetime.fromisoformat(label_date)
+    r = requests.get(WASDE_TXT.format(mmyy=d.strftime("%m%y")), headers=UA, timeout=30)
+    if r.status_code != 200:
+        print(f"  WASDE text: HTTP {r.status_code} — not used")
+        return None
+    txt = r.text
+    if d.strftime("%B %Y").lower() not in re.sub(r"\s+", " ", txt[:400]).lower():
+        print("  WASDE text: not this month's report yet")
+        return None
+    res = {}
+    for k in ("corn", "soybeans", "wheat"):
+        p = _wasde_parse(txt, k)
+        if not p:
+            print(f"  WASDE text: {k} table not parsed — not used")
+            return None
+        res[k] = p
+    return res
+
+
 def wasde(D, N):
     import os
     key = os.environ.get("FAS_API_KEY", "").strip()
-    if not key:
-        return False
     meta = D["meta"]
     last = meta.get("wasde_checked")
     if last and UDC.NOW - datetime.fromisoformat(last) < timedelta(hours=6) and not recent_release(D, "wasde"):
@@ -1013,6 +1084,37 @@ def wasde(D, N):
     latest = max(d for d in WASDE_DATES if datetime.fromisoformat(d + "T12:00").replace(tzinfo=TOR) <= UDC.NOW)
     label = datetime.fromisoformat(latest).strftime("%b %Y")
     W = D.get("wasde") or {}
+    # owner, Dec 10 2026 (Dec WASDE missed at noon): a new month comes from the report's own text first
+    if any((W.get(k) or {}).get("report") != label for k in PSD_CODE):
+        try:
+            OFF = _wasde_official(D, latest)
+        except Exception as e:
+            OFF = None
+            print("  WASDE text unavailable:", type(e).__name__)
+        if OFF:
+            done = []
+            for k, w in W.items():
+                if k not in OFF or w.get("report") == label:
+                    continue
+                o = OFF[k]
+                stored_new = {r[0]: r[2] for r in w["new"]["rows"]}
+                a_, b_ = o["prior"].get("Production"), stored_new.get("Production")
+                if a_ and b_ and abs(a_ / b_ - 1) > 0.02:   # last month's column in the report must be the month the desk holds
+                    print(f"  {k}: report's prior month {a_} vs stored {b_} — not used")
+                    continue
+                for crop in ("new", "old"):
+                    w[crop]["rows"] = [[lab, cur, o[crop].get(lab, cur if crop == "old" else None)] for lab, _p, cur, *_ in w[crop]["rows"]]
+                w["prior_report"], w["report"] = w["report"], label
+                w["source"] = "USDA WASDE " + label + " (official report text, usda.gov/oce)"
+                done.append(k)
+            if done:
+                meta["asof"]["wasde"] = iso(UDC.NOW)
+                if all((W.get(k) or {}).get("report") == label for k in PSD_CODE):
+                    meta["wasde_checked"] = iso(UDC.NOW)
+                print("  wasde (official text):", done, label)
+                return True
+    if not key:
+        return False
     changed, pending = [], False
     for k, code in PSD_CODE.items():
         w = W.get(k)
