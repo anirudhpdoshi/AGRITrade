@@ -175,7 +175,17 @@
   function deskName(go) { var a = (go || "").split("@")[0].split(":"); if (a[0] === "world") return "World markets"; if (a[0] === "briefing") return "Briefing · legislation"; if (a[0] === "earnings") return "US Earnings"; if (a[0] === "events") return "Events"; if (a[0] === "policy") return "Policy · " + (a[1] ? "evidence" : "calendar"); return ({ corn: "Corn", wheat: "Wheat", soybeans: "Soybeans", fx: "USD/CAD", macro: "Macro" })[a[0]] + " · " + ({ overview: "Overview", deriv: "Derivatives", fund: "Fundamentals", inputs: "Input costs", macro: "Macro", dash: "Dashboard", cycle: "Cycle & Fed policy", trade: "Trade & fiscal", rel: "Releases" })[a[1]]; }
   /* one calendar row: time · country · importance · event · actual · forecast · previous · status; click to expand */
   var IMPN = { H: "High", M: "Medium", L: "Low" };
-  function actualOf(e, LD) { var k = relKey(e); if (!LD || !LD.at || !k || !k.macro) return LD && LD.at && LD.txt && !k.macro ? "" : ""; var m = window.mfind && mfind(k.macro); return m ? (window.mval ? mval(m, m.value) : m.value) : ""; }
+  /* the Actual column carries the print in the event's own measure: an m/m row never shows the y/y number (owner, Dec 10 2026:
+     "Core CPI m/m" showed 2.9%). CPI m/m comes from the BLS detail table for the same month; any other mismatch stays blank. */
+  var CPIC = { us_cpi: "SA0", us_core_cpi: "SA0L1E" };
+  function actualOf(e, LD) {
+    var k = relKey(e); if (!LD || !LD.at || !k || !k.macro) return ""; var m = window.mfind && mfind(k.macro); if (!m) return "";
+    var a = /m\/m/.test(e.label) ? "m/m" : /y\/y/.test(e.label) ? "y/y" : "", b = m.measure || "";
+    if (!a || !b || a === b || (b === "m/m change" && a === "m/m")) return window.mval ? mval(m, m.value) : m.value;
+    var CD = DATA.cpi_detail, it = a === "m/m" && CPIC[k.macro] && CD && CD.month === String(m.obs_date || "").slice(0, 7) && (CD.items || []).filter(function (x) { return x.c === CPIC[k.macro]; })[0];
+    var v = it && it.mm ? it.mm[it.mm.length - 1] : null;
+    return v == null ? "" : (v === 0 ? "0.0" : v.toFixed(1)) + "%";
+  }
   function row(e, now) {
     var d = e.t - now, st = d > 15 * MIN ? "up" : d > 0 ? "soon" : d > -10 * MIN ? "due" : "out";
     var LD = st === "out" || st === "due" ? landed(e) : null;
@@ -701,7 +711,7 @@
     if (window.DESK_NAV) DESK_NAV.go("events");
     [300, 900, 1800].forEach(function (ms) { setTimeout(function () { var r = document.querySelector('[data-evopen="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (r && !r._kvs) { r._kvs = 1; r.scrollIntoView({ behavior: "smooth", block: "center" }); r.classList.add("kv-flash"); setTimeout(function () { r.classList.remove("kv-flash"); }, 2400); } }, ms); });
   }
-  window.EVENTS = { imp: imp, ccOf: ccOf, openAt: openAt, today: function () { return todayEvents(Date.now()); }, on: todayEvents, landed: landed, decorate: decorate, render: render, log: log, unlog: unlog, _feed: function () { return feed; }, _diff: diff, _snap: snap, _base: function () { return base; } };
+  window.EVENTS = { imp: imp, ccOf: ccOf, openAt: openAt, actual: function (e) { try { return actualOf(e, landed(e)); } catch (x) { return ""; } }, today: function () { return todayEvents(Date.now()); }, on: todayEvents, landed: landed, decorate: decorate, render: render, log: log, unlog: unlog, _feed: function () { return feed; }, _diff: diff, _snap: snap, _base: function () { return base; } };
   if (ready()) { lastDay = dayIso(Date.now()); render(); paintBadge(); diff(); hookToast(); }
   var evcss = document.createElement("style");
   evcss.textContent = ".evdays{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line);margin:-4px -4px 10px}.evday{background:none;border:0;border-bottom:2px solid transparent;color:var(--text);padding:8px 4px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font:600 13.5px 'IBM Plex Sans',sans-serif}.evday[aria-pressed=true]{background:rgba(110,168,255,.08);border-bottom-color:#6ea8ff}" +

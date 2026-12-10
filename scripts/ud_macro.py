@@ -91,6 +91,23 @@ BLS_SRC = {"us_nfp": "CES0000000001", "us_ur": "LNS14000000", "us_ahe": "CES0500
 BLS_KEY = os.environ.get("BLS_API_KEY", "").strip()
 
 
+UMICH_CSV = "https://www.sca.isr.umich.edu/files/tbmics.csv"   # the survey's own monthly table: FRED posts UMCSENT a month late
+
+
+def _umich_after(after):
+    """Index of Consumer Sentiment months newer than `after`, from the University of Michigan's own table (Month, Year, Index)."""
+    import csv as _csv, io as _io
+    MON = {m: i for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august", "september",
+                                       "october", "november", "december"), 1)}
+    out = []
+    for r in _csv.reader(_io.StringIO(get(UMICH_CSV).text)):
+        if len(r) >= 3 and r[0].strip().lower() in MON and r[1].strip().isdigit() and _num(r[2]) is not None:
+            d = f"{int(r[1]):04d}-{MON[r[0].strip().lower()]:02d}-01"
+            if d > after:
+                out.append((d, float(_num(r[2]))))
+    return sorted(out)
+
+
 class _KeepNewer(Exception):
     """A source is behind what the desk already shows: keep the newer stored print (not a failure)."""
 
@@ -471,6 +488,9 @@ def macro(D, N, only=None):
             elif raw is None:
                 raw = (_fred(sid, start) if src == "fred" else _ism(sid) if src == "ism" else _ivey(sid) if src == "ivey" else _valet_series(sid, 0, start) if src == "valet" else _statcan(sid, 90))
             prevp = (old.get(key) or {}).get("obs_date") or ""
+            gp = ((old.get(key) or {}).get("gap") or {}).get("period")
+            if gp and gp + "-01" > prevp:   # a month with no y/y (Oct 2025 not collected) is still the latest month held: BLS must be
+                prevp = gp + "-01"          # asked for the NEXT one (Dec 10 2026: CPI waited 45 min for FRED because this compared Sep)
             if src == "fred" and key in BLS_SRC and bls_ok and raw[-1][0] <= prevp:   # FRED has nothing new yet: ask BLS itself
                 got = bls_new_for(key)
                 extra = [(d, v) for d, v in got if d > raw[-1][0]]
@@ -480,6 +500,15 @@ def macro(D, N, only=None):
                     raw = raw + extra
                     label = "BLS (release) + FRED history"
                     print(f"  {key}: {len(extra)} newer month(s) straight from BLS")
+            if key == "us_umich":   # owner, Dec 10 2026: every macro row current on its release day
+                try:
+                    ext = _umich_after(raw[-1][0])
+                    if ext:
+                        raw = raw + ext
+                        label = "University of Michigan Surveys of Consumers + FRED history"
+                        print(f"  {key}: {len(ext)} newer month(s) from the survey's own table")
+                except Exception as e_um:
+                    print(f"  {key}: survey table unavailable ({type(e_um).__name__}); FRED only")
             if prevp and raw[-1][0][:10] < prevp[:10]:   # never step back: a lagging source (FRED before its re-post) cannot replace a newer print
                 raise _KeepNewer(f"source still at {raw[-1][0][:10]}; the desk already holds {prevp[:10]}")
             if len(raw) < 3:

@@ -103,7 +103,8 @@
     var IMN = { H: "High", M: "Med", L: "Low" }, MAX = 8, last = "";
     var li = rows.slice(0, MAX).map(function (o) { var I = impOf(o), cc = ccOf(o), past = o.ad ? dayET(o.t) < dayET(now) : o.t <= now, e = o.e || {};
       var dd = dl(o.t), hd = dd !== last && (DW === "d7" || DW === "d14") ? '<div class="kr-d">' + dd + "</div>" : ""; last = dd;
-      var meta = [e.fc ? "fc " + esc(e.fc) : "", e.prev ? "prev " + esc(e.prev) : ""].filter(Boolean).join(" · ");
+      var act = past && e.id && root.EVENTS && EVENTS.actual ? EVENTS.actual(e) : "";
+      var meta = [act ? '<b class="kr-act">act ' + esc(act) + "</b>" : "", e.fc ? "fc " + esc(e.fc) : "", e.prev ? "prev " + esc(e.prev) : ""].filter(Boolean).join(" · ");
       return hd + '<button type="button" class="kr-r' + (past ? " past" : "") + '" data-krid="' + esc(e.id || "") + '" title="Open on the Events page"><time>' + (o.ad ? "All day" : tm(o.t)) + '</time><span class="kr-ev">' +
         (cc && root.flag ? root.flag(cc, 13) + " " : "") + '<b>' + esc((o.oaba ? o.lb.replace(/^OABA:\s*/, "") : o.lb).replace(/^(USD|CAD) /, "")) + "</b>" + (o.oaba ? ' <i class="kev-tag oaba">OABA</i>' : "") +
         '<small><em class="kr-i i' + I + '">' + IMN[I] + "</em>" + (meta ? " " + meta : "") + "</small></span>" +
@@ -177,7 +178,7 @@
     ".kev-rail .kr-r{display:grid;grid-template-columns:58px 1fr auto;gap:8px;align-items:start;text-align:left;width:100%;padding:6px 3px;border:0;border-bottom:1px solid rgba(130,165,215,.1);background:none;color:inherit;cursor:pointer;font:12.5px 'IBM Plex Sans',sans-serif;border-radius:6px}" +
     ".kev-rail .kr-r:hover{background:rgba(47,123,255,.08)}.kev-rail .kr-r time{color:#8f9db3;padding-top:1px}.kev-rail .kr-ev b{color:#e6edf6;font-weight:600}.kev-rail .kr-ev small{display:block;color:#8494aa;font-size:11px;margin-top:2px}" +
     ".kev-rail .kr-i{font-style:normal;font-weight:700;font-size:10px;padding:0 5px;border-radius:3px;color:#fff;margin-right:4px}.kev-rail .kr-i.iH{background:#d64545}.kev-rail .kr-i.iM{background:#c99a1c}.kev-rail .kr-i.iL{background:#3b5b9a}" +
-    ".kev-rail .kr-cd{color:#f3d27a;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}.kev-rail .kr-cd.done{color:#8f9db3}.kev-rail .kr-r.past{opacity:.6}" +
+    ".kev-rail .kr-cd{color:#f3d27a;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}.kev-rail .kr-cd.done{color:#8f9db3}.kev-rail .kr-act{color:#e8eef7;font-weight:700}.kev-rail .kr-r.past{opacity:.6}" +
     ".kev-rail .kr-e{color:#8f9db3;font-size:12px;margin:8px 2px}.kev-rail .kr-more{margin-top:5px;background:none;border:0;color:#9fd0ff;font:600 11.5px 'IBM Plex Sans',sans-serif;cursor:pointer}" +
     "tr.kv-flash td{animation:kvFlash 2.4s ease-out}@keyframes kvFlash{0%{background:rgba(233,185,73,.35)}100%{background:transparent}}";
   doc.head.appendChild(css);

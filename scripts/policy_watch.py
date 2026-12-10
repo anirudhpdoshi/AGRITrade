@@ -53,8 +53,6 @@ def _text(h):
     return re.sub(r"\s+", " ", t).strip()
 
 
-BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36",
-           "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "en-CA,en;q=0.9"}
 DEADLINE = [float("inf")]   # per-check time budget so a slow bank site never stalls the 60-s fast lane
 PROBE = []   # what each URL returned on this check - stored with the 'awaiting' record so a silent miss is never silent
 
@@ -64,13 +62,13 @@ def _short(u):
 
 
 def _get(url):
-    """GET with the desk UA, then a browser UA if the site refuses bots (403/429/503 on busy announcement days).
+    """GET with the desk UA (no browser user-agent retry: a site that blocks automated reads is respected).
     Every outcome is recorded in PROBE."""
     last = None
     if time.monotonic() > DEADLINE[0]:
         PROBE.append({"u": _short(url), "s": "skipped (check budget used)"})
         return None
-    for hdr in (UA, BROWSER):
+    for hdr in (UA,):   # owner rule: a site that refuses automated reads is never retried with a browser user-agent
         try:
             r = requests.get(url, headers=hdr, timeout=(4, 8))
         except Exception as e:
@@ -100,6 +98,35 @@ def _boc_valet(day):
         return None
     d, v = sorted(obs)[-1]
     return {"url": "https://www.bankofcanada.ca/rates/interest-rates/key-variable/", "rate": v, "verb": "", "text": "", "src": "valet " + d}
+
+
+RX_BOC = r"(lower|reduc|cut|rais|increas|held|hold|maintain|kept|left)\w*\s+(?:its|the)\s+target for the overnight rate\s+(?:(?:by|at|to)\s+)?(?:\d+\s+basis points\s+to\s+)?([\d.,]+\s*[¼½¾]?)\s*(?:%|per\s*cent|percent)"
+RX_FED = r"(lower|reduc|cut|rais|increas|maintain|held|hold|keep)\w*\s+the target range for the federal funds rate\s+(?:by\s+[\w\s/-]+?\s+percentage point\s+)?(?:at|to)\s+([\d\s/-]+?)\s+to\s+([\d\s/-]+?)\s+percent"
+
+
+def _from_intel(bank, day):
+    """Fallback: the decision statement already captured by the policy-intelligence job (policy.json, `policyintel` branch) —
+    including official text the owner supplied when a bank's site blocks automated reads (BoC, Dec 2026)."""
+    h = _get("https://raw.githubusercontent.com/anirudhpdoshi/AGRITrade/policyintel/policy.json")
+    if not h:
+        return None
+    import json as _j
+    J = _j.loads(h)
+    docs = J["docs"] if isinstance(J.get("docs"), list) else list((J.get("docs") or {}).values())
+    for d in sorted(docs, key=lambda x: x.get("published_at") or "", reverse=True):
+        if d.get("bank") != bank or d.get("type") != "statement" or (d.get("published_at") or "")[:10] != day.isoformat():
+            continue
+        t = " ".join(str(d.get(k) or "") for k in ("excerpt", "summary"))
+        mm = re.search(RX_BOC if bank == "boc" else RX_FED, t, re.I)
+        if not mm:
+            continue
+        out = {"url": d.get("url"), "verb": mm.group(1).lower(), "text": t, "src": "policy intel"}
+        if bank == "boc":
+            out["rate"] = _num(mm.group(2))
+        else:
+            out["lo"], out["rate"] = _num(mm.group(2)), _num(mm.group(3))
+        return out
+    return None
 
 
 def _boc(day):
@@ -135,6 +162,9 @@ def _boc(day):
         rate = _num(mm.group(2))
         body = t[mm.start(): mm.start() + 6000]
         return {"url": u, "rate": rate, "verb": mm.group(1).lower(), "text": body}
+    got = _from_intel("boc", day)
+    if got:
+        return got
     try:
         return _boc_valet(day)
     except Exception:
@@ -167,7 +197,7 @@ def _fed(day):
         lo, hi = _num(mm.group(2)), _num(mm.group(3))
         body = t[max(0, mm.start() - 2500): mm.start() + 3500]
         return {"url": u, "rate": hi, "lo": lo, "verb": mm.group(1).lower(), "text": body}
-    return None
+    return _from_intel("fed", day)
 
 
 def tone(text, change_bp, surprise_bp):
@@ -202,15 +232,17 @@ def watch(D, now=None, tor=None):
     for bank, key, ccy, ev, fn in (("boc", "ca_policy", "CAD", "Overnight Rate", _boc), ("fed", "us_policy", "USD", "Federal Funds Rate", _fed)):
         for s_ in (cal.get(key) or {}).get("dates", []):
             t0 = datetime.fromisoformat(s_).replace(tzinfo=tor)
-            if not (t0 - timedelta(minutes=2) <= now <= t0 + timedelta(hours=3)):
-                continue
             rec = W.get(bank) or {}
-            if rec.get("date") == t0.date().isoformat() and rec.get("rate") is not None:
+            done = rec.get("date") == t0.date().isoformat() and rec.get("status") == "out"
+            # Dec 9 2026: an awaiting record carried the previous meeting's rate, so the check made 2 min before 2:00 PM was the only one —
+            # neither the FOMC nor the BoC decision was ever read. Now: keep checking until the decision is out (3 h window, 36 h catch-up).
+            if done or not (t0 - timedelta(minutes=2) <= now <= t0 + timedelta(hours=36)):
                 continue
             prev = None
             for m in D.get("macro", []) + D.get("macro_extra", []):
                 if m.get("key") == key:
-                    prev = m.get("value") if not rec.get("prev") else rec["prev"]
+                    before = [v for d_, v in (m.get("long") or []) if str(d_)[:10] < t0.date().isoformat()]   # the official rate on the eve of the decision
+                    prev = before[-1] if before else (m.get("value") if (m.get("obs_date") or "") < t0.date().isoformat() else rec.get("prev"))
             if bank == "boc" and (D.get("fx") or {}).get("policy", {}).get("corra_now") is not None and prev is None:
                 prev = D["fx"]["policy"]["corra_now"]
             base = {"bank": bank, "date": t0.date().isoformat(), "t_sched": t0.isoformat(), "prev": prev, "fc": _fc(D, ccy, ev),
@@ -290,15 +322,19 @@ def apply_decisions(D):
             continue
         day, rate = r["date"], float(r["rate"])
         m = macro.get(key)
-        if m and (m.get("obs_date") or "") < day:
+        if m and ((m.get("obs_date") or "") < day or ((m.get("obs_date") or "") == day and m.get("value") != rate)):   # the official series' decision-day value is still the old rate
             m.update(prior=m.get("value"), value=rate, chg=round(rate - (m.get("value") or rate), 2), obs_date=day,
                      period=datetime.fromisoformat(day).strftime("%b %-d"), src_live=f"{'Bank of Canada' if bank == 'boc' else 'FOMC'} statement {day} (read by the desk)")
             lab = datetime.fromisoformat(day).strftime("%b %-d")
             for k in ("history", "hist24"):
                 if isinstance(m.get(k), list) and (not m[k] or m[k][-1][0] != lab):
                     m[k].append([lab, rate])
+                elif isinstance(m.get(k), list):
+                    m[k][-1][1] = rate
             if isinstance(m.get("long"), list) and (not m["long"] or m["long"][-1][0] < day):
                 m["long"].append([day, rate])
+            elif isinstance(m.get("long"), list) and m["long"][-1][0] == day:
+                m["long"][-1][1] = rate
             changed = True
         dec = {"date": day, "decision": r.get("decision"), "rate": rate, "lo": r.get("lo"), "prev": r.get("prev"), "change_bp": r.get("change_bp"),
                "tone": r.get("tone"), "url": r.get("url"), "t_seen": r.get("t_seen")}
