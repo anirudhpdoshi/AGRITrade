@@ -113,8 +113,13 @@
     Object.keys(YC).forEach(function (t) { var e = YC[t]; if (!liveRow || !e || e.stale || e.y == null || !e.ts) return;
       var d = new Date(e.ts).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); if (d !== liveRow.d) return; liveRow.ca[t] = e.y; EST["ca" + t] = 1; });
     var H = liveRow ? H0.concat([liveRow]) : H0;
-    function caAt(e, t) { if (e.ca && e.ca[t] != null) return e.ca[t]; return e.live ? lastOff.ca && lastOff.ca[t] : undefined; }
-    function ser(t, k) { var o = []; H.forEach(function (e) { var u = e.us && e.us[t], c = k === "sp" ? caAt(e, t) : e.ca && e.ca[t];
+    /* Canada 20Y (owner, Dec 10 2026): the Bank of Canada publishes no 20-year benchmark and the sites quoting the Dec 2045 bond
+       cannot be read automatically, so the desk shows an ESTIMATE — straight-line in maturity between the GoC 10Y and long (30Y)
+       benchmarks — always marked ≈ and never presented as a quoted bond */
+    function ca20(c) { return c && c["10Y"] != null && c["30Y"] != null ? Math.round((c["10Y"] + (c["30Y"] - c["10Y"]) * 0.5) * 1000) / 1000 : undefined; }
+    function caOwn(e, t) { var c = e.ca || {}; return c[t] != null ? c[t] : t === "20Y" ? ca20(c) : undefined; }
+    function caAt(e, t) { var v = caOwn(e, t); if (v != null) return v; return e.live ? caOwn(lastOff, t) : undefined; }
+    function ser(t, k) { var o = []; H.forEach(function (e) { var u = e.us && e.us[t], c = k === "sp" ? caAt(e, t) : caOwn(e, t);
       var v = k === "us" ? u : k === "ca" ? c : (u != null && c != null ? (u - c) * 100 : null); if (v != null && isFinite(v)) o.push({ d: e.d, v: v }); }); return o; }
     function refBack(S, days) { if (S.length < 2) return null; var cut = tms(S[S.length - 1].d) - days * DAY; for (var i = S.length - 2; i >= 0; i--) if (tms(S[i].d) <= cut + 3600e3) return S[i]; return null; }
     function deltas(S, k) { if (!S.length) return null; var c = S[S.length - 1], m = k === "sp" ? 1 : 100, r1 = S.length > 1 ? S[S.length - 2] : null, r7 = refBack(S, 7), r30 = refBack(S, 30);
@@ -129,8 +134,8 @@
              ["ca", "Canada", "BoC T-bill / GoC benchmark", "#ff6b6b", function (z) { return nf(z.v, 2) + "%"; }],
              ["sp", "Spread US − CA", "basis points (bp)", "#f5b041", function (z) { return bpS(z.v); }]];
     var body = G.map(function (g) {
-      var main = '<tr class="ym" style="--gc:' + g[3] + '"><th scope="row"><span class="yn">' + g[1] + "</span><small>" + g[2] + "</small></th>" + R.map(function (r) { var z = r[g[0]], lv = z && liveRow && z.d === liveRow.d, es = lv && (EST["us" + r.t] || (g[0] === "ca" && EST["ca" + r.t]));
-        return '<td class="yv' + (lv ? " ylive" : "") + '"' + (lv ? ' title="' + (es ? "Estimated from the delayed feed" : "Delayed live") + (g[0] === "sp" ? " · US live − Canada official close" : "") + '"' : "") + ">" + (es ? "≈" : "") + (z ? g[4](z) : "—") + "</td>"; }).join("") + "</tr>";
+      var main = '<tr class="ym" style="--gc:' + g[3] + '"><th scope="row"><span class="yn">' + g[1] + "</span><small>" + g[2] + "</small></th>" + R.map(function (r) { var z = r[g[0]], lv = z && liveRow && z.d === liveRow.d, es = (lv && (EST["us" + r.t] || (g[0] === "ca" && EST["ca" + r.t]))) || (r.t === "20Y" && g[0] !== "us");
+        return '<td class="yv' + (lv ? " ylive" : "") + '"' + (r.t === "20Y" && g[0] !== "us" ? ' title="Estimate: midpoint of the GoC 10-year and long (30-year) benchmarks — the Bank of Canada publishes no 20-year benchmark; not a quoted bond"' : lv ? ' title="' + (es ? "Estimated from the delayed feed" : "Delayed live") + (g[0] === "sp" ? " · US live − Canada official close" : "") + '"' : "") + ">" + (es ? "≈" : "") + (z ? g[4](z) : "—") + "</td>"; }).join("") + "</tr>";
       return '<tbody class="yg" style="--gc:' + g[3] + '">' + main + [["d1", "1 day"], ["d7", "7 days"], ["d30", "1 month"]].map(function (q) {
         return '<tr class="ys"><th scope="row">Δ ' + q[1] + " <small>bp</small></th>" + R.map(function (r) { var z = r[g[0]]; return pill(z && z[q[0]]); }).join("") + "</tr>"; }).join("") + "</tbody>"; }).join("");
     var table = '<div class="ytw"><table class="ytx no-tx no-nf"><thead><tr><th class="yc">Tenor</th>' + R.map(function (r) { return "<th>" + r.t + "</th>"; }).join("") + "</tr></thead>" + body + "</table></div>";
@@ -149,8 +154,8 @@
     for (var y = Math.ceil(lo / step) * step; y <= hi + 1e-9; y += step) grid += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Yv(y).toFixed(1) + '" y2="' + Yv(y).toFixed(1) + '" class="ygl"/><text x="' + (L - 10) + '" y="' + (Yv(y) + 4).toFixed(1) + '" text-anchor="end" class="yax">' + y.toFixed(1) + "%</text>";
     var xt = R.map(function (r, i) { return '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + T + '" y2="' + B + '" class="ygl v"/><text x="' + X(i).toFixed(1) + '" y="' + (B + 22) + '" text-anchor="middle" class="ytk">' + r.t + "</text>"; }).join("");
     var spl = both.map(function (p) { if (p[3] == null) return ""; var ym = (p[1] + p[2]) / 2;
-      return '<g class="ysp"><rect x="' + (p[0] - 23).toFixed(1) + '" y="' + (ym - 11).toFixed(1) + '" width="46" height="22" rx="11"/><text x="' + p[0].toFixed(1) + '" y="' + (ym + 5).toFixed(1) + '" text-anchor="middle">' + bpS(p[3]) + "</text></g>"; }).join("");
-    function lbl(P, cl, above) { return P.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5" fill="' + cl + '" class="ydot"/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + (above ? -13 : 24)).toFixed(1) + '" text-anchor="middle" class="yvl" fill="' + cl + '">' + nf(p[2], 2) + "</text>"; }).join(""); }
+      return '<g class="ysp"><rect x="' + (p[0] - 23).toFixed(1) + '" y="' + (ym - 11).toFixed(1) + '" width="46" height="22" rx="11"/><text x="' + p[0].toFixed(1) + '" y="' + (ym + 5).toFixed(1) + '" text-anchor="middle">' + (p[4] === "20Y" ? "≈" : "") + bpS(p[3]) + "</text></g>"; }).join("");
+    function lbl(P, cl, above) { return P.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5" fill="' + cl + '" class="ydot"/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + (above ? -13 : 24)).toFixed(1) + '" text-anchor="middle" class="yvl" fill="' + cl + '">' + (cl === "#ff6b6b" && R[p[3]] && R[p[3]].t === "20Y" ? "≈" : "") + nf(p[2], 2) + "</text>"; }).join(""); }
     function endTag(P, cl, name) { if (!P.length) return ""; var p = P[P.length - 1]; return '<text x="' + (W - Rr + 16) + '" y="' + (p[1] + 5).toFixed(1) + '" class="yend" fill="' + cl + '">' + name + "</text>"; }
     var svg = '<svg class="ysv rl-off" viewBox="0 0 ' + W + " " + (B + 52) + '" role="img" aria-label="US and Canada government yield curves, today and one month ago, with the US minus Canada spread in basis points">' +
       '<defs><linearGradient id="ysBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3f7" stop-opacity=".22"/><stop offset="1" stop-color="#ff6b6b" stop-opacity=".22"/></linearGradient>' +
@@ -165,7 +170,7 @@
     return '<div class="dk-yt dk-yt3"><div class="yhd"><div><b>US vs Canada yields &amp; spread</b><span>' + (liveRow ? '<em class="ylv-tag">● Delayed live ' + esc(new Date(liveTs).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })) + " ET</em> US (≈ estimated tenors) · Canada and the rest: official close " + esc(last) : "Official close " + esc(last)) + " · yields in % · spread and changes in basis points · Δ 7 days and Δ 1 month compare with the last close on or before that date</span></div>" +
       '<div class="ylg"><span><i style="background:#4fc3f7"></i>United States</span><span><i style="background:#ff6b6b"></i>Canada</span><span><i class="b"></i>Spread US − CA (bp chips)</span><span><i class="d"></i>1 month ago</span></div></div>' +
       table + '<figure class="ych">' + svg + "</figure>" + curveSpreadsHTML() +
-      '<p class="dk-gnote">US: Treasury par curve. Canada: Bank of Canada T-bills (1M–1Y) and GoC benchmarks (2Y–10Y; 30Y = long benchmark). Canada publishes no 20-year benchmark, so the 20-year Canada and spread cells are blank.</p></div>';
+      '<p class="dk-gnote">US: Treasury par curve. Canada: Bank of Canada T-bills (1M–1Y) and GoC benchmarks (2Y–10Y; 30Y = long benchmark). Canada publishes no 20-year benchmark: the 20-year Canada yield and spread marked ≈ are an estimate (midpoint of the GoC 10-year and long benchmarks), not a quoted bond.</p></div>';
   }
   /* curve spreads (owner, Dec 10 2026): 2s5s, 2s10s and 2s30s for each country and the US − Canada differential, official
      closes, with the change over 1 day, 7 days and 1 month — same table style as the yields table, used on Desk and FX & Rates */
