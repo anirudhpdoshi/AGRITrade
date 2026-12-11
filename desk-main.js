@@ -1782,7 +1782,7 @@ function cockpitHTML(key){
     (st&&st.p3y!=null?'3-yr pctile <b>'+fmt(st.p3y,0)+'</b>':'')+(st&&st.pct_oi!=null?' · '+fmt(st.pct_oi,1)+'% OI':'')+
     (P?'<br>est. avg entry <b>$'+fmt(P.entry,4)+'</b> · <span class="'+cls(P.per)+'">'+(P.per>=0?'in profit':'underwater')+' '+sgn(P.tot/1e6,0,'M')+'</span>':'')+kAsof('CFTC positions as of '+esc(fmtShortDate(last.date))+' · weekly report, Fri 3:30 PM ET')));
   return '<div class="tile wide kpi-strip cockpit" data-src="options"><div class="cockpit-h">Derivatives cockpit · '+GMETA[key].name+' <span class="h2note">options on '+esc(U.c)+' @ '+fmt(U.F,4)+' ('+U.how+')</span></div>'+cards.join('')+
-    '<div class="stamp" style="grid-column:1/-1">IV/HV/IV-percentile: '+esc(String(V.src||'chain data').replace(/^IBKR snapshot,\s*/,'options snapshot, '))+' · implied move = F × IV × √(sessions/252) · σ₁₀ = 10-session 1σ · full carry = days between first notice days × (storage 0.265¢/bu/day + financing/360 × F), financing = 90-day SOFR Average + 2.25% · fund entry = weekly net changes priced at that report week’s average settle</div></div>';
+    '<div class="stamp" style="grid-column:1/-1">IV/HV/IV-percentile: '+esc(String(V.src||'chain data').replace(/^IBKR snapshot,\s*/,'options snapshot, '))+' · implied move = F × IV × √(sessions/252) · σ₁₀ = 10-session 1σ · full carry = days between first notice days × (CBOT storage charge + financing/360 × F) — storage 0.265¢/bu/day (wheat: the CBOT variable rate in force), financing = 90-day SOFR Average + 2.25% · fund entry = weekly net changes priced at that report week’s average settle</div></div>';
 }
 function volTermHTML(key){
   var g=DATA.grains[key], V=g.vol, H=g.vol_hist||[], S=skewMetrics(key);

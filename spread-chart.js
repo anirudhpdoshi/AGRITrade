@@ -37,18 +37,22 @@
     return { v: Math.round((a.px - b.px) * 1e4) / 100, ts: Math.max(ta, tb), day: day, label: a.label || "" };
   }
   /* full carry (owner, Dec 11 2026, as the broker's carry sheet computes it): storage + financing between the two contracts'
-     first notice days. Storage 0.00265 $/bu/day (CBOT corn & soybean rate; wheat's CBOT rate is variable — the same figure is
-     used and labelled), financing = 90-day SOFR Average + 2.25% a year on the nearby price, actual/360.
-     First notice day = last business day of the month before the delivery month (weekends; exchange holidays not applied). */
-  var CAR = { st: { corn: 0.00265, soybeans: 0.00265, wheat: 0.00265 }, add: 2.25 }, MC = { F: 1, G: 2, H: 3, J: 4, K: 5, M: 6, N: 7, Q: 8, U: 9, V: 10, X: 11, Z: 12 };
-  function fnd(c) { var m = /([FGHJKMNQUVXZ])(\d{2})$/.exec(c || ""); if (!m) return null; var d = new Date(Date.UTC(2000 + +m[2], MC[m[1]] - 1, 0)); while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() - 1); return d; }
+     first notice days. Storage = the CBOT premium charge for each commodity (see storage()), financing = 90-day SOFR Average + 2.25% a year on the nearby price, actual/360.
+     First notice day = last CBOT business day of the month before the delivery month (weekends and the exchange's full-closure holidays in market-hours.js skipped). */
+  var CAR = { add: 2.25 }, MC = { F: 1, G: 2, H: 3, J: 4, K: 5, M: 6, N: 7, Q: 8, U: 9, V: 10, X: 11, Z: 12 };
+  function closed(d) { var H = root.MKT && MKT.H, k = d.toISOString().slice(0, 10); return d.getUTCDay() === 0 || d.getUTCDay() === 6 || !!(H && H[k] && H[k].grain === "X"); }
+  function fnd(c) { var m = /([FGHJKMNQUVXZ])(\d{2})$/.exec(c || ""); if (!m) return null; var d = new Date(Date.UTC(2000 + +m[2], MC[m[1]] - 1, 0)); while (closed(d)) d.setUTCDate(d.getUTCDate() - 1); return d; }
+  /* CBOT storage (premium) charge, $/bu/day. Corn and soybeans 0.00265. Wheat is variable (VSR): 0.00165 from Mar 19 2026
+     (CME SER-9694), rising to 0.00265 after the December 2026 contracts expire (CME SER-9809, certain whatever the VSR result).
+     The next wheat VSR determination can change it again — update here when CME publishes it. */
+  function storage(key, from) { if (key !== "wheat") return 0.00265; return from < new Date(Date.UTC(2026, 11, 15)) ? 0.00165 : 0.00265; }
   function rate() { var F = (root.DATA && DATA.fx) || {}; if (F.sofr90 && F.sofr90.v != null) return { r: F.sofr90.v + CAR.add, base: F.sofr90.v, lbl: "90-day SOFR avg " + F.sofr90.v.toFixed(2) + "% + 2.25%", d: F.sofr90.d };
     var t = F.treasury && +F.treasury["3M"]; return t ? { r: t + CAR.add, base: t, lbl: "US 3-month bill " + t.toFixed(2) + "% + 2.25% (SOFR average not loaded yet)" } : null; }
   function frontPx(g, c) { var q = (g.quotes || {})[c]; if (q && q.px != null && !q.stale) return q.px * 100; var r = (g.roll || []).filter(function (x) { return x.contract === c; })[0]; return r && r.settle != null ? r.settle * 100 : null; }
   function carry(key, near, far, Fc) {
     var a = fnd(near), b = fnd(far), R = rate(); if (!a || !b || !R || !Fc || b <= a) return null;
-    var days = Math.round((b - a) / 864e5), st = (CAR.st[key] || 0.00265) * days * 100, it = Fc * R.r / 100 * days / 360;
-    return { fc: st + it, st: st, it: it, days: days, a: a, b: b, R: R, F: Fc, vsr: key === "wheat" };
+    var sr = storage(key, a), days = Math.round((b - a) / 864e5), st = sr * days * 100, it = Fc * R.r / 100 * days / 360;
+    return { fc: st + it, st: st, it: it, days: days, a: a, b: b, R: R, F: Fc, sr: sr, vsr: key === "wheat" };
   }
   function fd(d) { return d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" }); }
   var RANGES = [["1m", "1M", 22], ["3m", "3M", 64], ["6m", "6M", 130]];
@@ -106,7 +110,7 @@
       kp(L ? "Live · " + esc(L.label) : "Settle · " + dl(pts[pts.length - 1][0]), c2(cur), "") + kp(L ? "vs settle" : "vs prior settle", c2(chg), chg > 0.005 ? "up" : chg < -0.005 ? "dn" : "") +
       kp("9-day EMA", c2(eNow), "ema") + (C ? kp("Full carry", c2(-C.fc) + " <small>" + C.days + " d</small>", "fc") + kp("% of full carry", (-cur / C.fc * 100).toFixed(1) + "%", "fc") + kp("Gap to full carry", c2(cur + C.fc), "") : "") + kp("High", c2(hiV) + " <small>" + dAt(hiI) + "</small>", "up") + kp("Low", c2(loV) + " <small>" + dAt(loI) + "</small>", "dn") + rng + "</div>" +
       '<div class="spc-cw">' + svg + '<div class="spc-tip" hidden></div></div><p class="spc-rd">' + esc(read) + "</p>" +
-      (C ? '<p class="spc-fm">Full carry ' + esc(p.near) + "→" + esc(p.far) + ": first notice " + fd(C.a) + " → " + fd(C.b) + " = " + C.days + " days · storage " + C.days + " × 0.265¢ = " + C.st.toFixed(2) + "¢" + (C.vsr ? " (wheat's CBOT storage rate is variable; corn/soy rate used)" : "") + " · financing " + (C.F / 100).toFixed(4) + " $/bu × " + C.R.r.toFixed(2) + "% (" + esc(C.R.lbl) + ") × " + C.days + "/360 = " + C.it.toFixed(2) + "¢ · total " + C.fc.toFixed(2) + "¢</p>" : "");
+      (C ? '<p class="spc-fm">Full carry ' + esc(p.near) + "→" + esc(p.far) + ": first notice " + fd(C.a) + " → " + fd(C.b) + " = " + C.days + " days · storage " + C.days + " × " + (C.sr * 100).toFixed(3) + "¢ = " + C.st.toFixed(2) + "¢" + (C.vsr ? " (CBOT wheat variable storage rate in force after the Dec 2026 expiry, CME SER-9809)" : "") + " · financing " + (C.F / 100).toFixed(4) + " $/bu × " + C.R.r.toFixed(2) + "% (" + esc(C.R.lbl) + ") × " + C.days + "/360 = " + C.it.toFixed(2) + "¢ · total " + C.fc.toFixed(2) + "¢</p>" : "");
   }
   function qAge(g, p) {   /* when the delayed quotes behind the live end were stamped */
     var Q = g.quotes || {}, a = Q[p.near], b = Q[p.far], t = Math.max(a && Date.parse(a.ts) || 0, b && Date.parse(b.ts) || 0);
