@@ -131,6 +131,14 @@ def yields(D, N):
     d0 = dates[-1]
     fx = D["fx"]
     fx["treasury"].update({k: v for k, v in us[d0].items()})
+    # 90-day SOFR Average (NY Fed, published ~8:00 ET each business day) — the financing leg of grain full carry, as the
+    # owner's broker computes it (90-day SOFR + 2.25%, owner Dec 11 2026)
+    try:
+        so = _fred("SOFR90DAYAVG", (datetime.fromisoformat(d0) - timedelta(days=45)).date().isoformat())
+        if so and 0 < so[-1][1] < 15:
+            fx["sofr90"] = {"v": round(so[-1][1], 5), "d": so[-1][0], "src": "NY Fed 90-day SOFR Average (FRED SOFR90DAYAVG)"}
+    except Exception as e:
+        print("  90-day SOFR average skipped:", type(e).__name__)
     # owner, Dec 10 2026: one US vs Canada table across the app — 1M, 3M, 1Y (BoC T-bills), 2Y, 3Y, 5Y, 10Y, 30Y (GoC benchmarks;
     # 30Y = long benchmark) with the spread and its change over 1 day, 1 week and 1 month. 20Y is US-only (no GoC 20-year
     # benchmark), so it is not a spread row: the Desk curve table shows the US 20Y alone.

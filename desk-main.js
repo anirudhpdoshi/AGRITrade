@@ -1728,7 +1728,7 @@ function canadaChartsHTML(key){
 }
 
 /* ================= DERIVATIVES COCKPIT ================= */
-var CARRY={storage:0.00165, days:{corn:90, wheat:90, soybeans:61}, fin_add:2.0};  /* $/bu/day (16.5/100 ¢), first-delivery-day gap, financing = US 3M bill + 200 bp */
+var CARRY={storage:0.00265, days:{corn:90, wheat:90, soybeans:61}, fin_add:2.25};  /* fallback only — SPREADC.carry is the model */  /* $/bu/day (16.5/100 ¢), first-delivery-day gap, financing = US 3M bill + 200 bp */
 var BU_CONTRACT=5000;
 function tradingDaysTo(t){ var n=0, d=new Date(); d.setHours(12,0,0,0); var end=new Date(t); while(d<end){ d.setDate(d.getDate()+1); var w=d.getDay(); if(w!==0&&w!==6&&d<=end) n++; } return Math.max(n,1); }
 function optUnderlying(key){
@@ -1749,8 +1749,12 @@ function skewMetrics(key){
   return {rr:c.iv-p.iv, bf:(c.iv+p.iv)/2-atm, call:c.iv, put:p.iv, kc:U.F*(1+m), kp:U.F*(1-m), clamp:c.clamp||p.clamp, atm:atm};
 }
 function fullCarry(key){
-  var R=rollData(key), L=R.dailyN[R.dailyN.length-1], F=L[5]!=null?L[5]:+DATA.grains[key].fan.anchor, r=(+DATA.fx.treasury['3M']||4)+CARRY.fin_add, days=CARRY.days[key];
-  var fc=days*(r/100/360*F+CARRY.storage)*100;   /* cents/bu */
+  var R=rollData(key), L=R.dailyN[R.dailyN.length-1], F=L[5]!=null?L[5]:+DATA.grains[key].fan.anchor;
+  /* one carry model across the app (owner, Dec 11 2026): days between the two contracts' first notice days, storage 0.00265 $/bu/day,
+     financing 90-day SOFR Average + 2.25% on the nearby price, actual/360 — spread-chart.js SPREADC.carry */
+  var C=window.SPREADC&&SPREADC.carry?SPREADC.carry(key, R.front, R.def, F*100):null;
+  if(C) return {fc:C.fc, sp:L[4], pct:-L[4]/C.fc*100, r:C.R.r, days:C.days, front:R.front, def:R.def};
+  var r=(+DATA.fx.treasury['3M']||4)+CARRY.fin_add, days=CARRY.days[key], fc=days*(r/100/360*F+CARRY.storage)*100;
   return {fc:fc, sp:L[4], pct:-L[4]/fc*100, r:r, days:days, front:R.front, def:R.def};
 }
 function fundPnl(key){
@@ -1778,7 +1782,7 @@ function cockpitHTML(key){
     (st&&st.p3y!=null?'3-yr pctile <b>'+fmt(st.p3y,0)+'</b>':'')+(st&&st.pct_oi!=null?' · '+fmt(st.pct_oi,1)+'% OI':'')+
     (P?'<br>est. avg entry <b>$'+fmt(P.entry,4)+'</b> · <span class="'+cls(P.per)+'">'+(P.per>=0?'in profit':'underwater')+' '+sgn(P.tot/1e6,0,'M')+'</span>':'')+kAsof('CFTC positions as of '+esc(fmtShortDate(last.date))+' · weekly report, Fri 3:30 PM ET')));
   return '<div class="tile wide kpi-strip cockpit" data-src="options"><div class="cockpit-h">Derivatives cockpit · '+GMETA[key].name+' <span class="h2note">options on '+esc(U.c)+' @ '+fmt(U.F,4)+' ('+U.how+')</span></div>'+cards.join('')+
-    '<div class="stamp" style="grid-column:1/-1">IV/HV/IV-percentile: '+esc(String(V.src||'chain data').replace(/^IBKR snapshot,\s*/,'options snapshot, '))+' · implied move = F × IV × √(sessions/252) · σ₁₀ = 10-session 1σ · full carry = days × (financing/360 × F + storage), storage 16.5/100¢/bu/day (CBOT corn rate; wheat VSR floor), financing = US 3M bill + 2% · fund entry = weekly net changes priced at that report week’s average settle</div></div>';
+    '<div class="stamp" style="grid-column:1/-1">IV/HV/IV-percentile: '+esc(String(V.src||'chain data').replace(/^IBKR snapshot,\s*/,'options snapshot, '))+' · implied move = F × IV × √(sessions/252) · σ₁₀ = 10-session 1σ · full carry = days between first notice days × (storage 0.265¢/bu/day + financing/360 × F), financing = 90-day SOFR Average + 2.25% · fund entry = weekly net changes priced at that report week’s average settle</div></div>';
 }
 function volTermHTML(key){
   var g=DATA.grains[key], V=g.vol, H=g.vol_hist||[], S=skewMetrics(key);
