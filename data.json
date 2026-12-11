@@ -23147,11 +23147,16 @@
      }
     ],
     "note": "Official daily closes · spread = US − Canada in basis points · US ON = SOFR, CA ON = CORRA"
+   },
+   "sofr90": {
+    "v": 3.91317,
+    "d": "2026-12-11",
+    "src": "NY Fed 90-day SOFR Average (FRED SOFR90DAYAVG)"
    }
   },
   "meta": {
    "built_at": "2026-10-22T14:28:00-04:00",
-   "updated_at": "2026-12-11T14:30:26-05:00",
+   "updated_at": "2026-12-11T14:39:30-05:00",
    "updated_by": "GitHub Action refresh",
    "asof": {
     "fx_spot": "2026-12-11T14:28:00-05:00",
@@ -23199,47 +23204,10 @@
    },
    "last_run": {
     "ok": [
-     "oaba",
-     "seasonality_track",
-     "expired_track",
-     "policy_watch",
-     "fx_spot",
-     "fx_alpha",
-     "fx_closes",
-     "yields",
-     "spread_monitor",
-     "cftc_fx",
-     "cftc_grains",
-     "grains_quote",
-     "yields_live",
-     "energy",
-     "crosses",
-     "news",
-     "calendar",
-     "fed_odds",
-     "releases",
-     "cpi_detail",
-     "grain_long",
-     "release_hist",
-     "macro_parts",
-     "settles",
-     "spreads",
-     "exports",
-     "wasde",
-     "ca_calendar",
-     "sd_hist",
-     "inputs",
-     "ext",
-     "fx_model",
-     "optflow",
-     "ust",
-     "ust_dashboard"
+     "yields"
     ],
-    "failed": [
-     "us_states",
-     "macro"
-    ],
-    "at": "2026-12-11T14:30:26-05:00"
+    "failed": [],
+    "at": "2026-12-11T14:39:30-05:00"
    },
    "releases_checked": "2026-12-11T14:30:26-05:00",
    "exports_checked": "2026-12-11T11:16:06-05:00",
@@ -23335,11 +23303,7 @@
    "ust_checked": "2026-12-11T11:16:06-05:00",
    "oaba_checked": "2026-12-11T11:16:06-05:00",
    "wasde_checked": "2026-12-11T11:16:06-05:00",
-   "macro_checked": "2026-12-10T16:45:49-05:00",
-   "last_errors": {
-    "us_states": "BlockTimeout: block exceeded its time limit",
-    "macro": "BlockTimeout: block exceeded its time limit"
-   }
+   "macro_checked": "2026-12-10T16:45:49-05:00"
   },
   "macro": [
    {
