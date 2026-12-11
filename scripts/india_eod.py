@@ -322,12 +322,18 @@ def main():
     body.setdefault("cash_hist", {}); body.setdefault("part_hist", {})
     # the latest trading day with an F&O bhavcopy (today after the close, else the previous one)
     fo = day = None
-    for d in last_days(today):
-        try:
-            z = zipfile.ZipFile(io.BytesIO(get(s, NSA + f"fo/BhavCopy_NSE_FO_0_0_0_{d:%Y%m%d}_F_0000.csv.zip").content))
-            fo = bhav_rows(z.read(z.namelist()[0]).decode("utf-8", "replace")); day = d; break
-        except Exception:
-            continue
+    miss = []
+    for attempt in range(3):  # NSE's archive sometimes refuses a runner for a few minutes: wait and try again
+        if attempt: time.sleep(90)
+        miss = []
+        for d in last_days(today):
+            try:
+                z = zipfile.ZipFile(io.BytesIO(get(s, NSA + f"fo/BhavCopy_NSE_FO_0_0_0_{d:%Y%m%d}_F_0000.csv.zip").content))
+                fo = bhav_rows(z.read(z.namelist()[0]).decode("utf-8", "replace")); day = d; break
+            except Exception as e:
+                miss.append(f"{d:%Y-%m-%d}: {type(e).__name__}: {str(e)[:120]}")
+        if fo: break
+        print(f"attempt {attempt + 1}: no NSE F&O bhavcopy\n  " + "\n  ".join(miss), flush=True)
     if not fo:
         sys.exit("no NSE F&O bhavcopy in the last week")
     body["day"] = day.isoformat()
