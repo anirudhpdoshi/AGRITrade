@@ -15,6 +15,7 @@ name: Scheduler (keepalive)
 #   Briefing            every 30 min at :07/:37, every day
 #   Policy intelligence every 15 min at :04/:19/:34/:49, Sun–Fri
 #   System health       every 15 min at :10/:25/:40/:55, every day
+#   India markets       every 15 min 03:45–10:00 UTC + 10:12/11:12 EOD; FPI flows 02:50/05:50/09:50; India EOD 14:20/16:35/03:05
 #   US earnings         :17 at 14/16/18/20 UTC Mon–Fri; release watch (calendar only, when due) every 15 min 12–14 and 21–00 UTC
 on:
   schedule:
@@ -102,6 +103,12 @@ jobs:
               # India end-of-day files (GitHub cron for india-eod.yml runs hours late or not at all): 19:50 and 22:05 IST weekdays, 08:35 IST retry
               if [ "$dow" -le 5 ] && { { [ "$h" -eq 14 ] && [ "$m" -eq 20 ]; } || { [ "$h" -eq 16 ] && [ "$m" -eq 35 ]; }; }; then fire india-eod.yml; fi
               if [ "$dow" -ge 2 ] && [ "$dow" -le 6 ] && [ "$h" -eq 3 ] && [ "$m" -eq 5 ]; then fire india-eod.yml; fi
+              # India markets (india.json; owner Dec 11 2026: "India tab not updated" — it relied on GitHub cron alone): every 15 min
+              # through the NSE session 03:45–10:00 UTC (:04 :19 :34 :49), an end-of-day pass at 10:12 and 11:12 UTC; FPI flows 02:50/05:50/09:50 UTC
+              if [ "$dow" -le 5 ] && { { [ "$h" -ge 3 ] && [ "$h" -le 9 ] && [ $((m % 15)) -eq 4 ]; } || { { [ "$h" -eq 10 ] || [ "$h" -eq 11 ]; } && [ "$m" -eq 12 ]; }; }; then fire india.yml; fi
+              if [ "$dow" -le 6 ] && [ "$m" -eq 50 ] && { [ "$h" -eq 2 ] || [ "$h" -eq 5 ] || [ "$h" -eq 9 ]; }; then fire india-flows.yml; fi
+              # India cones and EMAs the same day: a ranges pass after the NSE close is in india.json (11:30 UTC)
+              if [ "$dow" -le 5 ] && [ "$h" -eq 11 ] && [ "$m" -eq 30 ]; then fire ranges.yml; fi
               # S&P 500 stock volatility (svol.json): 19:35 UTC in session (option chains + earnings) and 22:40 UTC after the close, weekdays
               if [ "$dow" -le 5 ] && { { [ "$h" -eq 19 ] && [ "$m" -eq 35 ]; } || { [ "$h" -eq 22 ] && [ "$m" -eq 40 ]; }; }; then fire svol.yml; fi
               # global-grains: 12:20 and 17:20 UTC weekdays (after CONAB / USDA morning releases and the noon-ET WASDE)
