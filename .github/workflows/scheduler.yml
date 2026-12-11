@@ -85,7 +85,7 @@ jobs:
               add(dt.datetime.combine(today, dt.time(8, 30)).replace(tzinfo=T), ["exports"])
           print("\n".join(k + " " + v for k, v in sorted(out.items())) or "none")' > /tmp/relw.txt || echo none > /tmp/relw.txt
               fi
-              rw=$(grep "^$(date -u +%H:%M) " /tmp/relw.txt | cut -d' ' -f2)
+              rw=$(grep "^$(date -u +%H:%M) " /tmp/relw.txt 2>/dev/null | cut -d' ' -f2 || true)   # no match must not end the loop (set -e + pipefail): Dec 11 the scheduler died at start
               if [ -n "$rw" ]; then
                 if gh workflow run refresh-data.yml --ref main -f force="$rw"; then echo "$(date -u +%FT%TZ) dispatched refresh-data ($rw release watch)"; else echo "::warning::release-watch dispatch failed"; fi
               fi
