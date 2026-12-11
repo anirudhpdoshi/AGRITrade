@@ -108,8 +108,10 @@ def main():
     # Dec 11 2026: one source hung with no output and every run hit the 15-min job timeout, so nothing was saved for 12 h.
     # Each block now has a wall-clock limit, and the run stops starting new blocks after 11 min so what it has is saved.
     import signal, time as _t
+    class BlockTimeout(BaseException):   # BaseException so a source's own `except Exception` can't swallow the limit
+        pass
     def _alarm(sig, frm):
-        raise TimeoutError("block exceeded its time limit")
+        raise BlockTimeout("block exceeded its time limit")
     signal.signal(signal.SIGALRM, _alarm)
     t_run = _t.monotonic()
     for name, fn in BLOCKS:
@@ -132,7 +134,7 @@ def main():
             ok.append(name)
             if _t.monotonic() - t_b > 20:
                 print(f"  ({name} took {_t.monotonic() - t_b:.0f} s)", flush=True)
-        except Exception as e:  # restore this block's partial edits, keep going
+        except (Exception, BlockTimeout) as e:  # restore this block's partial edits, keep going
             restored = json.loads(snapshot)
             D.clear(); D.update(restored["D"]); N.clear(); N.update(restored["N"])
             failed.append(name)
