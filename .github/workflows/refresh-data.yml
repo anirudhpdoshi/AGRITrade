@@ -38,7 +38,7 @@ jobs:
         run: pip install -r scripts/requirements.txt
 
       - name: Update data.json
-        run: python scripts/update_data.py ${FORCE:+--only "$FORCE" --force}
+        run: python -u scripts/update_data.py ${FORCE:+--only "$FORCE" --force}
         env:
           FAS_API_KEY: ${{ secrets.FAS_API_KEY }}
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}

@@ -105,16 +105,33 @@ def main():
     ok, failed, errors = [], [], {}
     for k_, old_, new_ in roll_fronts(D):
         print(f"[roll] {k_}: {old_} past its hard exit -> front is now {new_}")
+    # Dec 11 2026: one source hung with no output and every run hit the 15-min job timeout, so nothing was saved for 12 h.
+    # Each block now has a wall-clock limit, and the run stops starting new blocks after 11 min so what it has is saved.
+    import signal, time as _t
+    def _alarm(sig, frm):
+        raise TimeoutError("block exceeded its time limit")
+    signal.signal(signal.SIGALRM, _alarm)
+    t_run = _t.monotonic()
     for name, fn in BLOCKS:
         if only and name not in only:
             continue
         if os.environ.get("SKIP_STATCAN") and name in STATCAN_ONLY:   # StatCan blocks cloud servers: these run on the owner's machine (statcan.yml)
             continue
-        print(f"[{name}]")
+        if _t.monotonic() - t_run > 660:
+            print(f"[{name}] skipped — run time budget used (next run picks it up)")
+            continue
+        print(f"[{name}]", flush=True)
         snapshot = json.dumps({"D": D, "N": N})
+        t_b = _t.monotonic()
         try:
-            fn(D, N)
+            signal.alarm(int(os.environ.get("BLOCK_LIMIT_S", "150")))
+            try:
+                fn(D, N)
+            finally:
+                signal.alarm(0)
             ok.append(name)
+            if _t.monotonic() - t_b > 20:
+                print(f"  ({name} took {_t.monotonic() - t_b:.0f} s)", flush=True)
         except Exception as e:  # restore this block's partial edits, keep going
             restored = json.loads(snapshot)
             D.clear(); D.update(restored["D"]); N.clear(); N.update(restored["N"])
