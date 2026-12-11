@@ -22,7 +22,7 @@
   "scheduled_maturities": "From the MSPD security-level file as of the prior fiscal year-end: principal of marketable securities with maturity dates falling in the fiscal year. Excludes bills issued after that snapshot and redeemed within the year, so it is SMALLER than actual redemptions. Use for the forward/confirmed-maturity view, not the historical chart.",
   "wa_marketable_rate": "FiscalData average interest rates, security_desc='Total Marketable', at the fiscal year-end month (Sep 30). This is the weighted-average coupon/rate on marketable debt outstanding.",
   "fy_gdp": "Mean of the four quarterly nominal GDP prints in the fiscal year (BEA via FRED), used only for the historical debt-to-GDP ratios. CBO's FY GDP (Table 1-1) is used for CBO projections.",
-  "blended_refinancing_yield": "Estimate, not an official figure. Weights the Dec 9, 2026 market yields by the maturing principal by class: bills at the 3-month bill rate (DTB3 4.26%), notes at the mean of 2Y/5Y (4.78%), FRNs at 4.15% (fixed assumption, Nov 2026), TIPS at 4.50% (nominal-equivalent, fixed assumption, Nov 2026), bonds at 5.00% (fixed assumption, Nov 2026). See refinancing_cost for the components.",
+  "blended_refinancing_yield": "Estimate, not an official figure. Weights the Dec 10, 2026 market yields by the maturing principal by class: bills at the 3-month bill rate (DTB3 4.25%), notes at the mean of 2Y/5Y (4.78%), FRNs at 4.15% (fixed assumption, Nov 2026), TIPS at 4.50% (nominal-equivalent, fixed assumption, Nov 2026), bonds at 5.00% (fixed assumption, Nov 2026). See refinancing_cost for the components.",
   "existing_cost_of_maturing_stock": "Estimate. Bills at the WA bill rate (4.10%, FiscalData avg_interest_rates Nov 2026); coupon-bearing maturing debt at its WA coupon (MSPD-derived). Bills' true issue yields are not in the MSPD (discount instruments), so this is an approximation, labelled as such.",
   "total_debt_forward_estimate": "CBO projects debt held by the public only. Total debt shown = CBO debt held by the public + intragovernmental holdings ($7,747B at Sep 30, 2026) grown ~$0.2T/yr (recent trend). Labelled estimate, not a CBO figure.",
   "mandatory_discretionary_actual": "The MTS does not publish a mandatory/discretionary split. FY2026 mandatory/discretionary shown are CBO Feb 2026 baseline projections; a derived actual mandatory is also given (actual outlays minus CBO discretionary minus actual net interest) and labelled derived."
@@ -511,27 +511,27 @@
   "mandatory_note": "CBO Feb 2026 baseline projection for FY2026, not an MTS actual; the MTS does not publish a mandatory/discretionary split. Actual FY2026 outlays ($7,396B) came in $53B below CBO's $7,449B projection.",
   "derived_mandatory_actual_B": 4374.0,
   "derived_mandatory_note": "Derived: actual outlays minus CBO discretionary projection minus actual net interest. Labelled derived, not published.",
-  "tga_balance_B": 823.025,
-  "tga_balance_date": "2026-12-09",
+  "tga_balance_B": 805.541,
+  "tga_balance_date": "2026-12-10",
   "tga_balance_source": "Daily Treasury Statement, operating_cash_balance, TGA Closing Balance (open_today_bal)",
-  "cash_after_interest_note": "Primary deficit (-$850B) is the cash shortfall before interest; the total deficit (-$1,992B) is after interest. The TGA balance ($823B) covers ~0.41 years of the total deficit at the FY2026 run-rate."
+  "cash_after_interest_note": "Primary deficit (-$850B) is the cash shortfall before interest; the total deficit (-$1,992B) is after interest. The TGA balance ($806B) covers ~0.40 years of the total deficit at the FY2026 run-rate."
  },
  "risk_indicators": {
   "DGS2": {
    "value": 4.78,
-   "date": "2026-12-09"
+   "date": "2026-12-10"
   },
   "DGS5": {
    "value": 4.78,
-   "date": "2026-12-09"
+   "date": "2026-12-10"
   },
   "DGS10": {
-   "value": 4.92,
-   "date": "2026-12-09"
+   "value": 4.93,
+   "date": "2026-12-10"
   },
   "DGS30": {
-   "value": 5.31,
-   "date": "2026-12-09"
+   "value": 5.3,
+   "date": "2026-12-10"
   },
   "T5YIE": {
    "value": 2.14,
@@ -550,8 +550,8 @@
    "date": "2026-12-09"
   },
   "DTB3": {
-   "value": 4.26,
-   "date": "2026-12-09"
+   "value": 4.25,
+   "date": "2026-12-10"
   },
   "DGS1": {
    "value": 4.7,
@@ -563,8 +563,8 @@
   "total_debt_pct_gdp_fy2026_actual": 124.6
  },
  "current_snapshot_crosscheck": {
-  "total_debt_T": 40.789,
-  "total_debt_date": "2026-12-09",
+  "total_debt_T": 40.807,
+  "total_debt_date": "2026-12-10",
   "marketable_T": 32.494,
   "marketable_date": "2026-11-30",
   "maturing_12M_T": 11.205,
