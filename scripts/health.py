@@ -155,6 +155,7 @@ def feeds(A):
         ("ranges_closes", "Range engine — last closes per market", "Yahoo + India feed", "End of day", lambda t: True, "content", ranges_content(A)),
         ("india_eod", "India option chains (NSE / BSE end of day)", "NSE / BSE bhavcopy", "End of day", lambda t: True, "content", india_eod_content(A)),
         ("policy_statements", "Central-bank decision statements captured", "Central-bank sites", "Within 30 min of a decision", lambda t: True, "content", policy_content(A)),
+        ("scheduler", "Scheduler clock (starts every refresh)", "GitHub Actions", "Always running", lambda t: True, "content", scheduler_content()),
     ]
 
 
@@ -166,6 +167,22 @@ def ranges_content(A):
         return (False, None, "ranges.json missing")
     lag = R.get("lagging") or []
     return (not lag, R.get("updated_at"), "; ".join(f"{x['key']} has {x['have']}, expected {x['expected']}" for x in lag))
+
+
+def scheduler_content():
+    """Owner, Dec 11 2026: the clock died for 5 h and nothing refreshed. Red unless a Scheduler (keepalive) run is going now."""
+    down = os.environ.get("CLOCK_DOWN", "").strip()
+    if down:   # started by the watchdog that just restarted the clock: report the outage even though a new clock is queued
+        return (False, None, f"clock was down {down} min — restarted by the watchdog; refreshes resume within minutes")
+    try:
+        R = gh("/actions/workflows/scheduler.yml/runs?per_page=10").get("workflow_runs") or []
+    except Exception as e:
+        return (False, None, "run list unavailable (" + type(e).__name__ + ")")
+    act = [r for r in R if r.get("status") in ("in_progress", "queued", "waiting", "pending")]
+    if act:
+        return (True, act[0].get("run_started_at") or act[0].get("created_at"), "")
+    last = R[0] if R else {}
+    return (False, last.get("updated_at"), "no clock running — last run " + str(last.get("conclusion")) + " at " + str(last.get("updated_at")))
 
 
 def policy_content(A):
@@ -237,7 +254,7 @@ def panel_api(A, prev):
     lat = sorted(p["ms"] for p in up)
     score = {"providers_up": len(up), "providers": len(pr), "success_rate": round(100 * len(up) / max(1, len(pr)), 1),
              "median_ms": lat[len(lat) // 2] if lat else None, "stale": len(stale), "feeds_active": len(act), "blocks_failed": len(blocks["failed"])}
-    worst = "red" if (len(pr) - len(up) >= 3 or any(f["id"] in ("live", "fx_spot", "grains_quote", "options", "ranges_closes", "india_eod", "policy_statements") and f["status"] in ("stale", "missing") for f in F)) \
+    worst = "red" if (len(pr) - len(up) >= 3 or any(f["id"] in ("live", "fx_spot", "grains_quote", "options", "ranges_closes", "india_eod", "policy_statements", "scheduler") and f["status"] in ("stale", "missing") for f in F)) \
         else "amber" if (len(up) < len(pr) or stale or blocks["failed"]) else "green"
     # provider uptime over the stored history (7 days of checks)
     hist = [h for h in (prev.get("history") or []) if h.get("api")]

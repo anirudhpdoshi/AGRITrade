@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "10,40 * * * *"
   workflow_dispatch:
+    inputs:
+      clock_down:
+        description: "Set by the scheduler watchdog: minutes the clock was down before it restarted it"
+        required: false
+        default: ""
 permissions:
   contents: write
   actions: read
@@ -32,3 +37,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEALTH_ALERT_WEBHOOK: ${{ secrets.HEALTH_ALERT_WEBHOOK }}
+          CLOCK_DOWN: ${{ github.event.inputs.clock_down }}

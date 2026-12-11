@@ -1,0 +1,40 @@
+name: Scheduler watchdog
+# Owner, Dec 11 2026: the scheduler (the clock that starts every refresh) died at 4:31 AM ET and nothing — System health
+# included — ran or alerted until 10 AM, because health is started by that same clock. This watchdog does not depend on it:
+# it wakes whenever any of these workflows finishes (their own GitHub cron fires them even when the clock is down, and
+# `workflow_run` is event-driven, not cron), plus its own cron as a backstop. If no clock is running and none started in the
+# last 12 minutes, it restarts the clock and runs System health, which raises the red "Scheduler clock" alarm (webhook).
+on:
+  workflow_run:
+    workflows: ["World markets", "US markets", "Refresh US indices data", "Refresh US market cap", "Canada metal exports & FX", "Deploy site", "Tests"]
+    types: [completed]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Is the clock running?
+        run: |
+          set -u
+          live=$(gh api "repos/$GH_REPO/actions/workflows/scheduler.yml/runs?per_page=10" --jq '[.workflow_runs[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending")] | length' || echo "?")
+          last=$(gh api "repos/$GH_REPO/actions/workflows/scheduler.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at' || echo "")
+          age=999
+          if [ -n "$last" ]; then age=$(( ( $(date -u +%s) - $(date -u -d "$last" +%s) ) / 60 )); fi
+          echo "clock runs active: $live · newest started ${age} min ago"
+          if [ "$live" = "0" ] && [ "$age" -ge 12 ]; then
+            echo "::error::Scheduler clock is down — restarting it and running System health"
+            for i in 1 2 3 4; do gh workflow run scheduler.yml --ref main && break; sleep 30; done
+            gh workflow run health.yml --ref main -f clock_down="$age" || true
+          fi
