@@ -143,4 +143,9 @@ jobs:
           done
       - name: Hand over to a fresh clock
         if: ${{ !cancelled() }}
-        run: gh workflow run scheduler.yml --ref main
+        # a clock that failed at start waits 5 min before handing over (Dec 11 2026: an instant-failure loop re-dispatched itself
+        # dozens of times until GitHub answered HTTP 500 and the chain stopped for 5 h); the dispatch is retried, not given up after one 500
+        run: |
+          if [ "${{ job.status }}" != "success" ]; then echo "clock failed — waiting 5 min before the hand-over"; sleep 300; fi
+          for i in 1 2 3 4 5 6; do gh workflow run scheduler.yml --ref main && exit 0; echo "dispatch attempt $i failed"; sleep 45; done
+          exit 1
