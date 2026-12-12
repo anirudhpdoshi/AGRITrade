@@ -98,22 +98,23 @@ def _fred_fetch(sid, start):
     return [(r[0], float(r[1])) for r in rows[1:] if len(r) > 1 and _num(r[1]) is not None]
 
 
-def parallel(fn, items, workers=None):
+def parallel(fn, items, workers=None, deadline_s=None):
     """[(item, result or exception)] with fn run over items on a small thread pool. Never waits for stragglers when the
-    calling block is stopped by its time limit (threads are left to finish their own 25 s HTTP timeout)."""
+    calling block is stopped by its time limit (threads are left to finish their own 25 s HTTP timeout). With deadline_s,
+    returns after that many seconds with what has finished; the rest come back as TimeoutError."""
     from concurrent.futures import ThreadPoolExecutor
     items = list(items)
     if not items:
         return []
     ex = ThreadPoolExecutor(max_workers=max(1, min(workers or FRED_WORKERS, len(items))))
-    out = []
+    out, end = [], (time.monotonic() + deadline_s) if deadline_s else None
     try:
         futs = [(it, ex.submit(fn, it)) for it in items]
         for it, f in futs:
             try:
-                out.append((it, f.result()))
+                out.append((it, f.result(timeout=None if end is None else max(0.0, end - time.monotonic()))))
             except Exception as e:
-                out.append((it, e))
+                out.append((it, e))   # includes TimeoutError for work still running at the deadline
     finally:
         ex.shutdown(wait=False, cancel_futures=True)
     return out
