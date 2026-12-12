@@ -7,7 +7,7 @@
    browser is refused (CORS), the minute-by-minute server copy carries on. Odds are market-implied, not guarantees. */
 (function (root) {
   "use strict";
-  var doc = root.document, S = null, F = "All", OPENX = {}, LAST = {}, SEC = null, SECH = "", OBS = null;
+  var doc = root.document, VIS = [], ROT = { id: null, at: Date.now() }, S = null, F = "All", LAST = {}, SEC = null, SECH = "", OBS = null;
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var CHIPS = ["All", "Rates", "Inflation", "Labour", "Growth"];
   var KW = { Rates: /\b(fed|fomc|rate|ecb|bank of|boc|boe|boj|monetary)\b/i, Inflation: /\b(cpi|inflation|pce|ppi)\b/i, Labour: /\b(payroll|nfp|jobs|unemployment|jobless|employment)\b/i, Growth: /\b(gdp|retail|ism|pmi|recession)\b/i };
@@ -68,15 +68,14 @@
     var rk = function (c) { return c.status === "Live" ? 0 : c.status === "Stale" || c.status === "Settled" ? 2 : 1; };
     cards.sort(function (a, b) { return rk(a) - rk(b) || (b.score || 0) - (a.score || 0); });   /* featured = live now, else the top trending score */
     var vis = cards.filter(function (c) { return F === "All" || c.category === F; });
-    var live = cards.filter(function (c) { return c.status === "Live"; }), title = S.title || "Macro Watch · Next 14 Days";
-    if (live.length) title = "LIVE: " + live[0].event;
-    var top = S.trending || [], strip = top.map(function (id) { return cards.filter(function (c) { return c.id === id; })[0]; }).filter(Boolean);
-    var feat = vis[0], rest = vis.slice(1, OPENX.all ? 30 : 4);
-    return '<div class="kr-hd"><b>' + esc(title) + '</b><small>prediction markets</small></div>' +
+    /* one tile at a time, the next one every 15 s (owner, Dec 12 2026: "I only want 1 tile — the rest change every 15 seconds") */
+    VIS = vis.map(function (c) { return c.id; });
+    var ix = Math.max(0, VIS.indexOf(ROT.id)), cur = vis[ix]; ROT.id = cur ? cur.id : null;
+    var live = cards.some(function (c) { return c.status === "Live"; });
+    return '<div class="kr-hd"><b>Prediction markets</b><small>' + (live ? "live now" : "next 14 days") + "</small>" +
+      (vis.length > 1 ? '<span class="pw-pg"><button type="button" data-pwstep="-1" aria-label="Previous market">‹</button><i>' + (ix + 1) + " / " + vis.length + '</i><button type="button" data-pwstep="1" aria-label="Next market">›</button></span>' : "") + "</div>" +
       '<div class="pw-chips" role="tablist">' + CHIPS.map(function (x) { return '<button type="button" role="tab" data-pwf="' + x + '" aria-selected="' + (x === F) + '">' + x + "</button>"; }).join("") + "</div>" +
-      (strip.length ? '<div class="pw-tr">' + strip.map(function (c) { return '<button type="button" data-pwjump="' + esc(c.id) + '"><b>' + c.p.toFixed(0) + '%</b><span>' + esc(c.event.replace(/\s*[—-]\s*(November|December|January) \d{4}$/, "")) + "</span>" + dlt(c.d24) + "</button>"; }).join("") + "</div>" : "") +
-      (feat ? card(feat, true) : '<p class="kr-e">No ' + esc(F.toLowerCase()) + " markets in the next 14 days.</p>") + rest.map(function (c) { return card(c, false); }).join("") +
-      (vis.length > 4 ? '<button type="button" class="kr-more" data-pwall>' + (OPENX.all ? "Show fewer" : "+" + (vis.length - 4) + " more") + "</button>" : "") +
+      (cur ? card(cur, true) : '<p class="kr-e">No ' + esc(F.toLowerCase()) + " markets in the next 14 days.</p>") +
       '<p class="pw-ft">Odds are market-implied probabilities, not guarantees. Polymarket &amp; Kalshi · ' + (S.at ? "updated " + new Date(S.at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) + " ET" : "") + (DIRECT.ok ? " · direct" : "") + "</p>";
   }
   function fillCd() { if (!SEC) return; var now = Date.now();
@@ -86,7 +85,7 @@
   function onDesk() { var P = doc.getElementById("panel-desk"); return !!(P && P.classList.contains("active")); }   /* Desk only (owner) */
   function paint() {   /* Desk middle column, in the old OABA card's place, above Breakouts (owner, Dec 12 2026) */
     var P = doc.getElementById("panel-desk"), side = P && P.querySelector(".dk-side"); if (!side) return;
-    if (!SEC) { SEC = doc.createElement("section"); SEC.id = "pw-rail"; SEC.className = "kev-rail pw-rail no-nf"; SEC.setAttribute("aria-label", "Macro Prediction Watch"); }
+    if (!SEC) { SEC = doc.createElement("section"); SEC.id = "pw-rail"; SEC.className = "kev-rail pw-rail no-nf"; SEC.setAttribute("aria-label", "Prediction markets"); }
     var h = onDesk() ? html() : ""; SEC.hidden = !h;
     if (h !== SECH) { SEC.innerHTML = h; SECH = h; fillCd(); (S && S.cards || []).forEach(function (c) { LAST[c.id] = c.p.toFixed(1); });
       setTimeout(function () { SEC.querySelectorAll(".pw-fl").forEach(function (x) { x.classList.remove("pw-fl"); }); }, 1300); }   /* one flash per poll */
@@ -136,19 +135,19 @@
   doc.addEventListener("click", function (ev) {
     var t = ev.target;
     if (S && t.closest && t.closest(".tab-btn,[data-gnav],[data-nav],.sn-row,a[href^='#']")) setTimeout(paint, 120);   /* page switches show/hide the section */ if (!t.closest || !t.closest("#pw-rail")) return;
-    var f = t.closest("[data-pwf]"); if (f) { F = f.getAttribute("data-pwf"); SECH = ""; paint(); return; }
-    if (t.closest("[data-pwall]")) { OPENX.all = !OPENX.all; SECH = ""; paint(); return; }
-    var j = t.closest("[data-pwjump]"); if (j) { var el = SEC.querySelector('[data-pwid="' + j.getAttribute("data-pwjump") + '"]'); if (el) { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); el.classList.add("pw-fl"); setTimeout(function () { el.classList.remove("pw-fl"); }, 1300); } return; }
+    var f = t.closest("[data-pwf]"); if (f) { F = f.getAttribute("data-pwf"); ROT.id = null; ROT.at = Date.now(); SECH = ""; paint(); return; }
+    var st = t.closest("[data-pwstep]"); if (st) { step(+st.getAttribute("data-pwstep")); return; }
     var d = t.closest("[data-pwdesk]"); if (d && root.EVENTS && EVENTS.openAt) { EVENTS.openAt(d.getAttribute("data-pwdesk"), "d14"); }
   });
+  function step(n) { if (!VIS.length) return; var i = VIS.indexOf(ROT.id); ROT.id = VIS[((i < 0 ? 0 : i) + n + VIS.length) % VIS.length]; ROT.at = Date.now(); paint(); }
+  setInterval(function () {   /* rotate: paused while the pointer is on the tile, the tab is hidden or the Desk is not showing */
+    if (!S || !SEC || doc.hidden || !onDesk() || SEC.matches(":hover") || Date.now() - ROT.at < 14500) return; step(1); }, 1000);
   setInterval(fillCd, 30000);
   setInterval(function () { if (S) paint(); }, 60000);   /* release windows open and close on the clock */
 
   var css = doc.createElement("style");
-  css.textContent = "#panel-desk .dk-side .pw-rail{margin:0}.pw-rail .pw-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:7px}.pw-rail .pw-chips button{background:rgba(22,33,50,.7);border:1px solid rgba(130,170,230,.16);color:#b9c5d6;border-radius:8px;padding:5px 2px;font:600 11px 'IBM Plex Sans',sans-serif;cursor:pointer}" +
+  css.textContent = "#panel-desk .dk-side .pw-rail{margin:0}.pw-rail .kr-hd{align-items:center}.pw-pg{margin-left:auto;display:inline-flex;align-items:center;gap:4px}.pw-pg i{font:600 11px 'IBM Plex Sans',sans-serif;font-style:normal;color:#9fb0c7;font-variant-numeric:tabular-nums;min-width:38px;text-align:center}.pw-pg button{width:22px;height:22px;border-radius:6px;border:1px solid rgba(130,170,230,.2);background:rgba(22,33,50,.7);color:#d6e2f2;cursor:pointer;font-size:14px;line-height:1}.pw-pg button:hover{border-color:#2f7bff}.pw-rail .pw-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:7px}.pw-rail .pw-chips button{background:rgba(22,33,50,.7);border:1px solid rgba(130,170,230,.16);color:#b9c5d6;border-radius:8px;padding:5px 2px;font:600 11px 'IBM Plex Sans',sans-serif;cursor:pointer}" +
     ".pw-rail .pw-chips button[aria-selected=true]{background:rgba(47,123,255,.18);border-color:#2f7bff;color:#fff}" +
-    ".pw-rail .pw-tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}.pw-rail .pw-tr button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:6px 7px;border-radius:9px;border:1px solid rgba(233,185,73,.3);background:rgba(233,185,73,.06);color:inherit;cursor:pointer;min-width:0}" +
-    ".pw-rail .pw-tr b{font:700 15px 'IBM Plex Sans',sans-serif;color:#f6d27a;font-variant-numeric:tabular-nums}.pw-rail .pw-tr span{font-size:10.5px;color:#c9d4e3;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}" +
     ".pw-c{border:1px solid rgba(130,170,230,.14);border-radius:10px;padding:8px 9px;margin-bottom:6px;background:rgba(14,22,36,.55);transition:box-shadow .25s}.pw-c.feat{border-color:rgba(233,185,73,.38);background:linear-gradient(120deg,rgba(233,185,73,.10),rgba(14,22,36,.6))}" +
     ".pw-c.pw-fl{box-shadow:0 0 0 1px #2f7bff,0 0 14px rgba(47,123,255,.35)}" +
     ".pw-h{display:flex;align-items:center;gap:5px;margin-bottom:4px}.pw-st{font:700 9.5px 'IBM Plex Sans',sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:4px;color:#fff;background:#3b4b66}" +
@@ -164,7 +163,7 @@
     ".pw-f{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:10.5px;color:#8494aa}.pw-f span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}" +
     ".pw-an{margin:6px 0 0;font-size:11.5px;line-height:1.4;color:#c9d4e3}.pw-ft{margin:6px 2px 0;font-size:10.5px;color:#7f8ea4}" +
     "html[data-theme=light] .pw-c{background:#f6f8fb;border-color:#d6dde8}html[data-theme=light] .pw-c.feat{background:linear-gradient(120deg,#fff6df,#f6f8fb)}html[data-theme=light] .pw-ev,html[data-theme=light] .pw-lead b,html[data-theme=light] .pw-p{color:#121a26}" +
-    "html[data-theme=light] .pw-rail .pw-tr span{color:#334}html[data-theme=light] .pw-an{color:#334}html[data-theme=light] .pw-d.up{color:#0d8a4f}html[data-theme=light] .pw-d.dn{color:#c2253e}" +
+    "html[data-theme=light] .pw-an{color:#334}html[data-theme=light] .pw-d.up{color:#0d8a4f}html[data-theme=light] .pw-d.dn{color:#c2253e}" +
     "@media (prefers-reduced-motion:reduce){.pw-c{transition:none}}";
   doc.head.appendChild(css);
   root.PREDWATCH = { take: take, paint: paint, _s: function () { return S; } };
