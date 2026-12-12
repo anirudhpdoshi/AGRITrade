@@ -27,9 +27,12 @@ CATS = [("Rates", r"\b(fed(eral reserve)?|fomc|rate (cut|hike|decision)|interest
         ("Labour", r"\b(payrolls?|nfp|jobs report|unemployment|jobless claims|jobs (added|growth))\b"),
         ("Growth", r"\b(gdp|recession|retail sales|ism|pmi|economic growth)\b")]
 NOT_MACRO = re.compile(r"\b(bitcoin|ethereum|crypto|solana|nba|nfl|mlb|nhl|soccer|election|elected|senate|president|trump says|musk|tweet|movie|album|oscars?)\b", re.I)
-COUNTRY = [("EU", r"\b(ecb|euro ?area|eurozone)\b"), ("UK", r"\b(bank of england|boe|uk|britain)\b"), ("CA", r"\b(bank of canada|boc|canada|canadian)\b"),
+COUNTRY = [("MX", r"\b(mexico|banxico)\b"), ("AU", r"\b(australia|rba)\b"), ("CN", r"\b(china|pboc)\b"), ("CH", r"\b(swiss|snb)\b"),
+           ("NZ", r"\b(new zealand|rbnz)\b"), ("IN", r"\b(india|rbi)\b"), ("BR", r"\b(brazil)\b"), ("TR", r"\b(turkey|t[uü]rkiye)\b"),
+           ("EU", r"\b(ecb|euro ?area|eurozone)\b"), ("UK", r"\b(bank of england|boe|uk|britain)\b"), ("CA", r"\b(bank of canada|boc|canada|canadian)\b"),
            ("JP", r"\b(bank of japan|boj|japan)\b"), ("US", r".")]
 WINDOW_D = 14
+DESK_COUNTRIES = {"US", "CA", "EU", "UK", "JP"}   # the desk's economies (USD/CAD, grains) and the major central banks
 DISC_EVERY = 30 * 60          # re-discover the market list every 30 min; refresh prices every cycle
 BUDGET = 25                   # seconds per cycle, so the fast lane's own minute is never eaten
 
@@ -70,7 +73,7 @@ def _js(x, dflt):
 
 def classify(text):
     t = text.lower()
-    if NOT_MACRO.search(t):
+    if NOT_MACRO.search(t) or country(text) not in DESK_COUNTRIES:
         return None
     for c, rx in CATS:
         if re.search(rx, t):
@@ -387,6 +390,18 @@ def state(S):
 
 
 if __name__ == "__main__":   # one standalone pass (used by the probe workflow)
+    now = _now()
+    try:
+        ks = kalshi_discover(now); print("kalshi discovered", len(ks), ks[:15])
+        for tk in ks[:8]:
+            try:
+                j = kget("/events/" + tk, {"with_nested_markets": "true"}); e = j.get("event") or {}; mk = j.get("markets") or e.get("markets") or []
+                print(" ", tk, "|", e.get("title"), "|", e.get("category"), "| n", len(mk), "| close", [m.get("close_time") for m in mk[:2]], "| exp", [m.get("expected_expiration_time") for m in mk[:1]],
+                      "| px", [(m.get("last_price"), m.get("last_price_dollars"), m.get("yes_bid"), m.get("yes_ask"), m.get("status")) for m in mk[:2]], "->", bool(kalshi_event(tk, now)))
+            except Exception as ex:
+                print("  ", tk, "ERR", ex)
+    except Exception as ex:
+        print("kalshi discover ERR", ex)
     S = cycle({})
     P = public(S)
     print(json.dumps({"title": P["title"], "n": len(P["cards"]), "fails": P["fails"],
