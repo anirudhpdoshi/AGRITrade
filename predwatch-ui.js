@@ -110,6 +110,7 @@
   function vs(e, act) {
     var X = expFor(e); if (!X) return null;
     var out = { exp: X.leader + " (" + Math.round(X.p) + "%)", src: X.source };
+    if (X.category === "Rates") return out;   /* a decision is not a number to set against the leader's threshold */
     var a = act ? String(act).replace(/,/g, "").match(/-?\d+(\.\d+)?/) : null, R = num(X.leader); if (!a || !R) return out;
     var v = +a[0], M = ((root.DATA && DATA.macro) || []).filter(function (m) { return m.key === X.macro; })[0] || {}, d = M.dec != null ? M.dec : 1, tol = Math.pow(10, -d) / 2;
     if (M.unit === "K") { if (isFinite(R.lo) && Math.abs(R.lo) >= 1000 && Math.abs(v) < 1000) R.lo /= 1000; if (isFinite(R.hi) && Math.abs(R.hi) >= 1000 && Math.abs(v) < 1000) R.hi /= 1000; }
