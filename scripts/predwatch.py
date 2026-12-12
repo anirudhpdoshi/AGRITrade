@@ -29,7 +29,7 @@ CATS = [("Rates", r"\b(fed(eral reserve)?|fomc|rate (cut|hike|decision)|interest
 NOT_MACRO = re.compile(r"\b(bitcoin|ethereum|crypto|solana|nba|nfl|mlb|nhl|soccer|election|elected|senate|president|trump says|musk|tweet|movie|album|oscars?)\b", re.I)
 COUNTRY = [("MX", r"\b(mexico|banxico)\b"), ("AU", r"\b(australia|rba)\b"), ("CN", r"\b(china|pboc)\b"), ("CH", r"\b(swiss|snb)\b"),
            ("NZ", r"\b(new zealand|rbnz)\b"), ("XX", r"\b(korea\w*|german\w*|france|french|ital\w*|spain|spanish|norw\w*|swed\w*|poland|polish|south africa\w*|russia\w*|argentin\w*|colombia\w*|chile\w*|indonesia\w*|hungar\w*|czech|israel\w*|thai\w*|philippin\w*|vietnam\w*|taiwan\w*|singapore\w*|hong kong|saudi|egypt\w*|nigeria\w*|peru\w*)\b"), ("IN", r"\b(india|rbi)\b"), ("BR", r"\b(brazil)\b"), ("TR", r"\b(turkey|t[uü]rkiye)\b"),
-           ("EU", r"\b(ecb|euro ?area|eurozone)\b"), ("UK", r"\b(bank of england|boe|uk|britain)\b"), ("CA", r"\b(bank of canada|boc|canada|canadian)\b"),
+           ("UK", r"\b(bank of england|boe|uk|britain|british|united kingdom)\b|\bu\.k\."), ("EU", r"\b(ecb|euro ?area|eurozone)\b"), ("CA", r"\b(bank of canada|boc|canada|canadian)\b"),
            ("JP", r"\b(bank of japan|boj|japan)\b"), ("US", r".")]
 WINDOW_D = 14
 DESK_COUNTRIES = {"US", "CA", "EU", "UK", "JP"}   # the desk's economies (USD/CAD, grains) and the major central banks
@@ -400,7 +400,7 @@ def cycle(S, now=None):
 
 def public(S):
     keep = ("id", "event", "category", "country", "release", "leader", "p", "d15", "d1h", "d24", "vol24", "vol", "liq", "source", "url", "res",
-            "updated", "spark", "status", "score", "bucket", "analysis", "outs")
+            "updated", "spark", "status", "score", "bucket", "analysis")   # outcome ladders stay in the state file (live.json stays light)
     return {"at": S.get("at"), "title": S.get("title"), "title_kind": S.get("title_kind"), "trending": S.get("top3") or [],
             "cards": [{k: c.get(k) for k in keep} for c in S.get("cards") or []], "log": (S.get("log") or [])[-60:],
             "fails": S.get("fails") or {}, "note": "Odds are market-implied probabilities, not guarantees."}
