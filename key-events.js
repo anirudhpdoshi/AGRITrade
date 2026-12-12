@@ -27,7 +27,30 @@
         if (!lb || e.t == null || e.kind === "desk" || /refresh|desk data|server/i.test(lb)) return;
         var k = e.t + "|" + lb; if (seen[k]) return; seen[k] = 1; L.push({ t: e.t, lb: lb, e: e, key: isKey(e), ad: !!e.allday, oaba: e.kind === "oaba" }); }); }
     L.sort(function (a, b) { return a.t - b.t; });
+    L = mergeCPI(L);
     CACHE = { at: Date.now(), L: L }; return L;
+  }
+  /* one CPI release = one row (owner, Dec 12 2026: "why does the CPI event have 3 tracking — CPI, CPI-trim, CPI-median").
+     Statistics Canada publishes headline CPI and the Bank of Canada's core measures (CPI-trim, CPI-median) in the same 8:30 ET
+     release; BLS publishes CPI and core CPI together. Rows with the same time and country whose names are CPI measures
+     become one row; each measure keeps its own actual once it is out. The Events page still lists every measure. */
+  function cpiName(lb) { return lb.replace(/^(USD|CAD)\s+/, "").replace(/\s+[my]\/[my]\b.*$/i, "").replace(/^Trimmed CPI/i, "CPI-trim").replace(/^Median CPI/i, "CPI-median").trim(); }
+  function mergeCPI(L) {
+    var out = [], at = {};
+    L.forEach(function (o) {
+      if (o.parts || o.ad || o.oaba || !/\bCPI\b/i.test(o.lb)) { out.push(o); return; }
+      var cc = ""; try { cc = root.EVENTS && EVENTS.ccOf ? EVENTS.ccOf(o.e) : (o.e && o.e.cc) || ""; } catch (x) {}
+      var k = o.t + "|" + cc, g = at[k];
+      if (!g) { g = at[k] = { t: o.t, lb: o.lb, e: o.e, key: o.key, ad: false, oaba: false, parts: [] }; out.push(g); }
+      g.parts.push(o); if (o.key) g.key = true;
+      if (/^(USD |CAD )?CPI\b/i.test(o.lb) && !/^(USD |CAD )?CPI\b/i.test(g.e && g.e.label ? String(g.e.label).replace(/<[^>]+>/g, "") : "")) g.e = o.e;   /* headline CPI leads */
+    });
+    out.forEach(function (g) { if (!g.parts) return; if (g.parts.length < 2) { var o = g.parts[0]; delete g.parts; g.lb = o.lb; g.e = o.e; return; }
+      var names = []; g.parts.forEach(function (o) { var n = cpiName(o.lb); if (names.indexOf(n) < 0) names.push(n); });
+      names.sort(function (a, b) { return (/^CPI$/i.test(b) ? 1 : 0) - (/^CPI$/i.test(a) ? 1 : 0); });
+      var pre = (g.parts[0].lb.match(/^(USD|CAD)\s+/) || [""])[0];
+      g.lb = pre + names.join(" · "); });
+    return out;
   }
   function inWin(o, w, now) { var today = dayET(now), a = Date.parse(today + "T12:00:00Z") + w[2] * 864e5, b = Date.parse(today + "T12:00:00Z") + w[3] * 864e5;
     var od = Date.parse(dayET(o.t) + "T12:00:00Z"); return od >= a && od < b; }
@@ -89,7 +112,7 @@
   function ccOf(o) { try { return root.EVENTS && EVENTS.ccOf ? EVENTS.ccOf(o.e) : o.e.cc; } catch (x) { return o.e && o.e.cc; } }
   function evAll() {   /* yesterday + the next 14 days */
     var now = Date.now(), L = events().slice(), seen = {}; L.forEach(function (o) { seen[o.t + "|" + o.lb] = 1; });
-    try { (EVENTS.on(now - 864e5) || []).forEach(function (e) { var lb = String(e.label || "").replace(/<[^>]+>/g, "").trim(); if (!lb || e.t == null || e.kind === "desk" || seen[e.t + "|" + lb]) return; L.unshift({ t: e.t, lb: lb, e: e, key: isKey(e), ad: !!e.allday, oaba: e.kind === "oaba" }); }); } catch (x) {}
+    try { (EVENTS.on(now - 864e5) || []).forEach(function (e) { var lb = String(e.label || "").replace(/<[^>]+>/g, "").trim(); if (!lb || e.t == null || e.kind === "desk" || seen[e.t + "|" + lb]) return; L.unshift({ t: e.t, lb: lb, e: e, key: isKey(e), ad: !!e.allday, oaba: e.kind === "oaba" }); }); L = mergeCPI(L); } catch (x) {}
     return L;
   }
   function inR(o, w, now) { var a = Date.parse(dayET(now) + "T12:00:00Z") + w[2] * 864e5, b = Date.parse(dayET(now) + "T12:00:00Z") + w[3] * 864e5, od = Date.parse(dayET(o.t) + "T12:00:00Z"); return od >= a && od < b; }
@@ -104,6 +127,7 @@
     var li = rows.slice(0, MAX).map(function (o) { var I = impOf(o), cc = ccOf(o), past = o.ad ? dayET(o.t) < dayET(now) : o.t <= now, e = o.e || {};
       var dd = dl(o.t), hd = dd !== last && (DW === "d7" || DW === "d14") ? '<div class="kr-d">' + dd + "</div>" : ""; last = dd;
       var act = past && e.id && root.EVENTS && EVENTS.actual ? EVENTS.actual(e) : "";
+      if (past && o.parts && root.EVENTS && EVENTS.actual) act = o.parts.map(function (p) { var a = p.e && p.e.id ? EVENTS.actual(p.e) : ""; return a ? cpiName(p.lb) + (/\b[my]\/[my]\b/i.test(p.lb) ? " " + p.lb.match(/\b[my]\/[my]\b/i)[0] : "") + " " + a : ""; }).filter(Boolean).join(" · ");
       var meta = [act ? '<b class="kr-act">act ' + esc(act) + "</b>" : "", e.fc ? "fc " + esc(e.fc) : "", e.prev ? "prev " + esc(e.prev) : ""].filter(Boolean).join(" · ");
       return hd + '<button type="button" class="kr-r' + (past ? " past" : "") + '" data-krid="' + esc(e.id || "") + '" title="Open on the Events page"><time>' + (o.ad ? "All day" : tm(o.t)) + '</time><span class="kr-ev">' +
         (cc && root.flag ? root.flag(cc, 13) + " " : "") + '<b>' + esc((o.oaba ? o.lb.replace(/^OABA:\s*/, "") : o.lb).replace(/^(USD|CAD) /, "")) + "</b>" + (o.oaba ? ' <i class="kev-tag oaba">OABA</i>' : "") +
