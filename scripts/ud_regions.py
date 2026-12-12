@@ -75,11 +75,16 @@ def us_states(D, N):
     # one FRED request per state, 12 at a time (one after another took > 150 s once FRED slowed to ~10 s a request);
     # ids FRED does not have (e.g. separate mining for some states) are remembered so they never break a request again
     meta.pop("us_states_missing", None)   # first list (Dec 12) also caught timeouts; replaced by this one
+    at = meta.get("us_states_absent_at")
+    if at and UDC.NOW - datetime.fromisoformat(at) > timedelta(days=7):   # ask FRED again once a week, in case one appears
+        meta.pop("us_states_absent", None)
     known_missing = set(meta.get("us_states_absent") or [])
     ids_for = lambda ab: [i for i in [ab + "NA", ab + "UR"] + [ab + c for c in US_IND] if i not in known_missing]
     prev_st = ((D.get("regions") or {}).get("us") or {}).get("states") or {}
     order = sorted((ab for _, ab, _ in US_STATES), key=lambda ab: (prev_st.get(ab) or {}).get("rd") or "")   # stalest first
     fetched = dict(UDC.parallel(lambda ab: _fetch_split(ids_for(ab), start), order, workers=12, deadline_s=120))
+    if MISSING - known_missing or not at or "us_states_absent" not in meta:
+        meta["us_states_absent_at"] = iso(UDC.NOW)
     meta["us_states_absent"] = sorted(known_missing | MISSING)[:300]
     for fips, ab, name in US_STATES:
         S = fetched.get(ab)
