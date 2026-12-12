@@ -119,7 +119,7 @@
 
   /* ---------- the 5 s cycle ---------- */
   function tick() {
-    t0 = Date.now();
+    t0 = Date.now(); progress(true);
     if (S.mode === "replay") stepCursor();
     else {   /* re-check the real feeds now; each throttles itself and only a changed file is downloaded */
       try { if (root.DESK_LIVE && DESK_LIVE.pollLive) DESK_LIVE.pollLive(); } catch (e) {}
@@ -130,9 +130,13 @@
   }
   function start() { stop(); if (!S.play || doc.hidden) return; t0 = Date.now(); timer = setInterval(tick, STEP); }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
-  function progress() {   /* one CSS variable drives every tile's 2 px bar */
-    var f = S.play && timer ? Math.min(1, (Date.now() - t0) / STEP) : (S.play ? 0 : 1);
-    doc.documentElement.style.setProperty("--qrp", f.toFixed(3));
+  /* the 2 px bar: one CSS animation per 5 s cycle (Dec 11 2026 — it was a CSS variable rewritten 10× a second, restyling every
+     tile on the page each time). States: running (animates 0→1 over the cycle), paused (full), idle (empty). */
+  var lastPS = "";
+  function progress(restart) {
+    var st = S.play && timer ? "run" : S.play ? "idle" : "paused", R = doc.documentElement;
+    if (st === lastPS && !restart) return; lastPS = st;
+    R.classList.remove("qr-run", "qr-paused"); if (st === "run") { void R.offsetWidth; R.classList.add("qr-run"); } else if (st === "paused") R.classList.add("qr-paused");
   }
 
   /* ---------- controls (header) ---------- */
@@ -154,13 +158,21 @@
   /* tiles are redrawn by their pages every few seconds: dress (and re-apply a replayed value) before the browser paints */
   var pend = false;
   var burst = 0;   /* passes before the next frame; a page that keeps redrawing falls back to one pass per frame */
-  if (root.MutationObserver) new MutationObserver(function () { if (pend) return; pend = true;
-      var run = function () { pend = false; try { pass(); } catch (e) {} };
-      if (++burst > 4) requestAnimationFrame(function () { burst = 0; run(); }); else Promise.resolve().then(run); })
-    .observe(doc.body, { childList: true, subtree: true });
+  /* only a redrawn quote tile needs a pass — not the badge, bar and footer this module writes into the tiles itself
+     (Dec 11 2026: those writes re-triggered the observer, which ran pass() again — a loop at frame rate) */
+  function mine(n) { return n && n.nodeType === 1 && /(^| )qr-/.test(n.className || ""); }
+  function relevant(recs) { for (var i = 0; i < recs.length; i++) { var r = recs[i], t = r.target;
+      if (t.nodeType === 1 && (mine(t) || (t.closest && t.closest(".qr-b,.qr-t")))) continue;
+      for (var j = 0; j < r.addedNodes.length; j++) { var a = r.addedNodes[j]; if (a.nodeType === 1 && !mine(a) && (a.matches && (a.matches(SEL) || a.querySelector(SEL) || (t.closest && t.closest(SEL))))) return true; }
+      if (r.addedNodes.length && t.closest && t.closest(SEL)) return true; }
+    return false; }
+  var MO = root.MutationObserver ? new MutationObserver(function (recs) { if (pend || !relevant(recs)) return; pend = true;
+      var run = function () { pend = false; try { pass(); } catch (e) {} if (MO) MO.takeRecords(); };
+      if (++burst > 4) requestAnimationFrame(function () { burst = 0; run(); }); else Promise.resolve().then(run); }) : null;
+  if (MO) MO.observe(doc.body, { childList: true, subtree: true });
   doc.addEventListener("visibilitychange", function () { if (doc.hidden) stop(); else start(); });
   root.addEventListener("pagehide", stop);
-  setInterval(function () { burst = 0; progress(); }, 100);
+  setInterval(function () { burst = 0; progress(); }, 1000);
   setInterval(function () { if (S.mode !== "live") return; pass(); if (S.play && !timer && !doc.hidden && !allSettled) start(); ctrl(); }, 1000);   /* resumes when a market opens */   /* "Updated Xs ago" counts up between cycles */
   ctrl(); start(); setTimeout(function () { if (S.mode === "replay") stepCursor(); pass(); }, 800);
   root.QREPLAY = { state: function () { return { mode: S.mode, play: S.play, cursor: cursor, timer: !!timer }; }, start: start, stop: stop };

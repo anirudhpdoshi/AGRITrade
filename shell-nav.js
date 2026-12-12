@@ -144,7 +144,11 @@
   MQ.addEventListener ? MQ.addEventListener("change", function () { apply(); paint(true); }) : MQ.addListener(function () { apply(); paint(true); });
   /* pages re-render on their own clocks: keep the panel in step, cheaply */
   var mt = 0;
-  try { new MutationObserver(function (recs) { if (!on() || recs.every(function (r) { return nav.contains(r.target); })) return; markRow(); clearTimeout(mt); mt = setTimeout(function () { paint(false); }, 120); }).observe(main, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected", "aria-pressed"] }); } catch (e) {}
+  /* react only to what can change the menu: added/removed nodes, or a tab / sub-panel / button switching state — not the
+     price tiles flashing their classes every few seconds (Dec 11 2026: that re-built the menu ~8× a second) */
+  function menuRec(r) { if (nav.contains(r.target)) return false; if (r.type === "childList") return true; var t = r.target;
+    return t.nodeType === 1 && (t.matches("button,[role=tab],.sub,.tab-panel,[data-subpanel],[data-sec]") || !!(t.parentElement && t.parentElement.matches(L3))); }
+  try { new MutationObserver(function (recs) { if (!on() || !recs.some(menuRec)) return; if (recs.some(function (r) { return r.type === "childList"; })) markRow(); clearTimeout(mt); mt = setTimeout(function () { paint(false); }, 120); }).observe(main, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-selected", "aria-pressed"] }); } catch (e) {}
   root.addEventListener("load", function () { apply(); paint(true); });
   /* when the feed or a narrow window leaves the page column under 980 px, the page's own right rail drops below the content
      instead of squeezing it (that squeeze is what cut prices and labels) */
