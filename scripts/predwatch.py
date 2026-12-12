@@ -162,20 +162,24 @@ def kget(path, params):
 
 
 def kalshi_discover(now):
-    out, cur = [], None
-    for _ in range(12):   # open events, paged; filed by category and title
-        p = {"status": "open", "limit": 200}
+    """Open markets that close inside the 14-day window (Kalshi filters by close time), filed by title → their events."""
+    out, seen, cur = [], set(), None
+    lo, hi = int((now - timedelta(days=1)).timestamp()), int((now + timedelta(days=WINDOW_D)).timestamp())
+    for _ in range(15):
+        p = {"status": "open", "limit": 1000, "min_close_ts": lo, "max_close_ts": hi}
         if cur:
             p["cursor"] = cur
-        j = kget("/events", p)
-        for e in j.get("events") or []:
-            t = " ".join(str(e.get(k) or "") for k in ("title", "sub_title"))
-            if (e.get("category") or "") in ("Economics", "Financials", "Economy") and classify(t):
-                out.append(e.get("event_ticker"))
+        j = kget("/markets", p)
+        for m in j.get("markets") or []:
+            ev = m.get("event_ticker")
+            if not ev or ev in seen:
+                continue
+            if classify(" ".join(str(m.get(k) or "") for k in ("title", "subtitle", "yes_sub_title"))):
+                seen.add(ev); out.append(ev)
         cur = j.get("cursor")
         if not cur:
             break
-    return [x for x in out if x][:40]
+    return out[:40]
 
 
 def _kp(m, k):   # Kalshi prices: integer cents, or the newer *_dollars strings
