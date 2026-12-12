@@ -655,3 +655,16 @@ td.ixc-vs,.ixc-leg .ixc-vs{outline:1px solid #9d93e6;outline-offset:-2px;color:#
 .layout>.grid,.tab-panel .grid{grid-template-columns:minmax(0,1fr)}
 @media (min-width:761px){.layout>.grid>*,.tab-panel .grid>*{min-width:0}}
 .sg-t td{white-space:normal!important}.rg-card{overflow-x:auto;overflow-y:visible}
+/* header tools as one command tray (owner, Dec 12 2026: "rearrange the Header to more nice tiles or sections so nothing is broken").
+   The loose pills become one framed tray in four sections — search · market status (breakouts, feeds, clock) · view (zoom, theme)
+   · recap — split by hairline dividers. CSS only: the controls, their ids and their scripts are unchanged, and the tray keeps the
+   fixed two-row header grid (it sits in the same "tools" cell and still scrolls sideways if the header is narrow). */
+#app-hd>.ah-r{gap:3px!important;padding:3px!important;border:1px solid rgba(130,170,230,.16);border-radius:12px;background:linear-gradient(180deg,rgba(24,36,56,.55),rgba(9,15,26,.7));justify-self:end;max-width:100%}
+#app-hd>.ah-r>:is(.ah-k,.ah-hp,.ah-clock,.dz-sw,.theme-sw,.rc-btn){border-color:transparent!important;background:transparent!important;border-radius:9px!important;min-height:34px;box-sizing:border-box}
+#app-hd>.ah-r>:is(.ah-k,.ah-hp,.rc-btn,.theme-sw):hover{background:rgba(130,170,230,.10)!important}
+#app-hd>.ah-r>:is(#ah-bk,#dzSw,#rc-btn){margin-left:5px!important;border-width:0 0 0 1px!important;border-style:solid!important;border-radius:0 9px 9px 0!important;padding-left:12px!important;
+  border-image:linear-gradient(transparent 7px,rgba(130,170,230,.24) 7px,rgba(130,170,230,.24) calc(100% - 7px),transparent calc(100% - 7px)) 1!important}
+#app-hd>.ah-r>#rc-btn{color:#e8b93d!important}
+html[data-theme=light] #app-hd>.ah-r{background:#f4f6fa;border-color:#d6dde8}
+html[data-theme=light] #app-hd>.ah-r>:is(#ah-bk,#dzSw,#rc-btn){border-image:linear-gradient(transparent 7px,#cfd7e3 7px,#cfd7e3 calc(100% - 7px),transparent calc(100% - 7px)) 1!important}
+html[data-theme=light] #app-hd>.ah-r>:is(.ah-k,.ah-hp,.rc-btn,.theme-sw):hover{background:rgba(20,40,80,.06)!important}

@@ -19,6 +19,7 @@ import alerts as AL  # noqa: E402
 import earn_watch as EWM  # noqa: E402
 import wires as WR  # noqa: E402
 import pr_parse as PPR  # noqa: E402
+import predwatch as PRW  # noqa: E402
 PW.TOR = U.TOR
 
 ROOT = U.ROOT
@@ -123,11 +124,15 @@ def payload(D, al=None):
     }
 
 
-def publish(body, first):
+def publish(body, first, pred_state=None):
     path = os.path.join(WT, "live.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(body, f, separators=(",", ":"))
     sh("git", "add", "live.json", cwd=WT)
+    if pred_state is not None:   # kept out of live.json so the page's minute poll stays light
+        with open(os.path.join(WT, "pred_state.json"), "w", encoding="utf-8") as f:
+            json.dump(pred_state, f, separators=(",", ":"))
+        sh("git", "add", "pred_state.json", cwd=WT)
     msg = "live: " + body["updated_at"]
     if first:
         sh("git", "commit", "-q", "-m", msg, cwd=WT, check=False)
@@ -155,6 +160,11 @@ def main():
             rel_out["policy_watch"] = {"asof": prev_live["rel"]["policy_watch"]["asof"], "set": {"policy_watch": D["policy_watch"]}}
     except Exception as e:
         print("policy carry-over skipped:", e)
+    PRS = {}
+    try:   # prediction watch: market history, discovery list and change log carry across fast-lane runs
+        PRS.update(json.loads(open(os.path.join(WT, "pred_state.json")).read()) or {})
+    except Exception:
+        pass
     AS, ES = {}, {}
     try:   # earnings watch: today's FMP call count and the releases already seen carry across runs
         pl = json.loads(open(os.path.join(WT, "live.json")).read())
@@ -253,9 +263,16 @@ def main():
                     print(U.iso(U.NOW), "release not out yet:", name)
             except Exception as e:
                 print(f"[rel {name}] failed: {e}")
+        try:   # Macro Prediction Watch (Polymarket + Kalshi), every loop (~1 min), capped at ~25 s
+            PRW.cycle(PRS, datetime.now(timezone.utc))
+        except Exception as e:
+            errs["pred"] = str(e)[:160]
+            print("[pred] failed:", type(e).__name__, e)
         core = payload(D, AS)
         core["alerts_state"] = AL.public(AS)
         core["earn_state"] = ES
+        if PRS.get("cards") is not None:
+            core["pred"] = PRW.public(PRS)
         if rel_out:
             core["rel"] = rel_out
         # publish on change, plus a heartbeat at least every 5 min even if every fast source failed, so the page can show
@@ -263,7 +280,7 @@ def main():
         if (ok and core != last_core) or time.time() - last_pub > 300:
             body = {**core, "updated_at": U.iso(U.NOW), "ok": ok, "failed": errs}
             try:
-                publish(body, first)
+                publish(body, first, PRW.state(PRS) if PRS.get("cards") is not None else None)
                 first = False
                 last_core = core
                 last_pub = time.time()
@@ -329,7 +346,7 @@ def main():
                 body = {**payload(D, AS), "alerts_state": AL.public(AS), "earn_state": ES, "rel": rel_out,
                         "updated_at": U.iso(datetime.now(timezone.utc)), "ok": ok, "failed": errs}
                 try:
-                    publish(body, first)
+                    publish(body, first, PRW.state(PRS) if PRS.get("cards") is not None else None)
                     first = False
                     last_pub = time.time()
                 except subprocess.CalledProcessError as e:

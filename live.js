@@ -478,6 +478,7 @@
     if (L.wires) { window.DESK_WIRES = L.wires; try { window.dispatchEvent(new CustomEvent("desk:wires", { detail: L.wires })); } catch (e) {} }
     if (L.earn_pr) { window.DESK_EARN_PR = L.earn_pr; try { window.dispatchEvent(new CustomEvent("desk:earnpr", { detail: L.earn_pr })); } catch (e) {} }
     if (L.earn_live) { window.DESK_EARN_LIVE = L.earn_live; try { window.dispatchEvent(new CustomEvent("desk:earnlive", { detail: L.earn_live })); } catch (e) {} }
+    if (L.pred) { window.DESK_PRED = L.pred; try { window.dispatchEvent(new CustomEvent("desk:pred", { detail: L.pred })); } catch (e) {} }
     if (L.alerts) { window.DESK_ALERTS = L.alerts; try { window.dispatchEvent(new CustomEvent("desk:alerts", { detail: L.alerts })); } catch (e) {} }
     var before = Object.assign({}, DATA.meta.asof);
     if (mergeLive(L)) rerender(before); else paintStrip();

@@ -177,7 +177,7 @@ def kalshi_discover(now, S):
         except Exception:
             continue
         for e in evs:
-            cl = [c for c in ((_dt(m.get("expected_expiration_time")) or _dt(m.get("close_time"))) for m in e.get("markets") or []) if c]
+            cl = [c for c in ((_dt(m.get("close_time")) or _dt(m.get("expected_expiration_time"))) for m in e.get("markets") or []) if c]
             if cl and e.get("event_ticker"):
                 found[e["event_ticker"]] = _iso(min(cl))
     S["ks_pos"] = 0 if pos + 25 >= len(L) else pos + 25
@@ -199,8 +199,9 @@ def kalshi_event(tk, now):
     e = j.get("event") or {}
     mk_raw = j.get("markets") or e.get("markets") or []
     title = e.get("title") or ""
-    if e.get("sub_title") and e["sub_title"].lower() not in title.lower():
-        title += " — " + e["sub_title"]
+    st_ = (e.get("sub_title") or "").strip()
+    if st_ and not set(re.findall(r"\w+", st_.lower())) <= set(re.findall(r"\w+", title.lower())) and len(st_) < 40 and not re.search(r"\bweek ending\b", title, re.I):
+        title += " — " + st_
     mk, close = [], None
     for m in mk_raw:
         if m.get("status") not in (None, "active", "open", "initialized"):
@@ -211,7 +212,7 @@ def kalshi_event(tk, now):
         if p is None:
             continue
         prev = _kp(m, "previous_price")
-        c = _dt(m.get("expected_expiration_time")) or _dt(m.get("close_time"))
+        c = _dt(m.get("close_time")) or _dt(m.get("expected_expiration_time"))   # trading closes just before the release
         close = c if c and (close is None or c < close) else close
         mk.append({"lab": (m.get("yes_sub_title") or m.get("subtitle") or m.get("title") or "Yes")[:60], "p": p, "d24": (p - prev) if prev else 0,
                    "vol24": _f(m.get("volume_24h")) or 0, "vol": _f(m.get("volume")) or 0, "liq": (_f(m.get("liquidity_dollars")) or ((_f(m.get("liquidity")) or 0) / 100)),
@@ -223,7 +224,12 @@ def kalshi_event(tk, now):
         m0 = mk[0]; mk = [{**m0, "lab": "No", "p": 100 - m0["p"], "d24": -m0["d24"]}]
     elif not multi:
         mk[0]["lab"] = "Yes"
-    lead = max(mk, key=lambda x: x["p"])
+    ladder = multi and all(re.match(r"(above|at least|over|more than|\d.*or (more|higher|above))", x["lab"], re.I) for x in mk)
+    if ladder:   # cumulative strikes ("Above 0.3%"): the market's median — the highest strike still at 50% or more
+        ge = [x for x in mk if x["p"] >= 50]
+        lead = min(ge, key=lambda x: x["p"]) if ge else max(mk, key=lambda x: x["p"])
+    else:
+        lead = max(mk, key=lambda x: x["p"])
     return {"id": "ks:" + tk, "event": title[:120], "category": classify(title), "country": country(title), "release": _iso(close), "closed": False,
             "leader": lead["lab"], "p": lead["p"], "d1h_src": None, "d24_src": lead["d24"], "vol24": sum(x["vol24"] for x in mk), "vol": sum(x["vol"] for x in mk),
             "liq": sum(x["liq"] for x in mk), "source": "Kalshi", "url": "https://kalshi.com/markets/" + str(e.get("series_ticker") or tk).lower(),
