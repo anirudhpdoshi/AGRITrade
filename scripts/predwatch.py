@@ -161,22 +161,29 @@ def kget(path, params):
     raise last
 
 
-def kalshi_discover(now):
-    """Economics series filed as macro → their open events whose markets close inside the 14-day window."""
-    ser = kget("/series", {"category": "Economics"}).get("series") or []
-    pick = [x.get("ticker") for x in ser if x.get("ticker") and classify(" ".join(str(x.get(k) or "") for k in ("title", "ticker")) + " " + " ".join(x.get("tags") or []))]
-    out, lo, hi = [], now - timedelta(days=1), now + timedelta(days=WINDOW_D)
-    for st in pick[:60]:
+def kalshi_discover(now, S):
+    """Economics series filed as macro (list refreshed every 6 h), walked 25 series per call so a cycle stays short;
+    an event is kept while its markets close inside the 14-day window."""
+    if not S.get("ks_series") or time.time() - (S.get("ks_series_at") or 0) > 6 * 3600:
+        ser = kget("/series", {"category": "Economics"}).get("series") or []
+        S["ks_series"] = [x.get("ticker") for x in ser if x.get("ticker") and classify(" ".join(str(x.get(k) or "") for k in ("title", "ticker")) + " " + " ".join(x.get("tags") or []))]
+        S["ks_series_at"], S["ks_pos"] = time.time(), 0
+    found = S.setdefault("ks_found", {})
+    L, pos = S["ks_series"], S.get("ks_pos", 0)
+    lo, hi = now - timedelta(days=1), now + timedelta(days=WINDOW_D)
+    for st in L[pos:pos + 25]:
         try:
             evs = kget("/events", {"series_ticker": st, "status": "open", "with_nested_markets": "true", "limit": 50}).get("events") or []
         except Exception:
             continue
         for e in evs:
-            cl = [(_dt(m.get("expected_expiration_time")) or _dt(m.get("close_time"))) for m in e.get("markets") or []]
-            cl = [c for c in cl if c]
-            if cl and lo <= min(cl) <= hi:
-                out.append(e.get("event_ticker"))
-    return [x for x in out if x][:40]
+            cl = [c for c in ((_dt(m.get("expected_expiration_time")) or _dt(m.get("close_time"))) for m in e.get("markets") or []) if c]
+            if cl and e.get("event_ticker"):
+                found[e["event_ticker"]] = _iso(min(cl))
+    S["ks_pos"] = 0 if pos + 25 >= len(L) else pos + 25
+    for k in [k for k, v in found.items() if not (lo <= _dt(v) <= hi)]:
+        found.pop(k)
+    return sorted(found, key=lambda k: found[k])[:40]
 
 
 def _kp(m, k):   # Kalshi prices: integer cents, or the newer *_dollars strings
@@ -191,7 +198,9 @@ def kalshi_event(tk, now):
     j = kget("/events/" + tk, {"with_nested_markets": "true"})
     e = j.get("event") or {}
     mk_raw = j.get("markets") or e.get("markets") or []
-    title = " ".join(x for x in (e.get("title"), e.get("sub_title")) if x)
+    title = e.get("title") or ""
+    if e.get("sub_title") and e["sub_title"].lower() not in title.lower():
+        title += " — " + e["sub_title"]
     mk, close = [], None
     for m in mk_raw:
         if m.get("status") not in (None, "active", "open", "initialized"):
@@ -311,8 +320,13 @@ def cycle(S, now=None):
     """One refresh: rediscover every 30 min, re-price every tracked event, update history/score/rank/log. Mutates S."""
     now = now or _now(); t_min = int(now.timestamp() // 60); t0 = time.time()
     S.setdefault("hist", {}); S.setdefault("fails", {}); S.setdefault("log", []); S.setdefault("an", {}); S.setdefault("sel", {"pm": [], "ks": []})
+    if S.get("ks_pos"):   # still walking the Kalshi series list: one more slice this cycle
+        try:
+            S["sel"]["ks"] = kalshi_discover(now, S)
+        except Exception as e:
+            print("  discover ks", type(e).__name__)
     if time.time() - (S.get("disc_at") or 0) > DISC_EVERY or not (S["sel"]["pm"] or S["sel"]["ks"]):
-        for src, fn in (("pm", poly_discover), ("ks", kalshi_discover)):
+        for src, fn in (("pm", poly_discover), ("ks", lambda n: kalshi_discover(n, S))):
             try:
                 S["sel"][src] = fn(now)
             except Exception as e:
@@ -387,25 +401,13 @@ def public(S):
 
 
 def state(S):
-    return {k: S.get(k) for k in ("hist", "fails", "log", "an", "sel", "disc_at", "top3", "cards", "title", "title_kind", "at")}
+    return {k: S.get(k) for k in ("hist", "fails", "log", "an", "sel", "disc_at", "top3", "cards", "title", "title_kind", "at", "ks_series", "ks_series_at", "ks_pos", "ks_found")}
 
 
-if __name__ == "__main__":   # one standalone pass (used by the probe workflow)
-    now = _now()
-    try:
-        ser = kget("/series", {"category": "Economics"}).get("series") or []
-        print("kalshi economics series:", len(ser), [(x.get("ticker"), (x.get("title") or "")[:40]) for x in ser[:25]])
-        ks = kalshi_discover(now); print("kalshi discovered", len(ks), ks[:15])
-        for tk in ks[:8]:
-            try:
-                j = kget("/events/" + tk, {"with_nested_markets": "true"}); e = j.get("event") or {}; mk = j.get("markets") or e.get("markets") or []
-                print(" ", tk, "|", e.get("title"), "|", e.get("category"), "| n", len(mk), "| close", [m.get("close_time") for m in mk[:2]], "| exp", [m.get("expected_expiration_time") for m in mk[:1]],
-                      "| px", [(m.get("last_price"), m.get("last_price_dollars"), m.get("yes_bid"), m.get("yes_ask"), m.get("status")) for m in mk[:2]], "->", bool(kalshi_event(tk, now)))
-            except Exception as ex:
-                print("  ", tk, "ERR", ex)
-    except Exception as ex:
-        print("kalshi discover ERR", ex)
+if __name__ == "__main__":   # standalone passes (probe workflow): walks the whole Kalshi series list once
     S = cycle({})
+    while S.get("ks_pos"):
+        S = cycle(S)
     P = public(S)
-    print(json.dumps({"title": P["title"], "n": len(P["cards"]), "fails": P["fails"],
-                      "cards": [{k: c[k] for k in ("event", "source", "leader", "p", "d24", "release", "status", "score")} for c in P["cards"][:12]]}, indent=1))
+    print(json.dumps({"title": P["title"], "n": len(P["cards"]), "fails": P["fails"], "kalshi_series": len(S.get("ks_series") or []),
+                      "cards": [{k: c[k] for k in ("event", "source", "leader", "p", "d24", "release", "status", "score")} for c in P["cards"]]}, indent=1))
