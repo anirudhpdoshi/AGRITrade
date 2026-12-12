@@ -7,7 +7,7 @@
    browser is refused (CORS), the minute-by-minute server copy carries on. Odds are market-implied, not guarantees. */
 (function (root) {
   "use strict";
-  var doc = root.document, VIS = [], ROT = { id: null, at: Date.now() }, S = null, F = "All", LAST = {}, SEC = null, SECH = "", OBS = null;
+  var doc = root.document, PW_W = null, WINS = [["today", "Today", 0, 1], ["tom", "Tomorrow", 1, 2], ["d7", "7 days", 0, 7], ["d14", "14 days", 0, 14]], VIS = [], ROT = { id: null, at: Date.now() }, S = null, F = "All", LAST = {}, SEC = null, SECH = "", OBS = null;
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var CHIPS = ["All", "Rates", "Inflation", "Labour", "Growth"];
   var KW = { Rates: /\b(fed|fomc|rate|ecb|bank of|boc|boe|boj|monetary)\b/i, Inflation: /\b(cpi|inflation|pce|ppi)\b/i, Labour: /\b(payroll|nfp|jobs|unemployment|jobless|employment)\b/i, Growth: /\b(gdp|retail|ism|pmi|recession)\b/i };
@@ -49,6 +49,74 @@
   function when(c) { var t = c._t || Date.parse(c.release || ""); if (!isFinite(t)) return "";
     return new Date(t).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " ET"; }
   function flagOf(c) { var f = CCF[c.country]; return f && root.flag ? root.flag(f, 12) + " " : ""; }
+  /* ---------- "is this print good or bad?" in plain words (owner, Dec 12 2026) ----------
+     The leading outcome is compared with the last official reading the desk already shows on the Macro page
+     (DATA.macro: value, measure, and which direction is good). Nothing is guessed: no matching reading (or a different
+     measure, e.g. monthly vs yearly) → no verdict, and a yes/no market that isn't a rate decision gets none either. */
+  var MAP = [
+    ["US", /core pce/i, "us_core_pce"], ["US", /\bpce\b/i, "us_pce"], ["US", /core cpi|core inflation/i, "us_core_cpi"], ["US", /\bcpi\b|inflation/i, "us_cpi"],
+    ["US", /\bppi\b/i, "us_ppi"], ["US", /jobless claims|initial claims/i, "us_claims"], ["US", /unemployment/i, "us_ur"], ["US", /payroll|\bnfp\b|jobs report/i, "us_nfp"],
+    ["US", /retail sales/i, "us_retail"], ["US", /\bgdp\b/i, "us_gdp"], ["US", /\bfed\b|fomc|federal reserve/i, "us_policy"],
+    ["CA", /cpi-?trim|trimmed/i, "ca_trim"], ["CA", /cpi-?median|median cpi/i, "ca_median"], ["CA", /\bcpi\b|inflation/i, "ca_cpi"], ["CA", /unemployment/i, "ca_ur"],
+    ["CA", /employment change|jobs/i, "ca_emp"], ["CA", /\bgdp\b/i, "ca_gdp"], ["CA", /bank of canada|\bboc\b/i, "ca_policy"]];
+  function macroOf(c) {
+    var L = (root.DATA && DATA.macro) || [], ev = c.event || "", hit = null;
+    MAP.some(function (m) { if (m[0] === c.country && m[1].test(ev)) { hit = m[2]; return true; } return false; }); if (!hit) return null;
+    var M = L.filter(function (x) { return x.key === hit; })[0]; if (!M || M.value == null) return null;
+    var yy = /\b(yoy|y\/y|annual|year[- ]over[- ]year|12[- ]month)\b/i.test(ev), mm = /\b(mom|m\/m|monthly|month[- ]over[- ]month)\b/i.test(ev);
+    if (M.measure === "y/y" && mm || M.measure === "m/m" && yy) return null;   /* different measure: no comparison */
+    return M;
+  }
+  function num(t) { var n = String(t).replace(/,/g, "").match(/-?\d+(\.\d+)?/g); if (!n) return null; var a = n.map(Number), lo = a[0], hi = a[1] != null ? a[1] : a[0];
+    if (/≤|<=|below|under|less than|at most|or (lower|less)/i.test(t)) return { hi: lo, lo: -Infinity };
+    if (/≥|>=|above|over|more than|at least|or (higher|more)/i.test(t)) return { lo: lo, hi: Infinity };
+    return { lo: Math.min(lo, hi), hi: Math.max(lo, hi) }; }
+  function meaning(c) {
+    var lead = String(c.leader || ""), ev = c.event || "";
+    if (c.category === "Rates") {
+      var who = /\bfed\b|fomc|federal reserve/i.test(ev) ? "the Fed" : /bank of canada|\bboc\b/i.test(ev) ? "the Bank of Canada" : /ecb/i.test(ev) ? "the ECB" : /bank of england|\bboe\b/i.test(ev) ? "the Bank of England" : /bank of japan|\bboj\b/i.test(ev) ? "the Bank of Japan" : "the central bank";
+      if (/hike|increase|raise|\bup\b/i.test(lead)) return { k: "tight", tag: "Rate hike", tx: "Markets expect " + who + " to raise rates. Borrowing gets more expensive, which usually supports that currency." };
+      if (/cut|decrease|lower|\bdown\b/i.test(lead)) return { k: "easy", tag: "Rate cut", tx: "Markets expect " + who + " to cut rates. Borrowing gets cheaper, which usually weighs on that currency." };
+      if (/no change|hold|unchanged|maintain/i.test(lead)) return { k: "flat", tag: "On hold", tx: "Markets expect " + who + " to leave rates where they are. No change for borrowers." };
+      return null;
+    }
+    if (/^(yes|no)$/i.test(lead)) return null;
+    var M = macroOf(c), R = num(lead); if (!M || !R) return null;
+    if (M.unit === "K") { if (isFinite(R.lo) && Math.abs(R.lo) >= 1000) R.lo /= 1000; if (isFinite(R.hi) && Math.abs(R.hi) >= 1000) R.hi /= 1000; }   /* "190,000" vs a reading kept in thousands */
+    var v = +M.value, d = M.dec != null ? M.dec : 1, u = M.unit === "%" ? "%" : M.unit === "K" ? "k" : "", last = v.toFixed(d) + u + " in " + M.period;
+    var ph = lead.replace(/^≤\s*(.+)$/, "$1 or lower").replace(/^≥\s*(.+)$/, "$1 or higher").replace(/^(Above|Below|At least|At most|Over|Under)\b/, function (w) { return w.toLowerCase(); });
+    var tol = Math.pow(10, -d) / 2, dir = R.hi < v - tol ? -1 : R.lo > v + tol ? 1 : (isFinite(R.lo) && isFinite(R.hi) && Math.abs((R.lo + R.hi) / 2 - v) <= tol * 2) ? 0 : null;
+    if (dir === null) return null;   /* the range straddles last time's reading: no clear call */
+    var goodDown = M.good === "heat" || M.good === "down", good = dir === 0 ? null : (dir < 0) === goodDown, nm = (M.group === "ca" ? "Canada " : "US ") + M.name;
+    if (dir === 0) return { k: "flat", tag: "Same as last", tx: "Markets expect " + nm + " of " + ph + ", about the same as last time (" + last + "). No surprise expected." };
+    var why = c.category === "Inflation" ? (dir < 0 ? "Prices are rising more slowly. That leaves room for rate cuts." : "Prices are rising faster. Rates are likely to stay high.")
+      : /unemployment/i.test(nm) ? (dir < 0 ? "Fewer people out of work: a healthy job market." : "More people out of work: the job market is softening.")
+      : /claims/i.test(nm) ? (dir < 0 ? "Fewer new layoffs: the job market is holding up." : "More new layoffs: the job market is softening.")
+      : /payroll|employment/i.test(nm) ? (dir > 0 ? "More jobs added: the job market is strong." : "Fewer jobs added: hiring is slowing.")
+      : (dir > 0 ? "The economy is picking up." : "The economy is slowing.");
+    return { k: good ? "good" : "bad", tag: good ? "Good sign" : "Warning sign", tx: "Markets expect " + nm + " of " + ph + ", " + (dir < 0 ? "lower" : "higher") + " than last time (" + last + "). " + why };
+  }
+
+  /* ---------- Key events: market expectation vs the actual (owner, Dec 12 2026) ----------
+     The fast lane freezes the last odds seen before the official release time (scripts/predwatch.py "exp"). Key events
+     shows that expectation beside the event, and once the actual is on the desk says, in plain words, how it compared. */
+  function expFor(e) {
+    if (!S || !e || e.t == null || !root.EVENTS || !EVENTS.key) return null; var k = EVENTS.key(e); if (!k) return null;
+    var L = (S.exp || []).concat((S.cards || []).filter(function (c) { return c.macro && c.rel_at; }));
+    return L.filter(function (x) { return x.macro === k && Math.abs(Date.parse(x.rel_at) - e.t) < 36 * 36e5; })[0] || null;
+  }
+  function vs(e, act) {
+    var X = expFor(e); if (!X) return null;
+    var out = { exp: X.leader + " (" + Math.round(X.p) + "%)", src: X.source };
+    var a = act ? String(act).replace(/,/g, "").match(/-?\d+(\.\d+)?/) : null, R = num(X.leader); if (!a || !R) return out;
+    var v = +a[0], M = ((root.DATA && DATA.macro) || []).filter(function (m) { return m.key === X.macro; })[0] || {}, d = M.dec != null ? M.dec : 1, tol = Math.pow(10, -d) / 2;
+    if (M.unit === "K") { if (isFinite(R.lo) && Math.abs(R.lo) >= 1000 && Math.abs(v) < 1000) R.lo /= 1000; if (isFinite(R.hi) && Math.abs(R.hi) >= 1000 && Math.abs(v) < 1000) R.hi /= 1000; }
+    var dir = v > R.hi + tol ? 1 : v < R.lo - tol ? -1 : 0, goodDown = M.good === "heat" || M.good === "down", infl = X.category === "Inflation";
+    if (!dir) { out.tag = "As markets expected"; out.k = "flat"; return out; }
+    out.tag = (infl ? (dir > 0 ? "Hotter" : "Cooler") : (dir > 0 ? "Higher" : "Lower")) + " than markets expected";
+    out.k = (dir < 0) === goodDown ? "good" : "bad"; return out;
+  }
+  function meanHTML(c) { var m = meaning(c); return m ? '<p class="pw-mn"><b class="mk-' + m.k + '">' + m.tag + "</b> " + esc(m.tx) + "</p>" : ""; }
   function card(c, feat) {
     var fl = LAST[c.id] && LAST[c.id] !== c.p.toFixed(1) ? " pw-fl" : "";
     var meta = (c.vol24 ? money(c.vol24) + " 24h" : "") + (c.vol ? " · " + money(c.vol) + " total" : "");
@@ -60,24 +128,35 @@
       '<div class="pw-m"><div class="pw-lead"><small>Leading</small><b>' + esc(c.leader) + '</b></div><div class="pw-p">' + c.p.toFixed(0) + '<i>%</i></div></div>' +
       '<div class="pw-r">' + dlt(c.d24) + '<span class="pw-dl">24h</span>' + dlt(c.d1h) + '<span class="pw-dl">1h</span>' + spark(c.spark) + "</div>" +
       '<div class="pw-f"><span>' + meta + '</span><span title="' + esc(c.res) + '">' + (c.res ? "Resolves: " + esc(c.res.replace(/^https?:\/\//, "").slice(0, 46)) : "") + "</span></div>" +
-      (feat && c.analysis ? '<p class="pw-an">' + esc(c.analysis) + "</p>" : "") + "</article>";
+      meanHTML(c) + (feat && c.analysis ? '<p class="pw-an">' + esc(c.analysis) + "</p>" : "") + "</article>";
   }
   function html() {
     if (!S || !S.cards || !S.cards.length) return "";
     var DE = deskEvents(), now = Date.now();
     var cards = S.cards.map(function (c) { var m = match(c, DE), o = Object.assign({}, c); if (m) { o._desk = m; o._t = m.t; } else o._t = Date.parse(c.release || "") || null;
-      if (o._t && o.status !== "Settled" && o.status !== "Stale" && now >= o._t - 15 * 60e3 && now <= o._t + 60 * 60e3) { o.status = "Live"; o.bucket = "Live"; } return o; });
+      var r0 = Date.parse(c.rel_at || ""); if (isFinite(r0)) o._t = r0;   /* the official release time when the desk calendar has it */
+      if (o._t && o.status !== "Settled" && o.status !== "Stale" && now >= o._t - 15 * 60e3 && now < o._t) { o.status = "Live"; o.bucket = "Live"; } return o; });
+    cards = cards.filter(function (c) {   /* once the print is out the market leaves the tile (owner, Dec 12 2026) */
+      var r = Date.parse(c.rel_at || ""); return c.status !== "Settled" && !(isFinite(r) && r <= now) && !(c._t && c._t <= now); });
     var rk = function (c) { return c.status === "Live" ? 0 : c.status === "Stale" || c.status === "Settled" ? 2 : 1; };
     cards.sort(function (a, b) { return rk(a) - rk(b) || (b.score || 0) - (a.score || 0); });   /* featured = live now, else the top trending score */
-    var vis = cards.filter(function (c) { return F === "All" || c.category === F; });
+    /* grouped by day like Key events and the Events page: Today · Tomorrow · 7 days · 14 days (owner, Dec 12 2026) */
+    var dE = function (t) { return new Date(t).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); }, t0 = Date.parse(dE(now) + "T12:00:00Z");
+    var off = function (c) { return c._t ? Math.round((Date.parse(dE(c._t) + "T12:00:00Z") - t0) / 864e5) : 13; };
+    var inW = function (c, w) { var o = off(c); return o >= w[2] && o < w[3]; };
+    var byCat = cards.filter(function (c) { return F === "All" || c.category === F; });
+    if (!PW_W || !WINS.some(function (w) { return w[0] === PW_W; })) { var f0 = WINS.filter(function (w) { return byCat.some(function (c) { return inW(c, w); }); })[0]; PW_W = f0 ? f0[0] : "d14"; }
+    var W = WINS.filter(function (w) { return w[0] === PW_W; })[0];
+    var vis = byCat.filter(function (c) { return inW(c, W); });
     /* one tile at a time, the next one every 15 s (owner, Dec 12 2026: "I only want 1 tile — the rest change every 15 seconds") */
     VIS = vis.map(function (c) { return c.id; });
     var ix = Math.max(0, VIS.indexOf(ROT.id)), cur = vis[ix]; ROT.id = cur ? cur.id : null;
     var live = cards.some(function (c) { return c.status === "Live"; });
-    return '<div class="kr-hd"><b>Prediction markets</b><small>' + (live ? "live now" : "next 14 days") + "</small>" +
+    return '<div class="kr-hd"><b>Prediction markets</b><small>' + (live ? "live now" : "ET") + "</small>" +
       (vis.length > 1 ? '<span class="pw-pg"><button type="button" data-pwstep="-1" aria-label="Previous market">‹</button><i>' + (ix + 1) + " / " + vis.length + '</i><button type="button" data-pwstep="1" aria-label="Next market">›</button></span>' : "") + "</div>" +
+      '<div class="kr-tabs pw-wins" role="tablist">' + WINS.map(function (w) { var n = byCat.filter(function (c) { return inW(c, w); }).length; return '<button type="button" role="tab" data-pww="' + w[0] + '" aria-selected="' + (w[0] === PW_W) + '">' + w[1] + ' <small class="pw-n' + (n ? "" : " z") + '">' + n + "</small></button>"; }).join("") + "</div>" +
       '<div class="pw-chips" role="tablist">' + CHIPS.map(function (x) { return '<button type="button" role="tab" data-pwf="' + x + '" aria-selected="' + (x === F) + '">' + x + "</button>"; }).join("") + "</div>" +
-      (cur ? card(cur, true) : '<p class="kr-e">No ' + esc(F.toLowerCase()) + " markets in the next 14 days.</p>") +
+      (cur ? card(cur, true) : '<p class="kr-e">No ' + (F === "All" ? "" : esc(F.toLowerCase()) + " ") + "markets " + (PW_W === "today" ? "today" : PW_W === "tom" ? "tomorrow" : "in the next " + W[3] + " days") + ".</p>") +
       '<p class="pw-ft">Odds are market-implied probabilities, not guarantees. Polymarket &amp; Kalshi · ' + (S.at ? "updated " + new Date(S.at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) + " ET" : "") + (DIRECT.ok ? " · direct" : "") + "</p>";
   }
   function fillCd() { if (!SEC) return; var now = Date.now();
@@ -138,6 +217,7 @@
     var t = ev.target;
     if (S && t.closest && t.closest(".tab-btn,[data-gnav],[data-nav],.sn-row,a[href^='#']")) setTimeout(paint, 120);   /* page switches show/hide the section */ if (!t.closest || !t.closest("#pw-rail")) return;
     var f = t.closest("[data-pwf]"); if (f) { F = f.getAttribute("data-pwf"); ROT.id = null; ROT.at = Date.now(); SECH = ""; paint(); return; }
+    var ww = t.closest("[data-pww]"); if (ww) { PW_W = ww.getAttribute("data-pww"); ROT.id = null; ROT.at = Date.now(); SECH = ""; paint(); return; }
     var st = t.closest("[data-pwstep]"); if (st) { step(+st.getAttribute("data-pwstep")); return; }
     var d = t.closest("[data-pwdesk]"); if (d && root.EVENTS && EVENTS.openAt) { EVENTS.openAt(d.getAttribute("data-pwdesk"), "d14"); }
   });
@@ -163,10 +243,14 @@
     ".pw-r{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin-top:5px}.pw-d{font:700 11.5px 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums}.pw-d.up{color:#2ee59d}.pw-d.dn{color:#ff6b81}.pw-d.fl{color:#8f9db3}.pw-dl{font-size:10px;color:#8494aa;margin-right:4px}" +
     ".pw-sp{margin-left:auto;width:84px;height:24px}.pw-sp path{fill:none;stroke-width:1.6}.pw-sp path.up{stroke:#2ee59d}.pw-sp path.dn{stroke:#ff6b81}" +
     ".pw-f{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:10.5px;color:#8494aa}.pw-f span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}" +
+    ".pw-rail .pw-wins{grid-template-columns:repeat(4,1fr)}.pw-rail .pw-wins small.pw-n{font:700 10px 'IBM Plex Sans',sans-serif;min-width:16px;padding:0 4px;border-radius:3px;background:#2f6bd6;color:#fff}.pw-rail .pw-wins small.pw-n.z{background:#3b4b66}" +
+    ".pw-mn{margin:7px 0 0;padding:6px 8px;border-radius:8px;background:rgba(130,170,230,.07);font-size:12px;line-height:1.45;color:#dbe5f2}.pw-mn b{display:inline-block;margin-right:4px;padding:0 6px;border-radius:4px;font:700 10.5px 'IBM Plex Sans',sans-serif;color:#fff}" +
+    ".pw-mn .mk-good{background:#1f8f5a}.pw-mn .mk-bad{background:#c0392b}.pw-mn .mk-flat{background:#55657c}.pw-mn .mk-tight{background:#b7791f}.pw-mn .mk-easy{background:#2f6bd6}" +
+    "html[data-theme=light] .pw-mn{background:#eef2f8;color:#223}" +
     ".pw-an{margin:6px 0 0;font-size:11.5px;line-height:1.4;color:#c9d4e3}.pw-ft{margin:6px 2px 0;font-size:10.5px;color:#7f8ea4}" +
     "html[data-theme=light] .pw-c{background:#f6f8fb;border-color:#d6dde8}html[data-theme=light] .pw-c.feat{background:linear-gradient(120deg,#fff6df,#f6f8fb)}html[data-theme=light] .pw-ev,html[data-theme=light] .pw-lead b,html[data-theme=light] .pw-p{color:#121a26}" +
     "html[data-theme=light] .pw-an{color:#334}html[data-theme=light] .pw-d.up{color:#0d8a4f}html[data-theme=light] .pw-d.dn{color:#c2253e}" +
     "@media (prefers-reduced-motion:reduce){.pw-c{transition:none}}";
   doc.head.appendChild(css);
-  root.PREDWATCH = { take: take, paint: paint, _s: function () { return S; } };
+  root.PREDWATCH = { take: take, paint: paint, exp: expFor, vs: vs, _s: function () { return S; } };
 })(window);

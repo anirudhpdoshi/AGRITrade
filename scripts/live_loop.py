@@ -264,7 +264,7 @@ def main():
             except Exception as e:
                 print(f"[rel {name}] failed: {e}")
         try:   # Macro Prediction Watch (Polymarket + Kalshi), every loop (~1 min), capped at ~25 s
-            PRW.cycle(PRS, datetime.now(timezone.utc))
+            PRW.cycle(PRS, datetime.now(timezone.utc), D)
         except Exception as e:
             errs["pred"] = str(e)[:160]
             print("[pred] failed:", type(e).__name__, e)

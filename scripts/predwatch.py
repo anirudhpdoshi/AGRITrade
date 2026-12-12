@@ -12,6 +12,9 @@ Odds are market-implied probabilities, not guarantees.
 """
 import json, math, re, time
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+ET = ZoneInfo("America/New_York")
 
 import requests
 
@@ -322,7 +325,74 @@ def analysis(c):
     return f"{c['source']} prices “{c['leader']}” at {c['p']:.0f}%, {mv} in 24 h on {vs} traded; resolves around {when}."
 
 
-def cycle(S, now=None):
+
+# ---- release times and pre-release expectations (owner, Dec 12 2026: "once the event is out remove it from the tile, and
+# Key events should show prediction expectation vs actual"). A card is tied to the desk's own indicator (same keys as the
+# Macro page) and its official release time from DATA.release_cal (ET). The last odds seen before that time are frozen as
+# the market's expectation; the card leaves the tile once the release time passes; the frozen expectation stays 3 days so
+# Key events can set it against the actual. ----
+MACRO_MAP = [("US", r"core pce", "us_core_pce"), ("US", r"\bpce\b", "us_pce"), ("US", r"core cpi|core inflation", "us_core_cpi"), ("US", r"\bcpi\b|inflation", "us_cpi"),
+             ("US", r"\bppi\b", "us_ppi"), ("US", r"jobless claims|initial claims", "us_claims"), ("US", r"unemployment", "us_ur"), ("US", r"payroll|\bnfp\b|jobs report", "us_nfp"),
+             ("US", r"retail sales", "us_retail"), ("US", r"\bgdp\b", "us_gdp"), ("US", r"\bfed\b|fomc|federal reserve", "us_policy"),
+             ("CA", r"cpi-?trim|trimmed", "ca_trim"), ("CA", r"cpi-?median|median cpi", "ca_median"), ("CA", r"\bcpi\b|inflation", "ca_cpi"), ("CA", r"unemployment", "ca_ur"),
+             ("CA", r"employment change|jobs", "ca_emp"), ("CA", r"\bgdp\b", "ca_gdp"), ("CA", r"bank of canada|\bboc\b", "ca_policy")]
+YY = re.compile(r"\b(yoy|y/y|annual|year[- ]over[- ]year|12[- ]month)\b", re.I)
+MM = re.compile(r"\b(mom|m/m|monthly|month[- ]over[- ]month)\b", re.I)
+
+
+def macro_key(c, measures):
+    ev = c.get("event") or ""
+    for cc, rx, k in MACRO_MAP:
+        if cc == c.get("country") and re.search(rx, ev, re.I):
+            m = measures.get(k, "")
+            if (m == "y/y" and MM.search(ev)) or (m == "m/m" and YY.search(ev)):
+                return None   # a different measure from the desk's reading
+            return k
+    return None
+
+
+def release_at(c, cal):
+    """Official release time (UTC) from the desk calendar: the scheduled date within ±1.5 days of the market's own date."""
+    k = c.get("macro")
+    if not k or not cal or not cal.get(k):
+        return None
+    try:
+        ref = datetime.fromisoformat(str(c.get("release")).replace("Z", "+00:00"))
+    except Exception:
+        return None
+    best = None
+    for d in cal[k].get("dates") or []:
+        try:
+            t = datetime.fromisoformat(d).replace(tzinfo=ET).astimezone(timezone.utc)
+        except Exception:
+            continue
+        gap = abs((t - ref).total_seconds())
+        if gap <= 1.5 * 86400 and (best is None or gap < best[0]):
+            best = (gap, t)
+    return best[1] if best else None
+
+
+def expectations(S, cards, now, D):
+    D = D or {}
+    cal = D.get("release_cal") or {}
+    measures = {m.get("key"): m.get("measure") or "" for m in (D.get("macro") or []) if isinstance(m, dict)}
+    E = S.setdefault("exp", {})
+    for c in cards:
+        c["macro"] = macro_key(c, measures)
+        t = release_at(c, cal)
+        if t is None and c["id"].startswith("ks:") and c.get("macro"):
+            try:   # Kalshi closes trading at the release
+                t = datetime.fromisoformat(str(c.get("release")).replace("Z", "+00:00"))
+            except Exception:
+                t = None
+        c["rel_at"] = _iso(t) if t else None
+        if t and now < t and c.get("macro"):
+            E[c["id"]] = {"macro": c["macro"], "event": c["event"][:90], "country": c.get("country"), "category": c.get("category"),
+                          "leader": c["leader"], "p": round(c["p"], 1), "source": c["source"], "rel_at": c["rel_at"], "at": _iso(now)}
+    cut = now - timedelta(days=4)
+    S["exp"] = {k: v for k, v in E.items() if datetime.fromisoformat(v["rel_at"].replace("Z", "+00:00")) >= cut}
+
+def cycle(S, now=None, D=None):
     """One refresh: rediscover every 30 min, re-price every tracked event, update history/score/rank/log. Mutates S."""
     now = now or _now(); t_min = int(now.timestamp() // 60); t0 = time.time()
     S.setdefault("hist", {}); S.setdefault("fails", {}); S.setdefault("log", []); S.setdefault("an", {}); S.setdefault("sel", {"pm": [], "ks": []})
@@ -378,6 +448,10 @@ def cycle(S, now=None):
     S["log"] = S["log"][-300:]
     live_keys = {c["id"] + "|" + c["leader"] for c in cards} | {c["id"] + "|" + o["lab"] for c in cards for o in c.get("outs", [])}
     S["hist"] = {k: v for k, v in S["hist"].items() if k in live_keys or (v and v[-1][0] >= t_min - 1440)}
+    try:
+        expectations(S, cards, now, D)
+    except Exception as e:   # never lets the calendar tie-in stop the odds
+        print("[pred] expectations:", type(e).__name__, e)
     score(cards, now)
     for c in cards:
         c["status"] = status(c, now, S["fails"])
@@ -398,16 +472,24 @@ def cycle(S, now=None):
     return S
 
 
+def _out(c):   # the print is out: the card leaves the tile (its frozen expectation stays in "exp")
+    try:
+        return bool(c.get("rel_at")) and datetime.fromisoformat(c["rel_at"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)
+    except Exception:
+        return False
+
+
 def public(S):
     keep = ("id", "event", "category", "country", "release", "leader", "p", "d15", "d1h", "d24", "vol24", "vol", "liq", "source", "url", "res",
-            "updated", "spark", "status", "score", "bucket", "analysis")   # outcome ladders stay in the state file (live.json stays light)
+            "updated", "spark", "status", "score", "bucket", "analysis", "macro", "rel_at")   # outcome ladders stay in the state file (live.json stays light)
     return {"at": S.get("at"), "title": S.get("title"), "title_kind": S.get("title_kind"), "trending": S.get("top3") or [],
-            "cards": [{k: c.get(k) for k in keep} for c in S.get("cards") or []], "log": (S.get("log") or [])[-60:],
+            "cards": [{k: c.get(k) for k in keep} for c in S.get("cards") or [] if not _out(c)], "log": (S.get("log") or [])[-60:],
+            "exp": sorted((S.get("exp") or {}).values(), key=lambda v: v["rel_at"]),
             "fails": S.get("fails") or {}, "note": "Odds are market-implied probabilities, not guarantees."}
 
 
 def state(S):
-    return {k: S.get(k) for k in ("hist", "fails", "log", "an", "sel", "disc_at", "top3", "cards", "title", "title_kind", "at", "ks_series", "ks_series_at", "ks_pos", "ks_found")}
+    return {k: S.get(k) for k in ("hist", "fails", "log", "an", "sel", "disc_at", "top3", "cards", "title", "title_kind", "at", "ks_series", "ks_series_at", "ks_pos", "ks_found", "exp")}
 
 
 if __name__ == "__main__":   # standalone passes (probe workflow): walks the whole Kalshi series list once
