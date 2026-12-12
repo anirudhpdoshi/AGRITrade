@@ -372,13 +372,29 @@ def release_at(c, cal):
     return best[1] if best else None
 
 
+def _plausible(leader, M):
+    """The market's numbers must sit on the same scale as the desk's reading (e.g. a monthly 0.0% threshold is not a yearly 3.8% reading)."""
+    try:
+        v = float(M.get("value"))
+    except Exception:
+        return False
+    n = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", str(leader).replace(",", ""))]
+    if not n:
+        return False
+    x = n[0] / 1000 if M.get("unit") == "K" and abs(n[0]) >= 1000 and abs(v) < 1000 else n[0]
+    return abs(x - v) <= max(3.0, abs(v) * 0.6)
+
+
 def expectations(S, cards, now, D):
     D = D or {}
     cal = D.get("release_cal") or {}
     measures = {m.get("key"): m.get("measure") or "" for m in (D.get("macro") or []) if isinstance(m, dict)}
+    MS = {m.get("key"): m for m in (D.get("macro") or []) if isinstance(m, dict)}
     E = S.setdefault("exp", {})
     for c in cards:
         c["macro"] = macro_key(c, measures)
+        if c["macro"] and c.get("category") != "Rates" and not _plausible(c.get("leader"), MS.get(c["macro"]) or {}):
+            c["macro"] = None
         t = release_at(c, cal)
         if t is None and c["id"].startswith("ks:") and c.get("macro"):
             try:   # Kalshi closes trading at the release
@@ -386,6 +402,8 @@ def expectations(S, cards, now, D):
             except Exception:
                 t = None
         c["rel_at"] = _iso(t) if t else None
+        if not c.get("macro") and now < (t or now + timedelta(days=1)):
+            E.pop(c["id"], None)   # no longer tied to a desk reading: drop any earlier expectation
         if t and now < t and c.get("macro"):
             E[c["id"]] = {"macro": c["macro"], "event": c["event"][:90], "country": c.get("country"), "category": c.get("category"),
                           "leader": c["leader"], "p": round(c["p"], 1), "source": c["source"], "rel_at": c["rel_at"], "at": _iso(now)}

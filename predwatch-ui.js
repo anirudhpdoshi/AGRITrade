@@ -82,6 +82,8 @@
     }
     if (/^(yes|no)$/i.test(lead)) return null;
     var M = macroOf(c), R = num(lead); if (!M || !R) return null;
+    var n0 = isFinite(R.lo) ? R.lo : R.hi, v0 = +M.value; if (M.unit === "K" && Math.abs(n0) >= 1000 && Math.abs(v0) < 1000) n0 /= 1000;
+    if (Math.abs(n0 - v0) > Math.max(3, Math.abs(v0) * 0.6)) return null;   /* different scale (e.g. a monthly threshold against a yearly reading) */
     if (M.unit === "K") { if (isFinite(R.lo) && Math.abs(R.lo) >= 1000) R.lo /= 1000; if (isFinite(R.hi) && Math.abs(R.hi) >= 1000) R.hi /= 1000; }   /* "190,000" vs a reading kept in thousands */
     var v = +M.value, d = M.dec != null ? M.dec : 1, u = M.unit === "%" ? "%" : M.unit === "K" ? "k" : "", last = v.toFixed(d) + u + " in " + M.period;
     var ph = lead.replace(/^≤\s*(.+)$/, "$1 or lower").replace(/^≥\s*(.+)$/, "$1 or higher").replace(/^(Above|Below|At least|At most|Over|Under)\b/, function (w) { return w.toLowerCase(); });
