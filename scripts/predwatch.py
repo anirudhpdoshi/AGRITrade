@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""Macro Prediction Watch (owner, Dec 12 2026) — prediction-market odds on major economic events in the next 14 days.
+
+Sources (public, no key): Polymarket Gamma API and Kalshi's public trade API. Every market is normalised to one schema,
+its history kept (15-min / 1-h / 24-h change, 7-day hourly sparkline), scored and ranked; the fast lane (live_loop.py)
+calls cycle() about once a minute and ships public() in live.json. The page matches cards to the desk's own events
+calendar and may poll the same public APIs directly in release windows.
+
+Schema per card: id, event, category, country, release (ISO), leader, p (0-100), d15/d1h/d24 (points), vol24, vol,
+liq, source, url, res (resolution source), updated, spark ([[epoch_min, p], ...] hourly, 7 d), status, score, bucket.
+Odds are market-implied probabilities, not guarantees.
+"""
+import json, math, re, time
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+UA = {"User-Agent": "agritrade-desk/1.0 (+https://github.com/anirudhpdoshi/AGRITrade)", "Accept": "application/json"}
+GAMMA = "https://gamma-api.polymarket.com"
+KALSHI = ("https://api.elections.kalshi.com/trade-api/v2", "https://external-api.kalshi.com/trade-api/v2")
+POLY_TAGS = ("fed", "fed-rates", "economy", "inflation", "economic-policy", "finance", "interest-rates", "jobs")
+POLY_Q = ("CPI", "inflation", "Fed decision", "FOMC", "interest rates", "ECB", "Bank of Canada", "Bank of England", "Bank of Japan",
+          "GDP", "jobs report", "unemployment", "payrolls", "PCE", "recession")
+# what counts as a macro event, and how it is filed
+CATS = [("Rates", r"\b(fed(eral reserve)?|fomc|rate (cut|hike|decision)|interest rates?|fed funds|ecb|bank of (canada|england|japan)|boc|boe|boj|rba|snb|monetary policy)\b"),
+        ("Inflation", r"\b(cpi|inflation|pce|ppi|core prices?)\b"),
+        ("Labour", r"\b(payrolls?|nfp|jobs report|unemployment|jobless claims|jobs (added|growth))\b"),
+        ("Growth", r"\b(gdp|recession|retail sales|ism|pmi|economic growth)\b")]
+NOT_MACRO = re.compile(r"\b(bitcoin|ethereum|crypto|solana|nba|nfl|mlb|nhl|soccer|election|elected|senate|president|trump says|musk|tweet|movie|album|oscars?)\b", re.I)
+COUNTRY = [("EU", r"\b(ecb|euro ?area|eurozone)\b"), ("UK", r"\b(bank of england|boe|uk|britain)\b"), ("CA", r"\b(bank of canada|boc|canada|canadian)\b"),
+           ("JP", r"\b(bank of japan|boj|japan)\b"), ("US", r".")]
+WINDOW_D = 14
+DISC_EVERY = 30 * 60          # re-discover the market list every 30 min; refresh prices every cycle
+BUDGET = 25                   # seconds per cycle, so the fast lane's own minute is never eaten
+
+
+def _now():
+    return datetime.now(timezone.utc)
+
+
+def _iso(d):
+    return d.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z") if d else None
+
+
+def _dt(s):
+    if not s:
+        return None
+    try:
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00")).astimezone(timezone.utc)
+    except Exception:
+        return None
+
+
+def _f(x):
+    try:
+        v = float(x)
+        return v if math.isfinite(v) else None
+    except Exception:
+        return None
+
+
+def _js(x, dflt):
+    if isinstance(x, (list, dict)):
+        return x
+    try:
+        return json.loads(x)
+    except Exception:
+        return dflt
+
+
+def classify(text):
+    t = text.lower()
+    if NOT_MACRO.search(t):
+        return None
+    for c, rx in CATS:
+        if re.search(rx, t):
+            return c
+    return None
+
+
+def country(text):
+    t = text.lower()
+    for c, rx in COUNTRY:
+        if re.search(rx, t):
+            return c
+    return "US"
+
+
+def get(url, params=None, timeout=8):
+    r = requests.get(url, params=params, headers=UA, timeout=timeout)
+    r.raise_for_status()
+    return r.json()
+
+
+# ---------------------------------------------------------------- Polymarket
+def poly_discover(now):
+    seen, out = set(), []
+    def take(evs):
+        for e in evs or []:
+            if not isinstance(e, dict) or e.get("closed") or str(e.get("id")) in seen:
+                continue
+            title = e.get("title") or ""
+            end = _dt(e.get("endDate"))
+            if not classify(title) or not end or not (now - timedelta(days=1) <= end <= now + timedelta(days=WINDOW_D)):
+                continue
+            seen.add(str(e.get("id"))); out.append(str(e.get("id")))
+    for tg in POLY_TAGS:
+        try:
+            take(get(GAMMA + "/events", {"closed": "false", "active": "true", "limit": 100, "tag_slug": tg}))
+        except Exception as e:
+            print("  poly tag", tg, type(e).__name__)
+    for q in POLY_Q:
+        try:
+            j = get(GAMMA + "/public-search", {"q": q, "limit_per_type": 20, "events_status": "active"})
+            take(j.get("events") if isinstance(j, dict) else j)
+        except Exception as e:
+            print("  poly search", q, type(e).__name__)
+    return out[:30]
+
+
+def poly_event(eid):
+    e = get(GAMMA + "/events/" + eid)
+    title = e.get("title") or ""
+    mk = []
+    for m in e.get("markets") or []:
+        if m.get("closed") and not e.get("closed"):
+            continue
+        outs, prices = _js(m.get("outcomes"), []), [_f(x) for x in _js(m.get("outcomePrices"), [])]
+        if not outs or not prices or prices[0] is None:
+            continue
+        lab = m.get("groupItemTitle") or (outs[0] if len(e.get("markets") or []) == 1 else m.get("question")) or "Yes"
+        mk.append({"lab": str(lab)[:60], "p": prices[0] * 100, "d1h": (_f(m.get("oneHourPriceChange")) or 0) * 100,
+                   "d24": (_f(m.get("oneDayPriceChange")) or 0) * 100, "vol24": _f(m.get("volume24hr")) or 0, "vol": _f(m.get("volumeNum")) or _f(m.get("volume")) or 0,
+                   "liq": _f(m.get("liquidityNum")) or _f(m.get("liquidity")) or 0, "res": m.get("resolutionSource") or ""})
+    if not mk:
+        return None
+    multi = len(mk) > 1
+    if not multi and mk[0]["p"] < 50:   # a binary market: the leading side is "No"
+        m0 = mk[0]; mk = [{**m0, "lab": "No", "p": 100 - m0["p"], "d1h": -m0["d1h"], "d24": -m0["d24"]}]
+    elif not multi:
+        mk[0]["lab"] = "Yes"
+    lead = max(mk, key=lambda x: x["p"])
+    return {"id": "pm:" + eid, "event": title[:120], "category": classify(title), "country": country(title),
+            "release": e.get("endDate"), "closed": bool(e.get("closed")), "leader": lead["lab"], "p": lead["p"], "d1h_src": lead["d1h"], "d24_src": lead["d24"],
+            "vol24": sum(x["vol24"] for x in mk), "vol": sum(x["vol"] for x in mk), "liq": sum(x["liq"] for x in mk),
+            "source": "Polymarket", "url": "https://polymarket.com/event/" + (e.get("slug") or ""),
+            "res": (e.get("resolutionSource") or lead["res"] or "")[:160], "outs": sorted(mk, key=lambda x: -x["p"])[:4]}
+
+
+# ---------------------------------------------------------------- Kalshi
+def kget(path, params):
+    last = None
+    for base in KALSHI:
+        try:
+            return get(base + path, params)
+        except Exception as e:
+            last = e
+    raise last
+
+
+def kalshi_discover(now):
+    out, cur = [], None
+    for _ in range(12):   # open events, paged; filed by category and title
+        p = {"status": "open", "limit": 200}
+        if cur:
+            p["cursor"] = cur
+        j = kget("/events", p)
+        for e in j.get("events") or []:
+            t = " ".join(str(e.get(k) or "") for k in ("title", "sub_title"))
+            if (e.get("category") or "") in ("Economics", "Financials", "Economy") and classify(t):
+                out.append(e.get("event_ticker"))
+        cur = j.get("cursor")
+        if not cur:
+            break
+    return [x for x in out if x][:40]
+
+
+def _kp(m, k):   # Kalshi prices: integer cents, or the newer *_dollars strings
+    v = _f(m.get(k + "_dollars"))
+    if v is not None:
+        return v * 100
+    v = _f(m.get(k))
+    return v
+
+
+def kalshi_event(tk, now):
+    j = kget("/events/" + tk, {"with_nested_markets": "true"})
+    e = j.get("event") or {}
+    mk_raw = j.get("markets") or e.get("markets") or []
+    title = " ".join(x for x in (e.get("title"), e.get("sub_title")) if x)
+    mk, close = [], None
+    for m in mk_raw:
+        if m.get("status") not in (None, "active", "open", "initialized"):
+            continue
+        last = _kp(m, "last_price")
+        bid, ask = _kp(m, "yes_bid"), _kp(m, "yes_ask")
+        p = last if last else ((bid + ask) / 2 if bid is not None and ask else None)
+        if p is None:
+            continue
+        prev = _kp(m, "previous_price")
+        c = _dt(m.get("expected_expiration_time")) or _dt(m.get("close_time"))
+        close = c if c and (close is None or c < close) else close
+        mk.append({"lab": (m.get("yes_sub_title") or m.get("subtitle") or m.get("title") or "Yes")[:60], "p": p, "d24": (p - prev) if prev else 0,
+                   "vol24": _f(m.get("volume_24h")) or 0, "vol": _f(m.get("volume")) or 0, "liq": (_f(m.get("liquidity_dollars")) or ((_f(m.get("liquidity")) or 0) / 100)),
+                   "res": (m.get("rules_primary") or "")[:160]})
+    if not mk or not close or not (now - timedelta(days=1) <= close <= now + timedelta(days=WINDOW_D)) or not classify(title):
+        return None
+    multi = len(mk) > 1
+    if not multi and mk[0]["p"] < 50:
+        m0 = mk[0]; mk = [{**m0, "lab": "No", "p": 100 - m0["p"], "d24": -m0["d24"]}]
+    elif not multi:
+        mk[0]["lab"] = "Yes"
+    lead = max(mk, key=lambda x: x["p"])
+    return {"id": "ks:" + tk, "event": title[:120], "category": classify(title), "country": country(title), "release": _iso(close), "closed": False,
+            "leader": lead["lab"], "p": lead["p"], "d1h_src": None, "d24_src": lead["d24"], "vol24": sum(x["vol24"] for x in mk), "vol": sum(x["vol"] for x in mk),
+            "liq": sum(x["liq"] for x in mk), "source": "Kalshi", "url": "https://kalshi.com/markets/" + str(e.get("series_ticker") or tk).lower(),
+            "res": lead["res"], "outs": sorted(mk, key=lambda x: -x["p"])[:4]}
+
+
+# ---------------------------------------------------------------- history, scoring, ranking
+def _push(hist, key, t, p):
+    """Keep every point for 2 h (15-min / 1-h change), one per hour beyond that, 7 days."""
+    h = hist.setdefault(key, [])
+    if h and h[-1][0] == t:
+        h[-1][1] = p
+    else:
+        h.append([t, p])
+    cut2, cut7, out, last_hr = t - 120, t - 7 * 1440 - 60, [], None
+    for tm, v in h:
+        if tm < cut7:
+            continue
+        if tm < cut2:
+            hr = tm // 60
+            if hr == last_hr:
+                continue
+            last_hr = hr
+        out.append([tm, v])
+    hist[key] = out
+
+
+def _ago(h, t, mins):
+    best = None
+    for tm, v in h:
+        if tm <= t - mins:
+            best = v
+        else:
+            break
+    return best
+
+
+def score(cards, now):
+    vols = [math.log1p(c.get("vol24") or 0) for c in cards] or [0]
+    mu = sum(vols) / len(vols); sd = (sum((v - mu) ** 2 for v in vols) / len(vols)) ** 0.5 or 1
+    liqs = sorted(math.log1p(c.get("liq") or 0) for c in cards)
+    for c in cards:
+        z = (math.log1p(c.get("vol24") or 0) - mu) / sd
+        lq = math.log1p(c.get("liq") or 0)
+        lp = (sum(1 for x in liqs if x <= lq) / len(liqs)) if liqs else 0
+        rel = _dt(c.get("release"))
+        hrs = (rel - now).total_seconds() / 3600 if rel else 336
+        urg = max(0.0, min(1.0, 1 - max(hrs, 0) / 336))
+        chg = min(abs(c.get("d24") or 0) / 20, 1)
+        c["score"] = round(100 * (0.4 * chg + 0.3 * max(0, min(1, (z + 2) / 4)) + 0.2 * lp + 0.1 * urg), 1)
+
+
+def status(c, now, fails):
+    if fails.get(c["source"], 0) >= 3:
+        return "Stale"
+    if c.get("closed"):
+        return "Settled"
+    rel = _dt(c.get("release"))
+    if rel and -60 * 60 <= (now - rel).total_seconds() <= 0 and (rel - now).total_seconds() <= 3600:
+        return "Live"
+    if rel and rel < now:
+        return "Settled"
+    if c.get("score", 0) >= 55 or abs(c.get("d1h") or 0) >= 5:
+        return "Trending"
+    if abs(c.get("d24") or 0) >= 3 or c.get("score", 0) >= 35:
+        return "Watch"
+    return "Quiet"
+
+
+def title_for(cards):
+    live = [c for c in cards if c["status"] == "Live"]
+    if live:
+        return "LIVE: " + live[0]["event"], "live"
+    moving = [c for c in cards if c["status"] != "Settled" and abs(c.get("d1h") or 0) >= 3]
+    if len(moving) >= 3:
+        return f"{len(moving)} Events Moving Now", "moving"
+    tr = sorted([c for c in cards if c["status"] == "Trending"], key=lambda c: -c["score"])
+    if tr and (len(tr) == 1 or tr[0]["score"] >= 1.5 * tr[1]["score"]):
+        return "Trending: " + tr[0]["event"], "trending"
+    return "Macro Watch · Next 14 Days", "quiet"
+
+
+def analysis(c):
+    d = c.get("d24") or 0
+    mv = ("up %.1f pts" % d) if d > 0.5 else ("down %.1f pts" % -d) if d < -0.5 else "little changed"
+    v = c.get("vol24") or 0
+    vs = ("$%.1fM" % (v / 1e6)) if v >= 1e6 else ("$%.0fk" % (v / 1e3)) if v >= 1e3 else ("$%.0f" % v)
+    rel = _dt(c.get("release"))
+    when = rel.strftime("%b %-d") if rel else "the release"
+    return f"{c['source']} prices “{c['leader']}” at {c['p']:.0f}%, {mv} in 24 h on {vs} traded; resolves around {when}."
+
+
+def cycle(S, now=None):
+    """One refresh: rediscover every 30 min, re-price every tracked event, update history/score/rank/log. Mutates S."""
+    now = now or _now(); t_min = int(now.timestamp() // 60); t0 = time.time()
+    S.setdefault("hist", {}); S.setdefault("fails", {}); S.setdefault("log", []); S.setdefault("an", {}); S.setdefault("sel", {"pm": [], "ks": []})
+    if time.time() - (S.get("disc_at") or 0) > DISC_EVERY or not (S["sel"]["pm"] or S["sel"]["ks"]):
+        for src, fn in (("pm", poly_discover), ("ks", kalshi_discover)):
+            try:
+                S["sel"][src] = fn(now)
+            except Exception as e:
+                print("  discover", src, type(e).__name__, str(e)[:120])
+        S["disc_at"] = time.time()
+    cards, ok = [], {"Polymarket": 0, "Kalshi": 0}
+    prev = {c["id"]: c for c in S.get("cards") or []}
+    for src, ids, fn in (("Polymarket", S["sel"]["pm"], poly_event), ("Kalshi", S["sel"]["ks"], lambda tk: kalshi_event(tk, now))):
+        for i in ids:
+            if time.time() - t0 > BUDGET:
+                if ("pm:" if src == "Polymarket" else "ks:") + i in prev:
+                    cards.append(prev[("pm:" if src == "Polymarket" else "ks:") + i])
+                continue
+            try:
+                c = fn(i)
+                ok[src] += 1
+                if c:
+                    cards.append(c)
+            except Exception as e:
+                old = prev.get(("pm:" if src == "Polymarket" else "ks:") + i)
+                if old:
+                    cards.append(old)
+    for src in ok:
+        S["fails"][src] = 0 if ok[src] else S["fails"].get(src, 0) + 1
+    for c in cards:
+        key = c["id"] + "|" + c["leader"]
+        if c.get("updated") and prev.get(c["id"]) is c:
+            continue   # carried over unchanged (budget or fetch failure)
+        h = S["hist"].get(key, [])
+        old_p = h[-1][1] if h else None
+        _push(S["hist"], key, t_min, round(c["p"], 2))
+        h = S["hist"][key]
+        a15, a60, a24 = _ago(h, t_min, 15), _ago(h, t_min, 60), _ago(h, t_min, 1440)
+        c["d15"] = round(c["p"] - a15, 1) if a15 is not None else 0.0
+        c["d1h"] = round(c["p"] - a60, 1) if a60 is not None else round(c.get("d1h_src") or 0, 1)
+        c["d24"] = round(c["p"] - a24, 1) if a24 is not None else round(c.get("d24_src") or 0, 1)
+        c["spark"] = [[tm, v] for tm, v in h if tm >= t_min - 7 * 1440][::1]
+        c["updated"] = _iso(now)
+        reason = "new event" if old_p is None else ("leader changed" if prev.get(c["id"]) and prev[c["id"]].get("leader") != c["leader"] else "poll")
+        if old_p is None or abs(c["p"] - old_p) >= 1 or reason == "leader changed":
+            S["log"].append({"t": _iso(now), "id": c["id"], "event": c["event"][:80], "old": old_p, "new": round(c["p"], 1), "vol24": round(c.get("vol24") or 0),
+                             "source": c["source"], "reason": reason})
+    S["log"] = S["log"][-300:]
+    live_keys = {c["id"] + "|" + c["leader"] for c in cards} | {c["id"] + "|" + o["lab"] for c in cards for o in c.get("outs", [])}
+    S["hist"] = {k: v for k, v in S["hist"].items() if k in live_keys or (v and v[-1][0] >= t_min - 1440)}
+    score(cards, now)
+    for c in cards:
+        c["status"] = status(c, now, S["fails"])
+        c["bucket"] = {"Live": "Live", "Trending": "Trending", "Settled": "Settled", "Stale": "Upcoming"}.get(c["status"], "Upcoming")
+    order = {"Live": 0, "Trending": 1, "Upcoming": 2, "Settled": 3}
+    cards.sort(key=lambda c: (order[c["bucket"]], -c["score"]))
+    top3 = [c["id"] for c in cards if c["bucket"] != "Settled"][:3]
+    for c in cards:   # written analysis only when the odds move > 3 pts or the card enters the top three
+        a = S["an"].get(c["id"])
+        if not a or abs(c["p"] - a["p"]) > 3 or (c["id"] in top3 and c["id"] not in (S.get("top3") or [])):
+            S["an"][c["id"]] = {"p": round(c["p"], 1), "txt": analysis(c), "t": _iso(now)}
+        c["analysis"] = S["an"][c["id"]]["txt"]
+    S["an"] = {k: v for k, v in S["an"].items() if any(c["id"] == k for c in cards)}
+    S["top3"] = top3
+    S["title"], S["title_kind"] = title_for(cards)
+    S["cards"] = cards[:30]
+    S["at"] = _iso(now)
+    return S
+
+
+def public(S):
+    keep = ("id", "event", "category", "country", "release", "leader", "p", "d15", "d1h", "d24", "vol24", "vol", "liq", "source", "url", "res",
+            "updated", "spark", "status", "score", "bucket", "analysis", "outs")
+    return {"at": S.get("at"), "title": S.get("title"), "title_kind": S.get("title_kind"), "trending": S.get("top3") or [],
+            "cards": [{k: c.get(k) for k in keep} for c in S.get("cards") or []], "log": (S.get("log") or [])[-60:],
+            "fails": S.get("fails") or {}, "note": "Odds are market-implied probabilities, not guarantees."}
+
+
+def state(S):
+    return {k: S.get(k) for k in ("hist", "fails", "log", "an", "sel", "disc_at", "top3", "cards", "title", "title_kind", "at")}
+
+
+if __name__ == "__main__":   # one standalone pass (used by the probe workflow)
+    S = cycle({})
+    P = public(S)
+    print(json.dumps({"title": P["title"], "n": len(P["cards"]), "fails": P["fails"],
+                      "cards": [{k: c[k] for k in ("event", "source", "leader", "p", "d24", "release", "status", "score")} for c in P["cards"][:12]]}, indent=1))
