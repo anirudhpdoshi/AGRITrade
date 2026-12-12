@@ -37,13 +37,14 @@ def _fred_multi(ids, start):
     return out
 
 
-MISSING = set()   # FRED ids found not to exist this run (kept in meta.us_states_missing so later runs skip them)
+MISSING = set()   # FRED ids found not to exist this run (kept in meta.us_states_absent so later runs skip them)
 
 
 def _fetch_split(ids, start, depth=0):
     """FRED rejects a whole multi-series request when one id does not exist (e.g. a state with no separate mining series):
     split the batch until the bad ids are isolated and dropped. Transient timeouts get one retry; a 400/404 (bad id) is
     split at once, since asking again cannot help (each FRED request takes ~10 s from GitHub runners since Dec 10)."""
+    code = None
     for _try in range(2):
         try:
             return _fred_multi(ids, start)
@@ -52,7 +53,8 @@ def _fetch_split(ids, start, depth=0):
             if code in (400, 404):
                 break
     if len(ids) == 1:
-        MISSING.update(ids)
+        if code in (400, 404):   # only a definite "no such series" is remembered; a timeout is not
+            MISSING.update(ids)
         return {}
     if depth > 5:
         return {}
@@ -72,12 +74,13 @@ def us_states(D, N):
     out, miss = {}, []
     # one FRED request per state, 12 at a time (one after another took > 150 s once FRED slowed to ~10 s a request);
     # ids FRED does not have (e.g. separate mining for some states) are remembered so they never break a request again
-    known_missing = set(meta.get("us_states_missing") or [])
+    meta.pop("us_states_missing", None)   # first list (Dec 12) also caught timeouts; replaced by this one
+    known_missing = set(meta.get("us_states_absent") or [])
     ids_for = lambda ab: [i for i in [ab + "NA", ab + "UR"] + [ab + c for c in US_IND] if i not in known_missing]
     prev_st = ((D.get("regions") or {}).get("us") or {}).get("states") or {}
     order = sorted((ab for _, ab, _ in US_STATES), key=lambda ab: (prev_st.get(ab) or {}).get("rd") or "")   # stalest first
     fetched = dict(UDC.parallel(lambda ab: _fetch_split(ids_for(ab), start), order, workers=12, deadline_s=120))
-    meta["us_states_missing"] = sorted(known_missing | MISSING)[:300]
+    meta["us_states_absent"] = sorted(known_missing | MISSING)[:300]
     for fips, ab, name in US_STATES:
         S = fetched.get(ab)
         S = S if isinstance(S, dict) else {}
@@ -87,6 +90,8 @@ def us_states(D, N):
         if len(nf) < 13:
             miss.append(ab); continue
         ind = {c: S[ab + c][-14:] for c in US_IND if len(S.get(ab + c) or []) >= 13}
+        for c, v in ((prev_st.get(ab) or {}).get("ind") or {}).items():
+            ind.setdefault(c, v)   # an industry that failed this time keeps its last good series
         out[ab] = {"n": name, "fips": fips, "nf": nf[-25:], "ur": ur[-25:], "ind": ind, "rd": iso(UDC.NOW)}
     complete = len(out) >= 45
     if not complete:   # out of time or FRED errors: keep the states read now, the rest from the last good read, and try again next run
@@ -95,7 +100,10 @@ def us_states(D, N):
         out = {**{k: v for k, v in prev.items() if k not in out}, **out}
         if len(out) < 45 or not got:
             raise RuntimeError(f"only {got} states read; missing {miss[:12]}")
-        print(f"  states: {got} refreshed, {len(out) - got} kept from the last read; not marked checked, so the next run continues")
+        cut = iso(UDC.NOW - timedelta(hours=12))
+        complete = all((v.get("rd") or "") >= cut for v in out.values())   # every state read within 12 h, over two or more runs
+        print(f"  states: {got} refreshed, {len(out) - got} kept from the last read; "
+              + ("all read within 12 h, so this check is complete" if complete else "not marked checked, so the next run continues"))
     asof = max(v["nf"][-1][0] for v in out.values())
     D.setdefault("regions", {})["us"] = {"asof": asof, "units": "thousands of jobs, seasonally adjusted; unemployment rate %",
         "src": "BLS Current Employment Statistics (state) and Local Area Unemployment Statistics, via FRED", "ind_names": US_IND, "states": out}
