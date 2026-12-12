@@ -162,24 +162,21 @@ def kget(path, params):
 
 
 def kalshi_discover(now):
-    """Open markets that close inside the 14-day window (Kalshi filters by close time), filed by title → their events."""
-    out, seen, cur = [], set(), None
-    lo, hi = int((now - timedelta(days=1)).timestamp()), int((now + timedelta(days=WINDOW_D)).timestamp())
-    for _ in range(15):
-        p = {"status": "open", "limit": 1000, "min_close_ts": lo, "max_close_ts": hi}
-        if cur:
-            p["cursor"] = cur
-        j = kget("/markets", p)
-        for m in j.get("markets") or []:
-            ev = m.get("event_ticker")
-            if not ev or ev in seen:
-                continue
-            if classify(" ".join(str(m.get(k) or "") for k in ("title", "subtitle", "yes_sub_title"))):
-                seen.add(ev); out.append(ev)
-        cur = j.get("cursor")
-        if not cur:
-            break
-    return out[:40]
+    """Economics series filed as macro → their open events whose markets close inside the 14-day window."""
+    ser = kget("/series", {"category": "Economics"}).get("series") or []
+    pick = [x.get("ticker") for x in ser if x.get("ticker") and classify(" ".join(str(x.get(k) or "") for k in ("title", "ticker")) + " " + " ".join(x.get("tags") or []))]
+    out, lo, hi = [], now - timedelta(days=1), now + timedelta(days=WINDOW_D)
+    for st in pick[:60]:
+        try:
+            evs = kget("/events", {"series_ticker": st, "status": "open", "with_nested_markets": "true", "limit": 50}).get("events") or []
+        except Exception:
+            continue
+        for e in evs:
+            cl = [(_dt(m.get("expected_expiration_time")) or _dt(m.get("close_time"))) for m in e.get("markets") or []]
+            cl = [c for c in cl if c]
+            if cl and lo <= min(cl) <= hi:
+                out.append(e.get("event_ticker"))
+    return [x for x in out if x][:40]
 
 
 def _kp(m, k):   # Kalshi prices: integer cents, or the newer *_dollars strings
@@ -396,10 +393,8 @@ def state(S):
 if __name__ == "__main__":   # one standalone pass (used by the probe workflow)
     now = _now()
     try:
-        lo, hi = int((now - timedelta(days=1)).timestamp()), int((now + timedelta(days=WINDOW_D)).timestamp())
-        j = kget("/markets", {"status": "open", "limit": 1000, "min_close_ts": lo, "max_close_ts": hi}); M = j.get("markets") or []
-        print("kalshi markets in window (page 1):", len(M), "cursor", bool(j.get("cursor")), [ (m.get("event_ticker"), (m.get("title") or "")[:60]) for m in M[:12]])
-        print("macro-looking:", [ (m.get("event_ticker"), (m.get("title") or "")[:70]) for m in M if re.search(r"cpi|fed|gdp|payroll|jobless|unemploy|inflation|rate", (m.get("title") or "").lower())][:15])
+        ser = kget("/series", {"category": "Economics"}).get("series") or []
+        print("kalshi economics series:", len(ser), [(x.get("ticker"), (x.get("title") or "")[:40]) for x in ser[:25]])
         ks = kalshi_discover(now); print("kalshi discovered", len(ks), ks[:15])
         for tk in ks[:8]:
             try:
