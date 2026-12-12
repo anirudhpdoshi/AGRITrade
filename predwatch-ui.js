@@ -1,5 +1,5 @@
 /* predwatch-ui.js — Macro Prediction Watch (owner, Dec 12 2026): prediction-market odds on major economic events in the
-   next 14 days, in the Desk's Feed panel under Key events, in the same tile style.
+   next 14 days, on the Desk's middle column above Breakouts (it replaced the OABA card), in the Key events tile style.
    Data: the fast lane's live.json "pred" block (Polymarket + Kalshi, ~1 min, scripts/predwatch.py), matched here to the
    desk's own events calendar (EVENTS.on) for country / date ±1 day / keyword. While the Desk is open and visible the page
    also polls the public Polymarket API for the tracked events — every 15 s in a release window, 3 min in market hours,
@@ -84,14 +84,14 @@
       if (ms <= 0) tx = ms > -36e5 ? "now" : "out"; else { var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); tx = d ? d + "d " + h + "h" : h ? h + "h " + m + "m" : m + "m"; }
       if (el.textContent !== tx) el.textContent = tx; }); }
   function onDesk() { var P = doc.getElementById("panel-desk"); return !!(P && P.classList.contains("active")); }   /* Desk only (owner) */
-  function paint() {
-    var kr = doc.getElementById("kev-rail"), hd = kr || doc.querySelector(".fr-head"); if (!hd || !hd.parentNode) return;
+  function paint() {   /* Desk middle column, in the old OABA card's place, above Breakouts (owner, Dec 12 2026) */
+    var P = doc.getElementById("panel-desk"), side = P && P.querySelector(".dk-side"); if (!side) return;
     if (!SEC) { SEC = doc.createElement("section"); SEC.id = "pw-rail"; SEC.className = "kev-rail pw-rail no-nf"; SEC.setAttribute("aria-label", "Macro Prediction Watch"); }
     var h = onDesk() ? html() : ""; SEC.hidden = !h;
     if (h !== SECH) { SEC.innerHTML = h; SECH = h; fillCd(); (S && S.cards || []).forEach(function (c) { LAST[c.id] = c.p.toFixed(1); });
       setTimeout(function () { SEC.querySelectorAll(".pw-fl").forEach(function (x) { x.classList.remove("pw-fl"); }); }, 1300); }   /* one flash per poll */
-    if (SEC.previousSibling !== hd) hd.parentNode.insertBefore(SEC, hd.nextSibling);
-    if (root.MutationObserver && (!OBS || OBS._r !== hd.parentNode)) { if (OBS) OBS.disconnect(); OBS = new MutationObserver(function () { var k = doc.getElementById("kev-rail") || doc.querySelector(".fr-head"); if (k && SEC.previousSibling !== k) paint(); }); OBS._r = hd.parentNode; OBS.observe(hd.parentNode, { childList: true }); }
+    if (side.firstChild !== SEC) side.insertBefore(SEC, side.firstChild);
+    if (root.MutationObserver && !OBS) { OBS = new MutationObserver(function () { var sd = P.querySelector(".dk-side"); if (sd && sd.firstChild !== SEC) paint(); }); OBS.observe(P, { childList: true }); }   /* the Desk repaints its own HTML */
   }
 
   /* ---------- direct polling (browser → Polymarket) ---------- */
@@ -145,7 +145,7 @@
   setInterval(function () { if (S) paint(); }, 60000);   /* release windows open and close on the clock */
 
   var css = doc.createElement("style");
-  css.textContent = ".pw-rail .pw-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:7px}.pw-rail .pw-chips button{background:rgba(22,33,50,.7);border:1px solid rgba(130,170,230,.16);color:#b9c5d6;border-radius:8px;padding:5px 2px;font:600 11px 'IBM Plex Sans',sans-serif;cursor:pointer}" +
+  css.textContent = "#panel-desk .dk-side .pw-rail{margin:0}.pw-rail .pw-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:7px}.pw-rail .pw-chips button{background:rgba(22,33,50,.7);border:1px solid rgba(130,170,230,.16);color:#b9c5d6;border-radius:8px;padding:5px 2px;font:600 11px 'IBM Plex Sans',sans-serif;cursor:pointer}" +
     ".pw-rail .pw-chips button[aria-selected=true]{background:rgba(47,123,255,.18);border-color:#2f7bff;color:#fff}" +
     ".pw-rail .pw-tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}.pw-rail .pw-tr button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:6px 7px;border-radius:9px;border:1px solid rgba(233,185,73,.3);background:rgba(233,185,73,.06);color:inherit;cursor:pointer;min-width:0}" +
     ".pw-rail .pw-tr b{font:700 15px 'IBM Plex Sans',sans-serif;color:#f6d27a;font-variant-numeric:tabular-nums}.pw-rail .pw-tr span{font-size:10.5px;color:#c9d4e3;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}" +
