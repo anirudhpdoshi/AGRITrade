@@ -510,9 +510,9 @@ def fx_alpha(D, N):
         raise RuntimeError(f"Alpha Vantage USD/CAD {mid} implausible vs {ref}")
     ts = datetime.strptime(q["6. Last Refreshed"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
     D["fx"]["alpha"] = {"mid": round(mid, 5), "bid": _num(q.get("8. Bid Price")), "ask": _num(q.get("9. Ask Price")),
-                        "ts": iso(ts), "src": "Alpha Vantage (30-min server check)"}
+                        "ts": iso(ts), "src": "Alpha Vantage (hourly server check)"}
     meta["asof"]["fx_alpha"] = iso(ts)
-    print(f"  Alpha Vantage USD/CAD {mid} @ {iso(ts)} (call {cnt['n']}/24 today)")
+    print(f"  Alpha Vantage USD/CAD {mid} @ {iso(ts)} (call {cnt['n']}/12 today)")
     return True
 
 

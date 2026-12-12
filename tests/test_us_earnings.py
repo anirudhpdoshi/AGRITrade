@@ -105,4 +105,36 @@ sc = E.shape_calendar([{"symbol": "CF", "date": "2026-11-04", "epsActual": 1.2, 
 ok(sc["rows_total"] == 2 and sc["symbols_total"] == 2 and [r["symbol"] for r in sc["rows"] if r.get("w")] == ["CF"] and len(sc["rows"]) == 2 and sc["rows"][1]["eps_surprise_pct"] == 20.0, "calendar keeps every row, watchlist flagged")
 ok(not E.calendar_due({"fetched_at": E.iso(wed - timedelta(minutes=90)), "rows": [{"symbol": "AAPL", "date": "2026-11-04"}]}, wed)[0], "only watchlist reports trigger hourly re-checks")
 
+# Massive end-of-day prices: two sessions, skip days without data, key never in the result or errors
+fri = ny(2026, 12, 11, 18, 0)      # Friday after the close
+ok(E.eod_due(None, fri) and not E.eod_due({"date": "2026-12-11"}, fri), "due until the latest session is stored")
+ok(not E.eod_due({"date": "2026-12-10", "tried_at": E.iso(fri - timedelta(minutes=30))}, fri), "a session not out yet is re-asked at most every 2 h")
+asked, slept = [], []
+def fake(day, key):
+    asked.append(day)
+    if day == "2026-12-11":
+        raise RuntimeError("massive 2026-12-11: HTTP 403 before end of day (key " + key + ")")
+    return {"2026-12-10": {"ADM": (1, 2, 0.5, 60.0, 100)}, "2026-12-09": {"ADM": (1, 2, 0.5, 50.0, 90), "BG": (1, 1, 1, 1, 1)}}.get(day, {})
+eod, errs = E.massive_eod(None, fri, "SECRETKEY123", {"ADM", "BG", "ZZZ"}, get=fake, sleep=slept.append)
+ok(asked == ["2026-12-11", "2026-12-10", "2026-12-09"] and slept == [E.MASSIVE_GAP_S] * 2, "falls back a day, spaces calls for the 5-a-minute limit")
+ok(eod["date"] == "2026-12-10" and eod["prev_date"] == "2026-12-09" and eod["px"]["ADM"]["pct"] == 20.0 and set(eod["px"]) == {"ADM"}, "close-to-close move; symbols missing that day left out")
+ok(errs == [] and "SECRETKEY123" not in repr(eod), "success: no error noise, no key in the data")
+asked.clear()
+mon = ny(2026, 12, 14, 18, 0)
+eod2, errs2 = E.massive_eod({"date": "2026-12-10", "px": {"ADM": {}}}, mon, "SECRETKEY123", {"ADM"}, get=lambda d, k: {}, sleep=lambda s: None)
+ok(eod2["date"] == "2026-12-10" and eod2.get("tried_at") and errs2 and "SECRETKEY123" not in repr(errs2), "no data: previous prices kept, failure reported")
+def bad(day, key):
+    raise E.Fatal("massive: HTTP 401")
+try:
+    E.massive_eod(None, fri, "K", {"ADM"}, get=bad, sleep=lambda s: None); ok(False, "401 stops the run")
+except E.Fatal:
+    ok(True, "401/429 stop Massive calls at once")
+cal = {"rows": [{"symbol": "ADM", "date": "2026-12-10", "time": "bmo", "epsActual": 1.0},
+                {"symbol": "BG", "date": "2026-12-09", "time": "amc", "epsActual": 1.0},
+                {"symbol": "CF", "date": "2026-12-10", "time": "amc", "epsActual": 1.0},
+                {"symbol": "DE", "date": "2026-12-10", "time": "bmo", "epsActual": None}]}
+eodx = {"date": "2026-12-10", "prev_date": "2026-12-09", "px": {"ADM": {"pct": 2.0, "close": 60}, "BG": {"pct": -1.5, "close": 40}, "CF": {"pct": 3.0, "close": 9}, "DE": {"pct": 1.0, "close": 1}}}
+ok(E.add_reactions(cal, eodx) == 2 and cal["rows"][0]["rx_pct"] == 2.0 and cal["rows"][1]["rx_pct"] == -1.5
+   and "rx_pct" not in cal["rows"][2] and "rx_pct" not in cal["rows"][3], "reaction only for the session that took in the release")
+
 print(f"us_earnings: {n} checks passed")

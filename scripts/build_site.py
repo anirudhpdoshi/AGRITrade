@@ -101,12 +101,12 @@ def main():
     # Passcode gate restored (owner, Nov 11 2026): the desk opens only if the passcode decrypts the sealed vault.
     vault = seal(pw, key)
     (OUT / "config.js").write_text("window.DESK_VAULT=" + json.dumps(vault) + ";\n")
-    # hard guard: no secret may appear in anything we publish
-    secrets_ = [key, os.environ.get("ALPHAVANTAGE_API_KEY", "").strip()]   # passcode itself is never published (only the sealed vault)
-    for s in filter(None, secrets_):
-        for p in OUT.rglob("*"):
-            if p.is_file() and s in p.read_text(errors="ignore"):
-                sys.exit(f"ABORT: a secret value was found in {p.name} - nothing published")
+    # hard guard: no secret may appear in anything we publish — every secret the workflows know (desknet.SECRET_ENV),
+    # the passcode included (only the sealed vault is published), not just the browser key
+    import secret_scan
+    hits = secret_scan.scan_dir(str(OUT), secret_scan.secrets())
+    if hits:
+        sys.exit("ABORT: secret value(s) found in " + ", ".join(sorted({f"{f} ({n})" for f, n in hits})) + " - nothing published")
     if (OUT / "ibkr-live.js").exists():
         sys.exit("ABORT: ibkr-live.js must only be published sealed in the vault")
     print("::notice title=published::", sorted(p.name for p in OUT.iterdir()))

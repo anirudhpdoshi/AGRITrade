@@ -502,7 +502,7 @@
     var up = L.filter(function (r) { return r.epsActual == null && r.revenueActual == null && r.date >= t; });
     var late = L.filter(function (r) { return r.epsActual == null && r.revenueActual == null && r.date < t && r.date >= addDays(t, -3); });
     function ev(r) { var nw = fresh(r); return '<button class="ut-ev' + (nw ? " ut-new" : "") + '" data-utev="' + esc(r.symbol) + '"><span>' + (nw ? '<span class="ut-nb">NEW</span>' : "") + '<span class="t">' + esc(r.symbol) + "</span>" + (r.w ? '<span class="ut-star" title="On your watchlist">★</span>' : "") + (r.top ? '<span class="ut-top" title="Top-100 US company">TOP 100</span>' : "") +
-      ' <span class="d">' + esc(dayLbl(r.date)) + " · " + tlbl(r.time) + "</span></span><span>" + verdict(r) + "</span>" +
+      ' <span class="d">' + esc(dayLbl(r.date)) + " · " + tlbl(r.time) + "</span></span><span>" + verdict(r) + (r.rx_pct != null ? ' <span title="Close-to-close move on ' + esc(r.rx_date) + ', the session that took in the release (end-of-day prices)">' + sg(r.rx_pct, 1, "%") + "</span>" : "") + "</span>" +
       '<span class="d">' + (r.epsActual != null ? "EPS " + num(r.epsActual, 2) + " vs " + (r.epsEstimated != null ? num(r.epsEstimated, 2) : "n/a") : "EPS est " + (r.epsEstimated != null ? num(r.epsEstimated, 2) : "unavailable")) + "</span>" +
       '<span class="r">' + (r.revenueActual != null ? "Rev " + big(r.revenueActual) + " vs " + (r.revenueEstimated != null ? big(r.revenueEstimated) : "n/a") : "Rev est " + (r.revenueEstimated != null ? big(r.revenueEstimated) : "n/a")) + "</span></button>" +
       (ask === r.symbol ? askBox(r.symbol) : ""); }
@@ -518,7 +518,7 @@
       grp("Reported — awaiting numbers", late) + grp("Today", today) + grp("Tomorrow", tom) + grp("Later this week", wk) + grp("Next week", nwk) +
       (!today.length && !tom.length && !wk.length && !nwk.length ? '<h3>Upcoming</h3><p class="note">Nothing scheduled in the next two weeks for this filter.</p>' : "") +
       '<div class="stamp">Window ' + esc(C.from) + " → " + esc(C.to) + " · " + (C.rows_total || 0) + " events across " + (C.symbols_total || 0) + " companies. Beat/miss is EPS vs consensus (in line = within ±1%); “no consensus” when FMP has no estimate — never inferred. " +
-        "Release time is shown only when FMP provides it. Price reaction needs the quote endpoint, which this plan refuses. Sector, market-cap and index filters need data for every company in the feed — planned with the phase-2 universe.</div></aside>";
+        "Release time is shown only when FMP provides it. The % beside a verdict is the stock’s close-to-close move in the session that took in the release (end-of-day prices; none when the release time is unknown). Sector, market-cap and index filters need data for every company in the feed — planned with the phase-2 universe.</div></aside>";
   }
   function askBox(sym) {
     return '<div class="ut-ask">' + esc(V.sel) + " is locked as your research company. <button class=\"ue-btn\" data-utswitch=\"" + esc(sym) + '">Switch to ' + esc(sym) + '</button> <button class="ue-btn" data-utask="">Keep ' + esc(V.sel) + "</button></div>";

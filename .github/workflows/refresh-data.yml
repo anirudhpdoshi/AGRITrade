@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }   # newest commit, not the one this run was queued on
 
       - uses: actions/setup-python@v5
         with:
@@ -44,7 +45,7 @@ jobs:
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
           FORCE: ${{ github.event.inputs.force }}
           SKIP_STATCAN: "1"
-          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY || secrets.ALPHA_VANTAGE }}
 
       # CME final open interest (Daily Bulletin) is OFF: since Nov 13 CME blocks automated downloads of the bulletin
       # ("IP address is blocked due to suspected web scraping"), and its terms forbid scripts. Final OI comes from the
@@ -62,7 +63,4 @@ jobs:
           fi
           git config user.name  "desk-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json us-debt-dashboard.json   # Treasury tab dashboard (TGA, refinancing, forward need) — was never committed before Dec 9 2026
-          git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-          git push
+          scripts/safe_push.sh "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)" data.json us-debt-dashboard.json   # Treasury tab dashboard (TGA, refinancing, forward need) — was never committed before Dec 9 2026; the helper rebases and merges JSON if another run pushed first

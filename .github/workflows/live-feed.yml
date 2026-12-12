@@ -41,4 +41,4 @@ jobs:
           FMP: ${{ secrets.FMP }}   # earnings release watch only (today's calendar, capped by EW_BUDGET)
           EW_BUDGET: "40"
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
-          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}   # adjusted-EPS checks on the earnings board (12/day)   # SEC fair-access contact email for the User-Agent header
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY || secrets.ALPHA_VANTAGE }}   # adjusted-EPS checks on the earnings board (12/day)   # SEC fair-access contact email for the User-Agent header

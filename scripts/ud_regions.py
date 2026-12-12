@@ -61,9 +61,11 @@ def us_states(D, N):
         return False
     start = f"{UDC.NOW.year - 2}-{UDC.NOW.month:02d}-01"
     out, miss = {}, []
+    # one FRED request per state, 6 at a time (one after another took > 150 s once FRED slowed to ~10 s a request)
+    fetched = dict(UDC.parallel(lambda ab: _fetch_split([ab + "NA", ab + "UR"] + [ab + c for c in US_IND], start), [ab for _, ab, _ in US_STATES]))
     for fips, ab, name in US_STATES:
-        ids = [ab + "NA", ab + "UR"] + [ab + c for c in US_IND]
-        S = _fetch_split(ids, start)
+        S = fetched.get(ab)
+        S = S if isinstance(S, dict) else {}
         if not S.get(ab + "NA"):
             miss.append(ab); continue
         nf, ur = S.get(ab + "NA") or [], S.get(ab + "UR") or []

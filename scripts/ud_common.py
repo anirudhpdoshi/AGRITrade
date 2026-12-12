@@ -73,15 +73,78 @@ def _num(x):
         return None  # BLS prints "-" for months it never published
 
 
+# FRED's CSV service answers runners in ~10 s per series (Dec 10-12 2026), so the ~40 series of the macro block, read one after
+# another, overran the block's 150 s limit every run and macro / US states stopped updating. Series are now fetched in parallel
+# up front (fred_prefetch) and _fred reads them from this per-run cache; a series that failed in the prefetch raises the same
+# error when read, so one slow source still costs one wait, not two.
+_FRED_CACHE = {}               # (id, start) -> (monotonic time, rows or exception); entries live FRED_TTL_S so the live loop re-reads
+FRED_TTL_S = 300
+FRED_WORKERS = int(os.environ.get("FRED_WORKERS", "6"))
+
+
+def _fred_ids(sid):
+    """The plain FRED ids a series spec needs ("TOTALSL:1000/PI" -> TOTALSL, PI)."""
+    return [x.split(":")[0] for x in sid.split("/")]
+
+
+def _fred_cached(sid, start):
+    e = _FRED_CACHE.get((sid, start))
+    return e[1] if e and time.monotonic() - e[0] < FRED_TTL_S else None
+
+
+def _fred_fetch(sid, start):
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}"
+    rows = list(csv.reader(io.StringIO(get(url).text)))
+    return [(r[0], float(r[1])) for r in rows[1:] if len(r) > 1 and _num(r[1]) is not None]
+
+
+def parallel(fn, items, workers=None):
+    """[(item, result or exception)] with fn run over items on a small thread pool. Never waits for stragglers when the
+    calling block is stopped by its time limit (threads are left to finish their own 25 s HTTP timeout)."""
+    from concurrent.futures import ThreadPoolExecutor
+    items = list(items)
+    if not items:
+        return []
+    ex = ThreadPoolExecutor(max_workers=max(1, min(workers or FRED_WORKERS, len(items))))
+    out = []
+    try:
+        futs = [(it, ex.submit(fn, it)) for it in items]
+        for it, f in futs:
+            try:
+                out.append((it, f.result()))
+            except Exception as e:
+                out.append((it, e))
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+    return out
+
+
+def fred_prefetch(sids, start, workers=None):
+    """Fetch every FRED series in `sids` (specs as used by _fred) at once into the per-run cache."""
+    ids = sorted({i for s in sids for i in _fred_ids(s) if _fred_cached(i, start) is None})
+    t0 = time.monotonic()
+    res = parallel(lambda i: _fred_fetch(i, start), ids, workers)
+    for i, r in res:
+        _FRED_CACHE[(i, start)] = (time.monotonic(), r)
+    bad = [i for i, r in res if isinstance(r, Exception)]
+    if ids:
+        print(f"  FRED: {len(ids) - len(bad)}/{len(ids)} series in {time.monotonic() - t0:.0f} s" + (f"; failed {bad[:8]}" if bad else ""), flush=True)
+    return bad
+
+
 def _fred(sid, start):
     if "/" in sid:   # calculated ratio of two FRED series on matching dates, in % (e.g. TOTALSL/PI)
         a, b = sid.split("/")
         a, k = (a.split(":") + ["1"])[:2]   # "TOTALSL:1000" = numerator is in millions, divide to match a billions denominator
         den = dict(_fred(b, start))
         return [(d, v / float(k) / den[d] * 100) for d, v in _fred(a, start) if den.get(d)]
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start}"
-    rows = list(csv.reader(io.StringIO(get(url).text)))
-    return [(r[0], float(r[1])) for r in rows[1:] if len(r) > 1 and _num(r[1]) is not None]
+    hit = _fred_cached(sid, start)
+    if hit is None:
+        hit = _fred_fetch(sid, start)
+        _FRED_CACHE[(sid, start)] = (time.monotonic(), hit)
+    if isinstance(hit, Exception):
+        raise hit
+    return hit
 
 
 def _valet_series(sid, n, start=None):

@@ -30,7 +30,16 @@ jobs:
         env:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           DESK_PASSCODE: ${{ secrets.DESK_PASSCODE }}
-          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY || secrets.ALPHA_VANTAGE }}
+          # the rest are only read by the publish guard (scripts/secret_scan.py): the build aborts if any of these
+          # values shows up anywhere in the site. None of them is written to the page.
+          FMP: ${{ secrets.FMP }}
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}
+          BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+          FAS_API_KEY: ${{ secrets.FAS_API_KEY }}
+          HEALTH_ALERT_WEBHOOK: ${{ secrets.HEALTH_ALERT_WEBHOOK }}
+          WORLD_ALERT_WEBHOOK: ${{ secrets.WORLD_ALERT_WEBHOOK }}
         run: |
           pip install -q cryptography
           python scripts/build_site.py

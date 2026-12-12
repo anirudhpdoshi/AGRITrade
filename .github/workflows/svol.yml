@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }   # newest commit, not the one this run was queued on
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -40,7 +41,4 @@ jobs:
           if [ -z "$(git status --porcelain -- svol.json svol_cones.json scripts/data/svol_ivhist.json)" ]; then echo "No data changes."; exit 0; fi
           git config user.name  "desk-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add svol.json svol_cones.json scripts/data/svol_ivhist.json
-          git commit -m "svol: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-          git push
+          scripts/safe_push.sh "svol: refresh $(date -u +%Y-%m-%dT%H:%MZ)" svol.json svol_cones.json scripts/data/svol_ivhist.json   # rebases and merges JSON if another run pushed first

@@ -36,7 +36,7 @@ concurrency:
 jobs:
   earnings:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 1 }
@@ -54,5 +54,6 @@ jobs:
         run: python scripts/us_earnings.py ${{ inputs.force && '--force' || '' }} ${{ inputs.force_profile && '--force-profile' || '' }} ${{ inputs.check_plan && '--check-plan' || '' }} ${{ inputs.calendar_only && '--calendar-only' || '' }} --add "$ADD"
         env:
           FMP: ${{ secrets.FMP }}
+          MASSIVE_API_KEY: ${{ secrets.MASSIVE_API_KEY }}   # end-of-day prices (2-5 calls a run, only when a new session closed)
           FMP_DAILY_BUDGET: "110"   # the fast-lane release watch has its own 120; together under the free tier's 250
           ADD: ${{ inputs.add }}

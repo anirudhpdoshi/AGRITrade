@@ -26,12 +26,30 @@ permissions:
   actions: write
   contents: read
 
+# The hourly cron is only a backstop: it must never replace a clock that is running. It used to share the clock's
+# concurrency group, so every time GitHub fired it the running clock was cancelled mid-loop (Dec 11-12 2026: clocks cut at
+# 21:22, 03:03, 08:44, 11:28 UTC). Now a cron run is its own small job: it starts a clock only when none is running.
 concurrency:
-  group: scheduler
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'schedule' && 'scheduler-backstop' || 'scheduler' }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
+  backstop:
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Start a clock only if none is running
+        run: |
+          live=$(gh api "repos/$GH_REPO/actions/workflows/scheduler.yml/runs?event=workflow_dispatch&per_page=10" --jq '[.workflow_runs[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending")] | length' || echo "?")
+          echo "clock runs active: $live"
+          if [ "$live" = "0" ]; then gh workflow run scheduler.yml --ref main && echo "clock was down: started a new one"; fi
+
   clock:
+    if: ${{ github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:

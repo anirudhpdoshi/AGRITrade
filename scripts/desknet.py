@@ -8,9 +8,9 @@ import os
 import re
 
 # Every secret the workflows pass in. Add new ones here and they are redacted everywhere.
-SECRET_ENV = ("FMP", "FINNHUB_API_KEY", "BEA_API_KEY", "ALPHAVANTAGE_API_KEY", "CONGRESS_API_KEY", "FAS_API_KEY",
-              "DESK_PASSCODE", "SEC_CONTACT")
-_PARAM = re.compile(r"(?i)(apikey|api_key|token|key|userid)=[^&\s'\"]+")
+SECRET_ENV = ("FMP", "FINNHUB_API_KEY", "BEA_API_KEY", "ALPHAVANTAGE_API_KEY", "ALPHA_VANTAGE", "CONGRESS_API_KEY", "FAS_API_KEY",
+              "MASSIVE_API_KEY", "BLS_API_KEY", "DESK_PASSCODE", "SEC_CONTACT", "HEALTH_ALERT_WEBHOOK", "WORLD_ALERT_WEBHOOK")
+_PARAM = re.compile(r"(?i)(apikey|api_key|token|key|userid|registrationkey)=[^&\s'\"]+")
 SEC_BASE = "AGRITrade desk"
 
 

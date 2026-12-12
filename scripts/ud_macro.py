@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 import ud_common as UDC
-from ud_common import TOR, UA, _fred, _num, _valet_series, get, iso, recent_release, redact
+from ud_common import TOR, UA, _fred, fred_prefetch, _num, _valet_series, get, iso, recent_release, redact
 from ud_grains import MONTHS
 
 
@@ -462,6 +462,8 @@ def macro(D, N, only=None):
                     print(f"  BLS fast lane unavailable: {e}")
         return (bls_box["j"] or {}).get(BLS_SRC[key], [])
     out, errs = [], {}
+    fred_prefetch([m[4] for m in MACRO if m[3] == "fred" and (not only or m[0] in only)
+                   and not (m[0] in BEA_SRC and BEA_KEY)], start)   # all FRED series at once (BEA-first ones only on fallback)
     for key, name, group, src, sid, how, unit, dec, good, (lo, hi) in MACRO:
         if only and key not in only:
             if key in old:
@@ -727,6 +729,7 @@ def external(D, N):
     old = D.get("ext") or {}
     X, errs = {}, {}
     start = (UDC.NOW - timedelta(days=31 * 30)).date().isoformat()
+    fred_prefetch([sid for _, sid in EXT_FRED], start)
     for key, sid in EXT_FRED:
         try:
             pts = _fred(sid, start)

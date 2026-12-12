@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }   # newest commit, not the one this run was queued on
 
       - uses: actions/setup-python@v5
         with:
@@ -40,7 +41,4 @@ jobs:
           fi
           git config user.name  "desk-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add mcap.json scripts/data/mcap_universe.json
-          git commit -m "mcap: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-          git push
+          scripts/safe_push.sh "mcap: refresh $(date -u +%Y-%m-%dT%H:%MZ)" mcap.json scripts/data/mcap_universe.json   # rebases and merges JSON if another run pushed first

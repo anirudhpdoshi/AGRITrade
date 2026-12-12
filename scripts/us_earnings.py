@@ -365,6 +365,110 @@ def fmp(endpoint, params, key):
     return body
 
 
+# ---------------------------------------------------------------- Massive end-of-day prices (repository secret MASSIVE_API_KEY)
+# FMP's quote endpoint has refused most symbols on this plan since Oct 31, 2026, so the desk had no prices for its US names.
+# Massive's grouped-daily endpoint returns the day's open, high, low, close and volume for EVERY US stock in one call, so a
+# run needs two calls (latest session and the one before it) to get each name's close and its close-to-close move.
+# The free tier allows 5 calls a minute and serves completed sessions only, so calls are spaced 12.5 s apart, at most 5 a
+# run, and only when a newer session can exist. The key goes only in the apiKey query parameter of an HTTPS request made by
+# the runner (Massive's documented form); it is never written to earnings.json, a log line or an error message.
+MASSIVE_BASE = "https://api.massive.com/v2/aggs/grouped/locale/us/market/stocks/"
+MASSIVE_MAX_CALLS = 5
+MASSIVE_GAP_S = 12.5
+MASSIVE_RECHECK_H = 2          # a session whose data is not out yet is asked for again at most every 2 hours
+
+
+def massive_day(day, key):
+    """{symbol: (open, high, low, close, volume)} for one session; {} when Massive has no data for that day."""
+    url = MASSIVE_BASE + day + "?" + urllib.parse.urlencode({"adjusted": "true", "apiKey": key})
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "AGRITrade-desk/1.0"}), timeout=30) as r:
+            body = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        msg = ""
+        try:
+            msg = str(json.loads(e.read().decode("utf-8")).get("message") or "")
+        except Exception:
+            pass
+        msg = (msg or str(e.reason or "")).replace(key, "***")[:160]
+        if e.code in (401, 429):
+            raise Fatal("massive %s: HTTP %d %s" % (day, e.code, msg))
+        raise RuntimeError("massive %s: HTTP %d %s" % (day, e.code, msg))
+    except urllib.error.URLError as e:
+        raise RuntimeError("massive %s: network %s" % (day, str(e.reason).replace(key, "***")[:120]))
+    out = {}
+    for x in body.get("results") or []:
+        if x.get("T") and x.get("c") is not None:
+            out[x["T"]] = (x.get("o"), x.get("h"), x.get("l"), x["c"], x.get("v"))
+    return out
+
+
+def eod_due(prev, now):
+    """True when a session newer than the stored one can have closed (and the last try is not too recent)."""
+    if not prev or not prev.get("date"):
+        return True
+    expected = last_close(now).astimezone(NY).date().isoformat()
+    if prev["date"] >= expected:
+        return False
+    tried = parse(prev.get("tried_at") or prev.get("fetched_at"))
+    return tried is None or (now - tried).total_seconds() >= MASSIVE_RECHECK_H * 3600
+
+
+def massive_eod(prev, now, key, symbols, get=massive_day, sleep=time.sleep):
+    """Latest two sessions' closes for `symbols`. Returns (eod, errors). On failure the previous eod is kept, with tried_at."""
+    d = last_close(now).astimezone(NY).date()
+    found, errs, calls = [], [], 0
+    while len(found) < 2 and calls < MASSIVE_MAX_CALLS:
+        while d.weekday() >= 5:
+            d -= timedelta(days=1)
+        if calls:
+            sleep(MASSIVE_GAP_S)
+        calls += 1
+        try:
+            rows = get(d.isoformat(), key)
+        except Fatal:
+            raise
+        except Exception as e:
+            rows = None
+            errs.append(str(e).replace(key, "***")[:200])
+        if rows:
+            found.append((d.isoformat(), rows))
+        d -= timedelta(days=1)
+    if len(found) < 2:
+        keep = dict(prev or {}, tried_at=iso(now))
+        errs.append("massive: found %d of 2 sessions in %d calls; previous prices kept" % (len(found), calls))
+        return keep, errs
+    for e in errs:   # a day without data (holiday, or a session the free tier does not serve yet) is normal: log it only
+        print("  massive:", e)
+    (d1, a), (d0, b) = found
+    px = {}
+    for s in sorted(symbols):
+        if s in a:
+            o, h, l, c, v = a[s]
+            pc = b.get(s, (None,) * 4)[3]
+            px[s] = {"close": c, "prev_close": pc, "open": o, "high": h, "low": l, "volume": v,
+                     "chg": round(c - pc, 4) if pc else None, "pct": round((c / pc - 1) * 100, 2) if pc else None}
+    return {"provider": "Massive (end-of-day, delayed)", "date": d1, "prev_date": d0, "fetched_at": iso(now), "tried_at": iso(now),
+            "calls": calls, "px": px}, []
+
+
+def add_reactions(calendar, eod):
+    """Close-to-close move of the session that took in each release: a report before the open on `date`, or one after
+    the close on `prev_date`. Rows with no stated time get none. Earlier reactions already on a row are kept."""
+    if not calendar or not eod or not eod.get("px"):
+        return 0
+    n = 0
+    for r in calendar.get("rows") or []:
+        if r.get("epsActual") is None and r.get("revenueActual") is None:
+            continue
+        hit = (r.get("date") == eod["date"] and r.get("time") == "bmo") or (r.get("date") == eod.get("prev_date") and r.get("time") == "amc")
+        p = eod["px"].get(r.get("symbol")) if hit else None
+        if p and p.get("pct") is not None:
+            r["rx_pct"], r["rx_date"], r["rx_close"] = p["pct"], eod["date"], p["close"]
+            n += 1
+    return n
+
+
 # ---------------------------------------------------------------- git publish (same pattern as policy_intel.py)
 def sh(*a, cwd=ROOT, check=True):
     return subprocess.run(a, cwd=cwd, check=check, capture_output=True, text=True)
@@ -530,6 +634,23 @@ def main():
             r = c.get("quote_restricted") or c.get("quote_error") or {}
             note_endpoint(eps, "quote", "not_in_plan", sym, parse(r.get("at")) or now)
     merge_times(calendar, sched)
+    eod = state.get("eod")
+    mkey = os.environ.get("MASSIVE_API_KEY", "").strip()
+    if not mkey:
+        print("MASSIVE_API_KEY not set - end-of-day prices skipped")
+    elif not a.calendar_only and eod_due(eod, now):
+        want = set(wl.get("symbols") or []) | TOP100 | {r["symbol"] for r in (calendar.get("rows") or []) if r.get("symbol")}
+        try:
+            eod, errs = massive_eod(eod, now, mkey, want)
+            errors += errs
+            print(f"massive: {len((eod or {}).get('px') or {})} prices for {(eod or {}).get('date')} ({(eod or {}).get('calls')} calls)")
+        except Fatal as e:
+            errors.append(str(e).replace(mkey, "***"))
+            eod = dict(eod or {}, tried_at=iso(now))
+    else:
+        print(f"massive: prices for {(eod or {}).get('date')} already stored - no calls")
+    if add_reactions(calendar, eod):
+        print("massive: reactions added to reported calendar rows")
     body = {
         "updated_at": iso(now),
         "provider": "Financial Modeling Prep (stable API)",
@@ -543,6 +664,7 @@ def main():
         "calendar": calendar,
         "sp500": spl,
         "sp_schedule": sched,
+        "eod": eod,
         "usage": usage,
         "last_run": {"at": iso(now), "trigger": os.environ.get("GITHUB_EVENT_NAME", "local"), "planned": len(calls),
                      "made": made, "skipped": skipped, "errors": errors, "stopped": stopped},
@@ -575,7 +697,8 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:   # say why in the run summary (no URL, no key), then fail as before
-        k = os.environ.get("FMP", "").strip()
         msg = f"{type(e).__name__}: {e}"
-        print("::error title=us-earnings::" + (msg.replace(k, "***") if k else msg)[:300])
+        for k in (os.environ.get("FMP", "").strip(), os.environ.get("MASSIVE_API_KEY", "").strip()):
+            msg = msg.replace(k, "***") if k else msg
+        print("::error title=us-earnings::" + msg[:300])
         raise

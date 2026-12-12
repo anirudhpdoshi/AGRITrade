@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }   # newest commit, not the one this run was queued on
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -34,7 +35,4 @@ jobs:
           if [ -z "$(git status --porcelain -- cftc_more.json)" ]; then echo "No data changes."; exit 0; fi
           git config user.name  "desk-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add cftc_more.json
-          git commit -m "cftc: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-          git push
+          scripts/safe_push.sh "cftc: refresh $(date -u +%Y-%m-%dT%H:%MZ)" cftc_more.json   # rebases and merges JSON if another run pushed first
