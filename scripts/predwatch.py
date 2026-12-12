@@ -28,7 +28,7 @@ CATS = [("Rates", r"\b(fed(eral reserve)?|fomc|rate (cut|hike|decision)|interest
         ("Growth", r"\b(gdp|recession|retail sales|ism|pmi|economic growth)\b")]
 NOT_MACRO = re.compile(r"\b(bitcoin|ethereum|crypto|solana|nba|nfl|mlb|nhl|soccer|election|elected|senate|president|trump says|musk|tweet|movie|album|oscars?)\b", re.I)
 COUNTRY = [("MX", r"\b(mexico|banxico)\b"), ("AU", r"\b(australia|rba)\b"), ("CN", r"\b(china|pboc)\b"), ("CH", r"\b(swiss|snb)\b"),
-           ("NZ", r"\b(new zealand|rbnz)\b"), ("IN", r"\b(india|rbi)\b"), ("BR", r"\b(brazil)\b"), ("TR", r"\b(turkey|t[uü]rkiye)\b"),
+           ("NZ", r"\b(new zealand|rbnz)\b"), ("XX", r"\b(korea\w*|german\w*|france|french|ital\w*|spain|spanish|norw\w*|swed\w*|poland|polish|south africa\w*|russia\w*|argentin\w*|colombia\w*|chile\w*|indonesia\w*|hungar\w*|czech|israel\w*|thai\w*|philippin\w*|vietnam\w*|taiwan\w*|singapore\w*|hong kong|saudi|egypt\w*|nigeria\w*|peru\w*)\b"), ("IN", r"\b(india|rbi)\b"), ("BR", r"\b(brazil)\b"), ("TR", r"\b(turkey|t[uü]rkiye)\b"),
            ("EU", r"\b(ecb|euro ?area|eurozone)\b"), ("UK", r"\b(bank of england|boe|uk|britain)\b"), ("CA", r"\b(bank of canada|boc|canada|canadian)\b"),
            ("JP", r"\b(bank of japan|boj|japan)\b"), ("US", r".")]
 WINDOW_D = 14
@@ -396,6 +396,10 @@ def state(S):
 if __name__ == "__main__":   # one standalone pass (used by the probe workflow)
     now = _now()
     try:
+        lo, hi = int((now - timedelta(days=1)).timestamp()), int((now + timedelta(days=WINDOW_D)).timestamp())
+        j = kget("/markets", {"status": "open", "limit": 1000, "min_close_ts": lo, "max_close_ts": hi}); M = j.get("markets") or []
+        print("kalshi markets in window (page 1):", len(M), "cursor", bool(j.get("cursor")), [ (m.get("event_ticker"), (m.get("title") or "")[:60]) for m in M[:12]])
+        print("macro-looking:", [ (m.get("event_ticker"), (m.get("title") or "")[:70]) for m in M if re.search(r"cpi|fed|gdp|payroll|jobless|unemploy|inflation|rate", (m.get("title") or "").lower())][:15])
         ks = kalshi_discover(now); print("kalshi discovered", len(ks), ks[:15])
         for tk in ks[:8]:
             try:
