@@ -22404,7 +22404,7 @@
   },
   "meta": {
    "built_at": "2026-10-22T14:28:00-04:00",
-   "updated_at": "2026-12-12T09:57:24-05:00",
+   "updated_at": "2026-12-12T13:10:30-05:00",
    "updated_by": "GitHub Action refresh",
    "asof": {
     "fx_spot": "2026-12-11T18:00:00-05:00",
@@ -22422,7 +22422,7 @@
     "news": "2026-12-12T09:57:24-05:00",
     "calendar": "2026-12-12T09:57:24-05:00",
     "releases": "2026-12-04T08:30:00-05:00",
-    "macro": "2026-12-10T16:45:49-05:00",
+    "macro": "2026-12-12T13:10:30-05:00",
     "exports": "2026-12-12T09:57:24-05:00",
     "wasde": "2026-12-12T09:57:24-05:00",
     "canada": "2026-11-18T02:46:44-05:00",
@@ -22452,47 +22452,12 @@
    },
    "last_run": {
     "ok": [
-     "oaba",
-     "seasonality_track",
-     "expired_track",
-     "policy_watch",
-     "fx_spot",
-     "fx_alpha",
-     "fx_closes",
-     "yields",
-     "spread_monitor",
-     "cftc_fx",
-     "cftc_grains",
-     "grains_quote",
-     "yields_live",
-     "energy",
-     "crosses",
-     "news",
-     "calendar",
-     "fed_odds",
-     "releases",
-     "cpi_detail",
-     "grain_long",
-     "release_hist",
-     "macro_parts",
-     "settles",
-     "spreads",
-     "exports",
-     "wasde",
-     "ca_calendar",
-     "sd_hist",
-     "inputs",
-     "ext",
-     "fx_model",
-     "optflow",
-     "ust",
-     "ust_dashboard"
-    ],
-    "failed": [
-     "us_states",
      "macro"
     ],
-    "at": "2026-12-12T09:57:24-05:00"
+    "failed": [
+     "us_states"
+    ],
+    "at": "2026-12-12T13:10:30-05:00"
    },
    "releases_checked": "2026-12-12T09:57:24-05:00",
    "exports_checked": "2026-12-12T09:57:24-05:00",
@@ -22574,7 +22539,7 @@
    "model_checked": "2026-12-12T09:57:24-05:00",
    "bea_status": {
     "ok": true,
-    "at": "2026-12-10T16:45:49-05:00"
+    "at": "2026-12-12T13:10:30-05:00"
    },
    "bls_fast_at": "2026-12-10T14:11:44-05:00",
    "ust_dashboard_checked": "2026-12-12T09:57:24-05:00",
@@ -22584,14 +22549,16 @@
     "32100077: 403 Client Error: Forbidden for url: https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/32100077/en | products seen: []",
     "32100007: 403 Client Error: Forbidden for url: https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/32100007/en | crops: [] | kinds: []"
    ],
-   "us_states_checked": "2026-12-10T08:30:29-05:00",
    "ust_checked": "2026-12-12T09:57:24-05:00",
    "oaba_checked": "2026-12-12T09:57:24-05:00",
    "wasde_checked": "2026-12-12T09:57:24-05:00",
-   "macro_checked": "2026-12-10T16:45:49-05:00",
    "last_errors": {
-    "us_states": "BlockTimeout: block exceeded its time limit",
-    "macro": "BlockTimeout: block exceeded its time limit"
+    "us_states": "BlockTimeout: block exceeded its time limit"
+   },
+   "macro_checked": "2026-12-12T13:10:30-05:00",
+   "macro_errors": {
+    "us_ism": "RuntimeError: ISM release list not readable",
+    "us_ism_svc": "RuntimeError: ISM release list not readable"
    }
   },
   "macro": [
@@ -37675,16 +37642,12 @@
     "good": "up",
     "freq": "M",
     "measure": "y/y",
-    "period": "Sep '26",
-    "obs_date": "2026-09-01",
-    "value": 2.27,
-    "prior": 14.32,
-    "chg": -12.05,
+    "period": "Oct '26",
+    "obs_date": "2026-10-01",
+    "value": 5.98,
+    "prior": -5.32,
+    "chg": 11.3,
     "history": [
-     [
-      "Oct '25",
-      11.35
-     ],
      [
       "Nov '25",
       -8.88
@@ -37727,15 +37690,15 @@
      ],
      [
       "Sep '26",
-      2.27
+      -5.32
+     ],
+     [
+      "Oct '26",
+      5.98
      ]
     ],
     "src": "Statistics Canada 1675115467",
     "long": [
-     [
-      "2021-10-01",
-      16.05
-     ],
      [
       "2021-11-01",
       24.08
@@ -37970,14 +37933,14 @@
      ],
      [
       "2026-09-01",
-      2.27
+      -5.32
+     ],
+     [
+      "2026-10-01",
+      5.98
      ]
     ],
     "hist24": [
-     [
-      "Oct '24",
-      16.13
-     ],
      [
       "Nov '24",
       1.22
@@ -38068,14 +38031,18 @@
      ],
      [
       "Sep '26",
-      2.27
+      -5.32
+     ],
+     [
+      "Oct '26",
+      5.98
      ]
     ],
-    "seen_at": "2026-11-12T08:30:22-05:00",
+    "seen_at": "2026-12-12T13:10:30-05:00",
     "rev": {
-     "period": "Aug '26",
-     "from": 16.1,
-     "to": 14.32
+     "period": "Sep '26",
+     "from": 2.27,
+     "to": -5.32
     }
    },
    {
@@ -42459,16 +42426,12 @@
     "good": "up",
     "freq": "M",
     "measure": "y/y",
-    "period": "Oct '26",
-    "obs_date": "2026-10-01",
-    "value": 11.27,
-    "prior": 10.28,
-    "chg": 0.99,
+    "period": "Nov '26",
+    "obs_date": "2026-11-01",
+    "value": 11.6,
+    "prior": 11.27,
+    "chg": 0.33,
     "history": [
-     [
-      "Nov '25",
-      -3.31
-     ],
      [
       "Dec '25",
       -2.25
@@ -42512,14 +42475,14 @@
      [
       "Oct '26",
       11.27
+     ],
+     [
+      "Nov '26",
+      11.6
      ]
     ],
     "src": "FRED BUSLOANS",
     "long": [
-     [
-      "2021-11-01",
-      -7.65
-     ],
      [
       "2021-12-01",
       -4.51
@@ -42755,13 +42718,13 @@
      [
       "2026-10-01",
       11.27
+     ],
+     [
+      "2026-11-01",
+      11.6
      ]
     ],
     "hist24": [
-     [
-      "Nov '24",
-      0.92
-     ],
      [
       "Dec '24",
       0.22
@@ -42853,9 +42816,13 @@
      [
       "Oct '26",
       11.27
+     ],
+     [
+      "Nov '26",
+      11.6
      ]
     ],
-    "seen_at": "2026-11-13T17:30:26-05:00"
+    "seen_at": "2026-12-12T13:10:30-05:00"
    },
    {
     "key": "us_ccinc",
@@ -43542,24 +43509,12 @@
     "good": "heat",
     "freq": "D",
     "measure": "",
-    "period": "Dec 9",
-    "obs_date": "2026-12-09",
+    "period": "Dec 12",
+    "obs_date": "2026-12-12",
     "value": 4.25,
-    "prior": 4.0,
-    "chg": 0.25,
+    "prior": 4.25,
+    "chg": 0.0,
     "history": [
-     [
-      "Nov 28",
-      4.0
-     ],
-     [
-      "Nov 29",
-      4.0
-     ],
-     [
-      "Nov 30",
-      4.0
-     ],
      [
       "Dec 1",
       4.0
@@ -43594,6 +43549,18 @@
      ],
      [
       "Dec 9",
+      4.0
+     ],
+     [
+      "Dec 10",
+      4.25
+     ],
+     [
+      "Dec 11",
+      4.25
+     ],
+     [
+      "Dec 12",
       4.25
      ]
     ],
@@ -43884,23 +43851,11 @@
       4.0
      ],
      [
-      "2026-12-09",
+      "2026-12-12",
       4.25
      ]
     ],
     "hist24": [
-     [
-      "Nov 16",
-      4.0
-     ],
-     [
-      "Nov 17",
-      4.0
-     ],
-     [
-      "Nov 18",
-      4.0
-     ],
      [
       "Nov 19",
       4.0
@@ -43983,12 +43938,23 @@
      ],
      [
       "Dec 9",
+      4.0
+     ],
+     [
+      "Dec 10",
+      4.25
+     ],
+     [
+      "Dec 11",
+      4.25
+     ],
+     [
+      "Dec 12",
       4.25
      ]
     ],
-    "seen_at": "2026-12-09T08:15:25-05:00",
-    "chart_only": true,
-    "src_live": "FOMC statement 2026-12-09 (read by the desk)"
+    "seen_at": "2026-12-12T13:10:30-05:00",
+    "chart_only": true
    },
    {
     "key": "ca_policy",
@@ -43999,16 +43965,12 @@
     "good": "heat",
     "freq": "D",
     "measure": "",
-    "period": "Dec 9",
-    "obs_date": "2026-12-09",
+    "period": "Dec 10",
+    "obs_date": "2026-12-10",
     "value": 2.75,
     "prior": 2.5,
     "chg": 0.25,
     "history": [
-     [
-      "Nov 24",
-      2.5
-     ],
      [
       "Nov 25",
       2.5
@@ -44051,6 +44013,10 @@
      ],
      [
       "Dec 9",
+      2.5
+     ],
+     [
+      "Dec 10",
       2.75
      ]
     ],
@@ -44341,15 +44307,11 @@
       2.5
      ],
      [
-      "2026-12-09",
+      "2026-12-10",
       2.75
      ]
     ],
     "hist24": [
-     [
-      "Nov 6",
-      2.5
-     ],
      [
       "Nov 9",
       2.5
@@ -44440,12 +44402,20 @@
      ],
      [
       "Dec 9",
+      2.5
+     ],
+     [
+      "Dec 10",
       2.75
      ]
     ],
-    "seen_at": "2026-12-10T09:40:41-05:00",
-    "chart_only": true,
-    "src_live": "Bank of Canada statement 2026-12-09 (read by the desk)"
+    "seen_at": "2026-12-12T13:10:30-05:00",
+    "rev": {
+     "period": "Dec 9",
+     "from": 2.75,
+     "to": 2.5
+    },
+    "chart_only": true
    }
   ],
   "exports": {
