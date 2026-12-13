@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Refresh desk data"]
+    workflows: ["Refresh desk data", "Refresh US indices data"]   # the indices refresh commits with the bot token, which starts no push deploy
     types: [completed]
   workflow_dispatch:
 permissions:
