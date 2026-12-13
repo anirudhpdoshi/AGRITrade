@@ -554,14 +554,12 @@
     var Sx = M && M.seasonality; if (!Sx) return '<div class="tile"><h2>Market seasonality</h2><div class="ue-ph">Not built yet — the next run of the Action computes it from free Yahoo month-end closes (no FMP calls).</div></div>';
     if (!Sx[V.idx]) V.idx = Object.keys(Sx)[0]; var S = Sx[V.idx], ys = S.years, sm = S.summary || {};
     var tabs = [["dji", "Dow Jones"], ["ixic", "Nasdaq"], ["rut", "Russell 2000"]].filter(function (t) { return Sx[t[0]]; });
-    var head = "<tr><th>Month</th>" + ys.map(function (y) { return "<th>" + y + "</th>"; }).join("") + '<th>5-yr avg</th><th class="gap"></th><th title="Year to date — excluded from every average">' + S.ytd.year + " YTD</th></tr>";
-    var body = MON.map(function (mn, m) { var a = S.avg[m];
-      return '<tr><td class="mo">' + mn + "</td>" + ys.map(function (y) { var v = S.grid[y][m];
-          return v == null ? '<td class="na" title="No data">—</td>' : '<td data-utcell="' + y + ":" + m + '" class="' + (seaCell === y + ":" + m ? "sel" : "") + '" style="' + cellBg(v) + '" title="' + mn + " " + y + ": " + pc(v, 2) + '">' + pc(v) + "</td>"; }).join("") +
-        '<td data-utcell="avg:' + m + '" style="' + cellBg(a.mean) + ';font-weight:700" title="' + a.pos + " of " + a.n + ' years positive">' + pc(a.mean) + '</td><td class="gap"></td>' +
-        (S.ytd.months[m] == null ? '<td class="na">·</td>' : '<td class="ytd" style="' + cellBg(S.ytd.months[m]) + '">' + pc(S.ytd.months[m]) + "</td>") + "</tr>"; }).join("");
-    var tot = '<tr class="tot"><td class="mo">Year</td>' + ys.map(function (y) { return '<td style="' + cellBg(S.annual[y] / 3) + '">' + pc(S.annual[y]) + "</td>"; }).join("") +
-      '<td style="' + cellBg(S.avg_annual / 3) + '">' + pc(S.avg_annual) + '</td><td class="gap"></td><td class="ytd">' + pc(S.ytd.total) + "</td></tr>";
+    /* the shared SEAG grid (seag.js, owner Dec 13 2026): the five full years plus this year to date as the last column */
+    var yy = ys.concat(S.ytd && S.ytd.year && ys.indexOf(String(S.ytd.year)) < 0 && ys.indexOf(S.ytd.year) < 0 ? [String(S.ytd.year)] : []), isY = function (y) { return S.ytd && String(y) === String(S.ytd.year); };
+    var grid = root.SEAG ? SEAG.html({ name: S.name, sub: "Return % · " + ys[0] + "–" + ys[ys.length - 1] + (S.ytd ? " and " + S.ytd.year + " to date" : ""), years: yy.map(String), avgLabel: "5-yr avg",
+      cell: function (y, m) { var v = isY(y) ? S.ytd.months[m] : (S.grid[y] || S.grid[+y] || [])[m]; return v == null ? null : { v: v, p: isY(y) && m === new Date().getMonth(), t: MON[m] + " " + y + ": " + pc(v, 2), a: isY(y) ? "" : 'data-utcell="' + y + ":" + m + '"' + (seaCell === y + ":" + m ? ' data-sel="1"' : "") }; },
+      avg: function (m) { var a = S.avg[m]; return a && a.mean != null ? { v: a.mean, t: a.pos + " of " + a.n + " years positive", a: 'data-utcell="avg:' + m + '"' } : null; },
+      yearly: function (y) { var v = isY(y) ? S.ytd.total : S.annual[y]; return v == null ? null : { v: v, p: isY(y) }; } }).replace(/(<td class="[^"]*)("[^>]*data-sel="1")/g, "$1 sel$2") : "";
     var detail = "";
     if (seaCell) { var pr = seaCell.split(":"), m = +pr[1], a = S.avg[m];
       var obs = ys.map(function (y) { return y + " " + pc(S.grid[y][m]); }).join(" · ");
@@ -577,8 +575,7 @@
         stat("Best average month", sm.best_avg_month != null ? MON[sm.best_avg_month] + " " + pc(S.avg[sm.best_avg_month].mean) : "—", sm.best_avg_month != null ? S.avg[sm.best_avg_month].pos + " of 5 years positive" : "") +
         stat("Worst average month", sm.worst_avg_month != null ? MON[sm.worst_avg_month] + " " + pc(S.avg[sm.worst_avg_month].mean) : "—", sm.worst_avg_month != null ? S.avg[sm.worst_avg_month].pos + " of 5 years positive" : "") +
         stat("Avg annual return", pc(S.avg_annual), ys[0] + "–" + ys[ys.length - 1] + ", compounded per year") + "</div>" +
-      '<div class="tbl-scroll"><table class="hm"><thead>' + head + "</thead><tbody>" + body + tot + "</tbody></table>" +
-        '<div class="hm-leg">−8%+ <i style="' + cellBg(-8) + '"></i><i style="' + cellBg(-4) + '"></i><i style="' + cellBg(-1) + '"></i><i style="' + cellBg(0) + '"></i><i style="' + cellBg(1) + '"></i><i style="' + cellBg(4) + '"></i><i style="' + cellBg(8) + '"></i> +8%+ · grey = within ±0.25% · hatched = no data · click any cell for its five-year context</div></div>' +
+      grid + '<div class="hm-leg">Green up, red down, grey within ±0.5% · * = to date · click any cell for its five-year context</div>' +
       '<div class="ut-detail" style="margin:14px 0 0;border-color:var(--line)"><div><div class="pi-l">Annual return by year</div>' + annualBars(S) + '<p class="note" style="font-size:12px;margin:4px 0 0">December close to prior December close. Dashed line = five-year average; the five bars behind it stay visible so one unusual year can’t hide.</p></div>' +
         "<div>" + (detail || '<div class="ue-ph">Click a month cell to see that month across all five years — its average, range and how often it was positive.</div>') + "</div></div>" +
       '<div class="stamp">' + esc((M && M.basis) || "") + " Source: " + esc((M && M.provider) || "") + ", updated " + esc(when(M && M.updated_at)) + ". Five years is a small sample (five observations per month): this describes the past and is not a forecast or a trading signal.</div></div>";

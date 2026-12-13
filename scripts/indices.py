@@ -73,7 +73,7 @@ def rnd(v, d=2):
     return None if v is None else round(v, d)
 
 
-LONG_START = f"{datetime.now(timezone.utc).year - 11}-12-01"   # Dec of 11 years back -> Jan of 10 years back is the first full month
+LONG_START = f"{datetime.now(timezone.utc).year - 21}-12-01"   # Dec of 21 years back -> 20 full years; the Avg column uses them all (owner, Dec 13 2026)
 
 def fetch_daily(sym, tz, start=START):
     """[(date, open, high, low, close)] with calendar dates in the market's own tz."""
@@ -254,7 +254,7 @@ def season_long(rows, vix_rows):
                                      "sd_pct": rnd(sd * math.sqrt(21) * 100) if sd is not None else None,
                                      "sd_pts": rnd(sd * math.sqrt(21) * prev) if sd is not None else None,
                                      "vix_wa": rnd(sum(v) / len(v)) if v else None, "close": rnd(c),
-                                     "partial": sub[-1][0] < f"{y}-{mm}-{last_wd:02d}"}
+                                     "partial": k == keys[-1] and sub[-1][0] < f"{y}-{mm}-{last_wd:02d}"}   # only the running month (a holiday on the last weekday is still a full month)
     return out
 
 

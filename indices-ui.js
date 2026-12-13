@@ -43,11 +43,6 @@
       "table.ix-t{border-collapse:collapse;width:100%;font-family:\"IBM Plex Mono\",monospace;font-size:12px}" +
       "table.ix-t th{font-size:11px;color:var(--faint);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}" +
       "table.ix-t th:first-child,table.ix-t td:first-child{text-align:left}" +
-      ".seag-wrap{display:inline-block;max-width:100%;border:2px solid #e8a33d;border-radius:6px;background:#0b1626;padding:0 0 6px}.seag-hd{display:flex;align-items:baseline;gap:10px;padding:7px 10px 6px;background:linear-gradient(180deg,#1d4f8f,#163d70);border-radius:4px 4px 0 0}.seag-hd b{font:700 15px 'IBM Plex Sans',sans-serif;color:#fff}.seag-hd span{font-size:12px;color:#cfe0ff}" +
-      "table.ix-seag{border-collapse:separate;border-spacing:3px;margin:2px 4px;font:700 13.5px 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums}table.ix-seag th{text-transform:none;letter-spacing:0;color:#e9eef6;font-weight:700;font-size:13px;padding:3px 6px;text-align:center}table.ix-seag th.m{text-align:left;padding-right:10px}" +
-      "table.ix-seag td{min-width:52px;padding:5px 7px;text-align:center;color:#fff;border-radius:2px}table.ix-seag td.sg-up{background:#1f9e3a}table.ix-seag td.sg-dn{background:#d42d2d}table.ix-seag td.sg-fl{background:#4b5563}table.ix-seag td.sg-nt{background:#1c2a3e;color:#dbe6f3}table.ix-seag td.na{background:transparent}" +
-      "table.ix-seag td.av,table.ix-seag th.av{border-left:3px solid #0b1626}table.ix-seag th.av{background:#1c2a3e;border-radius:2px}table.ix-seag tr.now th.m{color:#f6c445}table.ix-seag td.cur{outline:2px solid #f6c445;outline-offset:-2px}table.ix-seag tr.yrow td,table.ix-seag tr.yrow th{border-top:6px solid #0b1626}" +
-      "html[data-theme=light] .seag-wrap{background:#f4f6fa}html[data-theme=light] table.ix-seag th{color:#1b2533}html[data-theme=light] table.ix-seag td.sg-nt,html[data-theme=light] table.ix-seag th.av{background:#e3e8f0;color:#1b2533}html[data-theme=light] table.ix-seag td.av,html[data-theme=light] table.ix-seag th.av{border-left-color:#f4f6fa}" +
       "table.ix-t td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}" +
       "table.ix-t tr.tot td{font-weight:700;border-top:1px solid var(--line2)}" +
       "table.ix-sea{border-collapse:collapse;width:100%;font-family:\"IBM Plex Mono\",monospace;font-size:11.5px}" +
@@ -247,7 +242,7 @@
   function curYM() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2); }
   function seaCells(k) {
     var out = {};
-    if (SEAP !== "el" && D.season_long && D.season_long[k]) {   /* 5 / 10 years: the long calendar-month history */
+    if (SEAP !== "el" && D.season_long && D.season_long[k]) {   /* 5 / 10 years (and "99" = every year held): the long calendar-month history */
       var L = D.season_long[k], cy = new Date().getFullYear(), n = +SEAP;
       Object.keys(L).filter(function (y) { return +y > cy - n; }).sort().forEach(function (y) { out[y] = {}; SM.forEach(function (mm) { var c = L[y][mm]; if (!c) return;
         out[y][mm] = { ret: c.ret_pct, pts: c.pts, sdp: c.sd_pct, sdpts: c.sd_pts, hl: c.hl_pct, vix: c.vix_wa, part: c.partial && y + "-" + mm === curYM() }; }); });   /* only the running month is month-to-date (a past month flagged for a missing day is still a full month) */
@@ -280,29 +275,25 @@
      (grey when the move is under ±0.5%). One measure at a time — return % by default; points, monthly σ %, high–low %
      and W.A. VIX on the same grid. The average uses full months of the years shown. */
   var SEAM = "ret"; try { SEAM = localStorage.getItem("desk.ix.seam") || "ret"; } catch (e) {}
-  function seaCls(r) { return r == null ? "" : r >= 0.5 ? "sg-up" : r <= -0.5 ? "sg-dn" : "sg-fl"; }
+    function allYears(k) {   /* every year held (up to 20) for the Avg column, whatever the period shown */
+    if (!D.season_long || !D.season_long[k]) return null; var keep = SEAP; SEAP = "99"; var A = seaCells(k); SEAP = keep; return A;
+  }
   function seasonTable(k) {
     var C = seaCells(k), yrs = Object.keys(C).sort(), R = SROWS.filter(function (r) { return r[0] === SEAM; })[0] || SROWS[0], col = R[3];
-    var fmt = function (v) { return R[0] === "ret" ? num(v, 2) : R[0] === "pts" ? (v > 0 ? "" : v < 0 ? "−" : "") + num(Math.abs(v), 0) : R[2](v); };
+    var A = SEAP === "el" ? C : (allYears(k) || C), ay = Object.keys(A).sort();
+    var fmt = R[0] === "ret" ? SEAG.fmt : R[0] === "pts" ? function (v) { return (v < 0 ? "−" : "") + num(Math.abs(v), 0); } : R[2];
+    var avgOf = function (m, f) { var mm = SM[m], L = ay.map(function (y) { var c = A[y][mm]; return c && !c.part ? c[f] : null; }).filter(function (v) { return v != null; });
+      return L.length ? { v: L.reduce(function (a, b) { return a + b; }, 0) / L.length, n: L.length } : null; };
     var nowM = ("0" + (new Date().getMonth() + 1)).slice(-2), cy = String(new Date().getFullYear());
-    var head = '<tr><th class="m"></th>' + yrs.map(function (y) { return "<th>’" + y.slice(2) + "</th>"; }).join("") + '<th class="av">Avg</th></tr>';
-    var body = SM.map(function (mm) {
-      var L = yrs.map(function (y) { var c = C[y][mm]; return c && !c.part ? c[R[0]] : null; }).filter(function (v) { return v != null; });
-      var Lr = yrs.map(function (y) { var c = C[y][mm]; return c && !c.part ? c.ret : null; }).filter(function (v) { return v != null; });
-      var av = L.length ? L.reduce(function (a, b) { return a + b; }, 0) / L.length : null, avr = Lr.length ? Lr.reduce(function (a, b) { return a + b; }, 0) / Lr.length : null;
-      return '<tr' + (mm === nowM ? ' class="now"' : "") + '><th class="m">' + MON[+mm - 1] + "</th>" +
-        yrs.map(function (y) { var c = C[y][mm]; if (!c || c[R[0]] == null) return '<td class="na"></td>';
-          return '<td class="' + (col ? seaCls(c.ret) : "sg-nt") + (y === cy && mm === nowM ? " cur" : "") + '"' + (c.part ? ' title="Month to date"' : "") + ">" + fmt(c[R[0]]) + (c.part ? "*" : "") + "</td>"; }).join("") +
-        '<td class="av ' + (av == null ? "na" : col ? seaCls(avr) : "sg-nt") + '"' + (L.length ? ' title="Average of ' + L.length + " full month" + (L.length > 1 ? "s" : "") + '"' : "") + ">" + (av == null ? "" : fmt(av)) + "</td></tr>";
-    }).join("");
-    var foot = (R[0] === "ret" || R[0] === "pts") ? '<tr class="yrow"><th class="m">Yearly</th>' + yrs.map(function (y) { var t = yearTot(k, y, C[y]); if (!t) return '<td class="na"></td>';
-      return '<td class="' + seaCls(t.ret) + '">' + (R[0] === "ret" ? num(t.ret, 2) : fmt(t.pts)) + (y === cy ? "*" : "") + "</td>"; }).join("") + '<td class="av na"></td></tr>' : "";
-    var nx = SM[(+nowM) % 12], an = function (mm) { var L = yrs.map(function (y) { var c = C[y][mm]; return c && !c.part ? c : null; }).filter(Boolean); if (!L.length) return null;
-      var m = function (f) { return L.reduce(function (a, c) { return a + (c[f] || 0); }, 0) / L.length; }; return { n: L.length, ret: m("ret"), sdp: m("sdp"), up: L.filter(function (c) { return c.ret > 0; }).length }; };
-    var A = an(nowM), B = an(nx), take = [A ? MON[+nowM - 1] + " has averaged " + sgn(A.ret) + " (up in " + A.up + " of " + A.n + " years)" : "", B ? "next, " + MON[+nx - 1] + " " + sgn(B.ret) + " (up in " + B.up + " of " + B.n + ")" : ""].filter(Boolean).join("; ");
-    return '<div class="seag-wrap"><div class="seag-hd"><b>' + esc(NAME[k]) + "</b><span>" + esc(R[1]) + " · " + (SEAP === "el" ? "since the election" : "last " + yrs.length + " years") + "</span></div>" +
-      '<div class="tbl-scroll"><table class="ix-seag no-tx"><thead>' + head + "</thead><tbody>" + body + foot + "</tbody></table></div></div>" +
-      (take ? '<p class="ix-take">' + take + "." + (yrs.length < 6 ? " Only " + yrs.length + " years shown: a tendency, not a pattern." : "") + "</p>" : "");
+    var grid = SEAG.html({ name: NAME[k], sub: R[1] + " · " + (SEAP === "el" ? "since the election" : "last " + yrs.length + " years"), years: yrs, color: col,
+      fmt: fmt, avgLabel: SEAP === "el" ? "Avg" : "Avg " + ay.length + "y",
+      cell: function (y, m) { var c = C[y][SM[m]]; return c && c[R[0]] != null ? { v: c[R[0]], c: c.ret, p: c.part, t: c.part ? "Month to date" : "" } : null; },
+      avg: function (m) { var a = avgOf(m, R[0]), r = avgOf(m, "ret"); return a ? { v: a.v, c: r && r.v, t: "Average of " + a.n + " full months (" + ay[0] + "–" + ay[ay.length - 1] + ")" } : null; },
+      yearly: R[0] === "ret" || R[0] === "pts" ? function (y) { var t = yearTot(k, y, C[y]); return t ? { v: R[0] === "ret" ? t.ret : t.pts, c: t.ret, p: y === cy } : null; } : null });
+    var nm = +nowM - 1, nx = (nm + 1) % 12, a1 = avgOf(nm, "ret"), a2 = avgOf(nx, "ret");
+    var ups = function (m) { return ay.filter(function (y) { var c = A[y][SM[m]]; return c && !c.part && c.ret > 0; }).length; };
+    var take = [a1 ? MON[nm] + " has averaged " + sgn(a1.v) + " (up in " + ups(nm) + " of " + a1.n + " years)" : "", a2 ? "next, " + MON[nx] + " " + sgn(a2.v) + " (up in " + ups(nx) + " of " + a2.n + ")" : ""].filter(Boolean).join("; ");
+    return grid + (take ? '<p class="ix-take">' + take + "." + (a1 && a1.n < 6 ? " Only " + a1.n + " years held: a tendency, not a pattern." : "") + "</p>" : "");
   }
   function seasonSection() {
     if (SEAP !== "el" && !D.season_long) SEAP = "el";
@@ -313,7 +304,7 @@
       '<span class="ixw-gap"></span>' + [["5", "5 years"], ["10", "10 years"], ["el", "Since the election"]].map(function (q) { var off = q[0] !== "el" && !D.season_long;
         return '<button type="button" data-ixseap="' + q[0] + '" aria-pressed="' + (SEAP === q[0] && !off) + '"' + (off ? ' disabled title="Loads with the next indices refresh"' : "") + ">" + q[1] + "</button>"; }).join("") + "</div>" +
       '<div class="ix-chips">' + SROWS.map(function (r) { return '<button type="button" data-ixseam="' + r[0] + '" aria-pressed="' + (SEAM === r[0]) + '">' + esc(r[1]) + "</button>"; }).join("") + "</div>" +
-      seasonTable(SEAK) + '<p class="note">σ month = standard deviation of that month\'s daily returns × √21. W.A. VIX = average daily VIX close in the month' + (SEAP !== "el" ? ' (S&amp;P 500 VIX, shown for all three indices in the 5- and 10-year views)' : '') + '. High–low = the month\'s intraday range as % of its low. Avg = full months of the years shown.</p></div>';
+      seasonTable(SEAK) + '<p class="note">σ month = standard deviation of that month\'s daily returns × √21. W.A. VIX = average daily VIX close in the month' + (SEAP !== "el" ? ' (S&amp;P 500 VIX, shown for all three indices in the 5- and 10-year views)' : '') + '. High–low = the month\'s intraday range as % of its low. Avg = every full month held' + (D.season_long_meta && D.season_long_meta.from ? " since " + (+D.season_long_meta.from.slice(0, 4) + 1) : "") + ', whatever period is shown.</p></div>';
   }
   function riskTable() {
     var rows = ["SPX", "NDX", "DJIA"].map(function (k) { var x = D.indices[k], dd = x.max_drawdown, ra = x.risk_adjusted;
