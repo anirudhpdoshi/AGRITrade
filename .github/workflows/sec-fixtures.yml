@@ -1,9 +1,11 @@
 name: SEC fixtures (dev)
-# Dev-only: downloads a few public SEC filings as test fixtures for the Earnings dashboard parser (workflow artifact only).
+# Dev-only: downloads a few public SEC filings as test fixtures for the Earnings dashboard parser to the devfix branch (not deployed).
 on:
   workflow_dispatch:
     inputs:
       tickers: { description: "tickers", default: "ADM AAPL JPM" }
+permissions:
+  contents: write
 jobs:
   get:
     runs-on: ubuntu-latest
@@ -15,5 +17,8 @@ jobs:
       - run: pip install requests
       - run: python -u scripts/dev/sec_fixtures.py ${{ github.event.inputs.tickers }}
         env: { SEC_CONTACT: "${{ secrets.SEC_CONTACT }}" }
-      - uses: actions/upload-artifact@v4
-        with: { name: sec-fixtures, path: fixtures, retention-days: 3 }
+      - name: Push to the dev-only fixtures branch (never deployed)
+        run: |
+          cd fixtures && git init -q && git checkout -q -b devfix && git add -A
+          git -c user.name="desk-bot" -c user.email="desk-bot@users.noreply.github.com" commit -qm "SEC fixtures (dev)"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" devfix
