@@ -175,7 +175,7 @@
     var want = K.concat(Qs); if (!want.length) { S.loading = false; S.err = "No 10-K or 10-Q on file."; return S; }
     var lists = [], q = want.slice(), live = 0;
     function next() {
-      if (!q.length) { if (!live) { S.loading = false; S.M = SG.merge(lists); var any = Object.keys(S.M.names).some(function (id) { return S.M.names[id].role === "seg"; }); if (!any) S.none = true; rerender(); } return; }
+      if (!q.length) { if (!live) { S.loading = false; S.M = SG.merge(lists); var any = Object.keys(S.M.names).some(function (id) { return S.M.names[id].role === "seg"; }); if (!any) S.single = true; if (!any && !SG.hasBreak(S.M, "prod") && !SG.hasBreak(S.M, "geo")) S.none = true; rerender(); } return; }
       var f = q.shift(); live++;
       fetch(wk() + "/xbrl?t=" + encodeURIComponent(t) + "&acc=" + encodeURIComponent(f.accn)).then(function (r) {
         if ((r.headers.get("Content-Type") || "").indexOf("json") >= 0) return r.json().then(function (j) { throw new Error(j.error === "unknown route" ? "SERVICE" : j.error || "HTTP " + r.status); });
@@ -197,6 +197,34 @@
       st.state === "service" ? '<div class="ed-ph">Segment figures need the updated desk data service (one-time Worker update). They appear here as soon as it is deployed.</div>' :
       st.state === "none" ? '<div class="ed-ph">This company reports a single segment — no business-segment table is tagged in its filings.</div>' :
       st.state === "err" ? '<div class="ed-ph">' + esc(st.err) + "</div>" : "";
+  }
+  /* segments vs geography: say plainly how the company is organised, and keep revenue-by-region / by-product apart from segments */
+  function segTitle(G) { return G && G.basis === "geo" ? "Operating segments (regions)" : "Business segments"; }
+  function segWhy(M, G) { return G && G.basis === "geo" ? esc(M.co.name) + " is organised and reports its segments by region; its product lines are a separate revenue breakdown" : "Segments as the company manages its business, from the filing’s segment note"; }
+  var BRK = { prod: ["Revenue by product line", "product line"], geo: ["Revenue by geography", "region / country"] };
+  function brkSum(M, G, role, view) {
+    var T = SG.table(G, "rev", view, role); if (T.ids.length < 2) return null;
+    var e = T.ends[T.ends.length - 1], ePrev = T.ends.filter(function (x) { var d = (Date.parse(e) - Date.parse(x)) / 864e5; return d > 330 && d < 400; })[0];
+    var tot = T.ids.reduce(function (a, id) { var c = T.cell(id, e); return a + (c ? c.v : 0); }, 0);
+    var L = T.ids.map(function (id) { var c = T.cell(id, e), c0 = ePrev ? T.cell(id, ePrev) : null; return { id: id, name: G.names[id].name, rev: c ? c.v : null, src: c, share: c && tot ? c.v / tot * 100 : null, g: c && c0 && c0.v ? (c.v / c0.v - 1) * 100 : null }; })
+      .filter(function (x) { return x.rev != null; }).sort(function (a, b) { var oa = /^(Other|Rest of)/i.test(a.name), ob = /^(Other|Rest of)/i.test(b.name); return oa !== ob ? (oa ? 1 : -1) : b.rev - a.rev; });
+    return L.length >= 2 ? { T: T, e: e, ePrev: ePrev, L: L, tot: tot, lab: view === "q" ? function (x) { return qLab(M, x); } : function (x) { return aLab(M, x); } } : null;
+  }
+  function brkMini(M, G, role) {
+    var B = brkSum(M, G, role, "a") || brkSum(M, G, role, "q"); if (!B) return "";
+    return '<h4 class="ed-tt">' + BRK[role][0] + " <small>" + esc(B.lab(B.e)) + " · not segments</small></h4>" +
+      hbars(B.L.slice(0, 6).map(function (x, i) { return { label: x.name, v: x.rev, color: SEGC[(i + 3) % SEGC.length], text: money(x.rev, 1) + (x.share != null ? " · " + x.share.toFixed(0) + "%" : "") }; }));
+  }
+  function brkCard(M, G, role, view) {
+    var B = brkSum(M, G, role, view) || brkSum(M, G, role, view === "q" ? "a" : "q"); if (!B) return "";
+    var ends = B.T.ends.slice(-5), note = role === "geo" && G.basis === "geo" ? "The segments above are already regions; this is the separate country breakdown the filing tags, so the two overlap." :
+      role === "geo" ? "Where customers are, not how the business is run. These lines cut across every segment." : "What is sold, not how the business is run. These lines cut across every segment.";
+    return '<section class="ed-p"><div class="ed-ph2"><div><h3>' + BRK[role][0] + "</h3><small>Revenue disaggregation from the filing · " + esc(B.lab(B.e)) + (B.ePrev ? " vs " + esc(B.lab(B.ePrev)) : "") + "</small></div></div>" +
+      '<p class="ed-n">' + note + "</p>" +
+      '<table class="ed-cs"><thead><tr><th>' + (BRK[role][1].charAt(0).toUpperCase() + BRK[role][1].slice(1)) + "</th><th>Revenue</th><th>Share</th><th>Growth</th></tr></thead><tbody>" +
+      B.L.map(function (x) { return '<tr><th>' + esc(x.name) + '</th><td title="' + esc((x.src.concept || "") + " · " + x.src.form + " " + x.src.accn + (x.src.calc ? " · " + x.src.calc : "")) + '">' + money(x.rev, 1) + (x.src.how === "CALCULATED" ? "*" : "") + "</td><td>" + (x.share != null ? x.share.toFixed(1) + "%" : "—") + "</td><td>" + chg(x.g, "%") + "</td></tr>"; }).join("") + "</tbody></table>" +
+      '<h4 class="ed-tt">History</h4><div class="tbl-scroll"><table class="ed-tb no-nf"><thead><tr><th></th>' + ends.map(function (e) { return "<th>" + esc(B.lab(e)) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      B.L.map(function (x) { return "<tr><th>" + esc(x.name) + "</th>" + ends.map(function (e) { var c = B.T.cell(x.id, e); return "<td>" + (c ? money(c.v, 1) + (c.how === "CALCULATED" ? "*" : "") : "") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></section>";
   }
   function qLab(M, e) { try { return E.fiscalLabel(e, M.co.fiscalYearEnd).label; } catch (x) { return e; } }
   function aLab(M, e) { try { return "FY" + String(E.fiscalLabel(e, M.co.fiscalYearEnd).fy).slice(2); } catch (x) { return e.slice(0, 4); } }
@@ -387,7 +415,7 @@
     else if (ST.ana === "cash") body = gbars(st.R, [["ni", "Net income", "#9b6cdc"], ["cfo", "Operating cash flow", CUR], ["fcf", "Free cash flow", GOOD]], { label: "Cash flow against reported earnings" }) +
       '<p class="ed-n">Operating cash flow ÷ net income ' + (V(c, "cfoni") != null ? "<b>" + x2(V(c, "cfoni")) + "</b> in " + esc(c.label) : "— (net income not positive)") + ". Above 1× means profit is turning into cash.</p>";
     else { var sv = segView(M); if (sv.state !== "ok") body = segNote(sv); else { var T = SG.table(sv.M, "rev", ST.v === "q" ? "q" : "a"), names = {}; T.ids.forEach(function (id) { names[id] = sv.M.names[id].name; });
-      body = T.ids.length ? stackCols(T.ends.slice(-8), T.ids, T.cell, names, { pct: true, label: "Segment share of revenue", lab: ST.v === "q" ? function (e) { return qLab(M, e); } : function (e) { return aLab(M, e); } }) : '<div class="ed-ph">No segment revenue tagged.</div>'; } }
+      body = T.ids.length ? stackCols(T.ends.slice(-8), T.ids, T.cell, names, { pct: true, label: (sv.M.basis === "geo" ? "Regional segment" : "Segment") + " share of revenue", lab: ST.v === "q" ? function (e) { return qLab(M, e); } : function (e) { return aLab(M, e); } }) : '<div class="ed-ph">No segment revenue tagged.</div>'; } }
     return '<section class="ed-p ed-ana"><div class="ed-ph2"><div><h3>Financial analysis</h3><small>' + esc(c.label) + " · selected view</small></div>" +
       '<span class="ed-vw" role="tablist">' + vs.map(function (x) { return '<button type="button" role="tab" data-eda="' + x[0] + '" aria-selected="' + (ST.ana === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</span></div>" + body + "</section>";
   }
@@ -427,11 +455,13 @@
   }
   function segSnap(M) {
     var sv = segView(M); if (sv.state !== "ok") return '<section class="ed-p"><div class="ed-ph2"><div><h3>Segments</h3></div></div>' + segNote(sv) + "</section>";
-    var S = segSummary(M, sv.M, "a") || segSummary(M, sv.M, "q"); if (!S) return "";
+    var G = sv.M, S = segSummary(M, G, "a") || segSummary(M, G, "q"), other = G.basis === "geo" ? "prod" : SG.hasBreak(G, "prod") ? "prod" : "geo";
+    var open = '<section class="ed-p" data-cocard="seg" data-utgo="company" role="button" tabindex="0">';
+    if (!S) return open + '<div class="ed-ph2"><div><h3>Revenue breakdown</h3><small>Reports a single segment</small></div></div>' + brkMini(M, G, "prod") + brkMini(M, G, "geo") + "</section>";
     var top = S.L.slice().sort(function (a, b) { return (b.op || -1e99) - (a.op || -1e99); })[0], fast = S.L.filter(function (x) { return x.g != null; }).sort(function (a, b) { return b.g - a.g; })[0];
-    return '<section class="ed-p" data-cocard="seg" data-utgo="company" role="button" tabindex="0"><div class="ed-ph2"><div><h3>Segments</h3><small>' + esc(S.lab(S.e)) + " · from the filing’s segment note</small></div></div>" +
+    return open + '<div class="ed-ph2"><div><h3>' + segTitle(G) + "</h3><small>" + esc(S.lab(S.e)) + " · " + (G.basis === "geo" ? "the company is run by region" : "from the filing’s segment note") + "</small></div></div>" +
       hbars(S.L.map(function (x, i) { return { label: x.name, v: x.rev, color: SEGC[i % SEGC.length], text: money(x.rev, 1) + (x.share != null ? " · " + x.share.toFixed(0) + "%" : "") }; })) +
-      '<p class="ed-n">' + (top && top.op != null ? "Largest profit: <b>" + esc(top.name) + "</b> (" + money(top.op, 1) + "). " : "") + (fast ? "Fastest growth: <b>" + esc(fast.name) + "</b> (" + pct(fast.g) + ")." : "") + "</p></section>";
+      '<p class="ed-n">' + (top && top.op != null ? "Largest profit: <b>" + esc(top.name) + "</b> (" + money(top.op, 1) + "). " : "") + (fast ? "Fastest growth: <b>" + esc(fast.name) + "</b> (" + pct(fast.g) + ")." : "") + "</p>" + brkMini(M, G, other) + "</section>";
   }
   function scoreSnap(M) {
     var P = prLoad(M, 4); if (P.loading && !P.list.length) return '<section class="ed-p"><div class="ed-ph2"><div><h3>Management accountability</h3></div></div><div class="ed-ph"><i class="ux-spin"></i> Reading the latest earnings releases…</div></section>';
@@ -454,9 +484,12 @@
   /* ----- Segments ----- */
   function segCard(M) {
     var sv = segView(M), view = ST.sv === "q" ? "q" : "a";
-    var hd = head(M, "Segment intelligence", "Business segments as reported in the 10-K / 10-Q segment note");
+    var hd = head(M, "Segment intelligence", sv.state === "ok" ? segWhy(M, sv.M) : "Segments as reported in the 10-K / 10-Q segment note");
     if (sv.state !== "ok") return '<div class="ed no-nf">' + hd + '<section class="ed-p">' + segNote(sv) + "</section></div>";
-    var S = segSummary(M, sv.M, view); if (!S) return '<div class="ed no-nf">' + hd + '<section class="ed-p"><div class="ed-ph">No segment revenue tagged for this view.</div></section></div>';
+    var G = sv.M, brks = (G.basis === "geo" ? ["prod", "geo"] : ["geo", "prod"]).map(function (r) { return brkCard(M, G, r, view); }).join("");
+    var S = segSummary(M, G, view);
+    if (!S && G.single) return '<div class="ed no-nf">' + hd + '<section class="ed-p"><div class="ed-ph">' + esc(M.co.name) + " reports a single segment. Its revenue breakdowns follow.</div></section>" + brks + "</div>";
+    if (!S) return '<div class="ed no-nf">' + hd + '<section class="ed-p"><div class="ed-ph">No segment revenue tagged for this view.</div></section>' + brks + "</div>";
     var T = S.T, ends = T.ends.slice(view === "q" ? -8 : -5), names = {}; T.ids.forEach(function (id) { names[id] = sv.M.names[id].name; });
     var tog = '<span class="ed-seg">' + [["a", "Annual"], ["q", "Quarterly"]].map(function (x) { return '<button type="button" data-edsv="' + x[0] + '" aria-pressed="' + (view === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</span>";
     var lead = function (f, lab, fmt) { var L = S.L.filter(function (x) { return x[f] != null; }).sort(function (a, b) { return b[f] - a[f]; }); return L.length ? "<li><span>" + lab + "</span><b>" + esc(L[0].name) + "</b> " + fmt(L[0][f]) + "</li>" : ""; };
@@ -471,7 +504,7 @@
     var consRev = rows(M, view === "q" ? "q" : "a").filter(function (r) { return r.end === S.e; })[0], recon = consRev && V(consRev, "rev") ? S.tot / V(consRev, "rev") * 100 : null;
     var ms = S.L.filter(function (x) { return x.m != null; });
     var bub = S.L.filter(function (x) { return x.g != null && x.m != null && x.rev > 0; }).map(function (x, i) { return { name: x.name, x: x.g, y: x.m, r: x.rev, color: SEGC[S.L.indexOf(x) % SEGC.length] }; });
-    return '<div class="ed no-nf">' + hd + '<section class="ed-p"><div class="ed-ph2"><div><h3>Who earns the money</h3><small>' + esc(S.lab(S.e)) + (S.ePrev ? " vs " + esc(S.lab(S.ePrev)) : "") + "</small></div>" + tog + "</div>" + leaders +
+    return '<div class="ed no-nf">' + hd + '<section class="ed-p"><div class="ed-ph2"><div><h3>' + segTitle(G) + ": who earns the money</h3><small>" + esc(S.lab(S.e)) + (S.ePrev ? " vs " + esc(S.lab(S.ePrev)) : "") + "</small></div>" + tog + "</div>" + leaders +
       (recon != null ? '<p class="ed-n">Segments add up to ' + recon.toFixed(1) + "% of consolidated revenue (" + money(V(consRev, "rev"), 1) + "); the rest is intersegment eliminations and corporate items shown below.</p>" : "") + "</section>" +
       '<div class="ed-main2"><section class="ed-p"><div class="ed-ph2"><div><h3>Revenue contribution</h3><small>Share of segment revenue by period</small></div></div>' + stackCols(ends, T.ids, T.cell, names, { pct: true, label: "Segment revenue mix", lab: S.lab }) + "</section>" +
       '<section class="ed-p"><div class="ed-ph2"><div><h3>Growth vs profitability</h3><small>Bubble size = revenue · ' + esc(S.profName.toLowerCase()) + " margin</small></div></div>" + (bub.length ? bubble(bub, { yl: S.profName + " margin", label: "Segment growth versus margin" }) : '<div class="ed-ph">Needs two comparable periods and a tagged segment profit.</div>') + "</section></div>" +
@@ -480,7 +513,7 @@
         (function () { var tp = S.L.reduce(function (a, x) { return a + (x.op > 0 ? x.op : 0); }, 0); return S.L.map(function (x) { return "<tr><th>" + esc(x.name) + "</th><td>" + money(x.rev, 1) + "</td><td>" + (x.share != null ? x.share.toFixed(1) + "%" : "—") + "</td><td>" + chg(x.g, "%") + "</td><td>" + money(x.op, 1) + "</td><td>" + pct(x.m) + "</td><td>" + (x.m != null && x.m0 != null ? chg(x.m - x.m0, "bps") : "—") + "</td><td>" + (x.op != null && tp ? (Math.max(0, x.op) / tp * 100).toFixed(0) + "%" : "—") + "</td></tr>"; }).join(""); })() + "</tbody></table></section>" : "") +
       '<section class="ed-p"><div class="ed-ph2"><div><h3>Segment tables</h3><small>As tagged in the filings · * = calculated (full year − nine months) · hover a figure for its concept and filing</small></div></div>' +
       tbl("rev", "Revenue", function (v) { return money(v, 1); }) + tbl("gp", "Gross profit", function (v) { return money(v, 1); }) + tbl("op", "Segment profit", function (v) { return money(v, 1); }) + tbl("pbt", "Profit before tax", function (v) { return money(v, 1); }) +
-      tbl("da", "Depreciation & amortization", function (v) { return money(v, 1); }) + tbl("capex", "Capital expenditure", function (v) { return money(v, 1); }) + tbl("assets", "Segment assets", function (v) { return money(v, 1); }) + "</section>" +
+      tbl("da", "Depreciation & amortization", function (v) { return money(v, 1); }) + tbl("capex", "Capital expenditure", function (v) { return money(v, 1); }) + tbl("assets", "Segment assets", function (v) { return money(v, 1); }) + "</section>" + brks +
       '<p class="ed-src">Read from ' + sv.S.files.map(function (f) { return esc(f.form + " " + f.period + " · " + f.accn); }).join(" · ") + ". Segment names come from the company’s own XBRL member names. Nothing is allocated across segments here.</p></div>";
   }
 

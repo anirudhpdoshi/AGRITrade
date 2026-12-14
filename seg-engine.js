@@ -7,6 +7,14 @@
 (function (root) {
   "use strict";
   var SEG_AXIS = /(^|:)StatementBusinessSegmentsAxis$/, CONS_AXIS = /(^|:)ConsolidationItemsAxis$/;
+  /* revenue disaggregation the filing tags on its own (not segments): by product / service line and by geography */
+  var BRK_AXIS = { prod: /(^|:)ProductOrServiceAxis$/, geo: /(^|:)StatementGeographicalAxis$/ };
+  var ISO = { US: "United States", CA: "Canada", MX: "Mexico", BR: "Brazil", AR: "Argentina", CL: "Chile", CO: "Colombia", PE: "Peru", GB: "United Kingdom", IE: "Ireland",
+    DE: "Germany", FR: "France", NL: "Netherlands", BE: "Belgium", CH: "Switzerland", IT: "Italy", ES: "Spain", PL: "Poland", SE: "Sweden", UA: "Ukraine", RU: "Russia", TR: "Turkey",
+    CN: "China", HK: "Hong Kong", TW: "Taiwan", JP: "Japan", KR: "South Korea", IN: "India", SG: "Singapore", ID: "Indonesia", MY: "Malaysia", TH: "Thailand", VN: "Vietnam", PH: "Philippines",
+    AU: "Australia", NZ: "New Zealand", ZA: "South Africa", EG: "Egypt", AE: "United Arab Emirates", SA: "Saudi Arabia", KY: "Cayman Islands", LU: "Luxembourg", BM: "Bermuda" };
+  /* segment names that are places: such a company manages and reports its business by region */
+  var GEO_NAME = /America|Europe|EMEA|Asia|Pacific|China|Japan|Africa|Middle East|Canada|United States|\bU\.?S\.?\b|International|Domestic|Latin|North|South|East|West|Brazil|India|Mexico|Australia|Korea|Region|Rest of|Oceania|Nordic|Iberia|Germany|France|United Kingdom/i;
   var KIND = [   /* metric key, concept local-name tests in priority order (the first test that matches a period wins) */
     ["rev", [/^Revenues$/, /^RevenuesNetOfInterestExpense$/, /^RevenueFromContractWithCustomer(Excluding|Including)AssessedTax$/, /^(SalesRevenueNet|SalesRevenueGoodsNet|RevenueFromExternalCustomers?)$/]],
     ["revx", [/^(RevenueFromInternalCustomers?|IntersegmentRevenue|RevenuesIntersegment|InterSegmentRevenues?)$/i]],
@@ -20,8 +28,13 @@
     ["gw", [/^Goodwill$/]],
   ];
   function local(q) { var i = q.indexOf(":"); return i < 0 ? q : q.slice(i + 1); }
-  function label(member) {   /* "adm:AgServicesAndOilseedsMember" -> "Ag Services And Oilseeds" */
-    return local(member).replace(/Member$/, "").replace(/Segment$/, "").replace(/([a-z])(and|of|for)([A-Z])/g, "$1 $2 $3").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/\s+/g, " ").trim().replace(/ (And|Of|For|The|In)(?= )/g, function (m) { return m.toLowerCase(); });
+  function label(member) {   /* "adm:AgServicesAndOilseedsMember" -> "Ag Services and Oilseeds"; "country:US" -> "United States" */
+    if (/^country:/.test(member)) return ISO[local(member)] || local(member);
+    if (/^us-gaap:NonUsMember$/.test(member)) return "Outside the United States";
+    if (/^us-gaap:ProductMember$/.test(member)) return "Products";
+    if (/^us-gaap:ServiceMember$/.test(member)) return "Services";
+    return local(member).replace(/Member$/, "").replace(/Segment$/, "").replace(/([a-z])(and|of|for)([A-Z])/g, "$1 $2 $3").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/\s+/g, " ").trim().replace(/ (And|Of|For|The|In)(?= )/g, function (m) { return m.toLowerCase(); })
+      .replace(/(^| )I ([A-Z][a-z]+)/g, "$1i$2");   /* "I Phone" -> "iPhone" */
   }
   function days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
 
@@ -51,12 +64,17 @@
     var out = [];
     parsed.facts.forEach(function (x) {
       var d = x.ctx.dims, axes = Object.keys(d), seg = null, cons = null, other = false;
-      axes.forEach(function (a) { if (SEG_AXIS.test(a)) seg = d[a]; else if (CONS_AXIS.test(a)) cons = local(d[a]); else other = true; });
-      if (other || (!seg && !cons)) return;
       if (/usd|cad|eur|gbp|jpy/i.test(x.unit) === false && x.unit) return;   /* money only (no shares, no per-share) */
       var ln = local(x.concept), key = null, rank = 0;
       KIND.some(function (k) { return k[1].some(function (rx, i) { if (rx.test(ln)) { key = k[0]; rank = i; return true; } return false; }); });
       if (!key) return;
+      var c0 = x.ctx, brk = axes.length === 1 && key === "rev" ? (BRK_AXIS.prod.test(axes[0]) ? "prod" : BRK_AXIS.geo.test(axes[0]) ? "geo" : null) : null;
+      if (brk) { var mem = d[axes[0]];   /* revenue by product line or by geography — kept apart from segments */
+        out.push({ role: brk, seg: null, name: label(mem), mem: mem, key: key, rank: rank, sub: local(mem), concept: x.concept, v: x.v, s: c0.s, e: c0.e, len: c0.inst ? 0 : days(c0.s, c0.e),
+          form: meta.form || "", accn: meta.accn || "", file: meta.file || "", filed: meta.filed || "" });
+        return; }
+      axes.forEach(function (a) { if (SEG_AXIS.test(a)) seg = d[a]; else if (CONS_AXIS.test(a)) cons = local(d[a]); else other = true; });
+      if (other || (!seg && !cons)) return;
       var role = "seg";
       if (cons && /Intersegment|Elimination/i.test(cons)) role = "elim";
       else if (cons && /Corporate|NonSegment|Unallocated|ReconcilingItems|Other/i.test(cons) && !seg) role = "corp";
@@ -80,7 +98,7 @@
     var A = {}, Q = {}, YTD = {}, names = {}, lastSet = null;
     rows.forEach(function (r) {
       var id = r.role === "seg" ? r.seg : r.role + ":" + r.sub, p = per(r.len); if (!p || !r.sub) return;
-      names[id] = { name: r.name, role: r.role };
+      names[id] = { name: r.name, role: r.role, mem: r.mem || null };
       var cell = { v: r.v, concept: r.concept, s: r.s, e: r.e, form: r.form, accn: r.accn, filed: r.filed, how: "REPORTED", rank: r.rank };
       var put = function (T) { var o = ((T[id] = T[id] || {})[r.key] = T[id][r.key] || {}), old = o[r.e];
         if (old && old.accn === r.accn && old.rank < r.rank) return;   /* same filing: the higher-priority concept stays */
@@ -97,25 +115,36 @@
       }); }); });
     /* the current segment set = segments in the latest filing; older names (before a re-segmentation) are kept but flagged */
     var latest = rows.length ? rows[rows.length - 1].accn : null, cur = {};
-    rows.forEach(function (r) { if (r.accn === latest && r.role === "seg") cur[r.seg] = 1; });
-    Object.keys(names).forEach(function (id) { names[id].current = names[id].role !== "seg" || !!cur[id]; });
-    return { names: names, annual: A, quarters: Q, latest: latest };
+    var BR = { seg: 1, prod: 1, geo: 1 }, lastOf = {};
+    rows.forEach(function (r) { if (BR[r.role]) lastOf[r.role] = r.accn; });   /* each breakdown's own latest filing (a 10-Q may omit geography) */
+    rows.forEach(function (r) { if (BR[r.role] && r.accn === lastOf[r.role]) cur[r.role === "seg" ? r.seg : r.role + ":" + r.sub] = 1; });
+    Object.keys(names).forEach(function (id) { names[id].current = !BR[names[id].role] || !!cur[id]; });
+    /* how the segments are drawn: all current segment names are places -> the company is organised by region */
+    var sn = Object.keys(names).filter(function (id) { return names[id].role === "seg" && names[id].current; }).map(function (id) { return names[id].name; });
+    var basis = sn.length && sn.every(function (n) { return GEO_NAME.test(n); }) ? "geo" : "business";
+    return { names: names, annual: A, quarters: Q, latest: latest, basis: basis };
   }
 
   /* convenience: series for one metric over the period ends present, segments in descending order of the latest value */
-  function table(M, key, view) {
+  function table(M, key, view, role) {
+    role = role || "seg";
     var T = view === "q" ? M.quarters : M.annual, ends = {};
-    Object.keys(T).forEach(function (id) { var x = T[id][key]; if (x) Object.keys(x).forEach(function (e) { ends[e] = 1; }); });
+    Object.keys(T).forEach(function (id) { var x = T[id][key]; if (x && M.names[id] && (M.names[id].role === role || role === "seg" && M.names[id].role !== "prod" && M.names[id].role !== "geo")) Object.keys(x).forEach(function (e) { ends[e] = 1; }); });
     ends = Object.keys(ends).sort();
-    var ids = Object.keys(M.names).filter(function (id) { return M.names[id].role === "seg" && M.names[id].current && T[id] && T[id][key]; });
+    var ids = Object.keys(M.names).filter(function (id) { return M.names[id].role === role && M.names[id].current && T[id] && T[id][key] && Object.keys(T[id][key]).length; });
+    /* drop roll-up members when their parts are also tagged (e.g. "Products" beside iPhone / Mac / iPad; "Total international" beside its regions) */
+    var roll = function (id) { var m = M.names[id].mem || ""; return /^us-gaap:ProductMember$|Total|Aggregate|AllCountries|AllRegions/i.test(m) || /^us-gaap:NonUsMember$/.test(m); };
+    if (role !== "seg" && ids.filter(function (id) { return !roll(id); }).length >= 2) ids = ids.filter(function (id) { return !roll(id); });
     var last = ends[ends.length - 1];
     ids.sort(function (a, b) { var x = T[a][key][last], y = T[b][key][last]; return (y ? y.v : -1e30) - (x ? x.v : -1e30); });
     return { ends: ends, ids: ids, cell: function (id, e) { return T[id] && T[id][key] && T[id][key][e] || null; },
-      recon: Object.keys(M.names).filter(function (id) { var r = M.names[id].role; return (r === "elim" || r === "corp") && M.names[id].current && T[id] && T[id][key]; }),
-      total: Object.keys(M.names).filter(function (id) { return M.names[id].role === "tot" && T[id] && T[id][key]; })[0] || null };
+      recon: role !== "seg" ? [] : Object.keys(M.names).filter(function (id) { var r = M.names[id].role; return (r === "elim" || r === "corp") && M.names[id].current && T[id] && T[id][key]; }),
+      total: role !== "seg" ? null : Object.keys(M.names).filter(function (id) { return M.names[id].role === "tot" && T[id] && T[id][key]; })[0] || null };
   }
 
-  var API = { parse: parse, extract: extract, merge: merge, table: table, label: label };
+  /* does this filing set carry a breakdown with at least two lines? */
+  function hasBreak(M, role) { return ["a", "q"].some(function (v) { return table(M, "rev", v, role).ids.length >= 2; }); }
+  var API = { parse: parse, extract: extract, merge: merge, table: table, label: label, hasBreak: hasBreak };
   root.SEGENGINE = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof window !== "undefined" ? window : this);
