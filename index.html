@@ -438,7 +438,7 @@ window.LIVE_CONFIG = { finnhubKey: "", dataPollSec: 300, refPollSec: 30, livePol
 <script>(function(){var f=document.createElement("script");f.src="mcap-ui.js?v=20261120a"+Date.now();document.body.appendChild(f);})();</script>
 <script src="metals-ui.js?v=20261121a"></script>
 <script>(function(){var f=document.createElement("script");f.src="positioning-ui.js?v=20261205a"+Date.now();document.body.appendChild(f);})();</script>
-<script>(function(){var v=Date.now(),a=document.createElement("script");a.src="co-engine.js?v=20261202s"+v;a.onload=function(){var b=document.createElement("script");b.src="company-ui.js?v=20261202s"+v;document.body.appendChild(b);};document.body.appendChild(a);})();</script>
+<script>(function(){var v=Date.now(),L=["co-engine.js","seg-engine.js","earn-dash.js","company-ui.js"];function n(i){if(i>=L.length)return;var a=document.createElement("script");a.src=L[i]+"?v=20261214a"+v;a.onload=function(){n(i+1);};a.onerror=function(){n(i+1);};document.body.appendChild(a);}n(0);})();</script>
 <script>/* GitHub API allowance (60 requests/hour per browser) is reserved for the live feed (live.json, every minute).
    Every other module's reads of its data branch go to the raw copy (a minute or two behind), and live.json itself drops to
    the raw copy once the allowance runs low, so the feed never freezes. */

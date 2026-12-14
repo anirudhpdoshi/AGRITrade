@@ -424,21 +424,30 @@
   }
 
   /* ---------------- card catalogue ---------------- */
-  var PARTS = [   /* owner, Nov 17 2026: every financial item labelled under Income statement · Balance sheet · Cash flow */
-    ["Company overview", [["snap", "Company snapshot", "Size, growth, profitability and financial structure at a glance.", "rev"], ["verdicts", "Four financial verdicts", "Earnings quality · outlook · resilience · market implication.", null], ["health", "Eight-quarter health history", "Consistently strong, weak, or changing?", null]]],
-    ["Income statement", [["fin-is", "Income statement", "Every line, every quarter, with YoY and QoQ.", "rev"], ["revenue", "Revenue intelligence", "Is growth accelerating or slowing?", "rev"], ["gross", "Cost of revenue & gross profit", "Is the company keeping more of each dollar after direct costs?", "gm"], ["operating", "Operating profitability", "Is growth producing operating leverage?", "opm"], ["eps", "Net income & EPS", "Is earnings growth operating, tax, buyback or adjustment driven?", "eps_d"], ["matrix", "Fiscal year vs fiscal year", "Full-year totals side by side.", "rev"]]],
-    ["Balance sheet", [["fin-bs", "Balance sheet", "Assets, liabilities and equity at each quarter end.", "assets"], ["wc-ar", "Receivables & collection", "Are customers taking longer to pay?", "dso"], ["wc-inv", "Inventory efficiency", "Is inventory building faster than demand?", "dio"], ["wc-ap", "Payables & supplier financing", "Better terms, or delayed payments?", "dpo"], ["wc-ccc", "Cash conversion cycle", "How long is cash tied up in operations?", "ccc"],
-      ["debt", "Debt structure", "How is the company financed?", "gdebt"], ["costdebt", "Blended cost of debt", "Is borrowing getting more expensive?", "effcost"], ["maturity", "Maturities & refinancing", "Is a large refinancing coming?", null], ["service", "Debt servicing capacity", "Can earnings and cash carry the debt?", "int_cov"], ["liq", "Liquidity", "Can it meet short-term obligations?", "cr"], ["lev", "Leverage & solvency", "Is leverage rising faster than earnings?", "nd_ebitda"]]],
-    ["Cash flow", [["fin-cf", "Cash flow statement", "Operating, investing and financing cash, every quarter.", "cfo"], ["cfo", "Operating cash flow", "Does accounting profit turn into cash?", "cfo"], ["fcf", "Free cash flow", "Cash left after investing in the asset base?", "fcf"], ["capex", "Capital expenditure", "Investing for growth or maintaining?", "capex"], ["alloc", "Capital allocation", "Where is the cash going?", "shret"]]],
+  /* owner, Dec 14 2026: the Earnings tab follows his institutional earnings-intelligence brief — dashboard first, then
+     consolidated performance, segments, CAPEX & capital efficiency, earnings quality & health, management accountability and
+     the research summary; every earlier card is kept, filed under the section it answers */
+  var PARTS = [
+    ["Dashboard", [["dash", "Executive dashboard", "KPI tiles, revenue-to-profit bridge, P&L panel, ratios, segments, scorecard and risks.", "rev"], ["snap", "Company snapshot", "Size, growth, profitability and financial structure at a glance.", "rev"]]],
+    ["Consolidated performance", [["fin-is", "Income statement", "Every line, every quarter, with YoY and QoQ.", "rev"], ["matrix", "Annual matrix", "Fiscal years side by side.", "rev"], ["revenue", "Revenue intelligence", "Is growth accelerating or slowing?", "rev"], ["gross", "Cost of revenue & gross profit", "Is the company keeping its pricing power?", "gm"],
+      ["operating", "Operating profit & margin", "Is the operating model scaling?", "opm"], ["m-ebitda", "EBITDA margin", "Earnings before depreciation, as a share of revenue.", "ebitdam"], ["eps", "Earnings per share", "Is profit per share growing?", "eps_d"]]],
+    ["Segments", [["seg", "Segment intelligence", "Every reported segment: revenue, share, growth, profit, margin, D&A, capex and assets.", null]]],
+    ["CAPEX & capital efficiency", [["capeff", "CAPEX & capital efficiency", "Capex vs depreciation, returns on capital, segment capital.", "capex"], ["capex", "Capital expenditure", "Sustaining or growing the asset base?", "capex"], ["alloc", "Capital allocation", "Where the cash went.", "cfo"],
+      ["returns", "Profitability & returns", "Better returns on the capital deployed?", "roe"], ["eff", "Efficiency", "Is the asset base working harder?", "at"]]],
+    ["Earnings quality & health", [["quality", "Quality & health checks", "Cash backing, accruals, working capital, debt, liquidity, one-offs, dilution.", "cfoni"], ["cfo", "Operating cash flow", "Does accounting profit turn into cash?", "cfo"], ["fcf", "Free cash flow", "Cash left after investing in the business?", "fcf"],
+      ["fin-cf", "Cash flow statement", "Operating, investing and financing cash, every quarter.", "cfo"], ["fin-bs", "Balance sheet", "Assets, liabilities and equity at each quarter end.", "assets"], ["wc-ar", "Receivables & collection", "Are customers taking longer to pay?", "dso"],
+      ["wc-inv", "Inventory efficiency", "Is inventory building faster than sales?", "dio"], ["wc-ap", "Payables", "Is the company stretching suppliers?", "dpo"], ["wc-ccc", "Cash conversion cycle", "Days from paying suppliers to collecting cash.", "ccc"],
+      ["debt", "Debt structure", "How is the company financed?", "gdebt"], ["costdebt", "Blended cost of debt", "Is borrowing getting more expensive?", "effcost"], ["maturity", "Maturities & refinancing", "Is a large refinancing coming?", null], ["service", "Debt service", "Can earnings cover interest?", "int_cov"],
+      ["liq", "Liquidity", "Can it meet short-term obligations?", "cr"], ["lev", "Leverage", "Net debt against earnings.", "nd_ebitda"], ["warn", "Early-warning signals", "Twelve rules, with persistence and evidence.", null], ["verdicts", "Four financial verdicts", "Earnings quality · outlook · resilience · market implication.", null], ["health", "Eight-quarter health history", "Consistent strength, or a one-quarter story?", null]]],
+    ["Management & accountability", [["score", "Accountability scorecard", "Commitments in the earnings releases vs filed results; leadership on the record.", null], ["mgmt", "Management commentary", "Positives, risks, guidance and capex from the latest earnings release.", null]]],
+    ["Research summary", [["summary", "Investment research summary", "Seven conclusions, with facts, calculations, guidance and interpretation kept apart.", null]]],
     ["Estimates", [["est", "Street estimates vs actuals", "Consensus mean, high and low against what was reported, and what is expected next.", null]]],
     ["Ownership", [["own", "Ownership", "Institutions, insiders and the largest holders.", null]]],
     ["Valuation & market", [["val-snap", "Investment snapshot", "Valuation, positives, concerns and what to watch.", null], ["val-scn", "Scenario values", "Bear / base / bull on assumptions you can edit.", null],
       ["val-pe", "Multiple sensitivity", "What each turn of P/E is worth per share.", null], ["val-rx", "Earnings-day reactions", "How the stock moved on each report, and its worst days.", null]]],
-    ["Ratios & warnings", [["returns", "Profitability & returns", "Better returns on the capital deployed?", "roe"], ["eff", "Efficiency", "Is the asset base working harder?", "at"], ["warn", "Early-warning signals", "Twelve rules, with persistence and evidence.", null]]],
-    ["Industry comparison", [["peers", "Peer benchmarks", "Industry median, percentile and named competitors."]]],
-    ["Earnings intelligence", [["guide", "Guidance & revisions"], ["mgmt", "Management commentary"], ["aieco", "AI economics"]]],
+    ["Industry comparison", [["peers", "Peer benchmarks", "Industry median, percentile and named competitors."], ["aieco", "AI economics"]]],
   ];
-  var BUILT = { mgmt: 1, "b-nii": 1, "b-nim": 1, "b-fee": 1, "b-eff": 1, "b-prov": 1, "b-loans": 1, "b-dep": 1, "b-ldr": 1, "b-npl": 1, "b-nco": 1, "b-provr": 1, "b-acl": 1, "b-cov": 1, "b-cap": 1, "b-roa": 1,
+  var BUILT = { dash: 1, seg: 1, capeff: 1, quality: 1, score: 1, summary: 1, mgmt: 1, "b-nii": 1, "b-nim": 1, "b-fee": 1, "b-eff": 1, "b-prov": 1, "b-loans": 1, "b-dep": 1, "b-ldr": 1, "b-npl": 1, "b-nco": 1, "b-provr": 1, "b-acl": 1, "b-cov": 1, "b-cap": 1, "b-roa": 1,
     "m-ebitda": 1, "m-capint": 1, "m-capda": 1, "a-inv": 1, "a-wcap": 1, matrix: 1, "fin-is": 1, "fin-bs": 1, "fin-cf": 1, est: 1, own: 1, "val-snap": 1, "val-scn": 1, "val-pe": 1, "val-rx": 1, snap: 1, verdicts: 1, health: 1, revenue: 1, gross: 1, operating: 1, eps: 1, cfo: 1, fcf: 1, "wc-ar": 1, "wc-inv": 1, "wc-ap": 1, "wc-ccc": 1, capex: 1, alloc: 1, debt: 1, costdebt: 1, maturity: 1, service: 1, liq: 1, returns: 1, lev: 1, eff: 1, warn: 1 };
   /* ---- industry tile sets (owner, Nov 17 2026): the tiles follow how each industry is analysed. Banks are read through
      net interest income, margin, loan and deposit growth, asset quality and capital; miners through cost, capital
@@ -484,8 +493,12 @@
     ["Disclosed by the company only", [["seg", "Segment results (crush, origination, nutrition)"], ["rmi", "Readily marketable inventories"], ["vol", "Volumes handled"]]]];
   var NAVGL = { "Company overview": "Overview", "Inventory & working capital": "Working capital", "Commodity inventory & working capital": "Working capital" };
   var MGMT = ["Management commentary", [["mgmt", "Management commentary", "Positives, risks, guidance and capex from the latest earnings release.", null]]], PXC = {};
-  function partsOf(M) { var p = M ? profileOf(M) : "general", a = p === "bank" ? PARTS_BANK : p === "mining" ? PARTS_MINING : p === "agri" ? PARTS_AGRI : PARTS;
-    return PXC[p] || (PXC[p] = [a[0], MGMT].concat(a.slice(1))); }
+  function partsOf(M) { var p = M ? profileOf(M) : "general"; if (p === "general") return PARTS;
+    if (PXC[p]) return PXC[p];
+    var a = p === "bank" ? PARTS_BANK : p === "mining" ? PARTS_MINING : PARTS_AGRI, dash = PARTS[0], seg = PARTS[2], cap = PARTS[3], acc = PARTS[5], sum = PARTS[6];
+    var body = a.filter(function (g) { return !/^Disclosed|^Regulatory/.test(g[0]); }).map(function (g) { return g[0] === "Company overview" ? ["Company overview", g[1].filter(function (c) { return c[0] !== "snap"; }).concat([["quality", "Quality & health checks", "Cash backing, accruals, working capital, debt, liquidity.", "cfoni"]])] : g; });
+    var est = body.filter(function (g) { return g[0] === "Estimates" || g[0] === "Ownership" || g[0] === "Valuation & market"; }), core = body.filter(function (g) { return est.indexOf(g) < 0; });
+    return (PXC[p] = [dash].concat(core.slice(0, 2), [seg], p === "bank" ? [] : [cap], core.slice(2), [acc, sum], est, a.filter(function (g) { return /^Disclosed|^Regulatory/.test(g[0]); }))); }
   function mgmtCard(M) {   /* owner, Nov 17 2026: commentary always reachable, not only while the results banner is up */
     M = M.base || M; var t = M.co.ticker, rel = E.latestRelease(M.co), meta = LPR[t] || {};
     if (!rel || Date.now() - Date.parse(rel.filed + "T12:00:00Z") > 120 * 864e5) return shell(M, "mgmt", '<div class="ue-ph">No earnings release (8-K Item 2.02) from ' + esc(t) + " in the last 120 days. Commentary appears here when the next one is filed.</div>");
@@ -1744,7 +1757,8 @@
   }
 
   /* ---------------- public ---------------- */
-  var CARDS = { snap: snapCard, verdicts: verdictCard, health: healthCard, revenue: revenueCard, gross: grossCard, operating: operatingCard, eps: epsCard, cfo: cfoCard, fcf: fcfCard,
+  function ED(k) { return function (M, VV) { return window.EDASH && EDASH[k] ? EDASH[k](M.base || M, VV) : shell(M, k, '<div class="ue-ph">Loading…</div>'); }; }
+  var CARDS = { dash: ED("dash"), seg: ED("seg"), capeff: ED("capeff"), quality: ED("quality"), score: ED("score"), summary: ED("summary"), snap: snapCard, verdicts: verdictCard, health: healthCard, revenue: revenueCard, gross: grossCard, operating: operatingCard, eps: epsCard, cfo: cfoCard, fcf: fcfCard,
     "wc-ar": arCard, "wc-inv": invCard, "wc-ap": apCard, "wc-ccc": cccCard, capex: capexCard, alloc: allocCard, debt: debtCard, costdebt: costCard, maturity: maturityCard, service: serviceCard,
     matrix: function (M) { return matrixCard(M, "fy"); }, "fin-is": function (M) { return matrixCard(M, "pl"); }, "fin-bs": function (M) { return matrixCard(M, "bs"); }, "fin-cf": function (M) { return matrixCard(M, "cf"); },
     est: estCard, own: ownCard, mgmt: mgmtCard, "b-nii": metricCard("b-nii", "nii"), "b-nim": metricCard("b-nim", "nim_a"), "b-fee": metricCard("b-fee", "nonii"), "b-eff": metricCard("b-eff", "eff"), "b-prov": metricCard("b-prov", "prov"),
@@ -1768,7 +1782,7 @@
     prFetch(D.M); strFetch(t); watch8k(t); if (Date.now() - Date.parse(D.at) > 20 * 6e4) refresh(t);
     if (!SHOWN[t]) { dlg(t); return skeleton(t); }   /* nothing is painted until every source has answered and the view is compiled */
     if (DLG && !DLG.hidden) DLG.hidden = true;
-    return card && CARDS[card] ? CARDS[card](D.M, D.V) : grid(D.M, D.V);
+    return card && CARDS[card] ? CARDS[card](D.M, D.V) : CARDS.dash(D.M, D.V);   /* the dashboard is the company's front page (owner, Dec 14 2026) */
   }
   /* ---- search dialog (owner, Nov 17 2026): "Fetching info" while each source answers (ticked as it arrives), then
      "Compiling info" while statements, ratios, Smart read and commentary are built, then the whole view appears at once ---- */
@@ -1844,9 +1858,8 @@
     var c = st.cases.filter(function (x) { return x.id === a[0]; })[0], v = parseFloat(el.value); if (c && isFinite(v)) { c[a[1]] = v; rerender(); }
   });
   /* section tabs for the US Markets search bar: grey skeleton while loading, green once that section has data */
-  var GROUPS = [["snap", "Overview", ["snap"]], ["verdicts", "Verdicts", ["verdicts", "warn"]], ["growth", "Revenue & margins", ["revenue", "gross", "operating", "eps"]],
-    ["cash", "Cash flow", ["cfo", "fcf", "capex", "alloc"]], ["wc", "Working capital", ["wc-ar", "wc-inv", "wc-ap", "wc-ccc"]], ["bs", "Balance sheet & debt", ["debt", "costdebt", "maturity", "service", "liq", "lev"]],
-    ["ratios", "Ratios & KPIs", ["matrix", "returns", "eff", "health"]], ["val", "Valuation", ["val-snap", "val-pe", "val-rx", "val-scn"]]];
+  var GROUPS = [["dash", "Dashboard", ["dash", "snap"]], ["cons", "Consolidated", ["fin-is", "revenue", "gross", "operating", "eps"]], ["seg", "Segments", ["seg"]], ["capeff", "CAPEX", ["capeff", "capex", "alloc"]],
+    ["quality", "Quality & health", ["quality", "cfo", "fcf", "debt", "liq", "lev", "warn"]], ["score", "Management", ["score", "mgmt"]], ["summary", "Summary", ["summary"]], ["val", "Valuation", ["val-snap", "val-pe", "val-rx", "val-scn"]]];
   var READY = {};
   /* a section "has data" when its headline value is filled (not "—"); cards without a headline need a figure outside placeholders */
   function hasData(h) { if (!h) return false; var m = /class="big">([^<]*)/.exec(h); if (m) return !!m[1].trim() && m[1].trim() !== "—";
@@ -1863,9 +1876,9 @@
   var RC = {};
   function has(t, id) {
     var D = MEM[t]; if (!D || D.loading || D.err || !D.M) return null; if (!BUILT[id]) return false;
-    var R = RC[t] || (RC[t] = {}); if (R[id] === undefined) { try { R[id] = id === "verdicts" || id === "health" || id === "warn" || id === "matrix" ? D.M.quarters.length > 0 :
+    var R = RC[t] || (RC[t] = {}); if (R[id] === undefined) { try { R[id] = id === "verdicts" || id === "health" || id === "warn" || id === "matrix" || id === "dash" || id === "seg" || id === "capeff" || id === "quality" || id === "score" || id === "summary" ? D.M.quarters.length > 0 :
       id === "mgmt" ? (function () { var rl = E.latestRelease(D.M.co); return !!(rl && Date.now() - Date.parse(rl.filed + "T12:00:00Z") <= 120 * 864e5); })() : id === "est" || id === "own" ? (STR[t] && STR[t].loading ? null : id === "est" ? !!(SD(D.M) && SD(D.M).hist && (SD(D.M).hist.length || SD(D.M).trend.length)) : !!(SD(D.M) && SD(D.M).own && SD(D.M).own.inst_pct != null)) : hasData(CARDS[id] && CARDS[id](D.M, D.V)); } catch (e) { R[id] = false; } }
     return R[id];
   }
-  window.COMPANY = { _m: function (t) { return MEM[t] && MEM[t].M; }, _prs: function (t) { return PRS[t]; }, status: status, has: has, name: function (t) { var D = MEM[t]; return D && D.co ? D.co.name : ""; }, card: function () { return card; }, parts: function (t) { var D = t && MEM[t]; return D && D.M ? partsOf(D.M) : PARTS; }, profile: function (t) { var D = t && MEM[t]; return D && D.M ? PROFILE_NAME[profileOf(D.M)] : ""; }, show: function (key) { card = key || null; rerender(); }, html: html, search: search, configured: function () { return !!worker(); }, reset: function (keep) { card = null; cancelAll(keep); }, retry: function (t) { delete MEM[t]; delete READY[t]; rerender(); }, _mem: MEM };
+  window.COMPANY = { worker: worker, _m: function (t) { return MEM[t] && MEM[t].M; }, _prs: function (t) { return PRS[t]; }, status: status, has: has, name: function (t) { var D = MEM[t]; return D && D.co ? D.co.name : ""; }, card: function () { return card; }, parts: function (t) { var D = t && MEM[t]; return D && D.M ? partsOf(D.M) : PARTS; }, profile: function (t) { var D = t && MEM[t]; return D && D.M ? PROFILE_NAME[profileOf(D.M)] : ""; }, show: function (key) { card = key || null; rerender(); }, html: html, search: search, configured: function () { return !!worker(); }, reset: function (keep) { card = null; cancelAll(keep); }, retry: function (t) { delete MEM[t]; delete READY[t]; rerender(); }, _mem: MEM };
 })();

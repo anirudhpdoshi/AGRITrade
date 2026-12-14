@@ -34,7 +34,7 @@
     nonii: ["NoninterestIncome"], nonie: ["NoninterestExpense"], prov: ["ProvisionForLoanLeaseAndOtherLosses", "ProvisionForCreditLossesNet", "CreditLossExpenseReversal", "ProvisionForLoanAndLeaseLosses", "FinancingReceivableExcludingAccruedInterestCreditLossExpenseReversal"],
     nco: ["FinancingReceivableExcludingAccruedInterestAllowanceForCreditLossWriteoffAfterRecovery", "FinancingReceivableAllowanceForCreditLossWriteoffAfterRecovery", "AllowanceForLoanAndLeaseLossesWriteOffsNet"],
     revb: ["RevenuesNetOfInterestExpense"],
-    acq: ["PaymentsToAcquireBusinessesNetOfCashAcquired"], invgain: ["EquitySecuritiesFvNiGainLoss", "EquitySecuritiesFvNiUnrealizedGainLoss"], eqiss: ["ProceedsFromIssuanceOfCommonStock"], invwd: ["InventoryWriteDown"],
+    acq: ["PaymentsToAcquireBusinessesNetOfCashAcquired"], impair: ["GoodwillImpairmentLoss", "GoodwillAndIntangibleAssetImpairment", "AssetImpairmentCharges", "ImpairmentOfLongLivedAssetsHeldForUse"], invgain: ["EquitySecuritiesFvNiGainLoss", "EquitySecuritiesFvNiUnrealizedGainLoss"], eqiss: ["ProceedsFromIssuanceOfCommonStock"], invwd: ["InventoryWriteDown"],
   };
   var INST = {
     cash: ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"],
@@ -50,6 +50,7 @@
     acl: ["FinancingReceivableAllowanceForCreditLossExcludingAccruedInterest", "FinancingReceivableAllowanceForCreditLosses", "LoansAndLeasesReceivableAllowance"],
     npl: ["FinancingReceivableExcludingAccruedInterestNonaccrual", "FinancingReceivableRecordedInvestmentNonaccrualStatus", "FinancingReceivableNonaccrual", "LoansAndLeasesReceivableNonperformingNonaccrualOfInterest"],
     deposits: ["Deposits"],
+    gw: ["Goodwill"], intang: ["IntangibleAssetsNetExcludingGoodwill", "FiniteLivedIntangibleAssetsNet"],
     rpo: ["RevenueRemainingPerformanceObligation"], revolver: ["LineOfCreditFacilityRemainingBorrowingCapacity"],
     mat1: ["LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths"], mat2: ["LongTermDebtMaturitiesRepaymentsOfPrincipalInYearTwo"],
     mat3: ["LongTermDebtMaturitiesRepaymentsOfPrincipalInYearThree"], mat4: ["LongTermDebtMaturitiesRepaymentsOfPrincipalInYearFour"],
@@ -237,12 +238,14 @@
   }
   function annual(F, fye) {
     var out = {};
-    ["rev", "gp", "opinc", "ni", "cfo", "capex", "eps_d"].forEach(function (k) {
+    ["rev", "cogs", "gp", "opinc", "pretax", "tax", "ni", "cfo", "capex", "eps_d", "da", "sga", "rnd", "opex", "intexp", "div", "buyback", "sbc", "acq", "impair", "restr", "nii", "nonii", "nonie", "prov"].forEach(function (k) {   /* full-year facts as filed in the 10-K (owner, Dec 14 2026: annual view) */
       DUR[k][k === "rev" ? "forEach" : "some"](function (tag) { var rows = unitRows(F, tag); if (!rows) return false; var A = annualFromTag(rows); if (!A.length) return false;
         A.forEach(function (r) { var y = fiscalLabel(r.e, fye).fy, o = (out[y] = out[y] || { fy: y, end: r.e, m: {} }); if (k === "rev" && o.m.rev && Math.abs(o.m.rev.v) >= Math.abs(r.v)) return; o.m[k] = { v: r.v, st: "REPORTED", tag: tag, src: r }; }); return true; });
     });
     var L = Object.keys(out).sort().map(function (y) { return out[y]; });
-    L.forEach(function (a) { if (a.m.cfo && a.m.capex) a.m.fcf = { v: a.m.cfo.v - a.m.capex.v, st: "CALCULATED", how: "CFO − capex" }; });
+    L.forEach(function (a) { if (a.m.cfo && a.m.capex) a.m.fcf = { v: a.m.cfo.v - a.m.capex.v, st: "CALCULATED", how: "CFO − capex" };
+      if (!a.m.gp && a.m.rev && a.m.cogs) a.m.gp = { v: a.m.rev.v - a.m.cogs.v, st: "CALCULATED", how: "revenue − cost of revenue" };
+      if (a.m.opinc && a.m.da) a.m.ebitda = { v: a.m.opinc.v + a.m.da.v, st: "CALCULATED", how: "operating income + D&A" }; });
     return L.slice(-5);
   }
 
