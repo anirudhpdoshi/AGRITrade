@@ -76,9 +76,10 @@ def _prev_wd(d):
 
 
 def last_settle_day():
-    """Date of the newest CBOT settlement that should exist now (settles ~13:15–14:30 CT; holidays not modelled)."""
+    """Date of the newest CBOT settlement that should exist now. CBOT settles ~13:15 CT, but the daily bar the desk reads is
+    posted around 16:00 CT (17:00 ET — Dec 11 2026 landed at the 17:00 ET refresh), so it is due from 16:30 CT; holidays not modelled."""
     c = NOW.astimezone(CT)
-    d = c.date() if (c.weekday() < 5 and c.hour + c.minute / 60 >= 14.5) else _prev_wd(c.date() - timedelta(days=1))
+    d = c.date() if (c.weekday() < 5 and c.hour + c.minute / 60 >= 16.5) else _prev_wd(c.date() - timedelta(days=1))
     return _prev_wd(d)
 
 

@@ -80,7 +80,8 @@ MACRO = [
     ("ca_policy",   "BoC overnight target", "ca", "valet", "V39079",        "level", "%",  2, "heat", (0, 10)),
 ]
 # Valet series that are StatCan vectors re-published by the BoC: if Valet fails, read the vector from StatCan WDS directly
-VALET_TO_STATCAN = {"V41690973": 41690973}   # CPI all-items, 2002=100, NSA (StatCan 18-10-0004-01)
+VALET_TO_STATCAN = {"V41690973": 41690973,   # CPI all-items, 2002=100, NSA (StatCan 18-10-0004-01)
+                    "CPI_TRIM": 108785715, "CPI_MEDIAN": 108785714}   # CPI-trim / CPI-median y/y (StatCan 18-10-0256-01; checked against Valet Dec 14 2026)
 MACRO_LONG = {"us_cpi", "ca_cpi", "us_core_cpi", "us_ur", "ca_ur", "us_gdp", "ca_gdpq", "us_policy", "ca_policy"}
 
 
@@ -490,6 +491,17 @@ def macro(D, N, only=None):
             elif raw is None:
                 raw = (_fred(sid, start) if src == "fred" else _ism(sid) if src == "ism" else _ivey(sid) if src == "ivey" else _valet_series(sid, 0, start) if src == "valet" else _statcan(sid, 90))
             prevp = (old.get(key) or {}).get("obs_date") or ""
+            if src == "valet" and sid in VALET_TO_STATCAN and raw and prevp and raw[-1][0][:7] <= prevp[:7]:
+                # Statistics Canada posts at 8:30 ET; Valet can take hours to follow (Dec 14 2026: CPI reached the desk at 3:30 pm).
+                # When Valet has nothing newer than the desk, ask StatCan for the same series and take only newer months.
+                try:
+                    extra = [(d, v) for d, v in _statcan(VALET_TO_STATCAN[sid], 6) if d > raw[-1][0]]
+                    if extra:
+                        raw = raw + extra
+                        label += f" + Statistics Canada v{VALET_TO_STATCAN[sid]} (posted before Valet)"
+                        print(f"  {key}: StatCan has {extra[-1][0][:7]} before Valet")
+                except Exception as e_sc:
+                    print(f"  {key}: StatCan fast lane unavailable ({type(e_sc).__name__})")
             gp = ((old.get(key) or {}).get("gap") or {}).get("period")
             if gp and gp + "-01" > prevp:   # a month with no y/y (Oct 2025 not collected) is still the latest month held: BLS must be
                 prevp = gp + "-01"          # asked for the NEXT one (Dec 10 2026: CPI waited 45 min for FRED because this compared Sep)
