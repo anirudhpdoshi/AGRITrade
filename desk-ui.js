@@ -222,7 +222,7 @@
     var rows = R.map(function (x) { var t = Date.parse(x.t), d = x.dir > 0 ? "up" : x.dir < 0 ? "dn" : "", nm = x.n && x.n !== x.s ? x.n : (CO[x.s] || x.n || x.s);
       return '<tr' + (now - t < 9e5 ? ' class="nw"' : "") + '><td class="m">' + et(t) + '</td><td title="' + esc(nm + (x.s && !/^\^|=X$|-Y\./.test(x.s) ? " · " + x.s : "")) + '"><b>' + esc(nm) + '</b></td><td class="c"><span class="dk-kc">' + esc(KC[x.c] || x.c || "") + '</span></td><td class="tx ' + d + '" title="' + esc(x.txt) + '">' + (x.dir > 0 ? "▲ " : x.dir < 0 ? "▼ " : "") + esc(trimSig(x.txt)) +
         '</td><td class="r m">' + (x.px != null ? nf(x.px, x.px < 20 ? 4 : 2) : "—") + '</td><td class="r m ' + cls(x.pct) + '">' + (x.pct != null ? sg(x.pct, 2, "%") : "—") + "</td></tr>"; }).join("");
-    return '<section class="dk-q dk-k">' + head + '<div class="dk-kw"><table class="dk-kt no-tx no-nf"><colgroup><col style="width:112px"><col style="width:18%"><col class="c" style="width:86px"><col><col style="width:110px"><col style="width:80px"></colgroup>' +
+    return '<section class="dk-q dk-k">' + head + '<div class="dk-kw"><table class="dk-kt no-tx no-nf"><colgroup><col style="width:112px"><col style="width:18%"><col class="c" style="width:86px"><col><col style="width:110px"><col style="width:90px"></colgroup>' +
       '<thead><tr><th>Time ET</th><th>Market</th><th class="c">Class</th><th>Signal</th><th class="r">Price</th><th class="r">Day %</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="6">No signals in this filter for the session.</td></tr>') + "</tbody></table></div></section>";
   }

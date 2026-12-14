@@ -125,6 +125,7 @@
   }
   function accept(j) {
     if (!j || !j.instruments) return;
+    (j.instruments || []).forEach(function (i) { if (i.group === "FX" && i.dec === 5) i.dec = 4; });   /* FX pairs read to 4 decimals, the same as the Desk and FX pages (one price everywhere) */
     var first = !W; W = j; lastOk = Date.now(); err = null;
     var fresh = (j.alerts || []).filter(function (a) { var k = a.id + a.basis + a.at; if (seen[k]) return false; seen[k] = 1; return !first; });
     if (fresh.length) {

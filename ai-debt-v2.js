@@ -49,7 +49,7 @@
     opt = opt || {}; var f = frame(720, opt.h || 280), n2 = rows.length; if (!n2) return '<div class="a2-ph">No data for this chart.</div>';
     var hi = 0, lo = 0; rows.forEach(function (r) { var p = 0, q = 0; series.forEach(function (s) { var v = n(r.v[s.k]) || 0; if (v >= 0) p += v; else q += v; }); hi = Math.max(hi, p, n(r.total) || 0); lo = Math.min(lo, q); });
     if (opt.pct) { hi = 100; lo = 0; } hi = hi * 1.12 || 1; lo = lo ? lo * 1.12 : 0;
-    var A = yAxis(f, lo, hi, opt.pct ? function (v) { return v + "%"; } : function (v) { return "$" + v + "B"; }), Y = A.Y, s = A.s, bw = (f.W - f.l - f.r) / n2;
+    var A = yAxis(f, lo, hi, opt.pct ? function (v) { return v + "%"; } : function (v) { return (v < 0 ? "−$" : "$") + Math.abs(v) + "B"; }), Y = A.Y, s = A.s, bw = (f.W - f.l - f.r) / n2;
     if (lo < 0) s += '<line x1="' + f.l + '" x2="' + (f.W - f.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" class="a2-z"/>';
     rows.forEach(function (r, i) {
       var x0 = f.l + i * bw + bw * 0.18, w = bw * 0.64, up = 0, dn = 0, tot = 0;
@@ -75,7 +75,7 @@
     var f = frame(720, 260), n2 = rows.length; if (!n2) return '<div class="a2-ph">No data for this chart.</div>';
     var bh = Math.max.apply(null, rows.map(function (r) { return n(r.bar) || 0; }).concat([0.1])) * 1.25, lv = rows.map(function (r) { return n(r.line); }).filter(function (v) { return v != null; });
     var lhi = Math.max.apply(null, lv.concat([opt.ref || 0])) * 1.2 || 1, llo = Math.min(0, Math.min.apply(null, lv.concat([0])) * 1.2);
-    var A = yAxis(f, 0, bh, function (v) { return "$" + v + "B"; }), Y = A.Y, Y2 = function (v) { return f.t + (lhi - v) / (lhi - llo) * (f.H - f.t - f.b); }, s = A.s, bw = (f.W - f.l - f.r) / n2;
+    var A = yAxis(f, 0, bh, function (v) { return (v < 0 ? "−$" : "$") + Math.abs(v) + "B"; }), Y = A.Y, Y2 = function (v) { return f.t + (lhi - v) / (lhi - llo) * (f.H - f.t - f.b); }, s = A.s, bw = (f.W - f.l - f.r) / n2;
     ticks(llo, lhi, 4).forEach(function (v) { s += '<text x="' + (f.W - f.r + 6) + '" y="' + (Y2(v) + 4) + '" class="a2-ax">' + v + "x</text>"; });
     var pts = [];
     rows.forEach(function (r, i) {
@@ -94,7 +94,7 @@
     var f = frame(720, 280), n2 = steps.length, run = 0, bars = [];
     steps.forEach(function (st) { if (st.kind === "total") { bars.push([0, st.v, st]); run = st.v; } else { var a = run; run += st.v; bars.push([a, run, st]); } });
     var hi = Math.max.apply(null, bars.map(function (b) { return Math.max(b[0], b[1]); })) * 1.15 || 1, lo = Math.min(0, Math.min.apply(null, bars.map(function (b) { return Math.min(b[0], b[1]); })));
-    var A = yAxis(f, lo, hi, function (v) { return "$" + v + "B"; }), Y = A.Y, s = A.s, bw = (f.W - f.l - f.r) / n2;
+    var A = yAxis(f, lo, hi, function (v) { return (v < 0 ? "−$" : "$") + Math.abs(v) + "B"; }), Y = A.Y, s = A.s, bw = (f.W - f.l - f.r) / n2;
     bars.forEach(function (b, i) {
       var st = b[2], x0 = f.l + i * bw + bw * 0.2, w = bw * 0.6, col = st.kind === "total" ? C.lt : st.kind === "adj" ? (Math.abs(st.v) > st.tol ? C.bad : C.other) : st.v >= 0 ? C.raised : C.repaid;
       var y1 = Y(Math.max(b[0], b[1])), h = Math.max(1, Math.abs(Y(b[0]) - Y(b[1])));
@@ -223,7 +223,7 @@
             .map(function (q) { return '<tr><th scope="row">' + q[0] + "</th>" + rec.map(function (r) { return "<td>" + q[1](r) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div><p class=\"a2-note\">Adjustments = closing − opening − raised + repaid: debt assumed in acquisitions, finance leases, FX on foreign-currency notes, discount amortisation, conversions and exchanges.</p>") : "");
     }
     var gaps = (c.gaps_v2 || []).concat((E.gaps || []).filter(function (g) { return g.company === c.company; }));
-    out += '<div class="a2-foot">' + det("Data gaps &amp; sources (" + gaps.length + ")", "<ul>" + gaps.slice(0, 30).map(function (g) { return typeof g === "string" ? "<li>" + esc(g) + "</li>" : "<li><b>" + esc(g.field || "") + "</b> " + esc(g.years || "") + (g.reason ? " — " + esc(g.reason) : "") + "</li>"; }).join("") + "</ul><p class=\"a2-note\">" + esc(E.meta && E.meta.sources || "") + "</p>") + "</div>";
+    out += '<div class="a2-foot">' + det("Data gaps &amp; sources (" + gaps.length + ")", "<ul>" + gaps.slice(0, 30).map(function (g) { return typeof g === "string" ? "<li>" + esc(g) + "</li>" : "<li><b>" + esc(String(g.field || "").replace(/_usd_b$/, " ($B)").replace(/_pct$/, " (%)").replace(/_/g, " ")) + "</b> " + esc(g.years || "") + (g.reason ? " — " + esc(String(g.reason).replace(/\bis therefore null\b/g, "cannot be calculated").replace(/\bnull\b/g, "not available")) : "") + "</li>"; }).join("") + "</ul><p class=\"a2-note\">" + esc(E.meta && E.meta.sources || "") + "</p>") + "</div>";
     P.innerHTML = '<div class="a2">' + out + "</div>";
   }
 
