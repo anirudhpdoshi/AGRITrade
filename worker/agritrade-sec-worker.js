@@ -15,6 +15,8 @@
                               6-Ks — newest first, with SEC acceptance time
                               (fresh: 60 s cache) — the desk polls this only for the up-to-3 stocks a user locks for earnings
      /exhibit?t=ADM&acc=…     that 8-K's press release (exhibit 99.1) as HTML, scripts and styles removed (cached 1 day)
+     /xbrl?t=ADM&acc=…        a 10-K / 10-Q's XBRL instance (the tagged numbers, incl. business-segment tables), passed through
+                              unparsed — the desk's page parses it, so the Worker does no CPU work (cached 7 days; filings never change)
      /health                  {ok:true}
 
    SEC fair-access policy: every request names a contact in the User-Agent, and SEC allows ≤10 requests/second; a
@@ -210,6 +212,21 @@ async function exhibit(req, t, acc) {
   return json(req, { ticker: hit.ticker, accn: acc, url: base + pick, html, fetched_at: new Date().toISOString() }, 200, 86400);
 }
 
+async function xbrl(req, t, acc) {
+  const hit = await hitFor(t);
+  if (!hit) return json(req, { error: `${t} is not in SEC's list of US-listed companies` }, 404);
+  if (!/^\d{10}-\d{2}-\d{6}$/.test(acc || "")) return json(req, { error: "bad accession number" }, 400);
+  const base = `https://www.sec.gov/Archives/edgar/data/${hit.cik}/${acc.replace(/-/g, "")}/`;
+  const idx = await getJSON(base + "index.json", 604800);
+  const names = ((idx.directory && idx.directory.item) || []).map((i) => i.name);
+  /* inline-XBRL filings carry an extracted instance "<doc>_htm.xml"; older ones a plain instance .xml (not the schema/linkbases) */
+  const pick = names.find((n) => /_htm\.xml$/i.test(n)) || names.find((n) => /\.xml$/i.test(n) && !/(_cal|_def|_lab|_pre|FilingSummary|MetaLinks)\.xml$/i.test(n) && !/^R\d+\.xml$/i.test(n));
+  if (!pick) return json(req, { error: "no XBRL instance in this filing" }, 404);
+  const r = await fetch(base + pick, { headers: { "User-Agent": CONTACT, "Accept-Encoding": "gzip, deflate" }, cf: { cacheTtl: 604800, cacheEverything: true } });
+  if (!r.ok) return json(req, { error: `www.sec.gov HTTP ${r.status}` }, 502, 30);
+  return new Response(r.body, { status: 200, headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=604800", "X-Source": base + pick, "Access-Control-Expose-Headers": "X-Source", ...cors(req) } });
+}
+
 async function prices(req, t, rng) {
   t = (t || "").trim().toUpperCase().replace(/[^A-Z0-9.^-]/g, "");
   const foreign = /\.(TO|V|NE|L|AX)$/.test(t);   /* exchange suffix (Toronto etc.) kept; BRK.B-style US class shares become BRK-B */
@@ -237,7 +254,8 @@ export default {
       if (u.pathname === "/prices") return await prices(req, u.searchParams.get("t"), u.searchParams.get("r"));
       if (u.pathname === "/filings") return await filings8k(req, u.searchParams.get("t"));
       if (u.pathname === "/exhibit") return await exhibit(req, u.searchParams.get("t"), u.searchParams.get("acc"));
-      return json(req, { error: "unknown route", routes: ["/search?q=", "/company?t=", "/prices?t=&r=", "/health"] }, 404);
+      if (u.pathname === "/xbrl") return await xbrl(req, u.searchParams.get("t"), u.searchParams.get("acc"));
+      return json(req, { error: "unknown route", routes: ["/search?q=", "/company?t=", "/prices?t=&r=", "/filings?t=", "/exhibit?t=&acc=", "/xbrl?t=&acc=", "/health"] }, 404);
     } catch (e) {
       return json(req, { error: String(e && e.message || e) }, 502, 30);
     }
