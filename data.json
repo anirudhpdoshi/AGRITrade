@@ -23015,7 +23015,7 @@
   },
   "meta": {
    "built_at": "2026-10-22T14:28:00-04:00",
-   "updated_at": "2026-12-14T08:30:28-05:00",
+   "updated_at": "2026-12-14T08:34:07-05:00",
    "updated_by": "GitHub Action refresh",
    "asof": {
     "fx_spot": "2026-12-14T08:30:00-05:00",
@@ -23033,7 +23033,7 @@
     "news": "2026-12-14T08:30:28-05:00",
     "calendar": "2026-12-14T08:00:31-05:00",
     "releases": "2026-12-04T08:30:00-05:00",
-    "macro": "2026-12-14T08:00:31-05:00",
+    "macro": "2026-12-14T08:34:07-05:00",
     "exports": "2026-12-14T06:00:29-05:00",
     "wasde": "2026-12-14T06:00:29-05:00",
     "canada": "2026-11-18T02:46:44-05:00",
@@ -23064,47 +23064,11 @@
    },
    "last_run": {
     "ok": [
-     "oaba",
-     "seasonality_track",
-     "expired_track",
-     "policy_watch",
-     "fx_spot",
-     "fx_alpha",
-     "fx_closes",
-     "yields",
-     "spread_monitor",
-     "us_states",
-     "cftc_fx",
-     "cftc_grains",
-     "grains_quote",
-     "yields_live",
-     "energy",
-     "crosses",
-     "news",
-     "calendar",
-     "fed_odds",
-     "releases",
-     "cpi_detail",
-     "grain_long",
-     "release_hist",
-     "macro_parts",
-     "settles",
-     "spreads",
-     "exports",
-     "wasde",
-     "ca_calendar",
-     "sd_hist",
-     "inputs",
-     "ext",
-     "fx_model",
-     "optflow",
-     "ust",
-     "ust_dashboard"
+     "macro",
+     "cpi_detail"
     ],
-    "failed": [
-     "macro"
-    ],
-    "at": "2026-12-14T08:30:28-05:00"
+    "failed": [],
+    "at": "2026-12-14T08:34:07-05:00"
    },
    "releases_checked": "2026-12-14T06:00:29-05:00",
    "exports_checked": "2026-12-14T06:00:29-05:00",
@@ -23186,7 +23150,7 @@
    "model_checked": "2026-12-14T06:00:29-05:00",
    "bea_status": {
     "ok": true,
-    "at": "2026-12-14T08:00:31-05:00"
+    "at": "2026-12-14T08:34:07-05:00"
    },
    "bls_fast_at": "2026-12-10T14:11:44-05:00",
    "ust_dashboard_checked": "2026-12-14T06:00:29-05:00",
@@ -23199,10 +23163,6 @@
    "ust_checked": "2026-12-14T06:00:29-05:00",
    "oaba_checked": "2026-12-14T06:00:29-05:00",
    "wasde_checked": "2026-12-14T06:00:29-05:00",
-   "macro_checked": "2026-12-14T08:00:31-05:00",
-   "macro_errors": {
-    "ca_mfg": "HTTPError: 409 Client Error: Conflict for url: https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods"
-   },
    "us_states_absent": [
     "ALMFG",
     "CAINFO",
@@ -23233,9 +23193,7 @@
     "n": 1
    },
    "alpha_checked": "2026-12-14T08:00:31-05:00",
-   "last_errors": {
-    "macro": "BlockTimeout: block exceeded its time limit"
-   }
+   "macro_checked": "2026-12-14T08:34:07-05:00"
   },
   "macro": [
    {
@@ -38730,16 +38688,12 @@
     "good": "up",
     "freq": "M",
     "measure": "y/y",
-    "period": "Sep '26",
-    "obs_date": "2026-09-01",
-    "value": 11.26,
-    "prior": 14.96,
-    "chg": -3.71,
+    "period": "Oct '26",
+    "obs_date": "2026-10-01",
+    "value": 12.97,
+    "prior": 11.28,
+    "chg": 1.69,
     "history": [
-     [
-      "Oct '25",
-      1.28
-     ],
      [
       "Nov '25",
       -2.99
@@ -38774,23 +38728,23 @@
      ],
      [
       "Jul '26",
-      11.26
+      11.6
      ],
      [
       "Aug '26",
-      14.96
+      15.43
      ],
      [
       "Sep '26",
-      11.26
+      11.28
+     ],
+     [
+      "Oct '26",
+      12.97
      ]
     ],
     "src": "Statistics Canada 800025",
     "long": [
-     [
-      "2021-10-01",
-      12.32
-     ],
      [
       "2021-11-01",
       21.07
@@ -39017,22 +38971,22 @@
      ],
      [
       "2026-07-01",
-      11.26
+      11.6
      ],
      [
       "2026-08-01",
-      14.96
+      15.43
      ],
      [
       "2026-09-01",
-      11.26
+      11.28
+     ],
+     [
+      "2026-10-01",
+      12.97
      ]
     ],
     "hist24": [
-     [
-      "Oct '24",
-      1.64
-     ],
      [
       "Nov '24",
       -2.84
@@ -39115,23 +39069,22 @@
      ],
      [
       "Jul '26",
-      11.26
+      11.6
      ],
      [
       "Aug '26",
-      14.96
+      15.43
      ],
      [
       "Sep '26",
-      11.26
+      11.28
+     ],
+     [
+      "Oct '26",
+      12.97
      ]
     ],
-    "seen_at": "2026-11-13T08:30:29-05:00",
-    "rev": {
-     "period": "Aug '26",
-     "from": 14.59,
-     "to": 14.96
-    }
+    "seen_at": "2026-12-14T08:34:07-05:00"
    },
    {
     "key": "ca_whl",
@@ -44185,16 +44138,12 @@
     "good": "heat",
     "freq": "D",
     "measure": "",
-    "period": "Dec 13",
-    "obs_date": "2026-12-13",
+    "period": "Dec 14",
+    "obs_date": "2026-12-14",
     "value": 4.25,
     "prior": 4.25,
     "chg": 0.0,
     "history": [
-     [
-      "Dec 2",
-      4.0
-     ],
      [
       "Dec 3",
       4.0
@@ -44237,6 +44186,10 @@
      ],
      [
       "Dec 13",
+      4.25
+     ],
+     [
+      "Dec 14",
       4.25
      ]
     ],
@@ -44527,15 +44480,11 @@
       4.0
      ],
      [
-      "2026-12-13",
+      "2026-12-14",
       4.25
      ]
     ],
     "hist24": [
-     [
-      "Nov 20",
-      4.0
-     ],
      [
       "Nov 21",
       4.0
@@ -44627,9 +44576,13 @@
      [
       "Dec 13",
       4.25
+     ],
+     [
+      "Dec 14",
+      4.25
      ]
     ],
-    "seen_at": "2026-12-14T06:00:29-05:00",
+    "seen_at": "2026-12-14T08:34:07-05:00",
     "chart_only": true
    },
    {
