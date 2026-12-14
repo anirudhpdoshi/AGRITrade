@@ -94,6 +94,8 @@ def main():
     OUT.mkdir(exist_ok=True)
     for f in FILES:
         shutil.copy(ROOT / f, OUT / f)
+    # the SEC Worker's source, as plain text, so it can be pasted into Cloudflare's editor from the live site (no secrets in it)
+    shutil.copy(ROOT / "worker" / "agritrade-sec-worker.js", OUT / "sec-worker.txt")
     refresh_fallback()
     stamp_version()
     key = os.environ.get("FINNHUB_API_KEY", "").strip()
