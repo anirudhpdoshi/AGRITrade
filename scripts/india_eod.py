@@ -148,6 +148,20 @@ def chain(rows, sym, day, prev_close_map=None):
 LOT = {}
 
 
+def front_future(rows, sym, day):
+    """front-month index future (FinInstrmTp IDF) close: (expiry, close) for the nearest expiry after this session"""
+    best = None
+    for r in rows:
+        if r.get("TckrSymb") != sym or r.get("FinInstrmTp") != "IDF":
+            continue
+        e = r.get("XpryDt") or r.get("FininstrmActlXpryDt"); px = num(r.get("ClsPric"))
+        if not e or not px or e <= day.isoformat():
+            continue
+        if best is None or e < best[0]:
+            best = (e, px)
+    return best
+
+
 def lots(rows, sym):
     """lot size = exchange quantity per contract (the bhavcopy's NewBrdLotQty column)"""
     for r in rows:
@@ -351,7 +365,9 @@ def main():
             if not res:
                 errs.append(f"{k}: no option rows"); continue
             S, exps = res
-            chains[k] = {"name": nm, "sym": sym, "exchange": ex, "scale": 1, "spot": S, "level": S, "fut": None, "fut_px": None, "mult": 1, "lot": LOT[sym], "expiries": exps}
+            fx = front_future(rows, sym, day)
+            chains[k] = {"name": nm, "sym": sym, "exchange": ex, "scale": 1, "spot": S, "level": S, "fut": None, "fut_px": fx[1] if fx else None, "fut_exp": fx[0] if fx else None,
+                         "mult": 1, "lot": LOT[sym], "expiries": exps}
         except Exception as e:
             errs.append(f"{k}: {type(e).__name__}: {str(e)[:100]}")
     body["chains"] = chains

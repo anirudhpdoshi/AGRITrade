@@ -1,0 +1,32 @@
+name: India derivatives insights
+# Runs after each India end-of-day run (scripts/india_deriv.py): reads india_eod.json from the `indiaeod` branch, Yahoo daily
+# OHLC and India VIX, and writes india_deriv.json next to it. No NSE / BSE request is made here.
+on:
+  workflow_run:
+    workflows: ["India end-of-day (NSE / BSE)"]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/india_deriv.py, .github/workflows/india-deriv.yml]
+permissions:
+  contents: write
+concurrency:
+  group: india-eod
+  cancel-in-progress: false
+jobs:
+  deriv:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, ref: main }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -q -r scripts/requirements.txt numpy scipy
+      - run: git fetch -q --depth 1 origin indiaeod && git show origin/indiaeod:india_eod.json > /tmp/india_eod.json
+      - run: python scripts/india_deriv.py --eod /tmp/india_eod.json
