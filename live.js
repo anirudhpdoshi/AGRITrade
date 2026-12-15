@@ -556,5 +556,12 @@
   if (window.DESK_LOCKED === false) onUnlock();      // live.js arrived after an unlock
 
   document.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest(".tab-btn")) setTimeout(paintPills, 0); });
-  window.DESK_LIVE = { paintPills: paintPills, onTick: onTick, pollData: pollData, pollLive: pollLive, applyLive: applyLive, toast: toast, feedState: feedState }; // handy for testing in the console
+  /* the browser's own USD/CAD feed (Finnhub stream, or the ~30 s reference rate): live while a tick arrived in the last 90 s
+     and the FX market is open. Every USD/CAD label on every tab reads this, so the price and its badge never disagree. */
+  function fxLive() {
+    var now = Date.now(), open = fxSession(new Date(now)).open, fresh = !!liveTickAt && now - liveTickAt < 90000;
+    var stream = !!(ws && CFG.finnhubKey && /stream/i.test(feedName || ""));
+    return { live: open && fresh, open: open, at: liveTickAt || 0, src: stream ? "Finnhub live stream" : /reference/i.test(feedName || "") ? "reference rate, polled every ~30 s" : feedName || "" };
+  }
+  window.DESK_LIVE = { fxLive: fxLive, paintPills: paintPills, onTick: onTick, pollData: pollData, pollLive: pollLive, applyLive: applyLive, toast: toast, feedState: feedState }; // handy for testing in the console
 })();

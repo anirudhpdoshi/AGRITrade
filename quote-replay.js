@@ -109,13 +109,23 @@
       var k = keyOf(t), v = valEl(t);
       if (S.mode === "replay") { var ok = applyReplay(t); badge(t, ok ? (S.play ? "REPLAY • 5s" : "PAUSED · REPLAY") : (S.play ? "DELAYED • 5s" : "PAUSED"), ok ? (S.play ? "rp" : "ps") : (S.play ? "dl" : "ps"));
         if (!ok) liveFoot(t, k); }
-      else { restore(t); if (cl) badge(t, "CLOSED", "cl"); else badge(t, S.play ? "DELAYED • 5s" : "PAUSED", S.play ? "dl" : "ps"); liveFoot(t, k); }
+      else { restore(t); var fk = feedKind(t, k);
+        if (fk === "daily") badge(t, "DAILY CLOSE", "cl"); else if (cl) badge(t, "CLOSED", "cl");
+        else badge(t, !S.play ? "PAUSED" : fk === "live" ? "LIVE • 5s" : "DELAYED • 5s", !S.play ? "ps" : fk === "live" ? "lv" : "dl"); liveFoot(t, k); }
       if (v) { var hostEl = t.parentNode && t.parentNode.closest("[id]"), id = k + "|" + (hostEl ? hostEl.id : ""), n = num(v.textContent), p = last[id];
         if (p != null && isFinite(n) && n !== p) flash(t, n > p); if (isFinite(n)) last[id] = n; }
     });
     allSettled = S.mode === "live" && all.length > 0 && nOpen === 0;
   }
-  function liveFoot(t) { foot(t, ""); }   /* owner, Dec 2: no "Updated …" line on the tiles; each tile keeps its own "h:mm ET (Xm delay)" line */
+  function liveFoot(t) { foot(t, ""); }
+  /* what actually feeds the tile (owner, Dec 15 2026: "every label has proper updated"): USD/CAD ticks in the browser
+     (live while fresh); daily-close tiles say so; everything else is a delayed server quote */
+  function feedKind(t, k) {
+    var e = t.querySelector("[data-dkfk]"), fk = e ? e.getAttribute("data-dkfk") : "";
+    if (fk === "daily") return "daily";
+    if (k === "usdcad" || fk === "fxlive") { try { if (root.DESK_LIVE && DESK_LIVE.fxLive && DESK_LIVE.fxLive().live) return "live"; } catch (x) {} }
+    return "delayed";
+  }   /* owner, Dec 2: no "Updated …" line on the tiles; each tile keeps its own "h:mm ET (Xm delay)" line */
 
   /* ---------- the 5 s cycle ---------- */
   function tick() {

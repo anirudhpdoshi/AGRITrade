@@ -249,6 +249,9 @@
       at = dn(t) === dn(now) ? hm : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }) + ", " + hm;
     var open = root.MKT && MKT[ty] ? !!MKT[ty](now) : null, m = Math.max(0, Math.round((now - t) / 60000));
     if (fk === "daily") return at + " (daily close)";
+    if (fk === "fxlive") { var L = root.DESK_LIVE && DESK_LIVE.fxLive ? DESK_LIVE.fxLive() : null;   /* USD/CAD: the browser's own feed */
+      if (L && L.at > t) { t = L.at; hm = new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) + " ET"; at = dn(t) === dn(now) ? hm : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }) + ", " + hm; m = Math.max(0, Math.round((now - t) / 60000)); }
+      if (L && L.live) return at + " (live)"; }
     if (open === false) return at + " (closed)";
     return at + " (" + (m < 1 ? "<1m" : m < 60 ? m + "m" : Math.floor(m / 60) + "h " + ("0" + m % 60).slice(-2) + "m") + " delay)"; }
   function fillTs() { [].forEach.call(P.querySelectorAll("[data-dkts]"), function (e) { var v = tsTxt(+e.getAttribute("data-dkts"), e.getAttribute("data-dkty"), e.getAttribute("data-dkfk")); if (e.textContent !== v) e.textContent = v; }); }
@@ -286,7 +289,7 @@
   function sMetals() { return sec("mt", "Metals", '<button type="button" class="dk-l u-no" data-dkgo="world">World Markets ↗</button>', tk("gold", "Gold", "gold", 1, "fut") + tk("silver", "Silver", "silver", 3, "fut") + tk("platinum", "Platinum", "platinum", 1, "fut") + tw("palladium", "Palladium", 1, "fut", "world", 1, "$") + tw("copper", "Copper", 4, "fut") + tw("aluminium", "Aluminium $/t", 1, "fut") + tw("steelhrc", "Steel HRC $/st", 0, "fut") + tw("ironore", "Iron ore $/t", 2, "fut")); }
   function sFX() {
     var x = rd(T("usdcad")), w = W("usdcad"), F = root.DATA && DATA.fx && DATA.fx.feed || {};
-    var cad = x ? card({ k: "usdcad", lab: "USD/CAD", go: "usdcad", sty: "fx", ak: "fx_spot", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.low != null ? [+w.low, +w.high] : null, d: 4, tip: x.tip,
+    var cad = x ? card({ k: "usdcad", lab: "USD/CAD", go: "usdcad", sty: "fx", ak: "fx_spot", fk: "fxlive", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.low != null ? [+w.low, +w.high] : null, d: 4, tip: x.tip,
       extra: F.bid != null && F.ask != null ? '<span class="dk-ba">Bid <b>' + nf(F.bid, 5) + "</b> · Ask <b>" + nf(F.ask, 5) + "</b></span>" : "" }) : "";
     return sec("fxs", "FX", '<button type="button" class="dk-l u-no" data-dkgo="usdcad">FX &amp; Rates ↗</button>', cad + tk("dxy", "DXY", "dxy", 2, "fx", "usdcad") + tw("eurusd", "EUR/USD", 4, "fx", "fx:eurusd") + tw("usdjpy", "USD/JPY", 2, "fx", "fx:eurusd") + tw("gbpusd", "GBP/USD", 4, "fx", "fx:eurusd") + tw("audusd", "AUD/USD", 4, "fx", "fx:eurusd") + tw("usdchf", "USD/CHF", 4, "fx", "fx:eurusd") + tw("usdinr", "USD/INR", 2, "fx", "fx:eurusd"));
   }

@@ -531,6 +531,7 @@ body.ws-one #app-frame{grid-template-columns:minmax(0,1fr)!important}body.ws-one
 .qr-b{position:absolute;top:6px;right:8px;display:inline-flex;align-items:center;gap:4px;padding:1px 6px 1px 5px;border-radius:999px;font:600 8.5px/1.5 "IBM Plex Mono",monospace;letter-spacing:.04em;pointer-events:none;z-index:2;border:1px solid}
 .qr-b i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:qrPulse 1.6s ease-in-out infinite}
 .qr-b.dl{color:#e8b93d;border-color:rgba(232,185,61,.45);background:rgba(232,185,61,.08)}
+.qr-b.lv{color:#34d27b;border-color:rgba(52,210,123,.5);background:rgba(52,210,123,.09)}
 .qr-b.rp{color:#9d93e6;border-color:rgba(157,147,230,.5);background:rgba(157,147,230,.1)}
 .qr-b.ps{color:var(--s-mut);border-color:var(--s-line);background:transparent}.qr-b.ps i{animation:none;opacity:.5}
 @keyframes qrPulse{0%,100%{opacity:1}50%{opacity:.25}}
