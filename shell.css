@@ -549,7 +549,7 @@ body.ws-one #app-frame{grid-template-columns:minmax(0,1fr)!important}body.ws-one
 @media (prefers-reduced-motion:reduce){.qr-b i{animation:none}html.qr-run .qr-p{animation:none;transform:scaleX(1)}}
 .qr-rp .dk-ts,.qr-rp .dk-rg,.qr-rp .pp-rb{display:none!important}
 /* Breakouts column a little wider (owner, Dec 2 2026) */
-#panel-desk .dk.dk-v2{grid-template-columns:minmax(0,1fr) minmax(360px,420px)}
+@media (min-width:1181px){#panel-desk .dk.dk-v2{grid-template-columns:minmax(0,1fr) minmax(360px,420px)}}
 #panel-desk .dk-side .dk-kt col:nth-child(2){width:36%!important}
 #panel-desk .dk-side .dk-kt td b{font-weight:600}
 /* Index options chain (US Markets / India) — same ladder as the grain chain, terminal density */
@@ -715,3 +715,17 @@ html[data-theme=light] #app-hd>.ah-r>:is(.ah-k,.ah-hp,.rc-btn,.theme-sw):hover{b
 .ah-hp.bk small{font:500 10px 'IBM Plex Sans',sans-serif;opacity:.75;margin-left:3px;letter-spacing:0;text-transform:none}
 /* top menu on its own row, starting at the same left edge as the page content (owner, Dec 15 2026: "follow the alignment on Grains") */
 #app-hd{flex-wrap:wrap}#app-hd>.ah-ws{order:3;flex:1 0 100%!important;justify-content:flex-start!important;min-width:0}
+/* Desk signal strips (owner, Dec 15 2026, design E, "a little subtle"): returns and EMA position always on the card */
+.dk-sg{display:grid;gap:3px;margin:7px 0 2px}.dk-sr,.dk-se{display:grid;gap:3px}.dk-sr{grid-template-columns:repeat(3,minmax(0,1fr))}.dk-se{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dk-sg span{display:block;min-width:0;padding:2px 3px 3px;border-radius:4px;text-align:center;font:600 10.5px/1.2 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:clip;
+  background:rgba(130,145,165,.10);color:#c9d4e3;border:1px solid rgba(130,145,165,.14)}
+.dk-sg span small{display:block;font:600 8.5px/1.25 "IBM Plex Sans",sans-serif;letter-spacing:.05em;color:#8494aa;text-transform:uppercase}
+.dk-sg span.g{background:rgba(52,210,123,var(--sa));border-color:rgba(52,210,123,.22);color:#7fe3ac}
+.dk-sg span.r{background:rgba(240,84,84,var(--sa));border-color:rgba(240,84,84,.22);color:#ff9a9a}
+.dk-sgk{margin:-4px 2px 12px;font-size:11px;color:#8494aa}.dk-sgk b{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin:0 4px 0 10px}.dk-sgk b:first-child{margin-left:0}.dk-sgk b.g{background:rgba(52,210,123,.28)}.dk-sgk b.r{background:rgba(240,84,84,.28)}
+html[data-theme=light] .dk-sg span.g{color:#1c8a4f}html[data-theme=light] .dk-sg span.r{color:#c23838}
+#panel-desk .dk-main .dk-tiles{grid-template-columns:repeat(auto-fill,minmax(226px,1fr))!important}   /* room for the four EMA cells (design E) */
+@media (max-width:640px){#panel-desk .dk-main .dk-tiles{grid-template-columns:minmax(0,1fr)!important}}
+.dk-se span{font-size:10px;padding-left:1px;padding-right:1px;letter-spacing:-.02em}
+/* phones: the cross-rate matrix stays a matrix (the global phone rule turns tables into stacked cards) */
+@media (max-width:760px){.fxx-t table{display:table!important}.fxx-t tr{display:table-row!important;padding:0!important;border:0!important}.fxx-t th,.fxx-t td{display:table-cell!important;padding:3px 1px!important;font-size:10px!important}.fxx-t td::before{content:none!important}.fxx-t tr>th:first-child{width:44px}}

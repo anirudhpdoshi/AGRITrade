@@ -229,13 +229,29 @@
   /* ---------- Desk as category sections of glass tiles (owner, Dec 1 2026) ----------
      Grains → US indices → Energy → Metals → FX → Bonds & curves → Breakouts. One tile per market: name (opens its page or chart),
      session state, price · change · session range; a click on the tile cycles price → returns → averages where history exists. */
+  /* signal strips (owner, Dec 15 2026, design E): every card shows 1D / 1W / 1M returns and where the price sits against its
+     EMA 9 / 20 / 50 / 200 — green above (or a gain), red below (or a loss), deeper for bigger gaps; nothing rotates.
+     Source: the World Markets series for that market (Yahoo, daily closes; EMAs computed server-side), compared with that same
+     series' last price so the two always match. A market without that history shows no strip. */
+  function tint(p, full) { if (p == null || !isFinite(p)) return ""; var a = Math.min(1, Math.abs(p) / full); return ' class="' + (p >= 0 ? "g" : "r") + '" style="--sa:' + (0.08 + 0.22 * a).toFixed(2) + '"'; }
+  function strips(wid, pc) {
+    var w = wid && W(wid); if (!w || w.last == null) return "";
+    var p1 = pc != null && pc !== "" && isFinite(num(pc)) ? num(pc) : w.pct;   /* 1D = the card's own change, so the two never disagree */
+    var s = w.spark || [], ret = function (n) { var a = s.length > n ? +s[s.length - 1 - n] : null; return a ? (w.last / a - 1) * 100 : null; };
+    var r = [["1D", p1, 2], ["1W", ret(5), 5], ["1M", ret(21), 10]], E = w.ma && w.ma.ema || {};
+    var rs = r.filter(function (x) { return x[1] != null && isFinite(x[1]); });
+    var es = ["9", "20", "50", "200"].filter(function (n) { return E[n] > 0; });
+    if (!rs.length && !es.length) return "";
+    return '<div class="dk-sg">' + (rs.length ? '<div class="dk-sr">' + r.map(function (x) { return "<span" + tint(x[1], x[2]) + ' title="' + x[0] + ' return">' + "<small>" + x[0] + "</small>" + sg(x[1], 2, "%") + "</span>"; }).join("") + "</div>" : "") +
+      (es.length ? '<div class="dk-se">' + es.map(function (n) { var d = (w.last / E[n] - 1) * 100; return "<span" + tint(d, 6) + ' title="EMA ' + n + " " + nf(E[n] * (/^(corn|soy|wheat|oats)$/.test(wid) ? 0.01 : 1), w.dec != null && !/^(corn|soy|wheat|oats)$/.test(wid) ? w.dec : 4) + " · price " + (d >= 0 ? "above" : "below") + " by " + nf(Math.abs(d), 2) + '%"><small>EMA ' + n + "</small>" + sg(d, 1, "%") + "</span>"; }).join("") + "</div>" : "") + "</div>";
+  }
   function card(o) {
-    var k = o.k && mn(o.k) > 1 ? o.k : null, dir = o.up || (/^[−-]/.test(o.ab || o.pc || "") ? -1 : /^\+/.test(o.ab || o.pc || "") ? 1 : 0);   /* the tile wears its move: green up, red down, blue unchanged */
+    var k = null, dir = o.up || (/^[−-]/.test(o.ab || o.pc || "") ? -1 : /^\+/.test(o.ab || o.pc || "") ? 1 : 0);   /* the tile wears its move: green up, red down, blue unchanged */
     var price = '<b class="dk-v">' + o.v + '</b><span class="dk-d ' + cls(o.up) + '">' + (o.ab ? arrow(o.ab) + esc(o.ab) : "") + (o.pc ? " (" + esc(o.pc) + ")" : "") + "</span>" + (o.extra || "") + (o.hl ? range(o.hl[0], o.hl[1], num(o.v), o.d) : "");
     var nm = o.ch ? '<button type="button" class="dk-t u-no" data-dkch="' + o.ch + '" title="Open the price chart">' + esc(o.lab) + " ↗</button>" : '<button type="button" class="dk-t u-no" data-dkgo="' + esc(o.go) + '" title="Open its page">' + esc(o.lab) + " ↗</button>";
     var qk = o.qk || o.k || "";
     return '<div class="dk-c dk-gc ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (k ? " dk-rm" : "") + '"' + (qk && o.v ? ' data-qk="' + esc(qk) + '"' : "") + (k ? ' data-dkm="' + k + '" role="button" tabindex="0"' : "") + ' title="' + esc((o.tip || o.lab) + (k ? " · click: price → returns → averages" : "")) + '">' +
-      '<div class="dk-h">' + nm + st(o.sty) + "</div>" + (o.sub || "") + (k ? modeBody(k, price) : price) + (k ? dots(k) : "") + tsl(o) + "</div>";
+      '<div class="dk-h">' + nm + st(o.sty) + "</div>" + (o.sub || "") + price + strips(o.wid || (o.qk && /^w:/.test(o.qk) ? o.qk.slice(2) : null), o.pc) + tsl(o) + "</div>";
   }
   /* quote time + how old the value is (owner, Dec 1 2026): "as of 10:47 PM ET (15m delay)"; closed markets say so instead of a delay.
      The text is filled by fillTs() so the minute count moves without repainting the tiles. */
@@ -257,7 +273,7 @@
   function fillTs() { [].forEach.call(P.querySelectorAll("[data-dkts]"), function (e) { var v = tsTxt(+e.getAttribute("data-dkts"), e.getAttribute("data-dkty"), e.getAttribute("data-dkfk")); if (e.textContent !== v) e.textContent = v; }); }
   function sec(id, title, link, body, head) { return '<section class="dk-q dk-sec dk-' + id + '"><header><h3>' + title + "</h3>" + (head || "") + (link || "") + '</header><div class="dk-tiles">' + body + "</div></section>"; }
   function tk(k, lab, wid, d, sty, go) { var x = rd(T(k)); if (!x) return ""; var lv = num(x.v), w = wid ? W(wid) : null, hl = w && w.low != null && w.high > w.low && Math.abs(w.last - lv) / lv < 0.003 ? [w.low, w.high] : null;
-    return card({ k: k, lab: lab || x.n, ch: go ? null : k, go: go, sty: sty, v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: d, tip: x.tip }); }
+    return card({ k: k, wid: wid, lab: lab || x.n, ch: go ? null : k, go: go, sty: sty, v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: d, tip: x.tip }); }
   function tw(id, lab, d, sty, go, sc, pre) { var w = W(id); if (!w || w.last == null) return ""; sc = sc || 1; pre = pre || "";
     return card({ qk: "w:" + id, lab: lab, go: go || "world", sty: sty, v: pre + nf(w.last * sc, d), ab: w.chg != null ? sg(w.chg * sc, d) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0,
       hl: w.high > w.low ? [w.low * sc, w.high * sc] : null, d: d, ts: w.ts, fk: w.quality === "eod" ? "daily" : "", tip: w.name + " · " + (w.unit || w.ccy || "") + (sc !== 1 ? " (shown in $/bu)" : "") + " · World Markets" + (w.quality && w.quality !== "delayed" ? " · " + w.quality : "") }); }
@@ -268,7 +284,7 @@
       (nu ? '<span class="dk-nx" title="' + esc(nu.lb) + '"><span class="key-pill">★ Key</span> Next USDA: <b>' + esc(nu.lb.replace(/^USDA\s*/i, "")) + '</b> <span data-dkcd="' + nu.t + '">' + cd(nu.t) + "</span></span>" : "");
     var body = GR.map(function (q) { var x = rd(T(q[0])), w = W(q[1]), g = D[q[0]] || {}, L = GM ? GM(q[0]) : [], front = (g.roll && g.roll[0] && g.roll[0].contract) || (L[0] && L[0].c) || "";
       if (!x) return ""; var last = num(x.v), same = w && w.last != null && Math.abs(w.last / 100 - last) < 0.0026, hl = same && w.low != null ? [w.low / 100, w.high / 100] : null;
-      return card({ k: q[0], lab: q[2], go: q[0], sty: "grain", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: 4, tip: x.tip,
+      return card({ k: q[0], wid: q[1], lab: q[2], go: q[0], sty: "grain", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: 4, tip: x.tip,
         sub: '<button type="button" class="dk-cc u-no" data-dkct="' + q[0] + '" title="' + esc(front) + ' — prices &amp; options chain">' + esc(front) + (x.mo ? " <small>" + esc(x.mo) + "</small>" : "") + "</button>" }); }).join("");
     body += tw("soymeal", "Soybean meal", 1, "grain", "world", 1, "$") + tw("soyoil", "Soybean oil ¢/lb", 2, "grain") + tw("oats", "Oats", 4, "grain", "world", 0.01);
     return sec("grs", 'Grains &amp; Oilseeds <small>front month</small>', "", body, head);
@@ -276,7 +292,7 @@
   function sIdx() {
     var body = USM.map(function (q) { var x = q[0] ? rd(T(q[0])) : null, w = W(q[1]);
       if (!x && w && w.last != null) x = { v: nf(w.last, 2), ab: w.chg != null ? sg(w.chg, 2) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, tip: w.name + " · " + (w.provider || "World Markets") };
-      if (!x) return ""; return card({ k: q[0] || q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !q[0] && w ? w.ts : null, tip: x.tip }); }).join("");
+      if (!x) return ""; return card({ k: q[0] || q[1], wid: q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !q[0] && w ? w.ts : null, tip: x.tip }); }).join("");
     body += [["es", "S&P 500 fut (ES)", 2], ["nq", "Nasdaq 100 fut (NQ)", 2], ["ym", "Dow fut (YM)", 0], ["rty", "Russell 2000 fut (RTY)", 2]].map(function (f) { return tw(f[0], f[1], f[2], "fut", "world"); }).join("");   /* live ~23 h (owner, Dec 6 2026) */
     return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
   }
@@ -321,7 +337,7 @@
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sBonds() + '</div><aside class="dk-side">' + qK() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026); Macro Watch (predwatch-ui.js) goes above it in the old OABA card's place, and OABA dates live in Key events (owner, Dec 12 2026) */
+    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + '<p class="dk-sgk"><b class="g"></b>price above the EMA · positive return <b class="r"></b>price below the EMA · negative return · deeper colour = further away / bigger move · EMAs and returns on daily closes</p>' + sBonds() + '</div><aside class="dk-side">' + qK() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026); Macro Watch (predwatch-ui.js) goes above it in the old OABA card's place, and OABA dates live in Key events (owner, Dec 12 2026) */
     if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
     /* live-wire style (owner, Dec 15 2026): the first paint builds the page; after that only what changed is written into the
        tiles already on screen — no full rebuild, no flicker, nothing jumps, and other modules' parts stay put */
