@@ -317,7 +317,9 @@
     gsw(gr || wsNow() === "grains" || id === "positioning", id); brk();   /* owner, Dec 4: the commodity switch never disappears inside the Grains menu */ var w = wsNow(); if (w !== LWS) { LWS = w; paintHero(); } }
   var LWS = "";
   /* Breakouts as a header trigger (Tools pill folds into it): live count of today's events */
-  function brk() { var R = doc.getElementById("ah-r"), hp = doc.getElementById("ah-hp"); if (!R || !hp) return; var e = doc.getElementById("ah-bk");
+  /* the Breakouts header button is removed (owner, Dec 15 2026); Breakouts stays on the Desk and behind the B key */
+  function brk() { var o = doc.getElementById("ah-bk"); if (o) o.remove(); }
+  function brkOld() { var R = doc.getElementById("ah-r"), hp = doc.getElementById("ah-hp"); if (!R || !hp) return; var e = doc.getElementById("ah-bk");
     if (!e) { e = doc.createElement("button"); e.type = "button"; e.id = "ah-bk"; e.className = "ah-hp u-no bk"; e.title = "Breakouts scanner (B)"; e.addEventListener("click", function () { var b = doc.querySelector('#gnav .gnav-b[data-gnav="breakouts"]'); if (b) b.click(); }); R.insertBefore(e, hp); }
     var D = root.BREAKOUTS && BREAKOUTS.data && BREAKOUTS.data(), n = D && D.events ? D.events.length : null, h = "⚡ BREAKOUTS" + (n != null ? " <b>" + n + (n >= 600 ? "+" : "") + "</b> <small>today</small>" : "");
     /* say what it is (owner, Dec 15 2026: "don't even know what it is for") */
