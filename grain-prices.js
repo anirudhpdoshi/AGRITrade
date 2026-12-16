@@ -95,7 +95,8 @@
     ".gp-cv{font:500 22px 'IBM Plex Mono','IBM Plex Mono',monospace;color:#fff}.gp-cv small{font:11px 'IBM Plex Sans',system-ui,sans-serif;color:#777}.gp-cc{font:12px 'IBM Plex Mono','IBM Plex Mono',monospace}.gp-cc .up{color:var(--green)}.gp-cc .dn{color:var(--red)}" +
     ".gp-cf{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:#777}.gp-ck{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px;margin-top:4px}.gp-ck span{color:#777}.gp-ck b{font:500 11.5px 'IBM Plex Mono','IBM Plex Mono',monospace;color:#c9d4e2;text-align:right}";
   document.head.appendChild(css);
-  root.GPRICES = { html: function (k) { var h = curveHTML(k) + optionsHTML(k); return h || '<div class="tile wide"><p class="note">No forward-month prices on file yet.</p></div>'; } };
+  root.GPRICES = { parts: function (k) { var f = curveHTML(k), o = optionsHTML(k); return { fut: f || (o ? "" : '<div class="tile wide"><p class="note">No forward-month prices on file yet.</p></div>'), opt: o }; },
+    html: function (k) { var h = curveHTML(k) + optionsHTML(k); return h || '<div class="tile wide"><p class="note">No forward-month prices on file yet.</p></div>'; } };
   /* if a grain page was drawn before this file loaded, redraw it so the Prices tab fills */
   if (root.renderGrain && root.DATA && DATA.grains) ["corn", "soybeans", "wheat"].forEach(function (k) { var P = document.getElementById("panel-" + k); if (P && P.innerHTML && P.querySelector('[data-subpanel="prices"] .note')) try { renderGrain(k); if (root.buildSecNav) buildSecNav(k); } catch (e) {} });
 })(window);

@@ -7,9 +7,9 @@
   var M = {
     overview: [["briefing", null, "Briefing", "US · Canada morning read, markets pulse, catalyst calendar, alerts"]],
     grains: [["corn", "overview", "Corn · Soybeans · Wheat", "Price tiles open each grain: overview, futures curve, EMAs, volatility cone"],
-      ["corn", "prices", "Futures, Options & Roll", "Futures curve, options chain, calendar spreads and cost of roll"],
+      ["corn", "prices", "Futures, Options & Roll", "Options (chain, expiries, open interest by strike, flow, volatility and skew), futures by month, roll and spreads"],
       ["corn", "prices#spc", "Spread charts", "Calendar spreads per grain: front roll and next roll, daily settles, 9-day EMA, live end"],
-      ["corn", "deriv", "Open Interest & Positioning", "Open interest by strike and month, options positioning, roll day by day, CFTC funds"],
+      ["corn", "deriv", "Positioning & CFTC", "Fund positioning, derivatives cockpit, position flow signal, CFTC managed money"],
       ["corn", "gintel", "Grain Intelligence", "Grain-filtered agri wire, USDA calendar (key reports marked), crop progress"],
       ["corn", "fund", "Fundamentals", "WASDE balance sheets, crop progress, exports"],
       ["corn", "inputs", "Input costs", "Fertilizer, energy and freight behind the crop"]],

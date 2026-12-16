@@ -345,8 +345,45 @@
     /* live-wire style (owner, Dec 15 2026): the first paint builds the page; after that only what changed is written into the
        tiles already on screen — no full rebuild, no flicker, nothing jumps, and other modules' parts stay put */
     if (!P.firstElementChild || !lastH) P.innerHTML = h; else morphInto(P, h);
-    lastH = h; fillTs(); if (root.KEYEVENTS && KEYEVENTS.fill) KEYEVENTS.fill(P); var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
+    lastH = h; fillTs(); wire(); if (root.KEYEVENTS && KEYEVENTS.fill) KEYEVENTS.fill(P); var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();
+  }
+  /* Desk wire (owner, Dec 16 2026: "the desk is supposed to be like a live wire"): a stream of real prints, newest first, like
+     the news Wire. It opens with each market's latest quote (its own quote time); after that every price that changes on a card
+     is written at the top with the time it landed, and that card glows for a minute. Replayed bars are never logged. */
+  var WL = [], WP = {}, WSEEN = false, WT0 = 0;
+  function etT(t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit" }); }
+  function wire() {
+    var main = P.querySelector(".dk-main"); if (!main) return;
+    var box = doc.getElementById("dk-wire");
+    if (!box) { box = doc.createElement("section"); box.id = "dk-wire"; box.setAttribute("data-ext", "1"); box.className = "dk-wire";
+      box.innerHTML = '<header><i class="dk-wd"></i><b>Desk wire</b><small>every price print as it lands · newest first · ET</small><span class="dk-wn"></span></header><ol></ol>'; }
+    if (box.parentNode !== main || main.firstElementChild !== box) main.insertBefore(box, main.firstChild);
+    var now = Date.now(), add = [];
+    if (!WT0) WT0 = now; if (now - WT0 < 9000) WSEEN = false;   /* the first seconds settle which feed each card shows: no ticks yet */
+    [].forEach.call(P.querySelectorAll(".dk-main .dk-gc[data-qk]"), function (c) {
+      var k = c.getAttribute("data-qk"), v = c.querySelector(".dk-v"), n = c.querySelector(".dk-t"), ts = c.querySelector("[data-dkts]");
+      if (!v || !n) return; var val = v.textContent.trim(), x = num(val); if (!isFinite(x)) return;
+      var e = { k: k, n: n.textContent.replace(/\s*↗\s*$/, "").trim(), v: val, d: (c.querySelector(".dk-d") || {}).textContent || "", t: ts ? +ts.getAttribute("data-dkts") : now };
+      if (c.classList.contains("qr-rp")) return;
+      var p0 = WP[k]; WP[k] = x;
+      if (!WSEEN) { if (isFinite(e.t)) add.push(e); return; }
+      if (p0 == null || p0 === x) return;
+      e.tk = x - p0; e.t = Math.max(isFinite(e.t) ? e.t : 0, now - 1000) || now; e.live = 1; add.push(e);
+      c.classList.remove("fl-new"); void c.offsetWidth; c.classList.add("fl-new"); clearTimeout(c._fn); c._fn = setTimeout(function () { c.classList.remove("fl-new"); }, 60000);
+    });
+    if (!WSEEN) { add.sort(function (a, b) { return b.t - a.t; }); WL = add.slice(0, 24); WSEEN = true; }
+    else if (add.length) WL = add.concat(WL).slice(0, 24);
+    var ol = box.querySelector("ol"), sig = WL.map(function (e) { return e.k + e.t + e.v; }).join("|");
+    if (ol._sig !== sig) {
+      ol.innerHTML = WL.map(function (e) {
+        var dd = e.d.trim(), up = e.tk != null ? e.tk > 0 : /^▲|^\+/.test(dd), dn = e.tk != null ? e.tk < 0 : /^▼|^[−-]/.test(dd);
+        return '<li class="' + (e.live ? "nw " : "") + (up ? "u" : dn ? "d" : "f") + '"><time>' + etT(e.t) + "</time><b>" + esc(e.n) + "</b><span>" + esc(e.v) + "</span><em>" +
+          esc(e.tk != null ? (e.tk > 0 ? "▲ +" : "▼ −") + nf(Math.abs(e.tk), ((e.v.split(".")[1] || "").replace(/\D/g, "")).length) + " since last print" : e.d.trim()) + "</em></li>"; }).join("");
+      ol._sig = sig; }
+    var lv = WL.filter(function (e) { return e.live; }).length, wn = box.querySelector(".dk-wn");
+    var tx = lv ? lv + " new print" + (lv > 1 ? "s" : "") + " since you opened the Desk" : "waiting for the next print";
+    if (wn.textContent !== tx) wn.textContent = tx;
   }
   /* in-place DOM update: walk the new markup beside the live page and change only differing text, attributes and nodes.
      Nodes other modules add (FX cross rates, Prediction markets, quote badges / flashes, zoom buttons) are left alone, and

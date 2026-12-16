@@ -70,8 +70,11 @@
     var C = carry(key, p.near, p.far, frontPx(g, p.near)), fcY = C ? -C.fc : null;
     /* geometry */
     var W = root.innerWidth < 700 ? 380 : 640, H = W < 640 ? 230 : 250, PL = 8, PR = W < 640 ? 54 : 64, PT = 16, PB = 26, pw = W - PL - PR, ph = H - PT - PB, n = pts.length + (L ? 1 : 0);
-    var ys = vals.concat(ev.filter(function (v) { return v != null; })).concat(L ? [L.v] : []).concat(fcY != null ? [fcY] : []);
+    var ys = vals.concat(ev.filter(function (v) { return v != null; })).concat(L ? [L.v] : []);
     var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys), pad = Math.max((hi - lo) * 0.1, 0.5); lo -= pad; hi += pad;
+    /* the spread gets the full height (owner, Dec 16 2026): full carry joins the scale only when it sits near the series; when it is far
+       below, it is a marked edge line with its level and the gap, instead of squeezing the spread into the top of the chart */
+    var fcIn = fcY != null && fcY >= lo - (hi - lo) * 0.35; if (fcIn) lo = Math.min(lo, fcY - pad);
     function X(i) { return PL + pw * i / Math.max(1, n - 1); } function Y(v) { return PT + ph * (1 - (v - lo) / (hi - lo)); }
     var s = "", step = (function () { var r = (hi - lo) / 5, m = Math.pow(10, Math.floor(Math.log10(r))), q = r / m; return (q < 1.5 ? 1 : q < 3 ? 2 : q < 7 ? 5 : 10) * m; })();
     for (var t = Math.ceil(lo / step) * step; t <= hi; t += step) s += '<line x1="' + PL + '" x2="' + (PL + pw) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '" stroke="#1a2433"/><text x="' + (PL + pw + 6) + '" y="' + (Y(t) + 3.5).toFixed(1) + '" class="spc-ax">' + f2(t) + "</text>";
@@ -81,8 +84,8 @@
     s += '<line x1="' + PL + '" x2="' + (PL + pw) + '" y1="' + Y(hiV).toFixed(1) + '" y2="' + Y(hiV).toFixed(1) + '" class="spc-hi"/><line x1="' + PL + '" x2="' + (PL + pw) + '" y1="' + Y(loV).toFixed(1) + '" y2="' + Y(loV).toFixed(1) + '" class="spc-lo"/>';
     s += '<text x="' + (PL + 4) + '" y="' + (Y(hiV) - 4).toFixed(1) + '" class="spc-hl g">HIGH ' + f2(hiV) + " · " + dAt(hiI) + '</text><text x="' + (PL + 4) + '" y="' + (Y(loV) + 12).toFixed(1) + '" class="spc-hl r">LOW ' + f2(loV) + " · " + dAt(loI) + "</text>";
     /* full-carry line and the gap to it */
-    if (fcY != null) s += '<line x1="' + PL + '" x2="' + (PL + pw) + '" y1="' + Y(fcY).toFixed(1) + '" y2="' + Y(fcY).toFixed(1) + '" class="spc-fc"/><text x="' + (PL + pw - 4) + '" y="' + (Y(fcY) + (Y(fcY) > PT + ph - 14 ? -5 : 12)).toFixed(1) + '" text-anchor="end" class="spc-fct">FULL CARRY ' + f2(fcY) + " · " + C.days + " d</text>" +
-      '<line x1="' + (PL + pw - 2) + '" x2="' + (PL + pw - 2) + '" y1="' + Y(fcY).toFixed(1) + '" y2="' + Y(cur).toFixed(1) + '" class="spc-gap"/>';
+    if (fcY != null && fcIn) s += '<line x1="' + PL + '" x2="' + (PL + pw) + '" y1="' + Y(fcY).toFixed(1) + '" y2="' + Y(fcY).toFixed(1) + '" class="spc-fc"/><text x="' + (PL + pw - 4) + '" y="' + (Y(fcY) + (Y(fcY) > PT + ph - 14 ? -5 : 12)).toFixed(1) + '" text-anchor="end" class="spc-fct">FULL CARRY ' + f2(fcY) + " · " + C.days + " d</text>";
+    else if (fcY != null) s += '<line x1="' + PL + '" x2="' + (PL + pw) + '" y1="' + (PT + ph) + '" y2="' + (PT + ph) + '" class="spc-fc"/><text x="' + (PL + pw - 4) + '" y="' + (PT + ph - 5) + '" text-anchor="end" class="spc-fct">▼ FULL CARRY ' + f2(fcY) + " · " + C.days + " d · " + f2(cur - fcY).replace(/^[+−-]/, "") + " below the spread</text>";
     /* EMA, spread, live */
     var ep = ev.map(function (v, i) { return v == null ? null : X(i).toFixed(1) + "," + Y(v).toFixed(1); }).filter(Boolean);
     if (eL != null) ep.push(X(n - 1).toFixed(1) + "," + Y(eL).toFixed(1));
@@ -97,7 +100,7 @@
     s += '<rect class="spc-hit" x="' + PL + '" y="' + PT + '" width="' + pw + '" height="' + ph + '" fill="transparent"/><g class="spc-x" style="display:none"><line y1="' + PT + '" y2="' + (PT + ph) + '"/><circle r="3.5"/></g>';
     var data = pts.map(function (x, i) { return [x[0], x[1], ev[i] == null ? null : Math.round(ev[i] * 100) / 100]; }); if (L) data.push(["live", L.v, eL == null ? null : Math.round(eL * 100) / 100]);
     if (C) data.forEach(function (r) { r.push(Math.round(-r[1] / C.fc * 1000) / 10); });
-    var svg = '<svg class="spc-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(shortC(p.near) + "−" + shortC(p.far)) + ' spread" data-spc=\'' + JSON.stringify({ d: data, W: W, PL: PL, pw: pw, PT: PT, ph: ph, lo: lo, hi: hi, n: n, fc: C ? Math.round(C.fc * 100) / 100 : null }).replace(/'/g, "&#39;") + "'>" + s + "</svg>";
+    var svg = '<svg class="spc-svg rl-off" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(shortC(p.near) + "−" + shortC(p.far)) + ' spread" data-spc=\'' + JSON.stringify({ d: data, W: W, PL: PL, pw: pw, PT: PT, ph: ph, lo: lo, hi: hi, n: n, fc: C ? Math.round(C.fc * 100) / 100 : null }).replace(/'/g, "&#39;") + "'>" + s + "</svg>";
     /* reading */
     var chg = cur - prev, pos = hiV > loV ? (cur - loV) / (hiV - loV) * 100 : 50, above = eNow != null ? cur - eNow : null;
     var read = above == null ? "" : above > 0.05 ? "Above its 9-day EMA by " + Math.abs(above).toFixed(2) + "¢ — the spread is gaining: nearby " + shortC(p.near) + " firming against " + shortC(p.far) + " (carry narrowing)."
@@ -107,7 +110,7 @@
     var kp = function (l, v, c) { return '<div class="spc-k"><span>' + l + "</span><b" + (c ? ' class="' + c + '"' : "") + ">" + v + "</b></div>"; };
     var rng = '<span class="spc-rg">' + RANGES.map(function (r) { return '<button data-spcr="' + key + slot + ":" + r[0] + '" aria-pressed="' + (r[0] === rk) + '">' + r[1] + "</button>"; }).join("") + "</span>";
     return '<div class="spc-k-row">' +
-      kp(L ? "Live · " + esc(L.label) : "Settle · " + dl(pts[pts.length - 1][0]), c2(cur), "") + kp(L ? "vs settle" : "vs prior settle", c2(chg), chg > 0.005 ? "up" : chg < -0.005 ? "dn" : "") +
+      kp(L ? "Delayed · " + esc(L.label) : "Settle · " + dl(pts[pts.length - 1][0]), c2(cur), "") + kp(L ? "vs settle" : "vs prior settle", c2(chg), chg > 0.005 ? "up" : chg < -0.005 ? "dn" : "") +
       kp("9-day EMA", c2(eNow), "ema") + (C ? kp("Full carry", c2(-C.fc) + " <small>" + C.days + " d</small>", "fc") + kp("% of full carry", (-cur / C.fc * 100).toFixed(1) + "%", "fc") + kp("Gap to full carry", c2(cur + C.fc), "") : "") + kp("High", c2(hiV) + " <small>" + dAt(hiI) + "</small>", "up") + kp("Low", c2(loV) + " <small>" + dAt(loI) + "</small>", "dn") + rng + "</div>" +
       '<div class="spc-cw">' + svg + '<div class="spc-tip" hidden></div></div><p class="spc-rd">' + esc(read) + "</p>" +
       (C ? '<p class="spc-fm">Full carry ' + esc(p.near) + "→" + esc(p.far) + ": first notice " + fd(C.a) + " → " + fd(C.b) + " = " + C.days + " days · storage " + C.days + " × " + (C.sr * 100).toFixed(3) + "¢ = " + C.st.toFixed(2) + "¢" + (C.vsr ? " (CBOT wheat variable storage rate in force after the Dec 2026 expiry, CME SER-9809)" : "") + " · financing " + (C.F / 100).toFixed(4) + " $/bu × " + C.R.r.toFixed(2) + "% (" + esc(C.R.lbl) + ") × " + C.days + "/360 = " + C.it.toFixed(2) + "¢ · total " + C.fc.toFixed(2) + "¢</p>" : "");
@@ -164,7 +167,7 @@
     ".spc-k b.up{color:#3fb97f}.spc-k b.dn{color:#e0655f}.spc-k b.ema{color:#e8a33d}" +
     ".spc-cw{position:relative}.spc-svg{width:100%;height:auto;display:block}.spc-ax{fill:#8f9db3;font:10px 'IBM Plex Mono',monospace}" +
     ".spc-ln{fill:none;stroke:#38b6c9;stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}.spc-ema{fill:none;stroke:#e8a33d;stroke-width:1.6;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}" +
-    ".spc-hi{stroke:#3fb97f;stroke-dasharray:2 4;opacity:.75;vector-effect:non-scaling-stroke}.spc-lo{stroke:#e0655f;stroke-dasharray:2 4;opacity:.75;vector-effect:non-scaling-stroke}.spc-hl{font:600 9.5px 'IBM Plex Mono',monospace}.spc-hl.g{fill:#3fb97f}.spc-hl.r{fill:#e0655f}" +
+    ".spc-hl{paint-order:stroke;stroke:#0b1017;stroke-width:3px;stroke-linejoin:round}.spc-hi{stroke:#3fb97f;stroke-dasharray:2 4;opacity:.75;vector-effect:non-scaling-stroke}.spc-lo{stroke:#e0655f;stroke-dasharray:2 4;opacity:.75;vector-effect:non-scaling-stroke}.spc-hl{font:600 9.5px 'IBM Plex Mono',monospace}.spc-hl.g{fill:#3fb97f}.spc-hl.r{fill:#e0655f}" +
     ".spc-dh{fill:#3fb97f}.spc-dl{fill:#e0655f}.spc-ls{fill:#38b6c9}.spc-ld{fill:#fff;stroke:#38b6c9;stroke-width:2;animation:spcP 1.6s ease-in-out infinite}.spc-lv{stroke:#fff;stroke-dasharray:3 3;opacity:.7;vector-effect:non-scaling-stroke}" +
     "@keyframes spcP{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){.spc-ld{animation:none}}" +
     ".spc-tag.st{fill:#38b6c9}.spc-tag.lv{fill:#fff}.spc-tt{fill:#06121a;font:700 10.5px 'IBM Plex Mono',monospace}" +

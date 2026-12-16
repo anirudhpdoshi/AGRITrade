@@ -601,7 +601,7 @@ function rollSVG2(R){
   var W=760,H=310,PL=48,PR=48,PT=40,PB=28, pw=W-PL-PR, ph=H-PT-PB;
   var maxOI=0, spMin=0, i, r;
   rows.forEach(function(r){ maxOI=Math.max(maxOI,r[1],r[2]); spMin=Math.min(spMin,r[4]); });
-  var yMax=maxOI*1.22, spLo=spMin*1.18;   /* axis fits the taller bar of each day (owner, Nov 20 2026) — not front+deferred combined */
+  var oStep=(function(r){ var m=Math.pow(10,Math.floor(Math.log10(r))), q=r/m; return (q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*m; })(maxOI*1.16/4), yMax=oStep*4, spLo=spMin*1.18;   /* round OI ticks (owner, Dec 16 2026) */   /* axis fits the taller bar of each day (owner, Nov 20 2026) — not front+deferred combined */
   var gw=pw/n, bw=Math.max(3,Math.min(15,gw*0.36));
   function Y(v){ return PT+ph*(1-v/yMax); }
   function YS(v){ return PT+ph*(1-(v-spLo)/(0-spLo)); }
@@ -627,7 +627,7 @@ function rollSVG2(R){
   rows.forEach(function(r,i){ s+='<g class="btip fcol" data-tid="'+tid+'" data-i="'+i+'" data-trk="'+X(i).toFixed(1)+','+YS(r[4]).toFixed(1)+','+Y(r[1]).toFixed(1)+','+Y(r[2]).toFixed(1)+'" tabindex="0"><rect class="colbg" x="'+(PL+gw*i).toFixed(1)+'" y="'+(PT-6)+'" width="'+gw.toFixed(1)+'" height="'+(ph+30)+'" rx="3" fill="transparent"/></g>'; });
   for(i=0;i<=4;i++){ var gy=PT+ph*i/4, gv=yMax*(1-i/4), gs=spLo*(i/4);
     s+='<line x1="'+PL+'" y1="'+gy+'" x2="'+(PL+pw)+'" y2="'+gy+'" stroke="#1e2a3a"/>';
-    s+='<text x="'+(PL-6)+'" y="'+(gy+4)+'" fill="#8f9db3" font-size="10.5" font-family="IBM Plex Mono" text-anchor="end">'+Math.round(gv/1000)+'k</text>';
+    s+='<text x="'+(PL-6)+'" y="'+(gy+4)+'" fill="#8f9db3" font-size="10.5" font-family="IBM Plex Mono" text-anchor="end">'+(gv>=1e6?(+(gv/1e6).toFixed(2))+'M':Math.round(gv/1000)+'k')+'</text>';
     s+='<text x="'+(PL+pw+6)+'" y="'+(gy+4)+'" fill="#a8894a" font-size="10.5" font-family="IBM Plex Mono">'+gs.toFixed(0)+'¢</text>'; }
   rows.forEach(function(r,i){
     var cx=X(i);
@@ -655,11 +655,11 @@ function rollSVG2(R){
   var MN=MON3, xStep=Math.max(1,Math.ceil(56/gw));
   rows.forEach(function(r,i){
     if(i!==n-1&&(i%xStep!==0||n-1-i<xStep)) return;
-    s+='<text x="'+X(i).toFixed(1)+'" y="'+(PT+ph+18)+'" fill="#8f9db3" font-size="10.5" font-family="IBM Plex Mono" text-anchor="'+(i===n-1?'end':'middle')+'">'+MN[r[0].slice(0,2)]+' '+r[0].slice(3)+'</text>';
+    s+='<text x="'+X(i).toFixed(1)+'" y="'+(PT+ph+18)+'" fill="#8f9db3" font-size="10.5" font-family="IBM Plex Mono" text-anchor="'+(i===n-1&&gw<56?'end':'middle')+'">'+MN[r[0].slice(0,2)]+' '+(+r[0].slice(3))+'</text>';
   });
   s+='<text x="'+PL+'" y="'+(PT-14)+'" fill="#8f9db3" font-size="10" font-family="IBM Plex Mono"><tspan fill="#4f8fe0">■</tspan> Front OI  <tspan fill="#3fbf7f">■</tspan> Deferred OI  <tspan fill="#f5c542">●</tspan> Calendar spread (right axis)  <tspan fill="#f5c542">%</tspan> rolled to deferred</text>';
   s+=trkSVG(['#f5c542','#4f8fe0','#3fbf7f'], PT, PT+ph);
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Open interest migration front versus deferred with calendar spread, roll percent labels vertical, spread line labeled first and latest">'+s+'</svg>';
+  return '<svg class="rl-off" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Open interest migration front versus deferred with calendar spread, roll percent labels vertical, spread line labeled first and latest">'+s+'</svg>';
 }
 
 /* Day-by-day roll strip (owner, Nov 20 2026): every session in the chart as a column — dates across, numbers down — so any
@@ -970,7 +970,7 @@ function rollTileHTML(key){
   return '<div class="tile wide roll-tile" data-src="grains_settle" data-roll="'+R.dailyN[R.dailyN.length-1][3].toFixed(1)+'"><div class="tile-head"><h2>Futures roll — '+R.front+' → '+R.def+' <span class="h2note">· OI migration &amp; calendar spread · through '+esc(R.lastLabel)+'</span></h2></div>'+
     '<div class="stat-row" style="margin-top:8px">'+
     stat('Roll progress · '+R.lastLabel, st.roll) + stat('Front OI · '+R.lastLabel, lastT[1]) +
-    stat('Deferred OI · '+R.lastLabel, lastT[2]) + stat('Calendar spread', st.sp) +
+    stat('Deferred OI · '+R.lastLabel, lastT[2]) + stat('Calendar spread · '+R.lastLabel, st.sp) +
     stat('Roll pace', st.pace) + stat('Delivery window', st.state) +
     '</div>'+rollNextHTML(key, R)+
     (function(){ var svg=rollSVG2(R), m=/data-tid="(b\d+)"/.exec(svg); return '<div class="flowwrap">'+svg.replace('<svg ','<svg class="flowchart" ')+'</div>'+rollBadges(R)+rollDays(R, m?m[1]:''); })()+
@@ -2837,7 +2837,7 @@ function grainSubnavHTML(key){
   return subnavHTML(key, [
     {id:'overview', label:'Overview', ev:nextOf(all, function(e){ return e.kind==='wasde'||e.kind==='contract'||e.kind==='ca'; })||nextOf(all)},
     {id:'prices', label:'Futures, Options & Roll', ev:nextOf(us, function(e){ return e.kind==='contract'; })},
-    {id:'deriv', label:'Open Interest & Positioning', ev:nextOf(us, function(e){ return e.kind==='contract'||e.kind==='cftc'; })},
+    {id:'deriv', label:'Positioning & CFTC', ev:nextOf(us, function(e){ return e.kind==='contract'||e.kind==='cftc'; })},
     {id:'gintel', label:'Grain Intelligence', ev:nextOf(us, function(e){ return e.kind==='usda'||e.kind==='wasde'; })},
     {id:'fund', label:'Fundamentals '+({us:'USDA',on:'Ontario',ca:'Canada',br:'Brazil',world:'World'}[geo]||'USDA'), ev:(geo==='ca'||geo==='on')?nextOf(ca):nextOf(us, function(e){ return e.kind==='usda'||e.kind==='wasde'; })},
     {id:'inputs', label:'Input Costs', ev:inputsNextEvent()}
@@ -2855,11 +2855,13 @@ function renderGrain(key){ try{ oiSanitize(DATA); }catch(e){}
   OV+='<div class="tile wide" data-src="model"><h2>Insight</h2><p class="read">'+grainInsight(key)+'</p><div class="stamp">Above / below uses the latest delayed price and re-checks every refresh. EMAs are exponential averages of completed daily settles with today’s bar taken at the live price, as charting platforms draw them. Generated from the current settles, options and CFTC data</div></div>';
   /* order (owner, Dec 1 2026): options & open interest, then roll and spreads, then the cockpit, volatility, flow and CFTC */
   DV+=positioningKpiHTML(key);
-  DV+='<div class="tile wide" data-src="options" id="pos-'+key+'">'+positioningHTML(key)+'</div>';
-  DV+='<div class="tile wide" data-src="options" id="oi-'+key+'">'+oiTileHTML(key)+'</div>';
-  DV+=cockpitHTML(key)+volTermHTML(key);
+  /* one home for options (owner, Dec 16 2026: "options has 2 entry points — consolidate"): positioning, open interest by strike,
+     volatility and skew sit with the chain and the expiry table under Futures, Options & Roll › Options; flow mounts after open interest */
+  var OPX='<div class="tile wide" data-src="options" id="pos-'+key+'">'+positioningHTML(key)+'</div>';
+  OPX+='<div class="tile wide" data-src="options" id="oi-'+key+'">'+oiTileHTML(key)+'</div>';
+  DV+=cockpitHTML(key); OPX+=volTermHTML(key);
   /* skew */
-  DV+='<div class="tile wide" data-src="options"><h2>IV skew <span class="h2note">— liquid side · ±2σ window</span></h2>'+ skewSVG(g, meta)+
+  OPX+='<div class="tile wide" data-src="options"><h2>IV skew <span class="h2note">— liquid side · ±2σ window</span></h2>'+ skewSVG(g, meta)+
     '<div class="legend"><span><span class="sw" style="background:var(--put)"></span>Puts below futures</span><span><span class="sw" style="background:var(--call)"></span>Calls at/above futures</span></div>'+
     '<div class="stamp">'+(f.iv_note?esc(f.iv_note):'Per-strike theoretical IV'+(f.iv_as_of?', as of '+esc(fmtDate(f.iv_as_of)):''))+' · window = futures ± 2× the 10-day σ · market-implied, not a prediction</div></div>';
   DV+=flowTileHTML(key);
@@ -2879,7 +2881,7 @@ function renderGrain(key){ try{ oiSanitize(DATA); }catch(e){}
   var gb=function(v,l){ return '<button data-dash="'+key+'" data-k="fgeo" data-v="'+v+'" aria-pressed="'+(geo===v)+'">'+l+'</button>'; };
   var FH='<div class="tile wide geo-head"><div class="tile-head"><h2>'+meta.name+' fundamentals <span class="h2note">— pick a geography</span></h2><span class="toggle" role="group">'+gb('us',flag('us',11)+' US · USDA / WASDE')+gb('ca',flag('ca',11)+' CANADA · STATCAN')+gb('on',flag('ca',11)+' ONTARIO')+gb('br',(window.WORLD&&WORLD.flag?WORLD.flag('br',11):'')+' BRAZIL \u00b7 CONAB')+gb('world',(window.WORLD&&WORLD.flag?WORLD.flag('xx',11):'')+' WORLD \u00b7 USDA')+'</span></div></div>';
   FU=(geo==='br'||geo==='world')?FH+cropCompareHTML(key)+(window.GG?GG.exportsHTML(key)+GG.html(key,geo):'<div class="tile wide"><p class="note">Loading global grain data\u2026</p></div>'):FH+cropCompareHTML(key)+(window.GG&&window.SUB&&SUB[key]==='fund'?GG.exportsHTML(key):'<div class="tile wide"><h2>Export comparison <span class="h2note">\u2014 US \u00b7 Canada \u00b7 Brazil</span></h2><p class="note">Loads when Fundamentals is open\u2026</p></div>')+(geo==='us'?FU:canadaTileHTML(key,true)+canadaChartsHTML(key)+caCalendarHTML());
-  html+=subWrap(key,'overview',OV)+subWrap(key,'deriv',DV)+subWrap(key,'fund',FU)+subWrap(key,'inputs',inputsHTML(key))+subWrap(key,'prices',(window.GPRICES?GPRICES.html(key):'<div class="tile wide"><p class="note">Loading forward months…</p></div>')+
+  html+=subWrap(key,'overview',OV)+subWrap(key,'deriv',DV)+subWrap(key,'fund',FU)+subWrap(key,'inputs',inputsHTML(key))+subWrap(key,'prices',(window.GPRICES&&GPRICES.parts?GPRICES.parts(key).opt+OPX+GPRICES.parts(key).fut:window.GPRICES?GPRICES.html(key)+OPX:OPX)+
     /* cost of roll, curve spreads and spread charts live with the futures and options (owner, Dec 2 2026); the options chain mounts here too (chain-ui.js) */
     rollTileHTML(key)+grainSpreadsHTML(key).replace('class="tile"','class="tile wide"')+(window.SPREADC?SPREADC.tile(key):''))+subWrap(key,'gintel','<div class="tile wide gi-tile" data-gi="'+key+'"><h2>Grain intelligence</h2><p class="note">Loading…</p></div>');
   /* no right rail on the grain pages (owner, Nov 23 2026): Insights & Activity, Alerts, the USDA/Canada calendar card and the
@@ -3319,7 +3321,6 @@ function renderFX(){
   T.yields='<div class="tile wide" data-src="yields_live"><h2>US–Canada yield spreads <span class="h2note">— '+(nLive?'live (delayed) on '+nLive+' of '+SP.length+' tenors, official close otherwise':'official closes, '+asOf('yields'))+' · spreads in bps</span></h2>'+
     barChartSVG({bars:SP.map(function(x){ return [x.r.t, x.sp, x===wideL]; }), line:SP.map(function(x){ return [x.r.t, x.cs]; }), lineLabel:'close', yLabel:'US−CA spread (bps)', dec:0, H:190, aria:'US minus Canada yield spread by tenor, live vs official close'})+
     '<div style="overflow-x:auto"><table class="sp-tbl"><thead><tr><th>Tenor</th><th>US</th><th>Canada</th><th>Spread</th><th>Δ today</th><th>Close</th><th>Δ 1D</th><th>Δ wk</th><th>Δ mo</th><th>%ile</th></tr></thead><tbody>'+srows+'</tbody></table></div>'+
-    (window.curveSpreadsHTML?'<div class="dk-yt dk-yt3" style="margin-top:12px">'+curveSpreadsHTML()+'</div>':'')+
     '<div class="read">Spreads run '+fmt(Math.min.apply(null,SP.map(function(x){return x.sp;})),0)+'–'+fmt(Math.max.apply(null,SP.map(function(x){return x.sp;})),0)+' bps across tenors, widest at the '+wideL.r.t+(nLive?'; versus the '+fmtShortDate((DATA.meta.asof.yields||'').slice(0,10))+' official closes the curve is '+(function(){ var w=SP.filter(function(x){return x.live&&x.d>0.5;}).length, nn=SP.filter(function(x){return x.live&&x.d<-0.5;}).length; return w>nn?'<b>wider</b> today ('+w+' tenors wider, '+nn+' narrower)':nn>w?'<b>narrower</b> today ('+nn+' tenors narrower, '+w+' wider)':'little changed today'; })():'')+'.</div>'+
     '<div class="stamp">Bars = spread now, dashed line = official-close spread · DELAYED = delayed intraday yield (US 3M/5Y/10Y/30Y) · EST · FUT = US 2Y from 2-year note futures · EST · ETF = Canada from federal-bond funds (short / mid / long) · each estimate = official close + live proxy move × its sensitivity fitted on a year of daily official yield changes'+(fx.yl_model&&fx.yl_model.fit?' ('+Object.keys(fx.yl_model.fit).map(function(k){ var f=fx.yl_model.fit[k]; return k.replace(/^(US|CA)/,'$1 ')+' R² '+fmt(f.r2,2); }).join(', ')+')':'')+' · INTERP = US 1Y / 20Y between live neighbours · CLOSE = official close (Canada 1Y T-bill, any tenor whose live source failed) · Δ 1D / week / percentile on official closes · Canada 20Y has no official benchmark (stored)</div></div>';
   /* bias + scenarios */
@@ -3389,7 +3390,7 @@ function renderFX(){
     subWrap('fx','overview', fxKpiHTML()+liveFxHTML()+T.spot+T.closes+T.model+askTileHTML('fx'))+
     subWrap('fx','deriv', positioningKpiHTML('fx')+T.cftc+T.sentiment.replace('class="tile"','class="tile wide"'))+
     /* macro sections now live on the Macro tab (renderMacro) */
-    subWrap('fx','ysm', (window.YSM&&DATA.fx.ysm?YSM.html()+(window.curveSpreadsHTML?'<div class="tile wide" data-src="spread_monitor"><div class="dk-yt dk-yt3">'+curveSpreadsHTML()+'</div></div>':''):T.yields))+   /* live yield strip removed (Nov 24 2026): the Market pulse band carries the whole curve */
+    subWrap('fx','ysm', (window.YSM&&DATA.fx.ysm?YSM.html():T.yields))+   /* the Curve spreads table lives on the Desk only (owner, Dec 16 2026: "it stays on desk only") */   /* live yield strip removed (Nov 24 2026): the Market pulse band carries the whole curve */
     subWrap('fx','rates', (window.YSM&&DATA.fx.ysm?'':T.yields)+T.energy.replace('class="tile wide"','class="tile"')+T.policy)+
     subWrap('fx','fwd', '<div class="tile wide fxmx-tile" data-src="fx_spot"><div class="fxmx-head"><h2>Forward Rates Matrix<span class="h2note" style="display:none"> — 1M to 24M</span></h2><div class="fxmx-meta"><span class="fxmx-tg" id="fxmx-view"></span><span class="fxmx-tg" id="fxmx-inv"></span><span><b class="fxmx-g" id="fxmx-pair">USD / CAD forward curve</b> · covered-interest-parity outrights · theoretical</span><span class="fxmx-pill">SPOT REF <b id="fxmx-spot">—</b></span><span class="fxmx-pill">24M FORWARD <b id="fxmx-12">—</b></span></div></div><div id="fx-fwdmx" class="fxmx"></div><div class="stamp">Outright = spot × DF<sub>USD</sub> ÷ DF<sub>CAD</sub> from US Treasury and Government of Canada yields · points in pips (1 pip = 0.0001 CAD) · reprices on every live spot tick · not a dealer quote</div></div>'+T.forwards)+
     subWrap('fx','metals', window.METALS_UI?METALS_UI.html():'<div id="mxView" class="tile wide"><h2>Canada mineral &amp; metal exports</h2><p>Loading…</p></div>');
@@ -3459,8 +3460,8 @@ document.querySelector('main').addEventListener('click', function(ev){
 var SECG={
   grain:{
     overview:[['months','Option months',/gm-tile/],['chart','Futures price chart',/\bpxc\b/],['cone','Volatility cone & ranges',/vcone-tile|rg-gmount|rg-card/],['snap','Snapshot & KPIs',/kpi-strip|dash-head/],['signals','Forecast & signals',/\bsg\b/],['perf','Performance',/pf-tile/],['season','Seasonality',/ssn-tile/],['evidence','Evidence',/\bnr\b|what the evidence says/i],['insight','Insight',/\bInsight\b/],['ask','Ask Claude',/ask-tile/]],
-    prices:[['chain','Options chain',/oc-tile/],['fut','Futures by month',/ Futures — /],['opts','Options by expiry',/ Options — /],['carry','Cost of roll & curve',/tr-tile|Curve & calendar|Futures roll/],['spc','Spread charts',/spc-tile/]],
-    deriv:[['pos','Positioning KPIs',/poskpi|ckwrap/],['opt','Options data',/Options positioning|Open-interest change/],['oi','Open interest by strike',/\boi-(corn|wheat|soybeans)\b/],['cockpit','Derivatives cockpit',/kpi-strip/],['vol','Volatility & skew',/Volatility|IV skew/],['optflow','Options flow & expirations',/of-tile|Options flow &amp; expirations|Options flow & expirations/],['flow','Position flow signal',/fl-tile|Position flow/],['cftc','CFTC managed money',/cftc_grains/]],
+    prices:[['opt','Options',/oc-tile| Options — |Options positioning|Open-interest change|\boi-(corn|wheat|soybeans)\b|of-tile|Options flow|Volatility|IV skew/],['fut','Futures by month',/ Futures — /],['carry','Roll & spreads',/tr-tile|Curve & calendar|Futures roll|spc-tile/]],   /* one entry per subject (owner, Dec 16 2026) */
+    deriv:[['pos','Positioning KPIs',/poskpi|ckwrap/],['cockpit','Derivatives cockpit',/kpi-strip/],['flow','Position flow signal',/fl-tile|Position flow/],['cftc','CFTC managed money',/cftc_grains/]],   /* options moved to Futures, Options & Roll › Options (owner, Dec 16 2026) */
     fund:[['cmp','Crop-year comparison',/Crop-year comparison/],['xcmp','Export comparison',/Export comparison/],['wmap','World map',/production map/i],['wdet','Country detail',/ detail /],['wprod','Top producers',/Top producers/],['wexp','Top exporters',/Top exporters/],['brsurvey','CONAB survey',/CONAB crop survey/],['brsd','Brazil supply & demand',/Brazil (soybean )?supply/i],['brvs','CONAB vs USDA',/CONAB vs USDA/],['brexp','Brazil exports',/exports \u2014 actual|exports — actual/],['brl','USD/BRL',/USD\/BRL/],['sd','Supply & demand (WASDE)',/supply & demand/i],['dest','Export destinations',/Export destinations/i],['exp','Export sales',/Export Sales/i],['cal','Agri calendar',/agri calendar/i],['caprod','Production & farm prices',/production by crop year|farm price/i],['ca','Canada / Ontario stats',/Canada|Ontario/]],
     inputs:[['cost','Input cost summary',/input costs/i],['paths','Price paths & events',/price paths/i]]
   },
