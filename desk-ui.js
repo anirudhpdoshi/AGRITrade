@@ -321,10 +321,36 @@
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sFX() + sBonds() + '</div><aside class="dk-side">' + qK() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026); Macro Watch (predwatch-ui.js) goes above it in the old OABA card's place, and OABA dates live in Key events (owner, Dec 12 2026) */
+    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + sBonds() + '</div><aside class="dk-side">' + qK() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026); Macro Watch (predwatch-ui.js) goes above it in the old OABA card's place, and OABA dates live in Key events (owner, Dec 12 2026) */
     if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
-    P.innerHTML = h; lastH = h; fillTs(); if (root.KEYEVENTS && KEYEVENTS.fill) KEYEVENTS.fill(P); var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
+    /* live-wire style (owner, Dec 15 2026): the first paint builds the page; after that only what changed is written into the
+       tiles already on screen — no full rebuild, no flicker, nothing jumps, and other modules' parts stay put */
+    if (!P.firstElementChild || !lastH) P.innerHTML = h; else morphInto(P, h);
+    lastH = h; fillTs(); if (root.KEYEVENTS && KEYEVENTS.fill) KEYEVENTS.fill(P); var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();
+  }
+  /* in-place DOM update: walk the new markup beside the live page and change only differing text, attributes and nodes.
+     Nodes other modules add (FX cross rates, Prediction markets, quote badges / flashes, zoom buttons) are left alone, and
+     their state classes survive. */
+  var FOREIGN = /(^|\s)(qr-b|qr-t|zm-|ss-)|^(fxx-rail|pw-rail)$/, KEEPCLS = /^(qr-|fl-|mo-|tk-|flash|st-off$)/;
+  function foreign(n) { return n.nodeType === 1 && (n.id === "fxx-rail" || n.id === "pw-rail" || n.hasAttribute("data-ext") || FOREIGN.test(n.className && n.className.baseVal == null ? n.className : "")); }
+  function morphInto(host, html) { var t = doc.createElement("div"); t.innerHTML = html; kids(host, t); }
+  function kids(a, b) {
+    var A = [].filter.call(a.childNodes, function (n) { return !foreign(n); }), B = [].slice.call(b.childNodes), i;
+    for (i = 0; i < B.length; i++) { if (i < A.length) node(A[i], B[i]); else a.appendChild(B[i].cloneNode(true)); }
+    for (; i < A.length; i++) a.removeChild(A[i]);
+  }
+  function node(x, y) {
+    if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { x.parentNode.replaceChild(y.cloneNode(true), x); return; }
+    if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
+    if (x.nodeType !== 1) return;
+    [].slice.call(x.attributes).forEach(function (at) { if (!y.hasAttribute(at.name) && at.name !== "style") x.removeAttribute(at.name); });
+    [].slice.call(y.attributes).forEach(function (at) {
+      if (at.name === "class" && x.getAttribute("class") !== at.value) { var keep = (x.getAttribute("class") || "").split(/\s+/).filter(function (c) { return KEEPCLS.test(c); });
+        var v = at.value + (keep.length ? " " + keep.join(" ") : ""); if (x.getAttribute("class") !== v) x.setAttribute("class", v); return; }
+      if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value); });
+    if (x.nodeName === "svg" || x.namespaceURI === "http://www.w3.org/2000/svg") { if (x.innerHTML !== y.innerHTML) x.innerHTML = y.innerHTML; return; }
+    kids(x, y);
   }
   root.addEventListener("kev:change", function () { lastH = ""; paint(); });   /* Key events card tab switch */
   function tick() { fillTs(); [].forEach.call(doc.querySelectorAll("[data-dkcd]"), function (e) { var t = +e.getAttribute("data-dkcd"), v = cd(t); if (e.textContent !== v) e.textContent = v; }); }
