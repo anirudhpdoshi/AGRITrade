@@ -169,9 +169,8 @@
       "</svg>";
     return '<div class="dk-yt dk-yt3"><div class="yhd"><div><b>US vs Canada yields &amp; spread</b><span>' + (liveRow ? '<em class="ylv-tag">● Delayed live ' + esc(new Date(liveTs).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })) + " ET</em> US (≈ estimated tenors) · Canada and the rest: official close " + esc(last) : "Official close " + esc(last)) + " · yields in % · spread and changes in basis points · Δ 7 days and Δ 1 month compare with the last close on or before that date</span></div>" +
       '<div class="ylg"><span><i style="background:#4fc3f7"></i>United States</span><span><i style="background:#ff6b6b"></i>Canada</span><span><i class="b"></i>Spread US − CA (bp chips)</span><span><i class="d"></i>1 month ago</span></div></div>' +
-      /* the Desk keeps the curve chart only (owner, Dec 16 2026: "why is this 2 table on the desk?"); the yields table and the curve
-         spreads table live on FX & Rates › Spread monitor */
-      '<figure class="ych">' + svg + "</figure>" +
+      /* the Desk keeps the yields table and the curve chart (owner, Dec 16 2026); the curve spreads table lives on FX & Rates › Spread monitor */
+      table + '<figure class="ych">' + svg + "</figure>" +
       '<p class="dk-gnote">US: Treasury par curve. Canada: Bank of Canada T-bills (1M–1Y) and GoC benchmarks (2Y–10Y; 30Y = long benchmark). Canada publishes no 20-year benchmark: the 20-year Canada yield and spread marked ≈ are an estimate (midpoint of the GoC 10-year and long benchmarks), not a quoted bond.</p></div>';
   }
   /* curve spreads (owner, Dec 10 2026): 2s5s, 2s10s and 2s30s for each country and the US − Canada differential, official
@@ -302,9 +301,15 @@
     return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
   }
   function sEnergy() {
-    var prop = (function () { try { var S = DATA.inputs.series.propane, Pp = S.pts, a = Pp[Pp.length - 1], b = Pp[Pp.length - 2];
-      return card({ lab: "Propane (weekly)", go: "world", v: "$" + nf(a[1], 3), ab: b ? sg(a[1] - b[1], 3) : "", pc: b ? sg((a[1] / b[1] - 1) * 100, 2, "%") : "", up: b ? (a[1] > b[1] ? 1 : a[1] < b[1] ? -1 : 0) : 0, tip: S.label + " · " + S.src + " · week of " + a[0] + " (weekly, not live)",
-        extra: '<span class="dk-ba">week of ' + esc(a[0]) + "</span>" }); } catch (e) { return ""; } })();
+    /* propane (owner, Dec 16 2026: "not reflecting correct values"): EIA's daily Mont Belvieu spot via FRED, which EIA publishes
+       about a week late. Shown as the latest daily print with its own date and the change against the print before it — not as a
+       "weekly" value (the weekly series mixed a mid-week print with the prior Friday). */
+    var prop = (function () { try { var S = DATA.inputs.series.propane, Pp = S.daily && S.daily.length > 1 ? S.daily : S.pts, a = Pp[Pp.length - 1], b = Pp[Pp.length - 2];
+      var md = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }); };
+      var age = Math.max(0, Math.round((Date.now() - Date.parse(a[0] + "T21:00:00Z")) / 864e5));
+      return card({ lab: "Propane · Mont Belvieu", go: "world", v: "$" + nf(a[1], 3), ab: b ? sg(a[1] - b[1], 3) : "", pc: b ? sg((a[1] / b[1] - 1) * 100, 2, "%") : "", up: b ? (a[1] > b[1] ? 1 : a[1] < b[1] ? -1 : 0) : 0,
+        tip: S.label + " · " + S.src + " (EIA spot, $/gal) · print of " + md(a[0]) + (b ? ", change vs " + md(b[0]) : "") + " · EIA publishes about a week late",
+        extra: '<span class="dk-ba">EIA spot · ' + esc(md(a[0])) + (b ? " vs " + esc(md(b[0])) : "") + " · " + age + "d old</span>" }); } catch (e) { return ""; } })();
     return sec("en", "Energy", '<button type="button" class="dk-l u-no" data-dkgo="world">World Markets ↗</button>', tk("wti", "WTI crude", "wti", 2, "fut") + tk("brent", "Brent", "brent", 2, "fut") + tw("heatoil", "Heating oil (ULSD)", 4, "fut") + tk("natgas", "Natural gas", "natgas", 3, "fut") + prop);
   }
   function sMetals() { return sec("mt", "Metals", '<button type="button" class="dk-l u-no" data-dkgo="world">World Markets ↗</button>', tk("gold", "Gold", "gold", 1, "fut") + tk("silver", "Silver", "silver", 3, "fut") + tk("platinum", "Platinum", "platinum", 1, "fut") + tw("palladium", "Palladium", 1, "fut", "world", 1, "$") + tw("copper", "Copper", 4, "fut") + tw("aluminium", "Aluminium $/t", 1, "fut") + tw("steelhrc", "Steel HRC $/st", 0, "fut") + tw("ironore", "Iron ore $/t", 2, "fut")); }

@@ -1274,9 +1274,13 @@ def inputs(D, N):
             pts = _fred(sid, start)
             if len(pts) < 10:
                 raise RuntimeError("too few points")
+            daily = None
             if (datetime.fromisoformat(pts[1][0]) - datetime.fromisoformat(pts[0][0])).days < 7:
+                daily = [[d[:10], round(v, 4)] for d, v in pts[-30:]]   # last 30 daily prints: the Desk card's level and day change
                 pts = _weekly(pts)
             I["series"][key] = {"label": label, "unit": unit, "kind": kind, "src": f"FRED {sid}", "pts": [[d[:10], round(v, 4)] for d, v in pts]}
+            if daily:
+                I["series"][key]["daily"] = daily
         except Exception as e:
             I["errors"][key] = f"{type(e).__name__}: {e}"[:200]
     try:
