@@ -306,7 +306,9 @@
   function quietRender() { if (!P.classList.contains("active")) return; var y = root.scrollY; render(); if (Math.abs(root.scrollY - y) > 2) root.scrollTo(0, y); }
   if (typeof ra === "function") root.renderAll = function () { var r = ra.apply(this, arguments); try { quietRender(); } catch (e) {} return r; };
   root.addEventListener("desk:unlock", function () { setTimeout(render, 300); });
-  if (root.MutationObserver) new MutationObserver(function () { if (P.classList.contains("active")) render(); }).observe(P, { attributes: true, attributeFilter: ["class"] });
+  /* the Positioning page is folded into each grain page's Open Interest & Positioning section (owner, Dec 15 2026): anything that
+     still opens it (a saved last page, an old link) lands there, on the chosen commodity */
+  if (root.MutationObserver) new MutationObserver(function () { if (P.classList.contains("active") && root.DESK_NAV) setTimeout(function () { DESK_NAV.go("positioning"); }, 0); }).observe(P, { attributes: true, attributeFilter: ["class"] });
   if (root.DATA) render();
   root.POSITIONING = { render: render, current: function () { return st.commodity; }, pick: function (k, rep) { if (GR.indexOf(k) < 0 && k !== "fx") return; st.commodity = k; if (rep && REPORTS.some(function (r) { return r[0] === rep; })) st.report = rep; save(); render(); } };
 })(window);

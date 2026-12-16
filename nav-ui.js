@@ -8,7 +8,6 @@
   var G = [   /* id, label, child tab ids (first = default), hint — one button per page; a workspace shows its own (owner, Nov 29 2026) */
     ["desk", "Desk", ["desk"], "Live landing screen: US markets, grains, FX & rates, wire, breakouts and events"],
     ["grains", "Grains & Oilseeds", ["grains"], "Corn · Soybeans · Wheat — price tiles open each report"],
-    ["positioning", "Positioning", ["positioning"], "Open interest, CFTC funds, options, volatility"],
     ["fx", "USD/CAD", ["fx"], "Spot, forecast, forwards, yield spreads, rates, CFTC CAD, mineral exports"],
     ["macro", "Macro", ["macro"], "Macro table, CPI, US · Canada"],
     ["usx", "US Markets", ["usx"], "US indices: pulse, index radar, S&P 500 sectors, sector strength, fresh highs & lows"],
@@ -24,13 +23,15 @@
     ["aidebt", "AI Debt", ["aidebt"], "AI-company debt raises, Jan 2021 – Nov 2026"],
     ["top6", "TOP 6", ["top6"], "Canada's six largest banks: forward guidance vs actuals, revisions, commentary, audit trail"],
     ["pmetals", "Precious Metals", ["pmetals"], "Gold, silver, platinum, palladium and copper — quotes, volatility cones & ranges, CFTC positioning"],
+    ["oil", "Oil", ["oil"], "WTI, Brent, natural gas, gasoline and heating oil — quotes, Brent–WTI spread, CFTC WTI positioning"],
     ["breakouts", "Breakouts", ["breakouts"], "Live stream: day highs/lows, 52-week, moving-average breaks"],
     ["health", "System Health", ["health"], "Data, API and scheduler health"]
   ];
   /* terminal IA (owner brief, Nov 30 2026; Dec 2: Equities & Debt split into US Markets, Earnings, World, Treasury, AI Debt) — keys 1–9 */
   var WS = [["desk", "Desk", ["desk"], "Live landing screen — US markets, grains, FX & rates, wire and events"],
-    ["grains", "Grains", ["grains", "positioning"], "Corn · Soybeans · Wheat reports, positioning, roll & carry"],
+    ["grains", "Grains", ["grains"], "Corn · Soybeans · Wheat — overview, futures, options & roll, open interest & positioning, intelligence, fundamentals, input costs"],   /* one menu, no separate Positioning page (owner, Dec 15 2026) */
     ["pmetals", "Metals", ["pmetals"], "Precious metals — quotes, volatility cones & ranges, CFTC positioning"],
+    ["oil", "Oil", ["oil"], "WTI, Brent, natural gas, gasoline and heating oil — quotes, Brent–WTI spread, CFTC WTI positioning"],   /* owner, Dec 15 2026 */
     ["fx", "FX & Rates", ["fx"], "USD/CAD spot, forwards, yield spreads, rates & policy, CAD positioning"],
     /* Equities & Debt broken into its own top menus (owner, Dec 2 2026) */
     ["usx", "US Markets", ["usx", "indices"], "US indices: pulse, index radar, sectors, breakouts · US indices weekly monitor"],
@@ -115,7 +116,7 @@
     });
     var W = wsOf(g); [].forEach.call(wsBtn.querySelectorAll(".ws-s"), function (s) { s.setAttribute("aria-pressed", s.getAttribute("data-ws") === W[0] ? "true" : "false"); });
     [].forEach.call(bar.querySelectorAll(".gnav-b[data-gnav]"), function (b) { b.classList.toggle("ws-off", W[2].indexOf(b.getAttribute("data-gnav")) < 0); });
-    var TABBED = { top6: 1, metals: 1, pmetals: 1 };   /* pages whose report tabs live in the side menu (TOP 6, owner Dec 10 2026) keep it */
+    var TABBED = { top6: 1, metals: 1, pmetals: 1, oil: 1 };   /* pages whose report tabs live in the side menu (TOP 6, owner Dec 10 2026) keep it */
     var GM = root.GNAV_MAP || {};   /* a one-page menu needs no side rail — but a single group with sub-pages (FX & Rates: overview, derivatives, yield spreads, rates, forwards, minerals) keeps it */
     doc.body.classList.toggle("ws-one", W[2].length === 1 && W[0] !== "desk" && (GM[W[2][0]] || []).length <= 1 && !(root.SECTABS && SECTABS.has && SECTABS.has(W[2][0])) && !TABBED[W[2][0]]);   /* pages with section tabs (Treasury, AI Debt) keep the rail that lists them (owner, Dec 4) */
     var act = bar.querySelector('.gnav-b[data-gnav="' + g + '"]');   /* keep the active page visible in a narrow row */

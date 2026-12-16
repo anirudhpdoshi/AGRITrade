@@ -102,6 +102,9 @@ UNIVERSE = [
     I("usdchf", "USD/CHF", "FX", "Global", "ch", "CHF=X", "FX", "", 4),
     I("usdcnh", "USD/CNH", "FX", "Global", "cn", "CNH=X", "FX", "", 4, alts=("USDCNH=X",)),
     I("usdinr", "USD/INR", "FX", "Global", "in", "INR=X", "FX", "", 3),
+    I("usdhkd", "USD/HKD", "FX", "Global", "hk", "HKD=X", "FX", "", 4),   # cross-rate matrix on the Desk (owner, Dec 15 2026)
+    I("usdnok", "USD/NOK", "FX", "Global", "no", "NOK=X", "FX", "", 4),
+    I("usdsek", "USD/SEK", "FX", "Global", "se", "SEK=X", "FX", "", 4),
     I("dxy", "US Dollar Index (DXY)", "FX", "Global", "us", "DX-Y.NYB", "FX", "", 3),
     # metals (front-month futures - Yahoo has no free spot)
     I("gold", "Gold (COMEX fut.)", "Metals", "Global", "us", "GC=F", "CME", "USD/oz", 2, note="front-month futures, not spot"),

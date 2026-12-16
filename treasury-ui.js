@@ -411,7 +411,9 @@
 
     P.innerHTML = '<div class="tq">' + head + schedHTML() + kp + ann + ledger +
       '<div class="tq-g">' + wall + '<div class="tq-side">' + prof + sc + "</div></div>" +
-      fwdSum + rc + comp + svc + risk + verd + foot + "</div>";
+      fwdSum + rc + comp + svc + risk + verd + '<div class="cx-mount-tr"></div>' + foot + "</div>";
+    /* CFTC positioning in US Treasury futures lives here, with the debt it trades on (owner, Dec 15 2026: moved from Grains › Positioning) */
+    var cxm = P.querySelector(".cx-mount-tr"); if (cxm && window.CFTCX) window.CFTCX.mount(cxm, "rates");
     /* tooltip element for the annual chart (recreated each render; listeners are on P, attached once below) */
     var tipEl = document.createElement("div");
     tipEl.className = "tq-tip";

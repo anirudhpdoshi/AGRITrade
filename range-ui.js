@@ -133,7 +133,7 @@
   function ensureGrains() {
     Object.keys(GM).forEach(function (k) {
       var S = doc.querySelector("#panel-" + k + ' [data-subpanel="overview"]'); if (!S || S.querySelector(".rg-gmount")) return;
-      var m = doc.createElement("div"); m.className = "rg-gmount"; m.setAttribute("data-sec", "ranges"); m.setAttribute("data-sec-lab", "Ranges & vol cone");
+      var m = doc.createElement("div"); m.className = "rg-gmount"; m.setAttribute("data-sec", "cone"); m.setAttribute("data-sec-lab", "Volatility cone & ranges");
       var vc = S.querySelector(".vcone-tile"); if (vc && vc.parentNode) vc.parentNode.insertBefore(m, vc.nextSibling); else S.appendChild(m);
       root.RANGES.mount(m, GM[k][0], GM[k][1]);
     });

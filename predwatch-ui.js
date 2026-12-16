@@ -173,8 +173,10 @@
     var h = onDesk() ? html() : ""; SEC.hidden = !h;
     if (h !== SECH) { SEC.innerHTML = h; SECH = h; fillCd(); (S && S.cards || []).forEach(function (c) { LAST[c.id] = c.p.toFixed(1); });
       setTimeout(function () { SEC.querySelectorAll(".pw-fl").forEach(function (x) { x.classList.remove("pw-fl"); }); }, 1300); }   /* one flash per poll */
-    if (side.firstChild !== SEC) side.insertBefore(SEC, side.firstChild);
-    if (root.MutationObserver && !OBS) { OBS = new MutationObserver(function () { var sd = P.querySelector(".dk-side"); if (sd && sd.firstChild !== SEC) paint(); }); OBS.observe(P, { childList: true }); }   /* the Desk repaints its own HTML */
+    /* under the FX cross-rate matrix when it is there (owner, Dec 15 2026), else first in the column */
+    var want = function (sd) { var fx = sd.querySelector(":scope > #fxx-rail"); return fx ? fx.nextSibling : sd.firstChild; };
+    if (want(side) !== SEC) side.insertBefore(SEC, want(side));
+    if (root.MutationObserver && !OBS) { OBS = new MutationObserver(function () { var sd = P.querySelector(".dk-side"); if (sd && want(sd) !== SEC) paint(); }); OBS.observe(P, { childList: true }); }   /* the Desk repaints its own HTML */
   }
 
   /* ---------- direct polling (browser → Polymarket) ---------- */

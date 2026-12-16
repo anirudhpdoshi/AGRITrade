@@ -22,7 +22,6 @@
   /* ---------- one navigation path ---------- */
   var TOK = 0;
   function lastGrain() {
-    try { var k = root.POSITIONING && POSITIONING.current && POSITIONING.current(); if (activePanel() === "positioning" && GR.indexOf(k) >= 0) return k; } catch (e) {}
     try { var v = JSON.parse(localStorage.getItem("desk.grain") || "null"); if (GR.indexOf(v) >= 0) return v; } catch (e) { var r = localStorage.getItem("desk.grain"); if (GR.indexOf(r) >= 0) return r; }
     return "corn";
   }
@@ -33,11 +32,9 @@
        opened from another grain). From a non-grain page (Positioning, …) they follow the commodity last chosen there or on
        the grain pages, never a default Corn (owner, Dec 15 2026: "it skipped and jumped onto corn"). */
     if (!exact && page === "corn") page = GR.indexOf(cur) >= 0 ? cur : lastGrain();
-    /* one positioning home (owner, Dec 15 2026): a grain's "Open Interest & Positioning" opens the Positioning page on that grain */
-    if (GR.indexOf(page) >= 0 && sub === "deriv" && root.POSITIONING && POSITIONING.pick) {
-      try { POSITIONING.pick(page, sec === "cftc" ? "cftc" : sec === "oi" ? "oi" : null); } catch (e) {}
-      page = "positioning"; sub = null; sec = null;
-    }
+    /* one menu (owner, Dec 15 2026): the old Positioning page is the grain page's Open Interest & Positioning section, on the
+       commodity chosen in the header tiles */
+    if (page === "positioning") { page = GR.indexOf(cur) >= 0 ? cur : lastGrain(); sub = "deriv"; }
     if (sec) { var pg0 = page; setTimeout(function () { openSec(pg0, sub, sec, tok, Date.now()); }, 120); }
     if (g) { var gb = gbar.querySelector('[data-gnav="' + g + '"]'); if (gb && group() !== g) gb.click(); }
     var tb = doc.getElementById("tabbtn-" + page), P = doc.getElementById("panel-" + page);
