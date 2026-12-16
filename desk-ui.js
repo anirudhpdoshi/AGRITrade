@@ -169,7 +169,9 @@
       "</svg>";
     return '<div class="dk-yt dk-yt3"><div class="yhd"><div><b>US vs Canada yields &amp; spread</b><span>' + (liveRow ? '<em class="ylv-tag">● Delayed live ' + esc(new Date(liveTs).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })) + " ET</em> US (≈ estimated tenors) · Canada and the rest: official close " + esc(last) : "Official close " + esc(last)) + " · yields in % · spread and changes in basis points · Δ 7 days and Δ 1 month compare with the last close on or before that date</span></div>" +
       '<div class="ylg"><span><i style="background:#4fc3f7"></i>United States</span><span><i style="background:#ff6b6b"></i>Canada</span><span><i class="b"></i>Spread US − CA (bp chips)</span><span><i class="d"></i>1 month ago</span></div></div>' +
-      table + '<figure class="ych">' + svg + "</figure>" + curveSpreadsHTML() +
+      /* the Desk keeps the curve chart only (owner, Dec 16 2026: "why is this 2 table on the desk?"); the yields table and the curve
+         spreads table live on FX & Rates › Spread monitor */
+      '<figure class="ych">' + svg + "</figure>" +
       '<p class="dk-gnote">US: Treasury par curve. Canada: Bank of Canada T-bills (1M–1Y) and GoC benchmarks (2Y–10Y; 30Y = long benchmark). Canada publishes no 20-year benchmark: the 20-year Canada yield and spread marked ≈ are an estimate (midpoint of the GoC 10-year and long benchmarks), not a quoted bond.</p></div>';
   }
   /* curve spreads (owner, Dec 10 2026): 2s5s, 2s10s and 2s30s for each country and the US − Canada differential, official
