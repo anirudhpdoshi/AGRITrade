@@ -234,6 +234,9 @@
      Source: the World Markets series for that market (Yahoo, daily closes; EMAs computed server-side), compared with that same
      series' last price so the two always match. A market without that history shows no strip. */
   function tint(p, full) { if (p == null || !isFinite(p)) return ""; var a = Math.min(1, Math.abs(p) / full); return ' class="' + (p >= 0 ? "g" : "r") + '" style="--sa:' + (0.08 + 0.22 * a).toFixed(2) + '"'; }
+  /* a click on any EMA row flips every EMA row on the Desk between "% from the EMA" and the EMA price level (owner, Dec 15 2026) */
+  var EM = false; try { EM = localStorage.getItem("desk.dk.ema") === "px"; } catch (e) {}
+  function lvl(v, dec) { var a = Math.abs(v); return a >= 1e6 ? nf(v / 1e6, 2) + "M" : a >= 1000 ? nf(v, 0).replace(/,/g, "") : nf(v, a >= 100 ? 1 : Math.min(dec, 4)); }
   function strips(wid, pc) {
     var w = wid && W(wid); if (!w || w.last == null) return "";
     var p1 = pc != null && pc !== "" && isFinite(num(pc)) ? num(pc) : w.pct;   /* 1D = the card's own change, so the two never disagree */
@@ -243,7 +246,7 @@
     var es = ["9", "20", "50", "200"].filter(function (n) { return E[n] > 0; });
     if (!rs.length && !es.length) return "";
     return '<div class="dk-sg">' + (rs.length ? '<div class="dk-sr">' + r.map(function (x) { return "<span" + tint(x[1], x[2]) + ' title="' + x[0] + ' return">' + "<small>" + x[0] + "</small>" + sg(x[1], 2, "%") + "</span>"; }).join("") + "</div>" : "") +
-      (es.length ? '<div class="dk-se">' + es.map(function (n) { var d = (w.last / E[n] - 1) * 100; return "<span" + tint(d, 6) + ' title="EMA ' + n + " " + nf(E[n] * (/^(corn|soy|wheat|oats)$/.test(wid) ? 0.01 : 1), w.dec != null && !/^(corn|soy|wheat|oats)$/.test(wid) ? w.dec : 4) + " · price " + (d >= 0 ? "above" : "below") + " by " + nf(Math.abs(d), 2) + '%"><small>EMA ' + n + "</small>" + sg(d, 1, "%") + "</span>"; }).join("") + "</div>" : "") + "</div>";
+      (es.length ? '<div class="dk-se' + (EM ? " px" : "") + '" role="button" tabindex="0">' + es.map(function (n) { var gr = /^(corn|soy|wheat|oats)$/.test(wid), lv = E[n] * (gr ? 0.01 : 1), dc = w.dec != null && !gr ? w.dec : 4, d = (w.last / E[n] - 1) * 100; return "<span" + tint(d, 6) + ' title="EMA ' + n + " " + nf(lv, dc) + " · price " + (d >= 0 ? "above" : "below") + " by " + nf(Math.abs(d), 2) + "% · click to show " + (EM ? "% from the EMA" : "EMA price levels") + '"><small>EMA ' + n + "</small>" + (EM ? lvl(lv, dc) : sg(d, 1, "%")) + "</span>"; }).join("") + "</div>" : "") + "</div>";
   }
   function card(o) {
     var k = null, dir = o.up || (/^[−-]/.test(o.ab || o.pc || "") ? -1 : /^\+/.test(o.ab || o.pc || "") ? 1 : 0);   /* the tile wears its move: green up, red down, blue unchanged */
@@ -337,7 +340,7 @@
   var lastH = "";
   function paint() {
     if (!P.classList.contains("active")) return;
-    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + '<p class="dk-sgk"><b class="g"></b>price above the EMA · positive return <b class="r"></b>price below the EMA · negative return · deeper colour = further away / bigger move · EMAs and returns on daily closes</p>' + sBonds() + '</div><aside class="dk-side">' + qK() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026); Macro Watch (predwatch-ui.js) goes above it in the old OABA card's place, and OABA dates live in Key events (owner, Dec 12 2026) */
+    var h = '<div class="dk dk-v2"><div class="dk-main">' + sGrains() + sIdx() + sEnergy() + sMetals() + '<p class="dk-sgk"><b class="g"></b>price above the EMA · positive return <b class="r"></b>price below the EMA · negative return · deeper colour = further away / bigger move · EMAs and returns on daily closes · click any EMA row to switch every card between % from the EMA and the EMA price</p>' + sBonds() + '</div><aside class="dk-side">' + qK() + "</aside></div>";   /* Breakouts beside the feed pane (owner, Dec 1 2026); Macro Watch (predwatch-ui.js) goes above it in the old OABA card's place, and OABA dates live in Key events (owner, Dec 12 2026) */
     if (h === lastH) return; var w = P.querySelector(".dk-kw"), sc = w ? w.scrollTop : 0;
     /* live-wire style (owner, Dec 15 2026): the first paint builds the page; after that only what changed is written into the
        tiles already on screen — no full rebuild, no flicker, nothing jumps, and other modules' parts stay put */
@@ -373,6 +376,8 @@
   P.addEventListener("click", function (e) {
     var g = e.target.closest("[data-dkgo]"); if (g) { e.stopPropagation(); if (root.SHELL) SHELL.go(g.getAttribute("data-dkgo")); return; }
     var g7 = e.target.closest("[data-dkg7]"); if (g7) { GX = g7.getAttribute("data-dkg7") === "1"; try { localStorage.setItem("desk.dk.g7", GX ? "1" : "0"); } catch (x) {} lastH = ""; paint(); return; }
+    if (e.target.closest(".dk-se")) { e.stopPropagation(); EM = !EM; try { localStorage.setItem("desk.dk.ema", EM ? "px" : "pct"); } catch (x) {} lastH = ""; paint();
+      [].forEach.call(P.querySelectorAll(".dk-se"), function (r) { r.classList.remove("fl-ema"); void r.offsetWidth; r.classList.add("fl-ema"); setTimeout(function () { r.classList.remove("fl-ema"); }, 600); }); return; }
     var ct = e.target.closest("[data-dkct]"); if (ct) { e.stopPropagation(); var gk = ct.getAttribute("data-dkct"), gb = doc.querySelector('#gnav .gnav-b[data-gnav="grains"]'); if (gb) gb.click(); if (root.DESK_NAV) setTimeout(function () { DESK_NAV.go(gk, "prices", "grains"); }, 60); return; }
     var kf = e.target.closest("[data-dkkf]"); if (kf) { V.k = kf.getAttribute("data-dkkf"); try { localStorage.setItem("desk.dk.kf", V.k); } catch (x) {} lastH = ""; paint(); return; }
     if (e.target.closest("[data-dkbk]")) { var bb = doc.querySelector('#gnav .gnav-b[data-gnav="breakouts"]'); if (bb) bb.click(); return; }
@@ -380,7 +385,7 @@
     if (e.target.closest("a")) return;
     var m = e.target.closest("[data-dkm]"); if (m) { var k = m.getAttribute("data-dkm"), n = root.SHELL && SHELL.modes ? SHELL.modes(k).n : 1; if (n > 1) { V.mode[k] = ((V.mode[k] || 0) + 1) % n; save(); lastH = ""; paint(); } }
   });
-  P.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-dkm]")) { e.preventDefault(); e.target.click(); } });
+  P.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-dkm],.dk-se")) { e.preventDefault(); e.target.click(); } });
   if (root.MutationObserver) new MutationObserver(function () { lastH = ""; paint(); }).observe(P, { attributes: true, attributeFilter: ["class"] });
   setInterval(paint, 3000); setInterval(tick, 1000);
   /* the same grains panel (Front only / Expand 7M) heads the Grains and Intel menus */

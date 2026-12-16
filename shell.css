@@ -724,7 +724,13 @@ html[data-theme=light] #app-hd>.ah-r>:is(.ah-k,.ah-hp,.rc-btn,.theme-sw):hover{b
 .dk-sg span.r{background:rgba(240,84,84,var(--sa));border-color:rgba(240,84,84,.22);color:#ff9a9a}
 .dk-sgk{margin:-4px 2px 12px;font-size:11px;color:#8494aa}.dk-sgk b{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin:0 4px 0 10px}.dk-sgk b:first-child{margin-left:0}.dk-sgk b.g{background:rgba(52,210,123,.28)}.dk-sgk b.r{background:rgba(240,84,84,.28)}
 html[data-theme=light] .dk-sg span.g{color:#1c8a4f}html[data-theme=light] .dk-sg span.r{color:#c23838}
-#panel-desk .dk-main .dk-tiles{grid-template-columns:repeat(auto-fill,minmax(226px,1fr))!important}   /* room for the four EMA cells (design E) */
+#panel-desk .dk-main .dk-tiles{grid-template-columns:repeat(auto-fill,minmax(192px,1fr))!important;gap:0!important}   /* smaller cards (owner, Dec 15 2026) */
+#panel-desk .dk-main .dk-gc{padding:6px 8px 8px!important}#panel-desk .dk-main .dk-gc .dk-v{font-size:16px!important}#panel-desk .dk-main .dk-gc .dk-d{font-size:11px}
+#panel-desk .dk-main .dk-gc .dk-t{font-size:11px!important}#panel-desk .dk-main .dk-gc .dk-rg{font-size:9px}#panel-desk .dk-main .dk-sg{margin:5px 0 1px;gap:2px}
+#panel-desk .dk-main .dk-sg span{font-size:9.5px;padding:1px 1px 2px}#panel-desk .dk-main .dk-sg span small{font-size:8px}
+.dk-se{cursor:pointer;perspective:400px}.dk-se:hover span{border-color:rgba(170,190,215,.35)}.dk-se:focus-visible{outline:2px solid #38b6c9;outline-offset:1px;border-radius:4px}
+.dk-se.fl-ema span{animation:dkEmaFlip .5s ease}@keyframes dkEmaFlip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@media (prefers-reduced-motion:reduce){.dk-se.fl-ema span{animation:none}}
 @media (max-width:640px){#panel-desk .dk-main .dk-tiles{grid-template-columns:minmax(0,1fr)!important}}
 .dk-se span{font-size:10px;padding-left:1px;padding-right:1px;letter-spacing:-.02em}
 /* phones: the cross-rate matrix stays a matrix (the global phone rule turns tables into stacked cards) */

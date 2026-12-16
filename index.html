@@ -103,6 +103,8 @@ body.locked > :not(#gateOverlay){filter:blur(14px);pointer-events:none;user-sele
     window.DESK_LOCKED=false; ss(KEY,"ok"); touch();
     document.body.classList.remove("locked"); ov.style.display="none"; lk.style.display="block"; err.textContent="";
     try{ window.dispatchEvent(new Event("desk:unlock")); }catch(e){}
+    /* every passcode entry lands on the Desk (owner, Dec 15 2026) */
+    (function land(n){ if(window.DESK_NAV){ try{ DESK_NAV.go("desk"); }catch(e){} } else if(n<20) setTimeout(function(){ land(n+1); }, 150); })(0);
   }
   /* the passcode check: it must decrypt the vault (authenticated, so a wrong passcode fails); the stream key comes out with it */
   async function unseal(pw){
@@ -460,11 +462,11 @@ window.DESK_RL=RL;})();</script>
 <link rel="stylesheet" href="ui-protocol.css?v=20261122a">
 <link rel="stylesheet" href="ui-polish.css?v=20261201x">
 <link rel="stylesheet" href="soft.css?v=20261130e">
-<link rel="stylesheet" href="shell.css?v=20261215h">
+<link rel="stylesheet" href="shell.css?v=20261215i">
 <link rel="stylesheet" href="terminal.css?v=20261210a">
 <script src="shell.js?v=20261215e"></script>
 <script src="grain-months.js?v=20261202m"></script>
-<script src="desk-ui.js?v=20261215g"></script>
+<script src="desk-ui.js?v=20261215i"></script>
 <script src="market-ui.js?v=20261215a"></script>
 </body>
 </html>
