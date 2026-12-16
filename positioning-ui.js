@@ -43,14 +43,21 @@
   var GR = ["corn", "soybeans", "wheat"], NAME = { corn: "Corn", soybeans: "Soybeans", wheat: "Wheat" };
   /* every report shows its own sections only (owner, Nov 22 2026): nothing appears under two tabs — CFTC, open interest and the
      futures roll each have their own report; Derivatives Positions shows the rest of the derivatives page */
-  var REPORTS = [["cftc", "CFTC Traders Positions"], ["exports", "Export Sales"], ["deriv", "Derivatives Positions"], ["chain", "Options Chain"],   /* Open Interest report hidden (owner, Nov 22 2026): the Options Chain carries OI per strike; mountOi kept */ ["roll", "Futures Roll & Carry"], ["x_metals", "Metals · CFTC"], ["x_energy", "WTI crude · CFTC"], ["x_rates", "Treasuries · CFTC"]];   /* owner, Dec 4 2026: same CFTC format beyond grains */
+  /* one home per report (owner, Dec 15 2026: "multiple positioning … consolidate, don't hide anything, don't skip anything").
+     Positioning holds the positioning reports; the grain page's "Open Interest & Positioning" section now opens this page for
+     the same grain (shell-nav.js). Options chain, roll & carry and export sales live on the grain pages, so their entries here
+     open that grain's section instead of showing a second copy. */
+  var REPORTS = [["cftc", "CFTC Traders Positions"], ["deriv", "Derivatives Positions"], ["oi", "Open Interest by strike"], ["x_energy", "WTI crude · CFTC"], ["x_rates", "Treasuries · CFTC"]];   /* owner, Dec 4 2026: same CFTC format beyond grains */
+  var LINKS = [["chain", "Options Chain ↗", "prices#chain", "Opens this grain's options chain (Futures, Options & Roll)"], ["roll", "Futures Roll & Carry ↗", "prices#carry", "Opens this grain's roll, carry and curve (Futures, Options & Roll)"],
+    ["exports", "Export Sales ↗", "fund#exp", "Opens this grain's export sales (Fundamentals)"]];
   var OWN = { cftc: ["cftc"], oi: ["oi"], roll: ["carry", "spc"], chain: ["chain"] };
   var KEY = "desk.positioning", UNA = "—";
   var st = { report: "cftc", commodity: "corn" };
   try { var s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; if (s.report) st.report = s.report; if (s.commodity) st.commodity = s.commodity; } catch (e) {}
   if (GR.indexOf(st.commodity) < 0) { try { st.commodity = JSON.parse(localStorage.getItem("desk.grain") || '"corn"') || "corn"; } catch (e) { st.commodity = "corn"; } }
   if (GR.indexOf(st.commodity) < 0 && st.commodity !== "fx") st.commodity = "corn";
-  if (st.report === "oi") st.report = "chain";
+  if (/^(chain|roll|exports)$/.test(st.report)) st.report = "cftc";
+  if (st.report === "x_metals") st.report = "cftc";   /* metals CFTC moved to the Metals menu (owner, Dec 15 2026) */
   if (!REPORTS.some(function (r) { return r[0] === st.report; })) st.report = "cftc";
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function esc(s) { return DeskCore.esc(s); }
@@ -176,9 +183,12 @@
   }
   /* ---- Futures Roll & Carry: the roll tile (OI migration, day by day, roll statistics) and the curve & calendar tile ---- */
   function mountRoll(body, k) {
-    var saved = ensureEnhanced(k, "deriv");
-    var nodes = cloneFrom(k, "deriv", function (ch) { return (ch.classList && ch.classList.contains("roll-tile")) || OWN.roll.indexOf(ch.getAttribute("data-sec")) >= 0; });
+    /* the roll tile and the curve / spread charts moved to the grain page's Futures & Options ("prices") section (Dec 2026),
+       so look there first and in Derivatives second (owner, Dec 15 2026: soybeans / wheat showed nothing) */
+    var isRoll = function (ch) { return (ch.classList && ch.classList.contains("roll-tile")) || OWN.roll.indexOf(ch.getAttribute("data-sec")) >= 0; };
+    var saved = ensureEnhanced(k, "prices"), nodes = cloneFrom(k, "prices", isRoll);
     restoreSub(k, saved);
+    if (!nodes.length) { saved = ensureEnhanced(k, "deriv"); nodes = cloneFrom(k, "deriv", isRoll); restoreSub(k, saved); }
     if (!nodes.length) { fallback(body, "Futures Roll & Carry", "no roll or carry tiles in the dataset for " + NAME[k] + "."); return; }
     appendAll(body, nodes);
   }
@@ -237,7 +247,8 @@
     }
     var G = DATA.grains[k];
     if (!G) { P.innerHTML = '<div class="tile wide"><h2>Positioning / Open Interest</h2><p>' + UNA + " — no data for " + esc(NAME[k] || k) + " in the dataset.</p></div>"; return; }
-    var tabs = '<div class="pos-tabs" role="tablist" aria-label="Positioning reports">' + REPORTS.map(function (r) { return '<button type="button" role="tab" data-pos-report="' + r[0] + '" aria-selected="' + (r[0] === st.report) + '">' + esc(r[1]) + "</button>"; }).join("") + "</div>";
+    var tabs = '<div class="pos-tabs" role="tablist" aria-label="Positioning reports">' + REPORTS.map(function (r) { return '<button type="button" role="tab" data-pos-report="' + r[0] + '" aria-selected="' + (r[0] === st.report) + '">' + esc(r[1]) + "</button>"; }).join("") +
+      LINKS.map(function (r) { return '<button type="button" data-pos-go="' + r[2] + '" title="' + esc(r[3]) + '">' + esc(r[1]) + "</button>"; }).join("") + "</div>";
     var slicer = '<div class="gr-slicer" role="group" aria-label="Commodity"><span>Commodity</span>' + GR.map(function (x) { return '<button type="button" data-pos-pick="' + x + '" aria-pressed="' + (x === k) + '">' + NAME[x] + "</button>"; }).join("") + "</div>";
     P.innerHTML = '<div class="pos-wrap">' + tabs + '<div class="pos-body"></div></div>';   /* commodity comes from the left price tiles */
     var body = P.querySelector(".pos-body");
@@ -273,6 +284,8 @@
       return;
     }
     if (t.closest("[data-stk]")) { setTimeout(render, 60); return; }
+    var gl = t.closest("[data-pos-go]");
+    if (gl) { ev.stopPropagation(); if (root.DESK_NAV) DESK_NAV.go(st.commodity, gl.getAttribute("data-pos-go"), null, true); return; }
     var r = t.closest("[data-pos-report]");
     if (r) { st.report = r.getAttribute("data-pos-report"); save(); render(); return; }
     var c = t.closest("[data-pos-pick]");
@@ -281,16 +294,19 @@
        the original handlers on the grain page; re-clone once they land. */
     if (t.closest("[data-prow],[data-oid],[data-oiv],[data-side],[data-dash]")) setTimeout(render, 90);
   });
-  root.addEventListener("desk:data", render);
+  root.addEventListener("desk:data", quietRender);
   /* No script in the desk dispatches "desk:data" today (live.js re-renders
      through renderAll instead), so wrap renderAll the way obs-ui.js and
      grains-ui.js do: every data refresh re-clones the reports. Without this
      the panel would keep the clones from page load while the grain pages
      moved on. */
   var ra = root.renderAll;
-  if (typeof ra === "function") root.renderAll = function () { var r = ra.apply(this, arguments); try { render(); } catch (e) {} return r; };
+  /* a data refresh re-clones only the page on screen and keeps the reader's place (owner, Dec 15 2026: "the app refreshes or
+     jumps or resets"); a hidden page is re-cloned when it is opened (MutationObserver below) */
+  function quietRender() { if (!P.classList.contains("active")) return; var y = root.scrollY; render(); if (Math.abs(root.scrollY - y) > 2) root.scrollTo(0, y); }
+  if (typeof ra === "function") root.renderAll = function () { var r = ra.apply(this, arguments); try { quietRender(); } catch (e) {} return r; };
   root.addEventListener("desk:unlock", function () { setTimeout(render, 300); });
   if (root.MutationObserver) new MutationObserver(function () { if (P.classList.contains("active")) render(); }).observe(P, { attributes: true, attributeFilter: ["class"] });
   if (root.DATA) render();
-  root.POSITIONING = { render: render, current: function () { return st.commodity; }, pick: function (k) { if (GR.indexOf(k) < 0 && k !== "fx") return; st.commodity = k; save(); render(); } };
+  root.POSITIONING = { render: render, current: function () { return st.commodity; }, pick: function (k, rep) { if (GR.indexOf(k) < 0 && k !== "fx") return; st.commodity = k; if (rep && REPORTS.some(function (r) { return r[0] === rep; })) st.report = rep; save(); render(); } };
 })(window);

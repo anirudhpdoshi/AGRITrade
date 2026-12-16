@@ -319,7 +319,11 @@
   /* Breakouts as a header trigger (Tools pill folds into it): live count of today's events */
   function brk() { var R = doc.getElementById("ah-r"), hp = doc.getElementById("ah-hp"); if (!R || !hp) return; var e = doc.getElementById("ah-bk");
     if (!e) { e = doc.createElement("button"); e.type = "button"; e.id = "ah-bk"; e.className = "ah-hp u-no bk"; e.title = "Breakouts scanner (B)"; e.addEventListener("click", function () { var b = doc.querySelector('#gnav .gnav-b[data-gnav="breakouts"]'); if (b) b.click(); }); R.insertBefore(e, hp); }
-    var D = root.BREAKOUTS && BREAKOUTS.data && BREAKOUTS.data(), n = D && D.events ? D.events.length : null, h = "⚡ BREAKOUTS" + (n != null ? " <b>" + n + (n >= 600 ? "+" : "") + "</b>" : "");
+    var D = root.BREAKOUTS && BREAKOUTS.data && BREAKOUTS.data(), n = D && D.events ? D.events.length : null, h = "⚡ BREAKOUTS" + (n != null ? " <b>" + n + (n >= 600 ? "+" : "") + "</b> <small>today</small>" : "");
+    /* say what it is (owner, Dec 15 2026: "don't even know what it is for") */
+    var tt = "Breakouts scanner — open it with a click or the B key.\n" + (n != null ? (n >= 600 ? "600+ (the scanner keeps the latest 600)" : n) + " price events so far today: " : "Price events: ") +
+      "new day / 52-week highs and lows and moving-average crossings across the S&P 100, your watchlist, North American indexes and currencies.\nYahoo prices, about 15 min delayed; scanned every 5 min on weekdays.";
+    if (e.title !== tt) e.title = tt;
     if (e._h !== h) { e.innerHTML = h; e._h = h; } }
   setInterval(onDesk, 500);
   function land() { var done = false; try { done = sessionStorage.getItem("desk.landed") === "1"; } catch (e) {} if (done) return;
