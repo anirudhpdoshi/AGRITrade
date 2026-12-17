@@ -365,7 +365,9 @@
      2. markets the browser stream carries tick by tick (OANDA spot / CFD via Finnhub, after the passcode) get a LIVE line under
         the price that updates and flashes on every tick: a spot proxy with its own label, never written over the contract quote. */
   var WP = {}, WT0 = 0;
-  var TSYM = { corn: "CORN_USD", soybeans: "SOYBN_USD", wheat: "WHEAT_USD", spx: "SPX500_USD", ndx: "NAS100_USD", dji: "US30_USD", rut: "US2000_USD",
+  /* corn, soybeans and wheat stay on their option-month futures quotes only: the stream's CFD prices are not interchangeable with
+     the contract (owner, Dec 17 2026) */
+  var TSYM = { spx: "SPX500_USD", ndx: "NAS100_USD", dji: "US30_USD", rut: "US2000_USD",
     /* the index CFDs follow the cash indices: they drive the S&P / Nasdaq / Dow / Russell cards only. The ES / NQ / YM / RTY
        futures cards keep their own contract quotes (owner, Dec 17 2026: "Dow is duplicated, so is Nasdaq") */
     wti: "WTICO_USD", brent: "BCO_USD", natgas: "NATGAS_USD",
