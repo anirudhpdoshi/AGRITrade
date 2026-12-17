@@ -33,7 +33,7 @@
     ["deep", "Deep dives", ""]];
   /* classification follows the Conference Board's leading / coincident / lagging framework, extended to the series the desk carries */
   var CLS = {
-    us_claims: "lead", us_permits: "lead", us_starts: "lead", us_ism: "lead", us_ism_svc: "lead", us_umich: "lead", us_hours: "lead", us_nfci: "lead", us_durable: "lead", us_factory: "lead", us_nhs: "lead", us_jolts: "lead",
+    us_claims: "lead", us_permits: "lead", us_starts: "lead", us_ism: "lead", us_ism_svc: "lead", us_phil: "lead", us_umich: "lead", us_hours: "lead", us_nfci: "lead", us_durable: "lead", us_factory: "lead", us_nhs: "lead", us_jolts: "lead",
     us_nfp: "coin", us_adp: "coin", us_indpro: "coin", us_pinc: "coin", us_pspend: "coin", us_retail: "coin", us_gdp: "coin",
     us_ur: "lag", us_udur: "lag", us_cclaims: "lag", us_cpi: "lag", us_core_cpi: "lag", us_pce: "lag", us_core_pce: "lag", us_ppi: "lag", us_import: "lag", us_ahe: "lag", us_isratio: "lag", us_busloans: "lag", us_ccinc: "lag",
     ca_permits: "lead", ca_starts: "lead", ca_ivey: "lead", ca_vac: "lead",
@@ -70,6 +70,7 @@
     us_nhs: "New home sales — signed contracts on newly built homes; reacts quickly to mortgage rates.",
     us_ism: "ISM manufacturing PMI — purchasing managers' survey; above 50 means factory activity is expanding.",
     us_ism_svc: "ISM services PMI — the same survey for services, the larger part of the economy.",
+    us_phil: "Philadelphia Fed manufacturing survey — general business activity in the Third District; above 0 means more firms report growth than decline. Out mid-month, ahead of ISM.",
     us_umich: "University of Michigan consumer sentiment — how households feel about finances and the economy.",
     us_nfci: "Chicago Fed financial conditions — below zero means credit is easier than average; tightening often leads slowdowns.",
     us_isratio: "Inventories-to-sales ratio — a rising ratio means goods are piling up; it peaks after demand has slowed.",

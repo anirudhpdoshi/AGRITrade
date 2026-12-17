@@ -182,6 +182,7 @@
     var k = relKey(e); if (!LD || !LD.at || !k || !k.macro) return ""; var m = window.mfind && mfind(k.macro); if (!m) return "";
     var a = /m\/m/.test(e.label) ? "m/m" : /y\/y/.test(e.label) ? "y/y" : "", b = m.measure || "";
     if (!a || !b || a === b || (b === "m/m change" && a === "m/m")) return window.mval ? mval(m, m.value) : m.value;
+    if (a === "m/m" && m.mm && m.mm.value != null && m.mm.period === String(m.obs_date || "").slice(0, 7)) return (m.mm.value === 0 ? "0.0" : m.mm.value.toFixed(1)) + "%";   /* same index, its m/m */
     var CD = DATA.cpi_detail, it = a === "m/m" && CPIC[k.macro] && CD && CD.month === String(m.obs_date || "").slice(0, 7) && (CD.items || []).filter(function (x) { return x.c === CPIC[k.macro]; })[0];
     var v = it && it.mm ? it.mm[it.mm.length - 1] : null;
     return v == null ? "" : (v === 0 ? "0.0" : v.toFixed(1)) + "%";
@@ -265,7 +266,7 @@
     [/Non-?Farm|Nonfarm/i, "us_nfp"], [/^Unemployment Rate/, "us_ur"], [/Average Hourly Earnings/, "us_ahe"], [/^Retail Sales m\/m/, "us_retail"], [/UoM|Michigan/, "us_umich"], [/Federal Funds Rate|FOMC Statement/, "us_policy"], [/^Core PPI|^PPI m\/m/, "us_ppi"], [/^Import Prices/, "us_import"],
     [/^JOLTS/, "us_jolts"], [/^ADP Non-?Farm/i, "us_adp"], [/^Factory Orders/, "us_factory"], [/Durable Goods/, "us_durable"], [/^Industrial Production/, "us_indpro"],
     [/^Personal Income/, "us_pinc"], [/^Personal Spending/, "us_pspend"], [/^PCE Price Index/, "us_pce"], [/^Building Permits/, "us_permits"], [/^Housing Starts/, "us_starts"],
-    [/^New Home Sales/, "us_nhs"], [/^ISM Manufacturing PMI/, "us_ism"], [/^ISM Services PMI/, "us_ism_svc"], [/^Continuing Claims/, "us_cclaims"]];
+    [/^New Home Sales/, "us_nhs"], [/^ISM Manufacturing PMI/, "us_ism"], [/^ISM Services PMI/, "us_ism_svc"], [/^Continuing Claims/, "us_cclaims"], [/^Philly Fed Manufacturing/, "us_phil"]];
   var MAPC = [[/Trimmed|CPI-?trim/i, "ca_trim"], [/Median CPI|CPI-?median/i, "ca_median"], [/^CPI m\/m|^CPI y\/y/, "ca_cpi"], [/Employment Change/, "ca_emp"], [/^Unemployment Rate/, "ca_ur"], [/^GDP m\/m/, "ca_gdp"],
     [/^Core Retail Sales/, "ca_retail_ex"], [/^Retail Sales m\/m/, "ca_retail"], [/Overnight Rate|BOC Rate Statement/, "ca_policy"],
     [/^Manufacturing Sales/, "ca_mfg"], [/^Wholesale Sales/, "ca_whl"], [/^Building Permits/, "ca_permits"], [/^Housing Starts/, "ca_starts"], [/^IPPI|Industrial Product Price/, "ca_ippi"],

@@ -48,6 +48,7 @@ MACRO = [
     ("us_pinc",     "Personal income",     "us", "fred", "PI",              "pct",   "%",  1, "up",   (15000, 40000)),
     ("us_pspend",   "Personal spending",   "us", "fred", "PCE",             "pct",   "%",  1, "up",   (12000, 35000)),
     ("us_import",   "Import prices",       "us", "fred", "IR",              "yoy",   "%",  1, "heat", (80, 220)),
+    ("us_phil",     "Philly Fed manufacturing", "us", "fred", "GACDFSA066MSFRBPHI", "level", "", 1, "up", (-100, 100)),
     # housing (thousands of units, seasonally adjusted annual rate)
     ("us_starts",   "Housing starts (SAAR)",      "us", "fred", "HOUST",           "raw",   "K",  0, "up",   (500, 2500)),
     ("us_permits",  "Building permits (SAAR)",    "us", "fred", "PERMIT",          "raw",   "K",  0, "up",   (500, 2500)),
@@ -384,14 +385,14 @@ def _bizday(y, m, n):
 FF_MAP = {("USD", "ISM Manufacturing PMI"): "us_ism", ("USD", "ISM Services PMI"): "us_ism_svc", ("CAD", "Ivey PMI"): "ca_ivey",
           ("USD", "JOLTS Job Openings"): "us_jolts", ("USD", "ADP Non-Farm Employment Change"): "us_adp", ("USD", "Factory Orders m/m"): "us_factory",
           ("USD", "Durable Goods Orders m/m"): "us_durable", ("USD", "Industrial Production m/m"): "us_indpro", ("USD", "PPI m/m"): "us_ppi",
-          ("USD", "Personal Income m/m"): "us_pinc", ("USD", "Personal Spending m/m"): "us_pspend", ("USD", "Import Prices m/m"): "us_import",
+          ("USD", "Personal Income m/m"): "us_pinc", ("USD", "Personal Spending m/m"): "us_pspend", ("USD", "Import Prices m/m"): "us_import", ("USD", "Philly Fed Manufacturing Index"): "us_phil",
           ("USD", "Housing Starts"): "us_starts", ("USD", "Building Permits"): "us_permits", ("USD", "New Home Sales"): "us_nhs",
           ("USD", "Core PCE Price Index m/m"): "us_pce",
           ("CAD", "Housing Starts"): "ca_starts", ("CAD", "Building Permits m/m"): "ca_permits", ("CAD", "Manufacturing Sales m/m"): "ca_mfg",
           ("CAD", "Wholesale Sales m/m"): "ca_whl", ("CAD", "IPPI m/m"): "ca_ippi"}
 # the weekly feed's forecast is used only where it is in the desk's own unit (m/m % vs m/m %, level vs level); otherwise date only
 FF_UNIT = {"us_jolts": 1000, "us_adp": 1, "us_factory": 1, "us_durable": 1, "us_indpro": 1, "us_pinc": 1, "us_pspend": 1,
-           "us_starts": 1000, "us_permits": 1000, "us_nhs": 1000, "ca_starts": 1, "ca_whl": 1, "us_ism": 1, "us_ism_svc": 1, "ca_ivey": 1}
+           "us_starts": 1000, "us_permits": 1000, "us_nhs": 1000, "ca_starts": 1, "ca_whl": 1, "us_phil": 1, "us_ism": 1, "us_ism_svc": 1, "ca_ivey": 1}
 
 
 def _ffnum(x):
@@ -566,6 +567,14 @@ def macro(D, N, only=None):
                         "src": label})
             if longp:
                 out[-1]["long"] = longp
+            # y/y series also carry the month's m/m change of the same index, so a calendar row titled "m/m" (Import Prices m/m,
+            # IPPI m/m) shows its own measure (owner, Dec 17 2026: outcome of today's releases)
+            if how == "yoy" and fq == "M" and len(raw) > 2:
+                def _nxt(ym):
+                    y_, m_ = int(ym[:4]), int(ym[5:7]); return f"{y_ + 1}-01" if m_ == 12 else f"{y_}-{m_ + 1:02d}"
+                if _nxt(raw[-2][0][:7]) == raw[-1][0][:7] and raw[-2][1]:
+                    out[-1]["mm"] = {"period": raw[-1][0][:7], "value": round((raw[-1][1] / raw[-2][1] - 1) * 100, dec),
+                                     "prior": round((raw[-2][1] / raw[-3][1] - 1) * 100, dec) if _nxt(raw[-3][0][:7]) == raw[-2][0][:7] and raw[-3][1] else None}
             _track(out[-1], old.get(key), pts_all)
             if not out[-1].get("seen_at"):   # first time on the desk: if its scheduled release just passed, that is when it printed
                 for at in sorted((D.get("release_cal") or {}).get(key, {}).get("dates", []), reverse=True):

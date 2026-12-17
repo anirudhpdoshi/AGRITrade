@@ -35,6 +35,7 @@
     var now = Date.now(), out = [], seen = {};
     feed().forEach(function (m) {
       if (!m || !m.t || now - m.t > BAN_MS || m.t > now + 60000 || hidden[m.id] || !isBreaking(m)) return;
+      if (m.k === "release") return;   /* scheduled prints have their own release banner above, with forecast, prior and USD/CAD read (Dec 17 2026) */
       var x = info(m), k = (x.txt || "").slice(0, 60).toLowerCase(); if (!x.txt || seen[k]) return; seen[k] = 1;
       out.push({ id: m.id, t: m.t, txt: x.txt, src: x.src || "Desk", url: x.url });
     });

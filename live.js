@@ -181,7 +181,12 @@
       '<span class="ss-item"><span class="dot ' + (fx.open ? "on" : "off") + '"></span>' + fx.label + '</span>' +
       '<span class="ss-item"><span class="dot ' + gr.state + '"></span>' + gr.label + '</span>' +
       (nx ? '<span class="ss-item">Next high-impact: ' + nx.names + ' in <span class="countdown">' + cd + '</span></span>' : '') +
-      '</div>' + policyBanner(now.getTime());
+      '</div>';
+    /* the decision and release banners sit in their own host right under the header: the old status strip is hidden by the shell,
+       which hid the banners with it (owner, Dec 17 2026: "the breaking news banner is not reflecting on top") */
+    var bh = $("pw-banner"), bx = policyBanner(now.getTime()) + macroBanner(now.getTime());
+    if (!bh) { bh = document.createElement("div"); bh.id = "pw-banner"; bh.setAttribute("aria-live", "assertive"); el.parentNode.insertBefore(bh, el.nextSibling); }
+    if (bh._h !== bx) { bh._h = bx; bh.innerHTML = bx; }
     /* the 1-second tick only rewrites the clock and countdown text; the strip (and its buttons) is rebuilt only when
        something else changed, so a click never lands on an element that was just replaced (UI-FIX-08) */
     var key = html.split(clk).join("").split('<span class="countdown">' + cd).join("");
@@ -242,8 +247,41 @@
     });
     return rows.join("");
   }
+  /* release banner (owner, Dec 17 2026: "events that expired today — what was the outcome? the breaking banner is not on top"):
+     every scheduled US / Canada print that lands on the desk shows here in red for 4 hours, or until dismissed, grouped by
+     release time: actual vs forecast (else vs prior) and what it means for USD/CAD. Policy rates keep their own banner above. */
+  function mvFmt(m, v) { if (v == null || !isFinite(v)) return "—"; var u = m.unit === "K" ? "K" : m.unit || "";
+    return (m.measure === "m/m" && v > 0 ? "+" : "") + (+v).toLocaleString("en-US", { minimumFractionDigits: m.dec || 0, maximumFractionDigits: m.dec || 0 }) + u; }
+  function macroBanner(now) {
+    if (!window.DATA) return "";
+    var L = (DATA.macro || []).concat(DATA.macro_extra || []).filter(function (m) { var t = m.seen_at ? Date.parse(m.seen_at) : NaN;
+      return isFinite(t) && now - t >= 0 && now - t < 4 * 3600000 && !m.chart_only && m.freq !== "D" && m.value != null; });
+    if (!L.length) return "";
+    /* one row for every print of the last 4 hours, newest release first, each tagged with its country and time */
+    /* grouped by the scheduled release time (a print the desk read at 8:42 belongs to the 8:30 release) */
+    function schedOf(m) { var seen = Date.parse(m.seen_at), best = seen;
+      (((DATA.release_cal || {})[m.key] || {}).dates || []).concat(m.cons && m.cons.at ? [m.cons.at] : []).forEach(function (d) {
+        var a = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(d); if (!a || typeof window.zonedMs !== "function") return;
+        var t = window.zonedMs(+a[1], +a[2], +a[3], +a[4], +a[5], "America/Toronto"); if (t <= seen && seen - t < 2 * 3600000 && (best === seen || t > best)) best = t; });
+      if (best === seen && seen % 1800000 < 15 * 60000) best = seen - seen % 1800000;   /* no schedule on file: the :00 / :30 slot it landed in */
+      return best; }
+    L.sort(function (a, b) { return schedOf(b) - schedOf(a) || (a.group === "ca") - (b.group === "ca"); });
+    var hid = "mac" + L.map(function (m) { return m.key + m.period; }).join("|"); if (pwHidden[hid]) return "";
+    var last = "", items = L.map(function (m) {
+      var us = m.group !== "ca", t = schedOf(m), grp = (us ? "US" : "CA") + " " + etHM(t), head = grp !== last ? '<i class="pwb-g">' + grp + "</i> " : ""; last = grp;
+      var c = m.cons && m.cons.forecast != null ? +m.cons.forecast : null, ref = c != null ? c : m.prior, d = ref == null ? 0 : m.value - ref;
+      var strong = m.good === "down" ? d < 0 : d > 0, flat = Math.abs(d) < Math.pow(10, -(m.dec || 1)) / 2;
+      var imp = flat ? "" : ' <em class="pwb-i ' + ((strong === us) ? "u" : "d") + '">' + (strong === us ? "▲" : "▼") + " USD/CAD</em>";
+      return head + "<b>" + bannerEsc(m.name) + "</b> " + bannerEsc(m.period || "") + (m.measure ? " " + m.measure : "") + ": <b>" + mvFmt(m, m.value) + "</b>" +
+        (m.mm && m.mm.value != null && m.mm.period === String(m.obs_date || "").slice(0, 7) ? " (m/m " + (m.mm.value > 0 ? "+" : "") + m.mm.value.toFixed(m.dec || 1) + "%)" : "") +
+        (c != null ? " vs " + mvFmt(m, c) + " f/c" : "") + (m.prior != null ? " (prior " + mvFmt(m, m.prior) + ")" : "") + imp;
+    });
+    return '<div class="pwb out mac" role="alert"><b class="pwb-tag">BREAKING · RELEASES</b><span>' + items.join('<i class="pwb-sep"> · </i>') + "</span>" +
+      '<button type="button" class="pwb-go" data-pw-events>All events →</button><button type="button" class="pwb-x" data-pw-hide="' + bannerEsc(hid) + '" aria-label="Dismiss">✕</button></div>';
+  }
   document.addEventListener("click", function (ev) {
     var t = ev.target.closest ? ev.target : null; if (!t) return;
+    if (t.closest("[data-pw-events]")) { if (window.DESK_NAV) DESK_NAV.go("events"); return; }
     var h = t.closest("[data-pw-hide]");
     if (h) { pwHidden[h.getAttribute("data-pw-hide")] = 1; try { localStorage.setItem("desk.pwBannerHidden", JSON.stringify(pwHidden)); } catch (e) {} paintStrip(); syncStripHeight(); return; }
     if (!t.closest("[data-pw-refresh]") || pwRefreshing) return;
@@ -512,6 +550,8 @@
     ".pwb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px auto 0;max-width:1920px;padding:7px 12px;border-radius:8px;font-size:13px;line-height:1.45;text-align:left}" +
     ".pwb span{flex:1 1 320px;min-width:0}.pwb-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;padding:2px 8px;border-radius:4px;white-space:nowrap}" +
     ".pwb.out{background:#DC2626;color:#fff}.pwb.out .pwb-tag{background:#fff;color:#DC2626}" +
+    ".pwb.mac{background:linear-gradient(90deg,#b91c1c,#7f1d1d)}.pwb-i{font-style:normal;font-weight:700;font-size:11.5px;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.25)}.pwb-i.u{color:#b6f5d2}.pwb-i.d{color:#ffd0d0}.pwb-sep{font-style:normal;opacity:.6}.pwb-g{font-style:normal;font:600 10.5px 'IBM Plex Mono',monospace;background:rgba(255,255,255,.18);padding:1px 6px;border-radius:4px;margin-left:2px}" +
+    ".pwb-go{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:2px 9px;font:600 12px 'IBM Plex Sans',sans-serif;cursor:pointer}" +
     ".pwb.wait{background:#3a2a10;color:#f6d38f;border:1px solid #8a6a1f}.pwb.wait .pwb-tag{background:#e8a33d;color:#1a1206}" +
     ".pwb.stale{background:#3d1a18;color:#ffb3ad;border:1px solid #8e3a33}.pwb.stale .pwb-tag{background:#e0655f;color:#1a0806}" +
     ".pwb.pre{background:#12283a;color:#bfe3ec;border:1px solid #2f6a80}.pwb.pre .pwb-tag{background:#38b6c9;color:#06161c}" +
