@@ -98,6 +98,8 @@
   /* home (owner, Dec 17 2026: "this FX needs to go up and be next to the events tab"): in the Feed rail right under Key events,
      on every page, whenever the Feed is open; with the Feed closed it falls back to the top of the Desk's right column */
   function kevRail() { var k = doc.getElementById("kev-rail"); return k && k.offsetParent !== null ? k : null; }
+  /* the Feed redraws its body; Key events re-inserts itself at once and calls this so the FX table follows in the same frame */
+  root.FXX_PLACE = function () { var kr = kevRail(); if (SEC && kr && kr.nextSibling !== SEC) kr.parentNode.insertBefore(SEC, kr.nextSibling); };
   function paint() {
     var P = doc.getElementById("panel-desk"), side = P && P.querySelector(".dk-side"), kr = kevRail(); if (!side && !kr) return;
     if (!SEC) { SEC = doc.createElement("section"); SEC.id = "fxx-rail"; SEC.className = "kev-rail fxx-rail no-nf zm-no"; SEC.setAttribute("aria-label", "FX cross rates"); }

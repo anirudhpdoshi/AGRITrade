@@ -152,6 +152,7 @@
     if (!KR) { KR = doc.createElement("section"); KR.id = "kev-rail"; KR.className = "kev-rail"; KR.setAttribute("aria-label", "Key events"); }
     var h = railHTML(); if (h !== KRH) { KR.innerHTML = h; KRH = h; fillCd(KR); }
     if (KR.previousSibling !== hd) hd.parentNode.insertBefore(KR, hd.nextSibling);
+    if (root.FXX_PLACE) try { FXX_PLACE(); } catch (x) {}
     if (root.MutationObserver && (!KROBS || KROBS._r !== hd.parentNode)) { if (KROBS) KROBS.disconnect(); KROBS = new MutationObserver(function () { var h2 = doc.querySelector(".fr-head"); if (h2 && KR.previousSibling !== h2) rail(); }); KROBS._r = hd.parentNode; KROBS.observe(hd.parentNode, { childList: true }); }
     return hd.offsetParent !== null;
   }

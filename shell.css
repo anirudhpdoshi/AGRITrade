@@ -757,3 +757,9 @@ html[data-theme=light] .dk-sg span.g{color:#1c8a4f}html[data-theme=light] .dk-sg
 @container ahd (max-width:1320px){#app-hd .ws-s{padding:6px 7px!important;font-size:13px!important}#app-hd .ws-s svg{width:15px!important;height:15px!important}}
 @container ahd (max-width:1120px){#app-hd .ws-s svg{display:none!important}}
 html[data-theme=light] #app-hd{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(244,247,251,.92))!important;border-color:rgba(15,23,42,.12)!important}
+/* narrow header (feed open on a laptop): tools never clip under the brand — they stay right-aligned while they fit and the least
+   used ones drop out; a menu that has to wrap starts at the left instead of spreading a lone item to each edge (Dec 17 2026) */
+#app-hd>.ah-r{justify-content:safe flex-end!important}
+@container ahd (max-width:1080px){#app-hd .ss-chip,#app-hd>.ah-r>.dz-sw{display:none!important}}
+@container ahd (max-width:900px){#app-hd>.ah-r>.ah-k{display:none!important}}
+@container ahd (max-width:1180px){#app-hd>.ah-ws .ws-seg{justify-content:flex-start!important;column-gap:2px!important}}
