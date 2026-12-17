@@ -14,7 +14,20 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var V = { f: "all", mode: {} }; try { var sv = JSON.parse(localStorage.getItem("desk.dk") || "{}"); if (sv.f) V.f = sv.f; if (sv.mode) V.mode = sv.mode; } catch (e) {}
   function save() { try { localStorage.setItem("desk.dk", JSON.stringify({ f: V.f, mode: V.mode })); } catch (e) {} }
-  function W(id) { try { var D = root.WORLD && WORLD._data(); return D && D.instruments.filter(function (x) { return x.id === id; })[0] || null; } catch (e) { return null; } }
+  function W0(id) { try { var D = root.WORLD && WORLD._data(); return D && D.instruments.filter(function (x) { return x.id === id; })[0] || null; } catch (e) { return null; } }
+  /* the same contract's latest 1-minute bar from the 5-minute breakouts run (owner, Dec 17 2026: "get prices for frozen fields"):
+     used when it is newer than the World Markets quote and within 3 % of it; change and range are re-worked against the same
+     previous close, so the card stays one consistent series */
+  var WQ = {};
+  function W(id) { var w = W0(id); if (!w || w.last == null) return w;
+    try { var Q = root.BREAKOUTS && BREAKOUTS.data && BREAKOUTS.data(), q = Q && Q.quotes && Q.quotes[id], qt = q && Date.parse(q.ts), wt = Date.parse(w.ts);
+      if (!q || !(q.last > 0) || !isFinite(qt) || (isFinite(wt) && qt <= wt) || Date.now() - qt > 3 * 3600000 || Math.abs(q.last / w.last - 1) > 0.03) return w;
+      var k = id + "|" + q.ts + "|" + w.ts; if (WQ[id] && WQ[id].k === k) return WQ[id].w;
+      var o = {}; for (var f in w) o[f] = w[f]; o.last = q.last; o.ts = q.ts; o.quick = 1;
+      if (w.prev_close > 0) { o.chg = q.last - w.prev_close; o.pct = (q.last / w.prev_close - 1) * 100; }
+      if (w.high != null) o.high = Math.max(w.high, q.last); if (w.low != null) o.low = Math.min(w.low, q.last);
+      o.provider = "Yahoo Finance 1-min bar (5-min refresh)";
+      WQ[id] = { k: k, w: o }; return o; } catch (e) { return w; } }
   function T(k) { return doc.querySelector('#pulse-bar .pb-t[data-pc="' + k + '"]'); }
   function rd(t) {
     if (!t) return null; var nm = ((t.querySelector("span") || {}).textContent || "").trim();
@@ -285,7 +298,7 @@
     return card({ k: k, wid: wid, lab: lab || x.n, ch: go ? null : k, go: go, sty: sty, v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: d, tip: x.tip }); }
   function tw(id, lab, d, sty, go, sc, pre) { var w = W(id); if (!w || w.last == null) return ""; sc = sc || 1; pre = pre || "";
     return card({ qk: "w:" + id, lab: lab, go: go || "world", sty: sty, v: pre + nf(w.last * sc, d), ab: w.chg != null ? sg(w.chg * sc, d) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0,
-      hl: w.high > w.low ? [w.low * sc, w.high * sc] : null, d: d, ts: w.ts, fk: w.quality === "eod" ? "daily" : "", tip: w.name + " · " + (w.unit || w.ccy || "") + (sc !== 1 ? " (shown in $/bu)" : "") + " · World Markets" + (w.quality && w.quality !== "delayed" ? " · " + w.quality : "") }); }
+      hl: w.high > w.low ? [w.low * sc, w.high * sc] : null, d: d, ts: w.ts, fk: w.quality === "eod" ? "daily" : "", tip: w.name + " · " + (w.unit || w.ccy || "") + (sc !== 1 ? " (shown in $/bu)" : "") + " · " + (w.quick ? w.provider : "World Markets") + (w.quality && w.quality !== "delayed" ? " · " + w.quality : "") }); }
   function sGrains() {
     if (GX) return qB().replace('class="dk-q dk-b', 'class="dk-q dk-sec dk-gr7 dk-b');
     var D = root.DATA && DATA.grains || {}, nu = nextUSDA(), GM = root.GRAIN_MONTHS && GRAIN_MONTHS.months;
@@ -299,11 +312,15 @@
     return sec("grs", 'Grains &amp; Oilseeds <small>front month</small>', "", body, head);
   }
   function sIdx() {
-    var body = USM.map(function (q) { var x = q[0] ? rd(T(q[0])) : null, w = W(q[1]);
+    /* futures only for the indices (owner, Dec 17 2026: "if you have futures then remove the index tile — no duplicates"); VIX has no
+       futures card here, so it stays */
+    var fut = [["es", "S&P 500 fut (ES)", 2], ["nq", "Nasdaq 100 fut (NQ)", 2], ["ym", "Dow fut (YM)", 0], ["rty", "Russell 2000 fut (RTY)", 2]].map(function (f) { return tw(f[0], f[1], f[2], "fut", "world"); }).join("");
+    var vq = USM.filter(function (q) { return q[1] === "vix"; })[0], vix = "";
+    if (vq) { var x = vq[0] ? rd(T(vq[0])) : null, w = W(vq[1]);
       if (!x && w && w.last != null) x = { v: nf(w.last, 2), ab: w.chg != null ? sg(w.chg, 2) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, tip: w.name + " · " + (w.provider || "World Markets") };
-      if (!x) return ""; return (q[1] === "spx" ? '<p class="dk-grp">Cash indices</p>' : q[1] === "vix" ? '<p class="dk-grp">Volatility</p>' : "") + card({ k: q[0] || q[1], wid: q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !q[0] && w ? w.ts : null, tip: x.tip }); }).join("");
-    body += '<p class="dk-grp">Futures <small>trade nearly 23 h a day</small></p>' + [["es", "S&P 500 fut (ES)", 2], ["nq", "Nasdaq 100 fut (NQ)", 2], ["ym", "Dow fut (YM)", 0], ["rty", "Russell 2000 fut (RTY)", 2]].map(function (f) { return tw(f[0], f[1], f[2], "fut", "world"); }).join("");   /* live ~23 h (owner, Dec 6 2026) */
-    return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
+      if (x) vix = card({ k: vq[0] || vq[1], wid: vq[1], lab: vq[2], go: vq[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !vq[0] && w ? w.ts : null, tip: x.tip }); }
+    var body = (fut ? '<p class="dk-grp">Index futures <small>trade nearly 23 h a day</small></p>' + fut : "") + (vix ? '<p class="dk-grp">Volatility</p>' + vix : "");
+    return sec("idx", "US Index Futures &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
   }
   function sEnergy() {
     /* propane (owner, Dec 16 2026: "not reflecting correct values"): EIA's daily Mont Belvieu spot via FRED, which EIA publishes

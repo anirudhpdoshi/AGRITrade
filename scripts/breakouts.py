@@ -212,6 +212,36 @@ def fetch(syms):
     return daily, intra
 
 
+# quick quotes (owner, Dec 17 2026: "try to get prices for frozen fields"): the Desk's futures cards come from the World Markets job
+# every 15 min. This job already runs every 5 min in the US day, so it also takes the latest 1-minute bar of the same Yahoo
+# contracts; the Desk uses it only when it is newer than World Markets and within 3 % of it. Nothing here can stop a publish.
+QUICK = {"es": "ES=F", "nq": "NQ=F", "ym": "YM=F", "rty": "RTY=F", "gold": "GC=F", "silver": "SI=F", "platinum": "PL=F",
+         "palladium": "PA=F", "copper": "HG=F", "wti": "CL=F", "brent": "BZ=F", "natgas": "NG=F", "heatoil": "HO=F", "vix": "^VIX"}
+
+
+def quick():
+    out = {}
+    try:
+        import yfinance as yf
+        df = yf.download(list(QUICK.values()), period="1d", interval="1m", auto_adjust=False, progress=False, threads=True,
+                         group_by="ticker", prepost=True)
+        for k, sym in QUICK.items():
+            try:
+                c = df[sym]["Close"].dropna()
+                if not len(c):
+                    continue
+                ts = c.index[-1]
+                ts = ts.tz_convert("UTC") if ts.tzinfo else ts.tz_localize("UTC")
+                v = float(c.iloc[-1])
+                if v > 0:
+                    out[k] = {"last": round(v, 6), "ts": ts.isoformat().replace("+00:00", "Z"), "sym": sym}
+            except Exception:
+                continue
+    except Exception as e:
+        print("  quick quotes skipped:", e)
+    return out
+
+
 def sh(*a, cwd=None, check=True):
     return subprocess.run(a, cwd=cwd, check=check, capture_output=True, text=True)
 
@@ -311,7 +341,7 @@ def main():
     body = {"updated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"), "session": today,
             "provider": "Yahoo Finance, delayed ~15 min (free)", "universe_src": sp_src,
             "counts": {"index": len(INDEXES), "fx": len(FX), "watch": len(wl), "sp100": len([u for u in U if u[2] == "sp100"]), "missing": missing},
-            "items": items, "events": events[:600], "state": state}
+            "items": items, "events": events[:600], "state": state, "quotes": quick()}
     print(f"  {len(items)} symbols, {len(events)} events today, {len(missing)} missing")
     if "--dry-run" in sys.argv:
         print(json.dumps(events[:10], indent=1)); return
