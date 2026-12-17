@@ -786,3 +786,38 @@ body.dk-lift #panel-desk .dk-v2>.dk-side{position:relative;z-index:3}
 .dk-k .dk-kn{font-style:normal;color:#8494aa}
 @media (prefers-reduced-motion:reduce){.dk-kt tr.fr td{animation:none}}
 #panel-desk .dk-side .dk-kt td.m:first-child{white-space:nowrap;overflow:visible;text-overflow:clip}
+/* ===== Desk cards: price first, performance second, technicals third (owner, Dec 17 2026 — design review) =====
+   neutral cards (no green/red glow or outline); green / red only on the numbers; amber only for delayed data and warnings;
+   at most four cards a row; US indices grouped Cash · Volatility · Futures */
+#panel-desk .dk-main .dk-tiles{grid-template-columns:repeat(auto-fill,minmax(max(250px,calc(25% - 9px)),1fr))!important;gap:10px!important;padding:10px!important}
+#panel-desk .dk-main .dk-gc,#panel-desk .dk-main .dk-gc.t-up,#panel-desk .dk-main .dk-gc.t-dn,#panel-desk .dk-main .dk-gc.t-fl{
+  background:#0f151d!important;border:1px solid rgba(148,163,184,.13)!important;border-radius:10px!important;box-shadow:none!important;padding:10px 12px 9px!important;outline:0!important}
+#panel-desk .dk-main .dk-gc::before,#panel-desk .dk-main .dk-gc::after{display:none!important}
+#panel-desk .dk-main .dk-gc:hover{border-color:rgba(148,163,184,.28)!important;background:#111923!important}
+#panel-desk .dk-main .dk-gc .dk-t{font:600 14px "IBM Plex Sans",sans-serif!important;letter-spacing:.01em;text-transform:none;color:#e8eef4}
+#panel-desk .dk-main .dk-gc .dk-v,#panel-desk .dk-main .dk-lvh .dk-lvp{display:inline-block;font:700 26px/1.15 "IBM Plex Sans",sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#f5f8fc;margin-top:2px}
+#panel-desk .dk-main .dk-gc .dk-d,#panel-desk .dk-main .dk-lvh .dk-lvx{display:flex;align-items:baseline;gap:6px;font:500 13px "IBM Plex Sans",sans-serif!important;font-variant-numeric:tabular-nums;margin:1px 0 2px}
+#panel-desk .dk-main .dk-d .dk-pc,#panel-desk .dk-main .dk-lvx .dk-pc{font:700 15px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums}
+#panel-desk .dk-main .dk-gc .dk-d.fl,#panel-desk .dk-main .dk-gc .dk-d:not(.up):not(.dn){color:#9aa8ba}
+#panel-desk .dk-main .dk-rg,#panel-desk .dk-main .dk-gc .dk-rg *{font-weight:400!important;font-size:11px!important;color:#8b98aa}
+/* returns: bold values, small labels, soft fills, neutral near zero */
+#panel-desk .dk-main .dk-sg{margin:8px 0 2px;gap:4px}
+#panel-desk .dk-main .dk-sr span{font:600 13px/1.2 "IBM Plex Sans",sans-serif!important;font-variant-numeric:tabular-nums;padding:3px 2px 4px!important;border-radius:6px;border:1px solid rgba(148,163,184,.12)}
+#panel-desk .dk-main .dk-sr span small{display:block;font:500 10px "IBM Plex Sans",sans-serif!important;color:#8b98aa;letter-spacing:.04em;margin-bottom:1px}
+#panel-desk .dk-main .dk-sg span.n{background:rgba(148,163,184,.06);color:#c4cedb}
+/* EMAs: a quiet technical strip — no fills, coloured value text only */
+#panel-desk .dk-main .dk-se{gap:3px}
+#panel-desk .dk-main .dk-se span,#panel-desk .dk-main .dk-se span.g,#panel-desk .dk-main .dk-se span.r{background:transparent!important;border:1px solid rgba(148,163,184,.10)!important;font:500 11.5px/1.2 "IBM Plex Mono",monospace!important;padding:2px 1px 3px!important;border-radius:5px}
+#panel-desk .dk-main .dk-se span small{display:block;font:400 9.5px "IBM Plex Sans",sans-serif!important;color:#7d8a9c;margin-bottom:1px}
+#panel-desk .dk-main .dk-se span.g{color:#6fd39d!important}#panel-desk .dk-main .dk-se span.r{color:#f08c8c!important}
+#panel-desk .dk-main .dk-ts{font:400 10.5px "IBM Plex Sans",sans-serif;color:#7d8a9c}
+#panel-desk .dk-main .qr-b{font-size:9.5px!important;font-weight:600!important;padding:1px 7px!important}
+#panel-desk .dk-main .dk-lvh .dk-lvk{font-size:9.5px;font-weight:600}
+#panel-desk .dk-main .dk-lv{margin:6px 0 0}
+/* US indices groups */
+#panel-desk .dk-grp{grid-column:1/-1;margin:4px 2px -2px;font:600 11px "IBM Plex Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b98aa;display:flex;align-items:center;gap:10px}
+#panel-desk .dk-grp::after{content:"";flex:1;height:1px;background:rgba(148,163,184,.14)}#panel-desk .dk-grp small{text-transform:none;letter-spacing:0;font-weight:400;color:#6f7d90}
+#panel-desk .dk-grp:first-child{margin-top:0}
+html[data-theme=light] #panel-desk .dk-main .dk-gc{background:#fff!important;border-color:rgba(15,23,42,.10)!important}html[data-theme=light] #panel-desk .dk-main .dk-gc .dk-v,html[data-theme=light] #panel-desk .dk-main .dk-gc .dk-t{color:#0f172a}
+@media (max-width:640px){#panel-desk .dk-main .dk-tiles{grid-template-columns:minmax(0,1fr)!important}#panel-desk .dk-main .dk-gc .dk-v{font-size:24px!important}}
+#panel-desk .dk-main .dk-sg span span,#panel-desk .dk-main .dk-d span.nf,#panel-desk .dk-main .dk-d .dk-pc span{color:inherit!important;border:0!important;padding:0!important;margin:0!important;background:none!important;font:inherit!important;display:inline!important}

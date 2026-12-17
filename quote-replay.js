@@ -107,17 +107,21 @@
       var cl = S.mode === "live" && settled(t, now); if (!cl) nOpen++;
       t.classList.toggle("qr-cl", !!cl);
       var k = keyOf(t), v = valEl(t);
-      if (S.mode === "replay") { var ok = applyReplay(t); badge(t, ok ? (S.play ? "REPLAY • 5s" : "PAUSED · REPLAY") : (S.play ? "DELAYED • 5s" : "PAUSED"), ok ? (S.play ? "rp" : "ps") : (S.play ? "dl" : "ps"));
+      if (S.mode === "replay") { var ok = applyReplay(t); badge(t, ok ? (S.play ? "REPLAY" : "PAUSED · REPLAY") : (S.play ? dlTxt(t, now) : "PAUSED"), ok ? (S.play ? "rp" : "ps") : (S.play ? "dl" : "ps"));
         if (!ok) liveFoot(t, k); }
       else { restore(t); var fk = feedKind(t, k);
         if (fk === "daily") badge(t, "DAILY CLOSE", "cl"); else if (cl) badge(t, "CLOSED", "cl");
-        else badge(t, !S.play ? "PAUSED" : fk === "live" ? "LIVE • 5s" : "DELAYED • 5s", !S.play ? "ps" : fk === "live" ? "lv" : "dl"); liveFoot(t, k); }
+        else badge(t, !S.play ? "PAUSED" : fk === "live" ? "LIVE" : dlTxt(t, now), !S.play ? "ps" : fk === "live" ? "lv" : "dl"); liveFoot(t, k); }
       if (v) { var hostEl = t.parentNode && t.parentNode.closest("[id]"), id = k + "|" + (hostEl ? hostEl.id : ""), n = num(v.textContent), p = last[id];
         if (p != null && isFinite(n) && n !== p) flash(t, n > p); if (isFinite(n)) last[id] = n; }
     });
     allSettled = S.mode === "live" && all.length > 0 && nOpen === 0;
   }
   function liveFoot(t) { foot(t, ""); }
+  /* the badge says how old the market data is, not how often the page refreshes (owner, Dec 17 2026 review: "DELAYED · 5s" next to
+     "21m delay" was confusing) */
+  function dlTxt(t, now) { var e = t.querySelector("[data-dkts]"), ts = e ? +e.getAttribute("data-dkts") : NaN, m = isFinite(ts) ? Math.round((now - ts) / 60000) : null;
+    return m != null && m >= 1 && m < 720 ? "DELAYED " + (m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : m + "m") : "DELAYED"; }
   /* what actually feeds the tile (owner, Dec 15 2026: "every label has proper updated"): USD/CAD ticks in the browser
      (live while fresh); daily-close tiles say so; everything else is a delayed server quote */
   function feedKind(t, k) {

@@ -238,7 +238,7 @@
      EMA 9 / 20 / 50 / 200 — green above (or a gain), red below (or a loss), deeper for bigger gaps; nothing rotates.
      Source: the World Markets series for that market (Yahoo, daily closes; EMAs computed server-side), compared with that same
      series' last price so the two always match. A market without that history shows no strip. */
-  function tint(p, full) { if (p == null || !isFinite(p)) return ""; var a = Math.min(1, Math.abs(p) / full); return ' class="' + (p >= 0 ? "g" : "r") + '" style="--sa:' + (0.08 + 0.22 * a).toFixed(2) + '"'; }
+  function tint(p, full) { if (p == null || !isFinite(p)) return ""; if (Math.abs(p) < 0.1) return ' class="n"'; var a = Math.min(1, Math.abs(p) / full); return ' class="' + (p >= 0 ? "g" : "r") + '" style="--sa:' + (0.05 + 0.13 * a).toFixed(2) + '"'; }
   /* a click on any EMA row flips every EMA row on the Desk between "% from the EMA" and the EMA price level (owner, Dec 15 2026) */
   var EM = false; try { EM = localStorage.getItem("desk.dk.ema") === "px"; } catch (e) {}
   function lvl(v, dec) { var a = Math.abs(v); return a >= 1e6 ? nf(v / 1e6, 2) + "M" : a >= 1000 ? nf(v, 0).replace(/,/g, "") : nf(v, a >= 100 ? 1 : Math.min(dec, 4)); }
@@ -255,7 +255,8 @@
   }
   function card(o) {
     var k = null, dir = o.up || (/^[−-]/.test(o.ab || o.pc || "") ? -1 : /^\+/.test(o.ab || o.pc || "") ? 1 : 0);   /* the tile wears its move: green up, red down, blue unchanged */
-    var price = '<b class="dk-v">' + o.v + '</b><span class="dk-d ' + cls(o.up) + '">' + (o.ab ? arrow(o.ab) + esc(o.ab) : "") + (o.pc ? " (" + esc(o.pc) + ")" : "") + "</span>" + (o.extra || "") + (o.hl ? range(o.hl[0], o.hl[1], num(o.v), o.d) : "");
+    /* hierarchy (owner, Dec 17 2026 review): price first, percent second, everything else quiet */
+    var price = '<b class="dk-v">' + o.v + '</b><span class="dk-d ' + cls(o.up) + '">' + (o.ab ? arrow(o.ab) + '<span class="dk-ab">' + esc(o.ab) + "</span>" : "") + (o.pc ? ' <b class="dk-pc">' + esc(o.pc) + "</b>" : "") + "</span>" + (o.extra || "") + (o.hl ? range(o.hl[0], o.hl[1], num(o.v), o.d) : "");
     var nm = o.ch ? '<button type="button" class="dk-t u-no" data-dkch="' + o.ch + '" title="Open the price chart">' + esc(o.lab) + " ↗</button>" : '<button type="button" class="dk-t u-no" data-dkgo="' + esc(o.go) + '" title="Open its page">' + esc(o.lab) + " ↗</button>";
     var qk = o.qk || o.k || "";
     return '<div class="dk-c dk-gc ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (k ? " dk-rm" : "") + '"' + (qk && o.v ? ' data-qk="' + esc(qk) + '"' : "") + (k ? ' data-dkm="' + k + '" role="button" tabindex="0"' : "") + ' title="' + esc((o.tip || o.lab) + (k ? " · click: price → returns → averages" : "")) + '">' +
@@ -300,8 +301,8 @@
   function sIdx() {
     var body = USM.map(function (q) { var x = q[0] ? rd(T(q[0])) : null, w = W(q[1]);
       if (!x && w && w.last != null) x = { v: nf(w.last, 2), ab: w.chg != null ? sg(w.chg, 2) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, tip: w.name + " · " + (w.provider || "World Markets") };
-      if (!x) return ""; return card({ k: q[0] || q[1], wid: q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !q[0] && w ? w.ts : null, tip: x.tip }); }).join("");
-    body += [["es", "S&P 500 fut (ES)", 2], ["nq", "Nasdaq 100 fut (NQ)", 2], ["ym", "Dow fut (YM)", 0], ["rty", "Russell 2000 fut (RTY)", 2]].map(function (f) { return tw(f[0], f[1], f[2], "fut", "world"); }).join("");   /* live ~23 h (owner, Dec 6 2026) */
+      if (!x) return ""; return (q[1] === "spx" ? '<p class="dk-grp">Cash indices</p>' : q[1] === "vix" ? '<p class="dk-grp">Volatility</p>' : "") + card({ k: q[0] || q[1], wid: q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !q[0] && w ? w.ts : null, tip: x.tip }); }).join("");
+    body += '<p class="dk-grp">Futures <small>trade nearly 23 h a day</small></p>' + [["es", "S&P 500 fut (ES)", 2], ["nq", "Nasdaq 100 fut (NQ)", 2], ["ym", "Dow fut (YM)", 0], ["rty", "Russell 2000 fut (RTY)", 2]].map(function (f) { return tw(f[0], f[1], f[2], "fut", "world"); }).join("");   /* live ~23 h (owner, Dec 6 2026) */
     return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
   }
   function sEnergy() {
@@ -393,7 +394,7 @@
      refresh tick by tick"). While ticks are fresh the big price is the live tick price, flashing on every tick; the day change is
      the contract's own change to its last quote plus the live move since that quote time (taken from the stream's own history, so
      a spot-vs-futures gap never shows up as a move). Underneath, the exchange contract quote with its delay keeps the two honest. */
-  function pctOf(c) { var t = (c.querySelector(".dk-d") || {}).textContent || "", m = /\(([+−-]?[\d.,]+)%\)/.exec(t); return m ? parseFloat(m[1].replace(/,/g, "").replace("−", "-")) : null; }
+  function pctOf(c) { var t = (c.querySelector(".dk-d .dk-pc") || {}).textContent || "", m = /([+−-]?[\d.,]+)%/.exec(t); return m ? parseFloat(m[1].replace(/,/g, "").replace("−", "-")) : null; }
   function tickAt(o, t) { var h = o.h || [], best = null; for (var i = 0; i < h.length; i++) { if (h[i][0] <= t + 15000) best = h[i]; else break; } return best && t - best[0] < 5 * 60000 ? best[1] : null; }
   function paintTicks(all) {
     var T = root.DESK_TICKS || {}, now = Date.now();
@@ -401,7 +402,8 @@
       var sy = TSYM[c.getAttribute("data-qk")], o = sy && T["OANDA:" + sy]; if (!sy) return;
       if (!all && !TQ[sy]) return;
       var hd = c.querySelector(".dk-lvh"), ln = c.querySelector(".dk-lv"), v = c.querySelector(".dk-v");
-      if (!o || !(o.p > 0) || now - o.at > 120000 || !v) { if (hd) hd.remove(); if (ln) ln.remove(); c.classList.remove("tk-lv", "tk-lvc"); return; }
+      var stE = c.querySelector("[data-ppst]"), open = !stE || /\bopen\b/.test(stE.className);   /* a CFD trading after the cash close is not the index */
+      if (!o || !(o.p > 0) || now - o.at > 120000 || !v || !open) { if (hd) hd.remove(); if (ln) ln.remove(); c.classList.remove("tk-lv", "tk-lvc"); return; }
       if (!hd) { hd = doc.createElement("div"); hd.className = "dk-lvh"; hd.setAttribute("data-ext", "1"); hd.innerHTML = '<b class="dk-lvp"></b><em class="dk-lvk"></em><span class="dk-lvx"></span>'; v.parentNode.insertBefore(hd, v); }
       if (!ln) { ln = doc.createElement("div"); ln.className = "dk-lv"; ln.setAttribute("data-ext", "1"); ln.innerHTML = '<span class="dk-lvs"></span><time></time>';
         var at = c.querySelector(".dk-sg") || c.querySelector("[data-dkts]"); if (at && at.parentNode === c) c.insertBefore(ln, at); else c.appendChild(ln); }
@@ -413,8 +415,12 @@
       var tsE = c.querySelector("[data-dkts]"), qts = tsE ? +tsE.getAttribute("data-dkts") : NaN, pc = pctOf(c), last = num(v.textContent), x = hd.querySelector(".dk-lvx");
       var ref = isFinite(qts) ? tickAt(o, qts) : null, ok = pc != null && isFinite(last) && last > 0 && ref > 0;
       if (ok) { var mv = o.p / ref - 1, dp = ((1 + pc / 100) * (1 + mv) - 1) * 100, da = o.p - o.p / (1 + dp / 100);
-        var t2 = (dp >= 0 ? "▲ +" : "▼ −") + nf(Math.abs(da), tdec(o.p)) + " (" + (dp >= 0 ? "+" : "−") + Math.abs(dp).toFixed(2) + "%)";
-        if (x.textContent !== t2) { x.textContent = t2; x.className = "dk-lvx " + (dp > 0 ? "u" : dp < 0 ? "d" : ""); } c.classList.add("tk-lvc"); }
+        var t2 = (dp >= 0 ? "▲ +" : "▼ −") + nf(Math.abs(da), tdec(o.p)) + "|" + (dp >= 0 ? "+" : "−") + Math.abs(dp).toFixed(2) + "%";
+        if (x._t !== t2) { x._t = t2; var pp = t2.split("|"); x.innerHTML = '<span class="dk-ab">' + pp[0] + '</span> <b class="dk-pc">' + pp[1] + "</b>"; x.className = "dk-lvx " + (dp > 0 ? "u" : dp < 0 ? "d" : ""); } c.classList.add("tk-lvc");
+        /* the 1D cell shows the same live change as the headline */
+        var r1 = c.querySelector(".dk-sr > span"); if (r1) { var tx = (dp >= 0 ? "+" : "−") + Math.abs(dp).toFixed(2) + "%", vn = r1.querySelector(".nf") || (r1.lastChild && r1.lastChild.nodeType === 3 ? r1.lastChild : null);
+          if (vn && vn.textContent !== tx) vn.textContent = tx;
+          var tn = tint(dp, 2), m1 = /class="(\w)"/.exec(tn), m2 = /--sa:([\d.]+)/.exec(tn); r1.className = m1 ? m1[1] : ""; if (m2) r1.style.setProperty("--sa", m2[1]); } }
       else { if (x.textContent) x.textContent = ""; c.classList.remove("tk-lvc"); }
       var dl = tsE ? (/\(([^)]*)\)/.exec(tsE.textContent) || [])[1] || "" : "";
       var s2 = "Contract " + v.textContent.trim() + (dl ? " · " + dl : "");
