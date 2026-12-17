@@ -121,7 +121,8 @@
   /* the badge says how old the market data is, not how often the page refreshes (owner, Dec 17 2026 review: "DELAYED · 5s" next to
      "21m delay" was confusing) */
   function dlTxt(t, now) { var e = t.querySelector("[data-dkts]"), ts = e ? +e.getAttribute("data-dkts") : NaN, m = isFinite(ts) ? Math.round((now - ts) / 60000) : null;
-    return m != null && m >= 1 && m < 720 ? "DELAYED " + (m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : m + "m") : "DELAYED"; }
+    if (m != null && m >= 720) return "LAST " + new Date(ts).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).toUpperCase();   /* older than 12 h: the date it is from */
+    return m != null && m >= 1 ? "DELAYED " + (m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : m + "m") : "DELAYED"; }
   /* what actually feeds the tile (owner, Dec 15 2026: "every label has proper updated"): USD/CAD ticks in the browser
      (live while fresh); daily-close tiles say so; everything else is a delayed server quote */
   function feedKind(t, k) {

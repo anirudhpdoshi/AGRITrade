@@ -329,7 +329,10 @@
     var BD = [["US 2Y", yv("ust2Y"), "us2y", "treasury", "ust2Y"], ["US 10Y", yv("ust10Y"), "us10y", "treasury", "ust10Y"], ["US 30Y", yv("ust30Y"), "us30y", "treasury", "ust30Y"],
       ["CA 2Y", yv("ca2y", 0), "ca2y", "fx:ysm", "ca2y"], ["CA 10Y", yv("ca2y", 1), "ca10y", "fx:ysm"], ["US–CA 2Y", yv("usca2y", 0), "usca2y", "fx:ysm", "usca2y"], ["US–CA 10Y", yv("usca2y", 1), "usca10y", "fx:ysm"]].map(function (r) {
       if (!r[1]) return ""; var sp = /usca/.test(r[2]), lv = num(r[1].v), hl = hlw(r[2], lv, sp ? 1.5 : 0.015), bp = /^[+−-]/.test(r[1].ab) ? r[1].ab : "";
-      return card({ k: r[4], lab: r[0], go: r[3], sty: "bond", ak: /^us\d/.test(r[2]) ? "yields_live" : "yields", v: esc(r[1].v), ab: bp, up: /^\+/.test(bp) ? 1 : /^[−-]/.test(bp) ? -1 : 0, hl: hl, d: sp ? 1 : 3, tip: r[1].tip || r[0] }); }).join("");
+      /* Canada's yields are the Bank of Canada's daily close: no US bond-session clock on them, a DAILY CLOSE badge, and every card
+         keeps its own key so each one is labelled (owner, Dec 17 2026: "check the title of each tile") */
+      var ca = /^ca|usca/.test(r[2]);
+      return card({ k: r[4], qk: r[2], lab: r[0], go: r[3], sty: ca ? "" : "bond", fk: ca ? "daily" : "", ak: /^us\d/.test(r[2]) ? "yields_live" : "yields", v: esc(r[1].v), ab: bp, up: /^\+/.test(bp) ? 1 : /^[−-]/.test(bp) ? -1 : 0, hl: hl, d: sp ? 1 : 3, tip: r[1].tip || r[0] }); }).join("");
     var yt = ytab();
     return sec("bd", "Bonds &amp; Yield Curves", '<button type="button" class="dk-l u-no" data-dkgo="fx:ysm">Spread monitor ↗</button>', BD + (yt ? '<div class="dk-gc dk-gcv">' + yt + "</div>" : ""));
   }
