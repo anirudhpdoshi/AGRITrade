@@ -833,3 +833,12 @@ html[data-theme=light] #panel-desk .dk-main .dk-gc{background:#fff!important;bor
 #panel-desk .dk-main .dk-lv.off{opacity:.55}#panel-desk .dk-main .dk-lv.off .dk-lvd{animation:none;background:#7d8a9c}
 #panel-desk .dk-main .dk-lvh .dk-lvk.off{color:#e8b93d;border-color:rgba(232,185,61,.45)}#panel-desk .dk-main .dk-lvh .dk-lvk.off::before{animation:none;background:#e8b93d}
 #panel-desk .dk-main .dk-lv.dk-lvf{background:rgba(148,163,184,.05)!important;border-color:rgba(148,163,184,.14)!important}#panel-desk .dk-main .dk-lvf .dk-lvs{color:#9aa8ba;font-size:11px}
+/* US index tiles outside the cash session (owner spec, Dec 17 2026) */
+#panel-desk .dk-gc.ix-ind .qr-b{display:none!important}
+.ix-b{display:inline-block;margin:4px 0 0;font:700 9.5px "IBM Plex Mono",monospace;letter-spacing:.08em;color:#f2cc6b;background:rgba(232,185,61,.10);border:1px solid rgba(232,185,61,.38);border-radius:5px;padding:1px 7px}
+.ix-b.ix-w{color:#ffb38a;background:rgba(255,140,80,.10);border-color:rgba(255,140,80,.38)}.ix-b.ix-g{color:#aebdd0;background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.28)}
+.ix-x{display:grid;gap:2px;margin:6px 0 4px;padding:6px 8px;border-radius:7px;background:rgba(148,163,184,.05);border:1px solid rgba(148,163,184,.12)}
+.ix-l{font:400 11px/1.35 "IBM Plex Sans",sans-serif;color:#c4cedb;font-variant-numeric:tabular-nums}.ix-l i{font-style:normal;color:#7d8a9c;margin-right:6px}.ix-l b{font-weight:600}.ix-l b.up{color:#34d27b}.ix-l b.dn{color:#f05454}
+.ix-l.ix-n{color:#8b98aa;font-size:10.5px}
+html[data-theme=light] .ix-l{color:#334155}
+.ix-b{justify-self:start;align-self:start;width:max-content;max-width:100%}#panel-desk .dk-gc .ix-b{display:block}

@@ -612,6 +612,40 @@ def notify(events):
 
 
 # ================================================================== main
+# cash index -> its equity-index future (owner, Dec 17 2026: indicative open after the close)
+BASIS_PAIRS = {"spx": "es", "ndx": "nq", "dji": "ym", "rut": "rty"}
+
+
+def close_basis(recs, prev_basis, now):
+    """Observed futures-minus-cash basis at the cash close, from the two 5-min bars that end at 4:00 pm ET on the cash session
+    date. Kept from run to run (the intraday bars roll off within hours) and replaced only by a newer close. Nothing is
+    estimated: a pair without both closing bars keeps its previous record, which the desk then shows as out of date."""
+    out = dict(prev_basis or {})
+    for c_id, f_id in BASIS_PAIRS.items():
+        c, f = recs.get(c_id), recs.get(f_id)
+        try:
+            if not c or not f or not c.get("session_date") or not c.get("bars") or not f.get("bars"):
+                continue
+            if c.get("status") != "closed":
+                continue
+            e, cl = c["bars"][-1]
+            end = datetime.fromtimestamp(e + 300, timezone.utc).astimezone(ZoneInfo("America/New_York"))
+            if end.strftime("%H:%M") != "16:00" or end.date().isoformat() != c["session_date"]:
+                continue
+            fb = next((v for t, v in f["bars"] if t == e), None)
+            if fb is None or not cl:
+                continue
+            old = out.get(c_id) or {}
+            if old.get("date", "") > c["session_date"]:
+                continue
+            out[c_id] = {"date": c["session_date"], "fut": f_id, "cash_close": round(float(c["last"]), 4), "fut_at_close": round(float(fb), 4),
+                         "basis": round(float(fb) - float(c["last"]), 4), "at": end.isoformat(), "fut_roll": bool(f.get("roll")),
+                         "src": "Yahoo 5-min bars ending 4:00 pm ET (cash index and futures)"}
+        except Exception as ex:
+            print(f"  basis {c_id}/{f_id} skipped: {type(ex).__name__}")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); a = ap.parse_args()
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -669,6 +703,7 @@ def main():
         "instruments": [{k: v for k, v in r.items() if k not in ("fresh",)} for r in recs.values()],
         "grain_bars": grain_front_bars(root, now),
         "alerts": alerts, "new_alerts": len(new_events), "closes": closes, "state": state,
+        "basis": close_basis(recs, prev.get("basis"), now),
         "health": {"ok": len(recs), "expected": len(UNIVERSE) + len(YIELDS) + 2, "failed": failed, "gaps": GAPS,
                    "webhook": "configured" if os.environ.get("WORLD_ALERT_WEBHOOK", "").strip() else "not configured"},
     }

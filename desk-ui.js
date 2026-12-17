@@ -269,11 +269,11 @@
   function card(o) {
     var k = null, dir = o.up || (/^[−-]/.test(o.ab || o.pc || "") ? -1 : /^\+/.test(o.ab || o.pc || "") ? 1 : 0);   /* the tile wears its move: green up, red down, blue unchanged */
     /* hierarchy (owner, Dec 17 2026 review): price first, percent second, everything else quiet */
-    var price = '<b class="dk-v">' + o.v + '</b><span class="dk-d ' + cls(o.up) + '">' + (o.ab ? arrow(o.ab) + '<span class="dk-ab">' + esc(o.ab) + "</span>" : "") + (o.pc ? ' <b class="dk-pc">' + esc(o.pc) + "</b>" : "") + "</span>" + (o.extra || "") + (o.hl ? range(o.hl[0], o.hl[1], num(o.v), o.d) : "");
+    var price = '<b class="dk-v">' + o.v + '</b><span class="dk-d ' + cls(o.up) + '">' + (o.ab ? arrow(o.ab) + '<span class="dk-ab">' + esc(o.ab) + "</span>" : "") + (o.pc ? ' <b class="dk-pc">' + esc(o.pc) + "</b>" : "") + "</span>" + (o.extra || "") + (o.hl ? range(o.hl[0], o.hl[1], o.hlv != null ? o.hlv : num(o.v), o.d) : "");
     var nm = o.ch ? '<button type="button" class="dk-t u-no" data-dkch="' + o.ch + '" title="Open the price chart">' + esc(o.lab) + " ↗</button>" : '<button type="button" class="dk-t u-no" data-dkgo="' + esc(o.go) + '" title="Open its page">' + esc(o.lab) + " ↗</button>";
     var qk = o.qk || o.k || "";
-    return '<div class="dk-c dk-gc ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (k ? " dk-rm" : "") + '"' + (qk && o.v ? ' data-qk="' + esc(qk) + '"' : "") + (k ? ' data-dkm="' + k + '" role="button" tabindex="0"' : "") + ' title="' + esc((o.tip || o.lab) + (k ? " · click: price → returns → averages" : "")) + '">' +
-      '<div class="dk-h">' + nm + st(o.sty) + "</div>" + (o.sub || "") + price + strips(o.wid || (o.qk && /^w:/.test(o.qk) ? o.qk.slice(2) : null), o.pc) + tsl(o) + "</div>";
+    return '<div class="dk-c dk-gc ' + (dir > 0 ? "t-up" : dir < 0 ? "t-dn" : "t-fl") + (k ? " dk-rm" : "") + (o.cls ? " " + o.cls : "") + '"' + (qk && o.v ? ' data-qk="' + esc(qk) + '"' : "") + (k ? ' data-dkm="' + k + '" role="button" tabindex="0"' : "") + ' title="' + esc((o.tip || o.lab) + (k ? " · click: price → returns → averages" : "")) + '">' +
+      '<div class="dk-h">' + nm + st(o.sty) + "</div>" + (o.sub || "") + price + strips(o.wid || (o.qk && /^w:/.test(o.qk) ? o.qk.slice(2) : null), o.spc !== undefined ? o.spc : o.pc) + tsl(o) + "</div>";
   }
   /* quote time + how old the value is (owner, Dec 1 2026): "as of 10:47 PM ET (15m delay)"; closed markets say so instead of a delay.
      The text is filled by fillTs() so the minute count moves without repainting the tiles. */
@@ -281,7 +281,7 @@
     if (!ts && t0) ts = t0.getAttribute("data-ts");
     if (!ts && o.ak) { var A = root.DATA && DATA.meta && DATA.meta.asof || {}; ts = A[o.ak]; }
     if (!ts && o.k) { var wv = W(o.k); ts = wv && wv.ts; } var t = ts ? Date.parse(ts) : NaN; if (!isFinite(t)) return "";
-    return '<small class="dk-ts" data-dkts="' + t + '" data-dkty="' + esc(o.sty || "") + '" data-dkfk="' + esc(fk) + '"></small>'; }
+    return '<small class="dk-ts" data-dkts="' + t + '" data-dkty="' + esc(o.tsty || o.sty || "") + '" data-dkfk="' + esc(fk) + '"></small>'; }
   function tsTxt(t, ty, fk) { var now = Date.now(), dn = function (x) { return new Date(x).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); };
     var hm = new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) + " ET",
       at = dn(t) === dn(now) ? hm : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }) + ", " + hm;
@@ -315,16 +315,73 @@
     body += tw("soymeal", "Soybean meal", 1, "grain", "world", 1, "$") + tw("soyoil", "Soybean oil ¢/lb", 2, "grain") + tw("oats", "Oats", 4, "grain", "world", 0.01);
     return sec("grs", 'Grains &amp; Oilseeds <small>front month</small>', "", body, head);
   }
+  /* ---------- US index tiles across the sessions (owner spec, Dec 17 2026) ----------
+     Regular session (NYSE open): the cash index, change vs the previous official close.
+     Outside it the headline becomes the futures-implied opening level: the active futures contract (ES / NQ / YM / RTY) minus the
+     futures-minus-cash basis observed at the last 4:00 pm close (world.json "basis", from the two 5-min bars ending 4:00 pm).
+     That basis is carried unchanged as the fair-value adjustment. Without a basis from that same close (missing bars, a roll since,
+     an implausible gap) the tile shows the futures price itself, labelled FUTURES-IMPLIED LEVEL, with the futures' own change —
+     never an extrapolated cash level. States: after close → INDICATIVE OPEN; overnight futures session → INDICATIVE OPEN plus the
+     overnight move and range; 4:00–9:30 am → PRE-MARKET INDICATIVE OPEN; the open switches back to the live index. */
+  var IXP = [["spx", "spx", "S&P 500", "es", "ES"], [null, "ndx", "Nasdaq 100", "nq", "NQ"], ["dji", "dji", "Dow Jones", "ym", "YM"], [null, "rut", "Russell 2000", "rty", "RTY"]];
+  function ixState(now) {
+    var M = root.MKT; if (!M || !M.us) return null;
+    if (M.us(now)) return "regular";
+    if (M.usSess && M.usSess(now) === "pre") return "pre";
+    if (M.fut && M.fut(now)) { var p = M.et(now); if (p.m >= 1080 || p.m < 240 || !/^(Mon|Tue|Wed|Thu|Fri)$/.test(p.wd)) return "overnight"; }
+    return "after";
+  }
+  function futCode(rc, now) {   /* active quarterly contract: rolls 8 days before expiry (third Friday of Mar / Jun / Sep / Dec) */
+    var d = new Date(now), y = d.getUTCFullYear(), MN = ["Mar", "Jun", "Sep", "Dec"];
+    for (var yy = y; yy <= y + 1; yy++) for (var q = 0; q < 4; q++) { var m = q * 3 + 2, f = new Date(Date.UTC(yy, m, 1, 12)), add = (5 - f.getUTCDay() + 7) % 7, ex = new Date(Date.UTC(yy, m, 1 + add + 14, 12));
+      if (ex.getTime() - 8 * 864e5 > now) return { code: rc + "HMUZ"[q] + String(yy).slice(2), mon: MN[q] + " '" + String(yy).slice(2), exp: ex.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" }) }; }
+    return null;
+  }
+  function etHM(t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); }
+  function ixCard(q, now, stt) {
+    var x = q[0] ? rd(T(q[0])) : null, c = W(q[1]);
+    if (!x && c && c.last != null) x = { v: nf(c.last, 2), ab: c.chg != null ? sg(c.chg, 2) : "", pc: c.pct != null ? sg(c.pct, 2, "%") : "", up: c.pct > 0 ? 1 : c.pct < 0 ? -1 : 0, tip: c.name + " · " + (c.provider || "World Markets") };
+    if (!x) return "";
+    var base = { k: q[0] || q[1], wid: q[1], lab: q[2], go: q[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: c && c.session_date && c.low != null ? [+c.low, +c.high] : null, d: 2, ts: !q[0] && c ? c.ts : null, tip: x.tip };
+    var f = W(q[3]);
+    if (stt === "regular" || !stt || !c || !f || f.last == null) return card(base);
+    var D = root.WORLD && WORLD._data ? WORLD._data() : null, B = D && D.basis && D.basis[q[1]], close = +c.last, fc = futCode(q[4], now);
+    var ok = B && B.date === c.session_date && close > 0 && Math.abs(B.basis / close) < 0.03 && isFinite(+B.basis);
+    var fTs = Date.parse(f.ts), fDl = isFinite(fTs) ? Math.round((now - fTs) / 60000) : null;
+    var fOpen = root.MKT && MKT.fut ? MKT.fut(now) : true, stale = fOpen && fDl != null && fDl > 30, dtx = fDl == null ? "" : fDl >= 60 ? Math.floor(fDl / 60) + "h " + (fDl % 60) + "m" : fDl + "m";
+    var ref = '<span class="ix-l"><i>Reference</i>' + (fc ? fc.code + " · " + fc.mon + " · exp " + fc.exp : q[4] + " futures") + " · " + nf(f.last, 2) + (isFinite(fTs) ? " · " + etHM(fTs) + " ET" + (fDl != null && fDl >= 1 ? (stale ? " · STALE, " + dtx + " old" : fOpen ? " (" + dtx + " delay)" : " · futures closed") : "") : "") + "</span>";
+    var prevL = '<span class="ix-l"><i>Previous close</i>' + nf(close, 2) + " · " + (c.session_date ? new Date(c.session_date + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }) : "") + " · official cash close</span>";
+    var o = {}; for (var kk in base) o[kk] = base[kk];
+    o.cls = "ix-ind"; o.hlv = close; o.tsty = "fut";   /* footer: the futures quote time and its delay */ o.spc = c.pct != null ? sg(c.pct, 2, "%") : ""; o.ts = f.ts; o.k = null; o.qk = "ix:" + q[1];
+    if (ok) {
+      var ind = f.last - B.basis, ch = ind - close, pc = ch / close * 100;
+      o.v = nf(ind, 2); o.ab = sg(ch, 2); o.pc = sg(pc, 2, "%"); o.up = ch > 0 ? 1 : ch < 0 ? -1 : 0;
+      var lab = stt === "pre" ? "PRE-MARKET INDICATIVE OPEN" : "INDICATIVE OPEN", on = "";
+      if (stt === "overnight") { var mv = f.last - B.fut_at_close, mp = mv / B.fut_at_close * 100, nh = f.session_date > B.date && f.high != null && f.low != null;
+        on = '<span class="ix-l"><i>Overnight futures</i>' + nf(f.last, 2) + ' <b class="' + cls(mv) + '">' + sg(mv, 2) + " (" + sg(mp, 2, "%") + ")</b> since the cash close" + (nh ? " · O/N H " + nf(f.high, 2) + " / L " + nf(f.low, 2) : "") + "</span>"; }
+      o.sub = '<span class="ix-b' + (stale ? " ix-w" : "") + '">' + lab + (stale ? " · STALE" : "") + "</span>";
+      o.extra = '<div class="ix-x">' + on + prevL + ref + '<span class="ix-l ix-n"><i>Fair value</i>basis at the ' + etHM(Date.parse(B.at)) + " close " + sg(B.basis, 2) + " (" + q[4] + " − cash), carried unchanged</span></div>";
+      o.tip = q[2] + " · " + lab.toLowerCase() + " = " + (fc ? fc.code : q[4]) + " " + nf(f.last, 2) + " − basis " + nf(B.basis, 2) + " observed at the " + B.date + " 4:00 pm close (" + B.src + "). Change vs the previous official cash close " + nf(close, 2) + ".";
+    } else {
+      o.v = nf(f.last, 2); o.ab = f.chg != null ? sg(f.chg, 2) : ""; o.pc = f.pct != null ? sg(f.pct, 2, "%") : ""; o.up = f.pct > 0 ? 1 : f.pct < 0 ? -1 : 0;
+      o.sub = '<span class="ix-b ix-w">FUTURES-IMPLIED LEVEL</span>';
+      o.extra = '<div class="ix-x">' + prevL + ref + '<span class="ix-l ix-n"><i>Note</i>no basis from the last close — this is the futures price and its own change, not an indicative cash open</span></div>';
+      o.tip = q[2] + " · unadjusted " + (fc ? fc.code : q[4]) + " futures price; change vs the futures' previous settle.";
+    }
+    return card(o);
+  }
   function sIdx() {
-    /* futures only for the indices (owner, Dec 17 2026: "if you have futures then remove the index tile — no duplicates"); VIX has no
-       futures card here, so it stays */
-    var fut = [["es", "S&P 500 fut (ES)", 2], ["nq", "Nasdaq 100 fut (NQ)", 2], ["ym", "Dow fut (YM)", 0], ["rty", "Russell 2000 fut (RTY)", 2]].map(function (f) { return tw(f[0], f[1], f[2], "fut", "world"); }).join("");
+    var now = Date.now(), stt = ixState(now);
+    var ix = IXP.map(function (q) { return ixCard(q, now, stt); }).join("");
     var vq = USM.filter(function (q) { return q[1] === "vix"; })[0], vix = "";
     if (vq) { var x = vq[0] ? rd(T(vq[0])) : null, w = W(vq[1]);
       if (!x && w && w.last != null) x = { v: nf(w.last, 2), ab: w.chg != null ? sg(w.chg, 2) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, tip: w.name + " · " + (w.provider || "World Markets") };
-      if (x) vix = card({ k: vq[0] || vq[1], wid: vq[1], lab: vq[2], go: vq[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !vq[0] && w ? w.ts : null, tip: x.tip }); }
-    var body = (fut ? '<p class="dk-grp">Index futures <small>trade nearly 23 h a day</small></p>' + fut : "") + (vix ? '<p class="dk-grp">Volatility</p>' + vix : "");
-    return sec("idx", "US Index Futures &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
+      /* VIX: the index's latest value only. VIX futures are a different contract and are not used as a forecast of the VIX open;
+         the desk has no VIX futures feed, so none are shown. */
+      if (x) vix = card({ k: vq[0] || vq[1], wid: vq[1], lab: vq[2], go: vq[0] || "spx", sty: "us", v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: w && w.session_date && w.low != null ? [+w.low, +w.high] : null, d: 2, ts: !vq[0] && w ? w.ts : null,
+        sub: stt && stt !== "regular" ? '<span class="ix-b ix-g">LATEST INDEX VALUE</span>' : "", tip: x.tip + " · VIX index; VIX futures are not shown (no feed) and are not a forecast of the VIX open" }); }
+    var body = (ix ? '<p class="dk-grp">US indices <small>' + (stt === "regular" ? "cash session · live index" : "cash closed · headline from the index futures") + "</small></p>" + ix : "") + (vix ? '<p class="dk-grp">Volatility</p>' + vix : "");
+    return sec("idx", "US Indices &amp; Volatility", '<button type="button" class="dk-l u-no" data-dkgo="usx">US Markets ↗</button>', body);
   }
   function sEnergy() {
     /* propane (owner, Dec 16 2026: "not reflecting correct values"): EIA's daily Mont Belvieu spot via FRED, which EIA publishes
@@ -392,7 +449,7 @@
   var WP = {}, WT0 = 0;
   /* corn, soybeans and wheat stay on their option-month futures quotes only: the stream's CFD prices are not interchangeable with
      the contract (owner, Dec 17 2026) */
-  var TSYM = { spx: "SPX500_USD", ndx: "NAS100_USD", dji: "US30_USD", rut: "US2000_USD",
+  var TSYM = {   /* index CFDs are not the cash index and not the futures: not used on the index tiles (owner spec, Dec 17 2026) */
     /* the index CFDs follow the cash indices: they drive the S&P / Nasdaq / Dow / Russell cards only. The ES / NQ / YM / RTY
        futures cards keep their own contract quotes (owner, Dec 17 2026: "Dow is duplicated, so is Nasdaq") */
     wti: "WTICO_USD", brent: "BCO_USD", natgas: "NATGAS_USD",
