@@ -362,7 +362,9 @@
         the price that updates and flashes on every tick: a spot proxy with its own label, never written over the contract quote. */
   var WP = {}, WT0 = 0;
   var TSYM = { corn: "CORN_USD", soybeans: "SOYBN_USD", wheat: "WHEAT_USD", spx: "SPX500_USD", ndx: "NAS100_USD", dji: "US30_USD", rut: "US2000_USD",
-    "w:es": "SPX500_USD", "w:nq": "NAS100_USD", "w:ym": "US30_USD", "w:rty": "US2000_USD", wti: "WTICO_USD", brent: "BCO_USD", natgas: "NATGAS_USD",
+    /* the index CFDs follow the cash indices: they drive the S&P / Nasdaq / Dow / Russell cards only. The ES / NQ / YM / RTY
+       futures cards keep their own contract quotes (owner, Dec 17 2026: "Dow is duplicated, so is Nasdaq") */
+    wti: "WTICO_USD", brent: "BCO_USD", natgas: "NATGAS_USD",
     gold: "XAU_USD", silver: "XAG_USD", platinum: "XPT_USD", "w:palladium": "XPD_USD", "w:copper": "XCU_USD" };
   var TNM = { CORN_USD: "corn CFD", SOYBN_USD: "soybeans CFD", WHEAT_USD: "wheat CFD", SPX500_USD: "US SPX 500 CFD", NAS100_USD: "US Nas 100 CFD", US30_USD: "US 30 CFD", US2000_USD: "US Russ 2000 CFD",
     WTICO_USD: "WTI CFD", BCO_USD: "Brent CFD", NATGAS_USD: "natural gas CFD", XAU_USD: "gold spot", XAG_USD: "silver spot", XPT_USD: "platinum spot", XPD_USD: "palladium spot", XCU_USD: "copper CFD" };
