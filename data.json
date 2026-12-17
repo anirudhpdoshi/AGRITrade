@@ -3388,7 +3388,7 @@
       "label": "2:15pm ET",
       "settle": 4.3775,
       "settle_date": "2026-12-16",
-      "src": "Yahoo ZCH27.CBT (delayed)"
+      "src": "Yahoo ZCH27.CBT daily close (settlement)"
      },
      "ZCK27": {
       "px": 4.5,
@@ -3396,7 +3396,7 @@
       "label": "2:15pm ET",
       "settle": 4.4675,
       "settle_date": "2026-12-16",
-      "src": "Yahoo ZCK27.CBT (delayed)"
+      "src": "Yahoo ZCK27.CBT daily close (settlement)"
      },
      "ZCN27": {
       "px": 4.5775,
@@ -3404,7 +3404,7 @@
       "label": "2:15pm ET",
       "settle": 4.545,
       "settle_date": "2026-12-16",
-      "src": "Yahoo ZCN27.CBT (delayed)"
+      "src": "Yahoo ZCN27.CBT daily close (settlement)"
      }
     },
     "front_dates": {
@@ -10055,7 +10055,7 @@
       "label": "2:15pm ET",
       "settle": 12.42,
       "settle_date": "2026-12-16",
-      "src": "Yahoo ZSF27.CBT (delayed)"
+      "src": "Yahoo ZSF27.CBT daily close (settlement)"
      },
      "ZSH27": {
       "px": 12.575,
@@ -10063,7 +10063,7 @@
       "label": "2:15pm ET",
       "settle": 12.3475,
       "settle_date": "2026-12-16",
-      "src": "Yahoo ZSH27.CBT (delayed)"
+      "src": "Yahoo ZSH27.CBT daily close (settlement)"
      },
      "ZSK27": {
       "px": 12.615,
@@ -10071,7 +10071,7 @@
       "label": "2:15pm ET",
       "settle": 12.3675,
       "settle_date": "2026-12-16",
-      "src": "Yahoo ZSK27.CBT (delayed)"
+      "src": "Yahoo ZSK27.CBT daily close (settlement)"
      }
     },
     "front_dates": {
@@ -15644,7 +15644,7 @@
       "label": "2:15pm ET",
       "settle": 5.4625,
       "settle_date": "2026-12-16",
-      "src": "Yahoo ZWH27.CBT (delayed)"
+      "src": "Yahoo ZWH27.CBT daily close (settlement)"
      },
      "ZWK27": {
       "px": 5.5775,
@@ -15652,7 +15652,7 @@
       "label": "2:15pm ET",
       "settle": 5.5275,
       "settle_date": "2026-12-16",
-      "src": "Yahoo ZWK27.CBT (delayed)"
+      "src": "Yahoo ZWK27.CBT daily close (settlement)"
      },
      "ZWN27": {
       "px": 5.655,
@@ -15660,7 +15660,7 @@
       "label": "2:15pm ET",
       "settle": 5.615,
       "settle_date": "2026-12-16",
-      "src": "Yahoo ZWN27.CBT (delayed)"
+      "src": "Yahoo ZWN27.CBT daily close (settlement)"
      }
     },
     "front_dates": {
@@ -17590,11 +17590,11 @@
     "6M": 4.58
    },
    "fxcross": {
-    "dxy": 106.055,
-    "dxy_chg": -0.53,
-    "eurusd": 1.0728,
+    "dxy": 106.072,
+    "dxy_chg": -0.514,
+    "eurusd": 1.0727,
     "usdjpy": 161.52,
-    "usdcad_ref": 1.4434
+    "usdcad_ref": 1.444
    },
    "closes": [
     [
@@ -17673,16 +17673,16 @@
    "energy": [
     {
      "name": "WTI Crude",
-     "last": 80.64,
-     "chg": 2.3,
-     "pct": 2.94,
+     "last": 80.6,
+     "chg": 2.26,
+     "pct": 2.88,
      "delay": "Yahoo, ~10-min delay"
     },
     {
      "name": "Brent Crude",
-     "last": 87.52,
-     "chg": 1.34,
-     "pct": 1.55,
+     "last": 87.51,
+     "chg": 1.33,
+     "pct": 1.54,
      "delay": "Yahoo, ~10-min delay"
     },
     {
@@ -17694,9 +17694,9 @@
     }
    ],
    "wcs_diff": {
-    "value": -4.83,
+    "value": -4.87,
     "source": "computed: WTI last minus WCS last (same stored run)",
-    "obs_ts": "2026-12-17T21:20:00+00:00",
+    "obs_ts": "2026-12-17T21:35:00+00:00",
     "pub_ts": "2026-10-22T02:20:55+00:00",
     "stale_flag": false,
     "note": "WTI leg refreshed from Yahoo; WCS leg is the last stored read (different delay)"
@@ -19338,10 +19338,10 @@
    ],
    "vwap_reason": "only one IG session pull stored; VWAP needs an intraday series (session VWAP slot per SPEC §11 once pulls accumulate)",
    "feed": {
-    "mid": 1.443,
+    "mid": 1.44397,
     "bid": null,
     "ask": null,
-    "ts": "2026-12-17T16:30:00-05:00",
+    "ts": "2026-12-17T16:45:00-05:00",
     "source": "Yahoo Finance CAD=X (delayed mid, no dealable bid/ask)"
    },
    "releases": [
@@ -19482,18 +19482,6 @@
    ],
    "intraday": [
     [
-     "2026-12-17T01:35+00:00",
-     1.44717
-    ],
-    [
-     "2026-12-17T01:40+00:00",
-     1.44738
-    ],
-    [
-     "2026-12-17T01:45+00:00",
-     1.44746
-    ],
-    [
      "2026-12-17T01:50+00:00",
      1.44735
     ],
@@ -19543,7 +19531,7 @@
     ],
     [
      "2026-12-17T02:50+00:00",
-     1.44651
+     1.44648
     ],
     [
      "2026-12-17T02:55+00:00",
@@ -19723,7 +19711,7 @@
     ],
     [
      "2026-12-17T06:35+00:00",
-     1.44649
+     1.44652
     ],
     [
      "2026-12-17T06:40+00:00",
@@ -19899,7 +19887,7 @@
     ],
     [
      "2026-12-17T10:15+00:00",
-     1.44497
+     1.44501
     ],
     [
      "2026-12-17T10:20+00:00",
@@ -19943,7 +19931,7 @@
     ],
     [
      "2026-12-17T11:10+00:00",
-     1.4447
+     1.44499
     ],
     [
      "2026-12-17T11:15+00:00",
@@ -20131,7 +20119,7 @@
     ],
     [
      "2026-12-17T15:05+00:00",
-     1.44648
+     1.44646
     ],
     [
      "2026-12-17T15:10+00:00",
@@ -20231,7 +20219,7 @@
     ],
     [
      "2026-12-17T17:10+00:00",
-     1.44492
+     1.44491
     ],
     [
      "2026-12-17T17:15+00:00",
@@ -20355,7 +20343,7 @@
     ],
     [
      "2026-12-17T19:45+00:00",
-     1.44423
+     1.444
     ],
     [
      "2026-12-17T19:50+00:00",
@@ -20439,7 +20427,19 @@
     ],
     [
      "2026-12-17T21:30+00:00",
-     1.443
+     1.44399
+    ],
+    [
+     "2026-12-17T21:35+00:00",
+     1.44401
+    ],
+    [
+     "2026-12-17T21:40+00:00",
+     1.4439
+    ],
+    [
+     "2026-12-17T21:45+00:00",
+     1.44397
     ]
    ],
    "fwd_inputs": {
@@ -20540,12 +20540,12 @@
      "src": "interpolated from the live 10Y and 30Y moves"
     },
     "2Y": {
-     "y": 4.871,
-     "ts": "2026-12-17T16:20:00-05:00",
-     "label": "4:20pm ET",
+     "y": 4.875,
+     "ts": "2026-12-17T16:35:00-05:00",
+     "label": "4:35pm ET",
      "close": 4.71,
      "close_date": "2026-12-16",
-     "chg_bp": 16.1,
+     "chg_bp": 16.5,
      "method": "futures",
      "proxy": "ZT=F",
      "fit": {
@@ -20556,12 +20556,12 @@
      "src": "estimated from ZT=F (delayed) x fitted sensitivity"
     },
     "1Y": {
-     "y": 4.762,
+     "y": 4.764,
      "ts": "2026-12-17T14:55:00-05:00",
      "label": "2:55pm ET",
      "close": 4.69,
      "close_date": "2026-12-16",
-     "chg_bp": 7.2,
+     "chg_bp": 7.4,
      "method": "interp",
      "src": "interpolated from the live 3M and 2Y moves"
     }
@@ -23456,18 +23456,18 @@
   },
   "meta": {
    "built_at": "2026-10-22T14:28:00-04:00",
-   "updated_at": "2026-12-17T16:30:30-05:00",
+   "updated_at": "2026-12-17T16:45:29-05:00",
    "updated_by": "GitHub Action refresh",
    "asof": {
-    "fx_spot": "2026-12-17T16:30:00-05:00",
+    "fx_spot": "2026-12-17T16:45:00-05:00",
     "fx_closes": "2026-12-17T16:30:00-04:00",
     "yields": "2026-12-16T17:00:00-04:00",
     "policy": "2026-12-17T16:00:23-05:00",
     "sentiment": "2026-10-21T07:05:00-04:00",
     "cftc_fx": "2026-12-14T15:30:00-04:00",
     "cftc_grains": "2026-12-14T15:30:00-04:00",
-    "energy": "2026-12-17T16:20:00-05:00",
-    "crosses": "2026-12-17T16:20:00-05:00",
+    "energy": "2026-12-17T16:30:00-05:00",
+    "crosses": "2026-12-17T16:35:00-05:00",
     "grains_settle": "2026-12-16T14:20:00-05:00",
     "grains_quote": "2026-12-17T14:15:00-05:00",
     "options": "2026-12-17T14:58:00-05:00",
@@ -23486,8 +23486,8 @@
     "fxopt": "2026-10-16T16:00:00-04:00",
     "model": "2026-12-17T15:15:29-05:00",
     "policy_watch": "2026-12-10T09:40:41-05:00",
-    "yields_live": "2026-12-17T16:20:00-05:00",
-    "optflow": "2026-12-17T16:30:30-05:00",
+    "yields_live": "2026-12-17T16:35:00-05:00",
+    "optflow": "2026-12-17T16:45:29-05:00",
     "ust": "2026-12-17T16:30:30-05:00",
     "ust_dashboard": "2026-12-17T16:30:30-05:00",
     "options_final": "2026-12-16T14:56:27-05:00",
@@ -23545,7 +23545,7 @@
     "failed": [
      "news"
     ],
-    "at": "2026-12-17T16:30:30-05:00"
+    "at": "2026-12-17T16:45:29-05:00"
    },
    "releases_checked": "2026-12-17T15:15:29-05:00",
    "canada_dims": {
@@ -23672,7 +23672,7 @@
    "exports_checked": "2026-12-17T11:15:34-05:00",
    "macro_checked": "2026-12-17T15:30:40-05:00",
    "last_errors": {
-    "news": "HTTPError: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=soybean+futures+OR+soybeans+China+OR+soybean+exports+when%3A3d&hl=en-CA&gl=CA&ceid=CA:en"
+    "news": "HTTPError: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=corn+futures+OR+CBOT+corn+OR+corn+exports+when%3A3d&hl=en-CA&gl=CA&ceid=CA:en"
    }
   },
   "macro": [
@@ -57332,7 +57332,7 @@
   },
   "optflow": {
    "corn": {
-    "asof": "2026-12-17T21:30:30.622066+00:00",
+    "asof": "2026-12-17T21:45:29.203656+00:00",
     "price": 4.41,
     "settle": 4.3775,
     "settle_date": "2026-12-16",
@@ -57346,18 +57346,18 @@
       "calls_oi": 3233,
       "puts_oi": 2315,
       "pcr": 0.72,
-      "em": 0.0398,
+      "em": 0.0396,
       "em_pct": 0.9,
-      "lo": 4.3702,
-      "hi": 4.4498,
-      "gex": -1492790,
-      "dex": -1973,
+      "lo": 4.3704,
+      "hi": 4.4496,
+      "gex": -1492990,
+      "dex": -1974,
       "has_vol": false,
       "vol_c": null,
       "vol_p": null,
       "prem_c": null,
       "prem_p": null,
-      "flip": 4.5121,
+      "flip": 4.5126,
       "top_oi": [
        {
         "k": 4.6,
@@ -57365,7 +57365,7 @@
         "poi": 866,
         "cvol": null,
         "pvol": null,
-        "gex": 52,
+        "gex": 46,
         "prem": 0,
         "voi": null
        },
@@ -57385,7 +57385,7 @@
         "poi": 307,
         "cvol": null,
         "pvol": null,
-        "gex": -2419,
+        "gex": -2363,
         "prem": 0,
         "voi": null
        },
@@ -57395,7 +57395,7 @@
         "poi": 309,
         "cvol": null,
         "pvol": null,
-        "gex": -920,
+        "gex": -863,
         "prem": 0,
         "voi": null
        },
@@ -57405,7 +57405,7 @@
         "poi": 138,
         "cvol": null,
         "pvol": null,
-        "gex": -160263,
+        "gex": -160258,
         "prem": 0,
         "voi": null
        },
@@ -57415,7 +57415,7 @@
         "poi": 172,
         "cvol": null,
         "pvol": null,
-        "gex": -526709,
+        "gex": -522730,
         "prem": 0,
         "voi": null
        },
@@ -57425,7 +57425,7 @@
         "poi": 114,
         "cvol": null,
         "pvol": null,
-        "gex": -801184,
+        "gex": -805527,
         "prem": 0,
         "voi": null
        },
@@ -57435,7 +57435,7 @@
         "poi": 25,
         "cvol": null,
         "pvol": null,
-        "gex": -1348,
+        "gex": -1296,
         "prem": 0,
         "voi": null
        }
@@ -57447,7 +57447,7 @@
         "poi": 114,
         "cvol": null,
         "pvol": null,
-        "gex": -801184,
+        "gex": -805527,
         "prem": 0,
         "voi": null
        },
@@ -57457,7 +57457,7 @@
         "poi": 172,
         "cvol": null,
         "pvol": null,
-        "gex": -526709,
+        "gex": -522730,
         "prem": 0,
         "voi": null
        },
@@ -57467,7 +57467,7 @@
         "poi": 138,
         "cvol": null,
         "pvol": null,
-        "gex": -160263,
+        "gex": -160258,
         "prem": 0,
         "voi": null
        },
@@ -57477,7 +57477,7 @@
         "poi": 307,
         "cvol": null,
         "pvol": null,
-        "gex": -2419,
+        "gex": -2363,
         "prem": 0,
         "voi": null
        },
@@ -57487,7 +57487,7 @@
         "poi": 25,
         "cvol": null,
         "pvol": null,
-        "gex": -1348,
+        "gex": -1296,
         "prem": 0,
         "voi": null
        }
@@ -57507,13 +57507,13 @@
       "em_pct": 7.59,
       "lo": 4.0755,
       "hi": 4.7445,
-      "gex": -44077105,
-      "dex": -112389,
+      "gex": -44084432,
+      "dex": -112394,
       "has_vol": true,
       "vol_c": 6866,
       "vol_p": 2558,
-      "prem_c": 2796928,
-      "prem_p": 1881385,
+      "prem_c": 2796656,
+      "prem_p": 1881278,
       "flip": 4.6026,
       "top_oi": [
        {
@@ -57522,7 +57522,7 @@
         "poi": 19740,
         "cvol": 11,
         "pvol": 17,
-        "gex": 4407832,
+        "gex": 4407277,
         "prem": 51184,
         "voi": 0.001
        },
@@ -57532,8 +57532,8 @@
         "poi": 8663,
         "cvol": 240,
         "pvol": 55,
-        "gex": 10441697,
-        "prem": 152236,
+        "gex": 10441636,
+        "prem": 152225,
         "voi": 0.009
        },
        {
@@ -57542,8 +57542,8 @@
         "poi": 16375,
         "cvol": 1081,
         "pvol": 94,
-        "gex": -116328,
-        "prem": 475426,
+        "gex": -116340,
+        "prem": 475368,
         "voi": 0.036
        },
        {
@@ -57552,8 +57552,8 @@
         "poi": 4241,
         "cvol": 236,
         "pvol": 30,
-        "gex": 372931,
-        "prem": 163759,
+        "gex": 372704,
+        "prem": 163758,
         "voi": 0.009
        },
        {
@@ -57562,8 +57562,8 @@
         "poi": 9026,
         "cvol": 47,
         "pvol": 10,
-        "gex": 8535008,
-        "prem": 27281,
+        "gex": 8535267,
+        "prem": 27279,
         "voi": 0.002
        },
        {
@@ -57572,8 +57572,8 @@
         "poi": 16728,
         "cvol": 1438,
         "pvol": 303,
-        "gex": -9964231,
-        "prem": 971367,
+        "gex": -9964988,
+        "prem": 971273,
         "voi": 0.071
        },
        {
@@ -57582,7 +57582,7 @@
         "poi": 447,
         "cvol": 59,
         "pvol": 0,
-        "gex": 7169,
+        "gex": 7160,
         "prem": 1,
         "voi": 0.003
        },
@@ -57604,8 +57604,8 @@
         "poi": 15786,
         "cvol": 284,
         "pvol": 61,
-        "gex": -17158026,
-        "prem": 233512,
+        "gex": -17159423,
+        "prem": 233494,
         "voi": 0.021
        },
        {
@@ -57614,8 +57614,8 @@
         "poi": 12726,
         "cvol": 24,
         "pvol": 221,
-        "gex": -12662644,
-        "prem": 113759,
+        "gex": -12663558,
+        "prem": 113747,
         "voi": 0.018
        },
        {
@@ -57624,8 +57624,8 @@
         "poi": 8663,
         "cvol": 240,
         "pvol": 55,
-        "gex": 10441697,
-        "prem": 152236,
+        "gex": 10441636,
+        "prem": 152225,
         "voi": 0.009
        },
        {
@@ -57634,8 +57634,8 @@
         "poi": 11197,
         "cvol": 1576,
         "pvol": 146,
-        "gex": -10394679,
-        "prem": 1354580,
+        "gex": -10395499,
+        "prem": 1354491,
         "voi": 0.13
        },
        {
@@ -57644,8 +57644,8 @@
         "poi": 16728,
         "cvol": 1438,
         "pvol": 303,
-        "gex": -9964231,
-        "prem": 971367,
+        "gex": -9964988,
+        "prem": 971273,
         "voi": 0.071
        }
       ],
@@ -57656,8 +57656,8 @@
         "poi": 16728,
         "cvol": 1438,
         "pvol": 303,
-        "gex": -9964231,
-        "prem": 971367,
+        "gex": -9964988,
+        "prem": 971273,
         "voi": 0.071
        },
        {
@@ -57666,8 +57666,8 @@
         "poi": 11197,
         "cvol": 1576,
         "pvol": 146,
-        "gex": -10394679,
-        "prem": 1354580,
+        "gex": -10395499,
+        "prem": 1354491,
         "voi": 0.13
        },
        {
@@ -57676,8 +57676,8 @@
         "poi": 16375,
         "cvol": 1081,
         "pvol": 94,
-        "gex": -116328,
-        "prem": 475426,
+        "gex": -116340,
+        "prem": 475368,
         "voi": 0.036
        },
        {
@@ -57686,8 +57686,8 @@
         "poi": 7140,
         "cvol": 0,
         "pvol": 563,
-        "gex": -7266097,
-        "prem": 183065,
+        "gex": -7266546,
+        "prem": 183039,
         "voi": 0.079
        },
        {
@@ -57696,8 +57696,8 @@
         "poi": 15786,
         "cvol": 284,
         "pvol": 61,
-        "gex": -17158026,
-        "prem": 233512,
+        "gex": -17159423,
+        "prem": 233494,
         "voi": 0.021
        },
        {
@@ -57706,8 +57706,8 @@
         "poi": 4280,
         "cvol": 0,
         "pvol": 328,
-        "gex": -1881499,
-        "prem": 29020,
+        "gex": -1881425,
+        "prem": 29011,
         "voi": 0.069
        },
        {
@@ -57716,8 +57716,8 @@
         "poi": 8494,
         "cvol": 10,
         "pvol": 315,
-        "gex": -7563266,
-        "prem": 90752,
+        "gex": -7563619,
+        "prem": 90738,
         "voi": 0.037
        },
        {
@@ -57726,8 +57726,8 @@
         "poi": 8663,
         "cvol": 240,
         "pvol": 55,
-        "gex": 10441697,
-        "prem": 152236,
+        "gex": 10441636,
+        "prem": 152225,
         "voi": 0.009
        }
       ],
@@ -57738,8 +57738,8 @@
         "poi": 11197,
         "cvol": 1576,
         "pvol": 146,
-        "gex": -10394679,
-        "prem": 1354580,
+        "gex": -10395499,
+        "prem": 1354491,
         "voi": 0.13
        },
        {
@@ -57748,8 +57748,8 @@
         "poi": 7140,
         "cvol": 0,
         "pvol": 563,
-        "gex": -7266097,
-        "prem": 183065,
+        "gex": -7266546,
+        "prem": 183039,
         "voi": 0.079
        },
        {
@@ -57758,8 +57758,8 @@
         "poi": 16728,
         "cvol": 1438,
         "pvol": 303,
-        "gex": -9964231,
-        "prem": 971367,
+        "gex": -9964988,
+        "prem": 971273,
         "voi": 0.071
        },
        {
@@ -57768,8 +57768,8 @@
         "poi": 1488,
         "cvol": 0,
         "pvol": 104,
-        "gex": -1045561,
-        "prem": 15136,
+        "gex": -1045568,
+        "prem": 15133,
         "voi": 0.07
        },
        {
@@ -57778,8 +57778,8 @@
         "poi": 4280,
         "cvol": 0,
         "pvol": 328,
-        "gex": -1881499,
-        "prem": 29020,
+        "gex": -1881425,
+        "prem": 29011,
         "voi": 0.069
        }
       ],
@@ -57798,13 +57798,13 @@
       "em_pct": 11.03,
       "lo": 4.0038,
       "hi": 4.9962,
-      "gex": -15805239,
-      "dex": -17380,
+      "gex": -15805947,
+      "dex": -17381,
       "has_vol": true,
       "vol_c": 801,
       "vol_p": 364,
-      "prem_c": 538045,
-      "prem_p": 313946,
+      "prem_c": 538014,
+      "prem_p": 313932,
       "flip": null,
       "top_oi": [
        {
@@ -57813,8 +57813,8 @@
         "poi": 3825,
         "cvol": 89,
         "pvol": 2,
-        "gex": 2717246,
-        "prem": 27970,
+        "gex": 2717261,
+        "prem": 27967,
         "voi": 0.007
        },
        {
@@ -57823,7 +57823,7 @@
         "poi": 10017,
         "cvol": 8,
         "pvol": 0,
-        "gex": -5643991,
+        "gex": -5644204,
         "prem": 5658,
         "voi": 0.001
        },
@@ -57833,8 +57833,8 @@
         "poi": 5946,
         "cvol": 313,
         "pvol": 2,
-        "gex": -661212,
-        "prem": 203098,
+        "gex": -661236,
+        "prem": 203085,
         "voi": 0.029
        },
        {
@@ -57843,8 +57843,8 @@
         "poi": 2022,
         "cvol": 82,
         "pvol": 6,
-        "gex": 2777581,
-        "prem": 50340,
+        "gex": 2777658,
+        "prem": 50336,
         "voi": 0.011
        },
        {
@@ -57853,8 +57853,8 @@
         "poi": 4234,
         "cvol": 67,
         "pvol": 36,
-        "gex": -1325283,
-        "prem": 100188,
+        "gex": -1325335,
+        "prem": 100184,
         "voi": 0.015
        },
        {
@@ -57863,8 +57863,8 @@
         "poi": 6240,
         "cvol": 12,
         "pvol": 45,
-        "gex": -4849160,
-        "prem": 48073,
+        "gex": -4849351,
+        "prem": 48071,
         "voi": 0.009
        },
        {
@@ -57873,7 +57873,7 @@
         "poi": 2782,
         "cvol": 15,
         "pvol": 2,
-        "gex": 155685,
+        "gex": 155688,
         "prem": 9456,
         "voi": 0.003
        },
@@ -57883,8 +57883,8 @@
         "poi": 4285,
         "cvol": 31,
         "pvol": 92,
-        "gex": -2858196,
-        "prem": 122377,
+        "gex": -2858313,
+        "prem": 122372,
         "voi": 0.024
        }
       ],
@@ -57895,7 +57895,7 @@
         "poi": 10017,
         "cvol": 8,
         "pvol": 0,
-        "gex": -5643991,
+        "gex": -5644204,
         "prem": 5658,
         "voi": 0.001
        },
@@ -57905,8 +57905,8 @@
         "poi": 6240,
         "cvol": 12,
         "pvol": 45,
-        "gex": -4849160,
-        "prem": 48073,
+        "gex": -4849351,
+        "prem": 48071,
         "voi": 0.009
        },
        {
@@ -57915,8 +57915,8 @@
         "poi": 4285,
         "cvol": 31,
         "pvol": 92,
-        "gex": -2858196,
-        "prem": 122377,
+        "gex": -2858313,
+        "prem": 122372,
         "voi": 0.024
        },
        {
@@ -57925,8 +57925,8 @@
         "poi": 2022,
         "cvol": 82,
         "pvol": 6,
-        "gex": 2777581,
-        "prem": 50340,
+        "gex": 2777658,
+        "prem": 50336,
         "voi": 0.011
        },
        {
@@ -57935,8 +57935,8 @@
         "poi": 3825,
         "cvol": 89,
         "pvol": 2,
-        "gex": 2717246,
-        "prem": 27970,
+        "gex": 2717261,
+        "prem": 27967,
         "voi": 0.007
        }
       ],
@@ -57947,8 +57947,8 @@
         "poi": 5946,
         "cvol": 313,
         "pvol": 2,
-        "gex": -661212,
-        "prem": 203098,
+        "gex": -661236,
+        "prem": 203085,
         "voi": 0.029
        },
        {
@@ -57957,8 +57957,8 @@
         "poi": 4285,
         "cvol": 31,
         "pvol": 92,
-        "gex": -2858196,
-        "prem": 122377,
+        "gex": -2858313,
+        "prem": 122372,
         "voi": 0.024
        },
        {
@@ -57967,8 +57967,8 @@
         "poi": 2605,
         "cvol": 8,
         "pvol": 105,
-        "gex": -1859531,
-        "prem": 67056,
+        "gex": -1859593,
+        "prem": 67052,
         "voi": 0.041
        },
        {
@@ -57977,8 +57977,8 @@
         "poi": 4234,
         "cvol": 67,
         "pvol": 36,
-        "gex": -1325283,
-        "prem": 100188,
+        "gex": -1325335,
+        "prem": 100184,
         "voi": 0.015
        },
        {
@@ -57987,8 +57987,8 @@
         "poi": 1119,
         "cvol": 64,
         "pvol": 38,
-        "gex": -483641,
-        "prem": 99955,
+        "gex": -483661,
+        "prem": 99951,
         "voi": 0.063
        },
        {
@@ -57997,8 +57997,8 @@
         "poi": 3825,
         "cvol": 89,
         "pvol": 2,
-        "gex": 2717246,
-        "prem": 27970,
+        "gex": 2717261,
+        "prem": 27967,
         "voi": 0.007
        },
        {
@@ -58007,8 +58007,8 @@
         "poi": 2022,
         "cvol": 82,
         "pvol": 6,
-        "gex": 2777581,
-        "prem": 50340,
+        "gex": 2777658,
+        "prem": 50336,
         "voi": 0.011
        },
        {
@@ -58017,8 +58017,8 @@
         "poi": 6240,
         "cvol": 12,
         "pvol": 45,
-        "gex": -4849160,
-        "prem": 48073,
+        "gex": -4849351,
+        "prem": 48071,
         "voi": 0.009
        }
       ],
@@ -58029,8 +58029,8 @@
         "poi": 1119,
         "cvol": 64,
         "pvol": 38,
-        "gex": -483641,
-        "prem": 99955,
+        "gex": -483661,
+        "prem": 99951,
         "voi": 0.063
        },
        {
@@ -58039,8 +58039,8 @@
         "poi": 232,
         "cvol": 52,
         "pvol": 0,
-        "gex": 461442,
-        "prem": 19213,
+        "gex": 461452,
+        "prem": 19211,
         "voi": 0.045
        },
        {
@@ -58049,8 +58049,8 @@
         "poi": 2605,
         "cvol": 8,
         "pvol": 105,
-        "gex": -1859531,
-        "prem": 67056,
+        "gex": -1859593,
+        "prem": 67052,
         "voi": 0.041
        },
        {
@@ -58059,8 +58059,8 @@
         "poi": 1056,
         "cvol": 19,
         "pvol": 20,
-        "gex": -711982,
-        "prem": 40792,
+        "gex": -712003,
+        "prem": 40791,
         "voi": 0.035
        },
        {
@@ -58069,8 +58069,8 @@
         "poi": 935,
         "cvol": 38,
         "pvol": 1,
-        "gex": -620700,
-        "prem": 43043,
+        "gex": -620726,
+        "prem": 43042,
         "voi": 0.035
        }
       ],
@@ -58105,7 +58105,7 @@
        "divp": 0.01,
        "lc": "steady",
        "lp": "steady",
-       "gex": -17158026,
+       "gex": -17159423,
        "role": "broken support",
        "why": [
         "put-heavy below price",
@@ -58116,8 +58116,8 @@
        "touch": 1,
        "in_em": true,
        "vol": 345,
-       "prem_c": 194256,
-       "prem_p": 39256,
+       "prem_c": 194241,
+       "prem_p": 39253,
        "p_touch": 98,
        "p_touch_1d": 84
       },
@@ -58137,7 +58137,7 @@
        "divp": -0.13,
        "lc": "steady",
        "lp": "steady",
-       "gex": -7012562,
+       "gex": -7013126,
        "role": "weak",
        "why": [
         "traded through 3× in the last 20 sessions; closes held as support 1×, as resistance 3×"
@@ -58146,8 +58146,8 @@
        "touch": 3,
        "in_em": true,
        "vol": 185,
-       "prem_c": 70221,
-       "prem_p": 48637,
+       "prem_c": 70214,
+       "prem_p": 48634,
        "p_touch": 91,
        "p_touch_1d": 43
       },
@@ -58167,7 +58167,7 @@
        "divp": 0.08,
        "lc": "long calls",
        "lp": "steady",
-       "gex": -10394679,
+       "gex": -10395499,
        "role": "support",
        "why": [
         "put-heavy below price",
@@ -58177,8 +58177,8 @@
        "touch": 0,
        "in_em": false,
        "vol": 1722,
-       "prem_c": 1278426,
-       "prem_p": 76154,
+       "prem_c": 1278344,
+       "prem_p": 76146,
        "p_touch": 86,
        "p_touch_1d": 23
       },
@@ -58198,7 +58198,7 @@
        "divp": -0.27,
        "lc": "short calls",
        "lp": "steady",
-       "gex": -9964231,
+       "gex": -9964988,
        "role": "acceleration",
        "why": [
         "short-gamma strike — hedging can speed a move through it",
@@ -58209,8 +58209,8 @@
        "touch": 7,
        "in_em": false,
        "vol": 1741,
-       "prem_c": 689063,
-       "prem_p": 282303,
+       "prem_c": 688986,
+       "prem_p": 282287,
        "p_touch": 79,
        "p_touch_1d": 8
       },
@@ -58230,7 +58230,7 @@
        "divp": -0.05,
        "lc": "steady",
        "lp": "steady",
-       "gex": -12662644,
+       "gex": -12663558,
        "role": "support",
        "why": [
         "put-heavy below price"
@@ -58239,8 +58239,8 @@
        "touch": 0,
        "in_em": false,
        "vol": 245,
-       "prem_c": 22984,
-       "prem_p": 90775,
+       "prem_c": 22983,
+       "prem_p": 90764,
        "p_touch": 74,
        "p_touch_1d": 3
       },
@@ -58260,7 +58260,7 @@
        "divp": -0.08,
        "lc": "steady",
        "lp": "steady",
-       "gex": -4107321,
+       "gex": -4107604,
        "role": "weak",
        "why": [
         "traded through 6× in the last 20 sessions; closes held as support 2×, as resistance 4×"
@@ -58269,8 +58269,8 @@
        "touch": 6,
        "in_em": false,
        "vol": 163,
-       "prem_c": 41724,
-       "prem_p": 66554,
+       "prem_c": 41719,
+       "prem_p": 66551,
        "p_touch": 68,
        "p_touch_1d": 1
       },
@@ -58290,7 +58290,7 @@
        "divp": -0.05,
        "lc": "steady",
        "lp": "short puts",
-       "gex": -7266097,
+       "gex": -7266546,
        "role": "support",
        "why": [
         "put-heavy below price",
@@ -58301,7 +58301,7 @@
        "in_em": false,
        "vol": 563,
        "prem_c": null,
-       "prem_p": 183065,
+       "prem_p": 183039,
        "p_touch": 63,
        "p_touch_1d": 0
       },
@@ -58321,7 +58321,7 @@
        "divp": -0.26,
        "lc": "short calls",
        "lp": "steady",
-       "gex": -116328,
+       "gex": -116340,
        "role": "weak",
        "why": [
         "calls likely written — sellers cap this level",
@@ -58331,8 +58331,8 @@
        "touch": 8,
        "in_em": false,
        "vol": 1175,
-       "prem_c": 354871,
-       "prem_p": 120556,
+       "prem_c": 354817,
+       "prem_p": 120551,
        "p_touch": 58,
        "p_touch_1d": 0
       },
@@ -58352,7 +58352,7 @@
        "divp": 0.05,
        "lc": "steady",
        "lp": "long puts",
-       "gex": -7563266,
+       "gex": -7563619,
        "role": "support",
        "why": [
         "put-heavy below price",
@@ -58362,8 +58362,8 @@
        "touch": 0,
        "in_em": false,
        "vol": 325,
-       "prem_c": 12908,
-       "prem_p": 77844,
+       "prem_c": 12907,
+       "prem_p": 77831,
        "p_touch": 52,
        "p_touch_1d": 0
       },
@@ -58383,7 +58383,7 @@
        "divp": -0.12,
        "lc": "short calls",
        "lp": "steady",
-       "gex": 1549211,
+       "gex": 1549279,
        "role": "resistance",
        "why": [
         "call-heavy above price",
@@ -58394,7 +58394,7 @@
        "touch": 4,
        "in_em": false,
        "vol": 189,
-       "prem_c": 51242,
+       "prem_c": 51233,
        "prem_p": 1476,
        "p_touch": 48,
        "p_touch_1d": 0
@@ -58415,7 +58415,7 @@
        "divp": -0.25,
        "lc": "steady",
        "lp": "steady",
-       "gex": 8535008,
+       "gex": 8535267,
        "role": "resistance",
        "why": [
         "call-heavy above price"
@@ -58424,7 +58424,7 @@
        "touch": 0,
        "in_em": false,
        "vol": 57,
-       "prem_c": 10525,
+       "prem_c": 10523,
        "prem_p": 16756,
        "p_touch": 40,
        "p_touch_1d": 0
@@ -58445,7 +58445,7 @@
        "divp": -0.21,
        "lc": "steady",
        "lp": "steady",
-       "gex": 2774678,
+       "gex": 2774712,
        "role": "resistance",
        "why": [
         "call-heavy above price"
@@ -58454,7 +58454,7 @@
        "touch": 0,
        "in_em": false,
        "vol": 38,
-       "prem_c": 6942,
+       "prem_c": 6940,
        "prem_p": null,
        "p_touch": 33,
        "p_touch_1d": 0
@@ -58475,7 +58475,7 @@
        "divp": 0.0,
        "lc": "steady",
        "lp": "steady",
-       "gex": 4407832,
+       "gex": 4407277,
        "role": "resistance",
        "why": [
         "call-heavy above price"
@@ -58505,7 +58505,7 @@
        "divp": 0.71,
        "lc": "steady",
        "lp": "steady",
-       "gex": 10441697,
+       "gex": 10441636,
        "role": "resistance",
        "why": [
         "call-heavy above price"
@@ -58514,8 +58514,8 @@
        "touch": 0,
        "in_em": false,
        "vol": 295,
-       "prem_c": 36189,
-       "prem_p": 116047,
+       "prem_c": 36180,
+       "prem_p": 116045,
        "p_touch": 26,
        "p_touch_1d": 0
       }
@@ -58586,8 +58586,8 @@
       }
      ],
      "rolls": [],
-     "vanna": 553602308,
-     "charm": -298005198,
+     "vanna": 553563094,
+     "charm": -298032763,
      "prev_date": "2026-12-15",
      "top_calls": [
       [
@@ -59639,7 +59639,7 @@
       "lo": 4.3275,
       "hi": 4.4275,
       "pcr": 0.56,
-      "gex": -44077105,
+      "gex": -44084432,
       "flip": 4.6026,
       "contract": "ZCH27"
      }
@@ -59693,7 +59693,7 @@
     }
    },
    "soybeans": {
-    "asof": "2026-12-17T21:30:30.622066+00:00",
+    "asof": "2026-12-17T21:45:29.203656+00:00",
     "price": 12.6,
     "settle": 12.42,
     "settle_date": "2026-12-16",
@@ -59707,18 +59707,18 @@
       "calls_oi": 968,
       "puts_oi": 4579,
       "pcr": 4.73,
-      "em": 0.095,
+      "em": 0.0945,
       "em_pct": 0.75,
-      "lo": 12.505,
-      "hi": 12.695,
-      "gex": -3687464,
-      "dex": 88,
+      "lo": 12.5055,
+      "hi": 12.6945,
+      "gex": -3665392,
+      "dex": 89,
       "has_vol": false,
       "vol_c": null,
       "vol_p": null,
       "prem_c": null,
       "prem_p": null,
-      "flip": 12.6906,
+      "flip": 12.6909,
       "top_oi": [
        {
         "k": 12.2,
@@ -59726,7 +59726,7 @@
         "poi": 3000,
         "cvol": null,
         "pvol": null,
-        "gex": -10478,
+        "gex": -9477,
         "prem": 0,
         "voi": null
        },
@@ -59736,7 +59736,7 @@
         "poi": 387,
         "cvol": null,
         "pvol": null,
-        "gex": -1538645,
+        "gex": -1537558,
         "prem": 0,
         "voi": null
        },
@@ -59746,7 +59746,7 @@
         "poi": 406,
         "cvol": null,
         "pvol": null,
-        "gex": -1316933,
+        "gex": -1290393,
         "prem": 0,
         "voi": null
        },
@@ -59756,7 +59756,7 @@
         "poi": 185,
         "cvol": null,
         "pvol": null,
-        "gex": 566471,
+        "gex": 569751,
         "prem": 0,
         "voi": null
        },
@@ -59766,7 +59766,7 @@
         "poi": 334,
         "cvol": null,
         "pvol": null,
-        "gex": -66798,
+        "gex": -63319,
         "prem": 0,
         "voi": null
        },
@@ -59776,7 +59776,7 @@
         "poi": 170,
         "cvol": null,
         "pvol": null,
-        "gex": -2047494,
+        "gex": -2046256,
         "prem": 0,
         "voi": null
        },
@@ -59786,7 +59786,7 @@
         "poi": 16,
         "cvol": null,
         "pvol": null,
-        "gex": 710140,
+        "gex": 696397,
         "prem": 0,
         "voi": null
        },
@@ -59808,7 +59808,7 @@
         "poi": 170,
         "cvol": null,
         "pvol": null,
-        "gex": -2047494,
+        "gex": -2046256,
         "prem": 0,
         "voi": null
        },
@@ -59818,7 +59818,7 @@
         "poi": 387,
         "cvol": null,
         "pvol": null,
-        "gex": -1538645,
+        "gex": -1537558,
         "prem": 0,
         "voi": null
        },
@@ -59828,7 +59828,7 @@
         "poi": 406,
         "cvol": null,
         "pvol": null,
-        "gex": -1316933,
+        "gex": -1290393,
         "prem": 0,
         "voi": null
        },
@@ -59838,7 +59838,7 @@
         "poi": 16,
         "cvol": null,
         "pvol": null,
-        "gex": 710140,
+        "gex": 696397,
         "prem": 0,
         "voi": null
        },
@@ -59848,7 +59848,7 @@
         "poi": 185,
         "cvol": null,
         "pvol": null,
-        "gex": 566471,
+        "gex": 569751,
         "prem": 0,
         "voi": null
        }
@@ -59864,18 +59864,18 @@
       "calls_oi": 112307,
       "puts_oi": 91431,
       "pcr": 0.81,
-      "em": 0.2624,
+      "em": 0.2622,
       "em_pct": 2.08,
-      "lo": 12.3376,
-      "hi": 12.8624,
-      "gex": 65399800,
-      "dex": 3948,
+      "lo": 12.3378,
+      "hi": 12.8622,
+      "gex": 65428836,
+      "dex": 3947,
       "has_vol": true,
       "vol_c": 7830,
       "vol_p": 3459,
-      "prem_c": 2734163,
-      "prem_p": 633079,
-      "flip": 12.4634,
+      "prem_c": 2731663,
+      "prem_p": 632225,
+      "flip": 12.4633,
       "top_oi": [
        {
         "k": 12.5,
@@ -59883,8 +59883,8 @@
         "poi": 7820,
         "cvol": 590,
         "pvol": 1195,
-        "gex": -9299512,
-        "prem": 840884,
+        "gex": -9305409,
+        "prem": 840238,
         "voi": 0.12
        },
        {
@@ -59893,8 +59893,8 @@
         "poi": 4764,
         "cvol": 416,
         "pvol": 4,
-        "gex": 21181947,
-        "prem": 33744,
+        "gex": 21168803,
+        "prem": 33669,
         "voi": 0.029
        },
        {
@@ -59903,8 +59903,8 @@
         "poi": 10304,
         "cvol": 2,
         "pvol": 156,
-        "gex": -7751351,
-        "prem": 7405,
+        "gex": -7728722,
+        "prem": 7398,
         "voi": 0.012
        },
        {
@@ -59913,8 +59913,8 @@
         "poi": 5823,
         "cvol": 766,
         "pvol": 135,
-        "gex": 12145179,
-        "prem": 473466,
+        "gex": 12154336,
+        "prem": 473109,
         "voi": 0.071
        },
        {
@@ -59923,8 +59923,8 @@
         "poi": 5721,
         "cvol": 4438,
         "pvol": 0,
-        "gex": 1798358,
-        "prem": 842683,
+        "gex": 1799262,
+        "prem": 841264,
         "voi": 0.381
        },
        {
@@ -59933,7 +59933,7 @@
         "poi": 8291,
         "cvol": 1,
         "pvol": 20,
-        "gex": -1239,
+        "gex": -1219,
         "prem": 5500,
         "voi": 0.002
        },
@@ -59943,8 +59943,8 @@
         "poi": 3092,
         "cvol": 3,
         "pvol": 0,
-        "gex": 4670178,
-        "prem": 66,
+        "gex": 4664036,
+        "prem": 65,
         "voi": 0.0
        },
        {
@@ -59953,8 +59953,8 @@
         "poi": 4286,
         "cvol": 2,
         "pvol": 528,
-        "gex": -2873649,
-        "prem": 21715,
+        "gex": -2867998,
+        "prem": 21653,
         "voi": 0.071
        }
       ],
@@ -59965,8 +59965,8 @@
         "poi": 1782,
         "cvol": 771,
         "pvol": 7,
-        "gex": 24223920,
-        "prem": 256445,
+        "gex": 24239728,
+        "prem": 256150,
         "voi": 0.135
        },
        {
@@ -59975,8 +59975,8 @@
         "poi": 4764,
         "cvol": 416,
         "pvol": 4,
-        "gex": 21181947,
-        "prem": 33744,
+        "gex": 21168803,
+        "prem": 33669,
         "voi": 0.029
        },
        {
@@ -59985,8 +59985,8 @@
         "poi": 1772,
         "cvol": 70,
         "pvol": 2,
-        "gex": 17665104,
-        "prem": 10718,
+        "gex": 17663786,
+        "prem": 10701,
         "voi": 0.012
        },
        {
@@ -59995,8 +59995,8 @@
         "poi": 5823,
         "cvol": 766,
         "pvol": 135,
-        "gex": 12145179,
-        "prem": 473466,
+        "gex": 12154336,
+        "prem": 473109,
         "voi": 0.071
        },
        {
@@ -60005,8 +60005,8 @@
         "poi": 7820,
         "cvol": 590,
         "pvol": 1195,
-        "gex": -9299512,
-        "prem": 840884,
+        "gex": -9305409,
+        "prem": 840238,
         "voi": 0.12
        }
       ],
@@ -60017,8 +60017,8 @@
         "poi": 5721,
         "cvol": 4438,
         "pvol": 0,
-        "gex": 1798358,
-        "prem": 842683,
+        "gex": 1799262,
+        "prem": 841264,
         "voi": 0.381
        },
        {
@@ -60027,8 +60027,8 @@
         "poi": 7820,
         "cvol": 590,
         "pvol": 1195,
-        "gex": -9299512,
-        "prem": 840884,
+        "gex": -9305409,
+        "prem": 840238,
         "voi": 0.12
        },
        {
@@ -60037,8 +60037,8 @@
         "poi": 3214,
         "cvol": 558,
         "pvol": 652,
-        "gex": 9200976,
-        "prem": 748705,
+        "gex": 9203707,
+        "prem": 748364,
         "voi": 0.162
        },
        {
@@ -60047,8 +60047,8 @@
         "poi": 5823,
         "cvol": 766,
         "pvol": 135,
-        "gex": 12145179,
-        "prem": 473466,
+        "gex": 12154336,
+        "prem": 473109,
         "voi": 0.071
        },
        {
@@ -60057,8 +60057,8 @@
         "poi": 1782,
         "cvol": 771,
         "pvol": 7,
-        "gex": 24223920,
-        "prem": 256445,
+        "gex": 24239728,
+        "prem": 256150,
         "voi": 0.135
        },
        {
@@ -60067,8 +60067,8 @@
         "poi": 3687,
         "cvol": 31,
         "pvol": 552,
-        "gex": -7114848,
-        "prem": 89564,
+        "gex": -7112236,
+        "prem": 89453,
         "voi": 0.094
        },
        {
@@ -60077,8 +60077,8 @@
         "poi": 4286,
         "cvol": 2,
         "pvol": 528,
-        "gex": -2873649,
-        "prem": 21715,
+        "gex": -2867998,
+        "prem": 21653,
         "voi": 0.071
        },
        {
@@ -60087,8 +60087,8 @@
         "poi": 4764,
         "cvol": 416,
         "pvol": 4,
-        "gex": 21181947,
-        "prem": 33744,
+        "gex": 21168803,
+        "prem": 33669,
         "voi": 0.029
        }
       ],
@@ -60099,8 +60099,8 @@
         "poi": 5721,
         "cvol": 4438,
         "pvol": 0,
-        "gex": 1798358,
-        "prem": 842683,
+        "gex": 1799262,
+        "prem": 841264,
         "voi": 0.381
        },
        {
@@ -60109,8 +60109,8 @@
         "poi": 3214,
         "cvol": 558,
         "pvol": 652,
-        "gex": 9200976,
-        "prem": 748705,
+        "gex": 9203707,
+        "prem": 748364,
         "voi": 0.162
        },
        {
@@ -60119,8 +60119,8 @@
         "poi": 1782,
         "cvol": 771,
         "pvol": 7,
-        "gex": 24223920,
-        "prem": 256445,
+        "gex": 24239728,
+        "prem": 256150,
         "voi": 0.135
        },
        {
@@ -60129,8 +60129,8 @@
         "poi": 7820,
         "cvol": 590,
         "pvol": 1195,
-        "gex": -9299512,
-        "prem": 840884,
+        "gex": -9305409,
+        "prem": 840238,
         "voi": 0.12
        },
        {
@@ -60139,8 +60139,8 @@
         "poi": 3687,
         "cvol": 31,
         "pvol": 552,
-        "gex": -7114848,
-        "prem": 89564,
+        "gex": -7112236,
+        "prem": 89453,
         "voi": 0.094
        }
       ],
@@ -60155,17 +60155,17 @@
       "calls_oi": 123863,
       "puts_oi": 68717,
       "pcr": 0.55,
-      "em": 0.8393,
+      "em": 0.8392,
       "em_pct": 6.67,
-      "lo": 11.7357,
-      "hi": 13.4143,
-      "gex": 92038699,
-      "dex": 15068,
+      "lo": 11.7358,
+      "hi": 13.4142,
+      "gex": 92041284,
+      "dex": 15067,
       "has_vol": true,
       "vol_c": 3118,
       "vol_p": 1630,
-      "prem_c": 3485135,
-      "prem_p": 709971,
+      "prem_c": 3484719,
+      "prem_p": 709861,
       "flip": 12.0817,
       "top_oi": [
        {
@@ -60174,8 +60174,8 @@
         "poi": 952,
         "cvol": 2134,
         "pvol": 3,
-        "gex": 41847859,
-        "prem": 2031914,
+        "gex": 41850529,
+        "prem": 2031631,
         "voi": 0.143
        },
        {
@@ -60184,7 +60184,7 @@
         "poi": 36,
         "cvol": null,
         "pvol": null,
-        "gex": 1849335,
+        "gex": 1848435,
         "prem": 0,
         "voi": 0.0
        },
@@ -60194,8 +60194,8 @@
         "poi": 3927,
         "cvol": 30,
         "pvol": 43,
-        "gex": 16265409,
-        "prem": 119156,
+        "gex": 16266724,
+        "prem": 119146,
         "voi": 0.006
        },
        {
@@ -60204,7 +60204,7 @@
         "poi": 196,
         "cvol": null,
         "pvol": null,
-        "gex": 10118295,
+        "gex": 10116989,
         "prem": 0,
         "voi": 0.0
        },
@@ -60214,7 +60214,7 @@
         "poi": 0,
         "cvol": null,
         "pvol": null,
-        "gex": 45232,
+        "gex": 45188,
         "prem": 0,
         "voi": 0.0
        },
@@ -60224,8 +60224,8 @@
         "poi": 1238,
         "cvol": 19,
         "pvol": 4,
-        "gex": 12325433,
-        "prem": 26530,
+        "gex": 12325927,
+        "prem": 26528,
         "voi": 0.003
        },
        {
@@ -60234,8 +60234,8 @@
         "poi": 1935,
         "cvol": 291,
         "pvol": 3,
-        "gex": 9542881,
-        "prem": 369919,
+        "gex": 9543608,
+        "prem": 369878,
         "voi": 0.045
        },
        {
@@ -60244,8 +60244,8 @@
         "poi": 3106,
         "cvol": 519,
         "pvol": 19,
-        "gex": 1349618,
-        "prem": 874072,
+        "gex": 1349728,
+        "prem": 873999,
         "voi": 0.082
        }
       ],
@@ -60256,8 +60256,8 @@
         "poi": 952,
         "cvol": 2134,
         "pvol": 3,
-        "gex": 41847859,
-        "prem": 2031914,
+        "gex": 41850529,
+        "prem": 2031631,
         "voi": 0.143
        },
        {
@@ -60266,8 +60266,8 @@
         "poi": 3927,
         "cvol": 30,
         "pvol": 43,
-        "gex": 16265409,
-        "prem": 119156,
+        "gex": 16266724,
+        "prem": 119146,
         "voi": 0.006
        },
        {
@@ -60276,8 +60276,8 @@
         "poi": 1238,
         "cvol": 19,
         "pvol": 4,
-        "gex": 12325433,
-        "prem": 26530,
+        "gex": 12325927,
+        "prem": 26528,
         "voi": 0.003
        },
        {
@@ -60286,7 +60286,7 @@
         "poi": 196,
         "cvol": null,
         "pvol": null,
-        "gex": 10118295,
+        "gex": 10116989,
         "prem": 0,
         "voi": 0.0
        },
@@ -60296,8 +60296,8 @@
         "poi": 4175,
         "cvol": 12,
         "pvol": 40,
-        "gex": -9903398,
-        "prem": 69094,
+        "gex": -9904111,
+        "prem": 69087,
         "voi": 0.009
        }
       ],
@@ -60308,8 +60308,8 @@
         "poi": 952,
         "cvol": 2134,
         "pvol": 3,
-        "gex": 41847859,
-        "prem": 2031914,
+        "gex": 41850529,
+        "prem": 2031631,
         "voi": 0.143
        },
        {
@@ -60318,8 +60318,8 @@
         "poi": 1594,
         "cvol": 0,
         "pvol": 1172,
-        "gex": -2158596,
-        "prem": 204210,
+        "gex": -2158493,
+        "prem": 204150,
         "voi": 0.569
        },
        {
@@ -60328,8 +60328,8 @@
         "poi": 3106,
         "cvol": 519,
         "pvol": 19,
-        "gex": 1349618,
-        "prem": 874072,
+        "gex": 1349728,
+        "prem": 873999,
         "voi": 0.082
        },
        {
@@ -60338,8 +60338,8 @@
         "poi": 1935,
         "cvol": 291,
         "pvol": 3,
-        "gex": 9542881,
-        "prem": 369919,
+        "gex": 9543608,
+        "prem": 369878,
         "voi": 0.045
        },
        {
@@ -60348,8 +60348,8 @@
         "poi": 3514,
         "cvol": 20,
         "pvol": 80,
-        "gex": -5874145,
-        "prem": 141940,
+        "gex": -5874602,
+        "prem": 141927,
         "voi": 0.018
        },
        {
@@ -60358,8 +60358,8 @@
         "poi": 1727,
         "cvol": 31,
         "pvol": 53,
-        "gex": 6029316,
-        "prem": 152646,
+        "gex": 6029797,
+        "prem": 152635,
         "voi": 0.016
        },
        {
@@ -60368,8 +60368,8 @@
         "poi": 3927,
         "cvol": 30,
         "pvol": 43,
-        "gex": 16265409,
-        "prem": 119156,
+        "gex": 16266724,
+        "prem": 119146,
         "voi": 0.006
        },
        {
@@ -60378,8 +60378,8 @@
         "poi": 4175,
         "cvol": 12,
         "pvol": 40,
-        "gex": -9903398,
-        "prem": 69094,
+        "gex": -9904111,
+        "prem": 69087,
         "voi": 0.009
        }
       ],
@@ -60390,8 +60390,8 @@
         "poi": 1594,
         "cvol": 0,
         "pvol": 1172,
-        "gex": -2158596,
-        "prem": 204210,
+        "gex": -2158493,
+        "prem": 204150,
         "voi": 0.569
        },
        {
@@ -60400,8 +60400,8 @@
         "poi": 952,
         "cvol": 2134,
         "pvol": 3,
-        "gex": 41847859,
-        "prem": 2031914,
+        "gex": 41850529,
+        "prem": 2031631,
         "voi": 0.143
        },
        {
@@ -60410,8 +60410,8 @@
         "poi": 3106,
         "cvol": 519,
         "pvol": 19,
-        "gex": 1349618,
-        "prem": 874072,
+        "gex": 1349728,
+        "prem": 873999,
         "voi": 0.082
        },
        {
@@ -60420,8 +60420,8 @@
         "poi": 1935,
         "cvol": 291,
         "pvol": 3,
-        "gex": 9542881,
-        "prem": 369919,
+        "gex": 9543608,
+        "prem": 369878,
         "voi": 0.045
        },
        {
@@ -60430,8 +60430,8 @@
         "poi": 3514,
         "cvol": 20,
         "pvol": 80,
-        "gex": -5874145,
-        "prem": 141940,
+        "gex": -5874602,
+        "prem": 141927,
         "voi": 0.018
        }
       ],
@@ -60466,7 +60466,7 @@
        "divp": 0.59,
        "lc": "long calls",
        "lp": "steady",
-       "gex": 12145179,
+       "gex": 12154336,
        "role": "magnet",
        "why": [
         "large two-sided open interest near price",
@@ -60477,8 +60477,8 @@
        "touch": 8,
        "in_em": true,
        "vol": 901,
-       "prem_c": 402247,
-       "prem_p": 71219,
+       "prem_c": 401944,
+       "prem_p": 71165,
        "p_touch": 100,
        "p_touch_1d": 100
       },
@@ -60498,7 +60498,7 @@
        "divp": 0.65,
        "lc": "steady",
        "lp": "steady",
-       "gex": -9299512,
+       "gex": -9305409,
        "role": "magnet",
        "why": [
         "put-heavy below price",
@@ -60509,8 +60509,8 @@
        "touch": 4,
        "in_em": true,
        "vol": 1785,
-       "prem_c": 476190,
-       "prem_p": 364694,
+       "prem_c": 475976,
+       "prem_p": 364262,
        "p_touch": 70,
        "p_touch_1d": 40
       },
@@ -60530,7 +60530,7 @@
        "divp": 0.28,
        "lc": "steady",
        "lp": "steady",
-       "gex": 24223920,
+       "gex": 24239728,
        "role": "resistance",
        "why": [
         "call-heavy above price",
@@ -60540,8 +60540,8 @@
        "touch": 8,
        "in_em": true,
        "vol": 778,
-       "prem_c": 250712,
-       "prem_p": 5733,
+       "prem_c": 250420,
+       "prem_p": 5731,
        "p_touch": 70,
        "p_touch_1d": 41
       },
@@ -60561,7 +60561,7 @@
        "divp": 0.38,
        "lc": "closing",
        "lp": "steady",
-       "gex": 1798358,
+       "gex": 1799262,
        "role": "resistance",
        "why": [
         "call-heavy above price",
@@ -60571,7 +60571,7 @@
        "touch": 2,
        "in_em": false,
        "vol": 4438,
-       "prem_c": 842683,
+       "prem_c": 841264,
        "prem_p": null,
        "p_touch": 45,
        "p_touch_1d": 10
@@ -60592,7 +60592,7 @@
        "divp": 0.68,
        "lc": "steady",
        "lp": "steady",
-       "gex": 9200976,
+       "gex": 9203707,
        "role": "weak",
        "why": [
         "traded through 4× in the last 20 sessions; closes held as support 3×, as resistance 1×"
@@ -60601,8 +60601,8 @@
        "touch": 4,
        "in_em": false,
        "vol": 1210,
-       "prem_c": 646172,
-       "prem_p": 102533,
+       "prem_c": 646015,
+       "prem_p": 102349,
        "p_touch": 44,
        "p_touch_1d": 9
       },
@@ -60622,7 +60622,7 @@
        "divp": -0.09,
        "lc": "steady",
        "lp": "steady",
-       "gex": 17665104,
+       "gex": 17663786,
        "role": "resistance",
        "why": [
         "call-heavy above price"
@@ -60631,7 +60631,7 @@
        "touch": 0,
        "in_em": false,
        "vol": 72,
-       "prem_c": 7508,
+       "prem_c": 7491,
        "prem_p": 3210,
        "p_touch": 26,
        "p_touch_1d": 1
@@ -60652,7 +60652,7 @@
        "divp": 0.77,
        "lc": "closing",
        "lp": "closing",
-       "gex": -7114848,
+       "gex": -7112236,
        "role": "support",
        "why": [
         "put-heavy below price",
@@ -60662,8 +60662,8 @@
        "touch": 3,
        "in_em": false,
        "vol": 583,
-       "prem_c": 48901,
-       "prem_p": 40663,
+       "prem_c": 48894,
+       "prem_p": 40559,
        "p_touch": 25,
        "p_touch_1d": 1
       },
@@ -60683,7 +60683,7 @@
        "divp": 0.07,
        "lc": "steady",
        "lp": "steady",
-       "gex": 21181947,
+       "gex": 21168803,
        "role": "resistance",
        "why": [
         "call-heavy above price"
@@ -60692,8 +60692,8 @@
        "touch": 0,
        "in_em": false,
        "vol": 420,
-       "prem_c": 25496,
-       "prem_p": 8248,
+       "prem_c": 25421,
+       "prem_p": 8247,
        "p_touch": 13,
        "p_touch_1d": 0
       },
@@ -60713,7 +60713,7 @@
        "divp": 1.01,
        "lc": "steady",
        "lp": "closing",
-       "gex": -2873649,
+       "gex": -2867998,
        "role": "support",
        "why": [
         "put-heavy below price",
@@ -60723,8 +60723,8 @@
        "touch": 4,
        "in_em": false,
        "vol": 530,
-       "prem_c": 4088,
-       "prem_p": 17627,
+       "prem_c": 4087,
+       "prem_p": 17566,
        "p_touch": 12,
        "p_touch_1d": 0
       },
@@ -60744,7 +60744,7 @@
        "divp": 0.92,
        "lc": "steady",
        "lp": "steady",
-       "gex": -4743912,
+       "gex": -4733804,
        "role": "support",
        "why": [
         "put-heavy below price",
@@ -60755,7 +60755,7 @@
        "in_em": false,
        "vol": 110,
        "prem_c": 15118,
-       "prem_p": 1569,
+       "prem_p": 1562,
        "p_touch": 5,
        "p_touch_1d": 0
       },
@@ -60775,7 +60775,7 @@
        "divp": -1.06,
        "lc": "steady",
        "lp": "steady",
-       "gex": 926907,
+       "gex": 926118,
        "role": "resistance",
        "why": [
         "call-heavy above price"
@@ -60784,8 +60784,8 @@
        "touch": 0,
        "in_em": false,
        "vol": 58,
-       "prem_c": 1991,
-       "prem_p": 12677,
+       "prem_c": 1984,
+       "prem_p": 12676,
        "p_touch": 6,
        "p_touch_1d": 0
       },
@@ -60805,7 +60805,7 @@
        "divp": 1.52,
        "lc": "steady",
        "lp": "steady",
-       "gex": -7751351,
+       "gex": -7728722,
        "role": "support",
        "why": [
         "put-heavy below price"
@@ -60815,7 +60815,7 @@
        "in_em": false,
        "vol": 158,
        "prem_c": 6033,
-       "prem_p": 1372,
+       "prem_p": 1365,
        "p_touch": 2,
        "p_touch_1d": 0
       }
@@ -60894,8 +60894,8 @@
      "rolls": [
       "calls: 12.80 → 12.60 (≈589 contracts)"
      ],
-     "vanna": 133965940,
-     "charm": -585992543,
+     "vanna": 133771135,
+     "charm": -585999690,
      "prev_date": "2026-12-15",
      "top_calls": [
       [
@@ -61947,8 +61947,8 @@
       "lo": 12.3015,
       "hi": 12.5385,
       "pcr": 0.81,
-      "gex": 65399800,
-      "flip": 12.4634,
+      "gex": 65428836,
+      "flip": 12.4633,
       "contract": "ZSF27"
      }
     ],
@@ -62001,7 +62001,7 @@
     }
    },
    "wheat": {
-    "asof": "2026-12-17T21:30:30.622066+00:00",
+    "asof": "2026-12-17T21:45:29.203656+00:00",
     "price": 5.5125,
     "settle": 5.4625,
     "settle_date": "2026-12-16",
@@ -62015,18 +62015,18 @@
       "calls_oi": 293,
       "puts_oi": 272,
       "pcr": 0.93,
-      "em": 0.0715,
-      "em_pct": 1.3,
-      "lo": 5.441,
-      "hi": 5.584,
-      "gex": 307726,
+      "em": 0.0711,
+      "em_pct": 1.29,
+      "lo": 5.4414,
+      "hi": 5.5836,
+      "gex": 309443,
       "dex": -96,
       "has_vol": false,
       "vol_c": null,
       "vol_p": null,
       "prem_c": null,
       "prem_p": null,
-      "flip": 5.4651,
+      "flip": 5.4653,
       "top_oi": [
        {
         "k": 5.55,
@@ -62034,7 +62034,7 @@
         "poi": 29,
         "cvol": null,
         "pvol": null,
-        "gex": 563851,
+        "gex": 566218,
         "prem": 0,
         "voi": null
        },
@@ -62044,7 +62044,7 @@
         "poi": 57,
         "cvol": null,
         "pvol": null,
-        "gex": -7068,
+        "gex": -6962,
         "prem": 0,
         "voi": null
        },
@@ -62054,7 +62054,7 @@
         "poi": 10,
         "cvol": null,
         "pvol": null,
-        "gex": 17693,
+        "gex": 17121,
         "prem": 0,
         "voi": null
        },
@@ -62064,7 +62064,7 @@
         "poi": 41,
         "cvol": null,
         "pvol": null,
-        "gex": -116727,
+        "gex": -117382,
         "prem": 0,
         "voi": null
        },
@@ -62074,7 +62074,7 @@
         "poi": 34,
         "cvol": null,
         "pvol": null,
-        "gex": -40888,
+        "gex": -40775,
         "prem": 0,
         "voi": null
        },
@@ -62084,7 +62084,7 @@
         "poi": 46,
         "cvol": null,
         "pvol": null,
-        "gex": -3876,
+        "gex": -3696,
         "prem": 0,
         "voi": null
        },
@@ -62094,7 +62094,7 @@
         "poi": 13,
         "cvol": null,
         "pvol": null,
-        "gex": 131,
+        "gex": 124,
         "prem": 0,
         "voi": null
        },
@@ -62104,7 +62104,7 @@
         "poi": 14,
         "cvol": null,
         "pvol": null,
-        "gex": -98,
+        "gex": -91,
         "prem": 0,
         "voi": null
        }
@@ -62116,7 +62116,7 @@
         "poi": 29,
         "cvol": null,
         "pvol": null,
-        "gex": 563851,
+        "gex": 566218,
         "prem": 0,
         "voi": null
        },
@@ -62126,7 +62126,7 @@
         "poi": 41,
         "cvol": null,
         "pvol": null,
-        "gex": -116727,
+        "gex": -117382,
         "prem": 0,
         "voi": null
        },
@@ -62136,7 +62136,7 @@
         "poi": 13,
         "cvol": null,
         "pvol": null,
-        "gex": -74454,
+        "gex": -74550,
         "prem": 0,
         "voi": null
        },
@@ -62146,7 +62146,7 @@
         "poi": 34,
         "cvol": null,
         "pvol": null,
-        "gex": -40888,
+        "gex": -40775,
         "prem": 0,
         "voi": null
        },
@@ -62156,7 +62156,7 @@
         "poi": 13,
         "cvol": null,
         "pvol": null,
-        "gex": -30837,
+        "gex": -30564,
         "prem": 0,
         "voi": null
        }
@@ -62176,13 +62176,13 @@
       "em_pct": 10.9,
       "lo": 4.9119,
       "hi": 6.1131,
-      "gex": -14980414,
-      "dex": -19904,
+      "gex": -14982383,
+      "dex": -19905,
       "has_vol": true,
       "vol_c": 1005,
       "vol_p": 318,
-      "prem_c": 699079,
-      "prem_p": 286342,
+      "prem_c": 698992,
+      "prem_p": 286314,
       "flip": 6.0424,
       "top_oi": [
        {
@@ -62191,8 +62191,8 @@
         "poi": 4736,
         "cvol": 267,
         "pvol": 1,
-        "gex": -1465526,
-        "prem": 127588,
+        "gex": -1465581,
+        "prem": 127565,
         "voi": 0.036
        },
        {
@@ -62201,7 +62201,7 @@
         "poi": 689,
         "cvol": null,
         "pvol": null,
-        "gex": 1824701,
+        "gex": 1824601,
         "prem": 0,
         "voi": 0.0
        },
@@ -62211,7 +62211,7 @@
         "poi": 52,
         "cvol": null,
         "pvol": null,
-        "gex": 16267,
+        "gex": 16253,
         "prem": 0,
         "voi": 0.0
        },
@@ -62221,8 +62221,8 @@
         "poi": 3519,
         "cvol": 24,
         "pvol": 20,
-        "gex": -3214807,
-        "prem": 52567,
+        "gex": -3215069,
+        "prem": 52563,
         "voi": 0.011
        },
        {
@@ -62231,8 +62231,8 @@
         "poi": 1469,
         "cvol": 12,
         "pvol": 0,
-        "gex": 434478,
-        "prem": 2849,
+        "gex": 434471,
+        "prem": 2848,
         "voi": 0.003
        },
        {
@@ -62241,7 +62241,7 @@
         "poi": 314,
         "cvol": null,
         "pvol": null,
-        "gex": 274698,
+        "gex": 274613,
         "prem": 0,
         "voi": 0.0
        },
@@ -62251,8 +62251,8 @@
         "poi": 2785,
         "cvol": 9,
         "pvol": 0,
-        "gex": -2216264,
-        "prem": 7648,
+        "gex": -2216430,
+        "prem": 7647,
         "voi": 0.003
        },
        {
@@ -62261,8 +62261,8 @@
         "poi": 771,
         "cvol": 220,
         "pvol": 0,
-        "gex": 824102,
-        "prem": 53676,
+        "gex": 824095,
+        "prem": 53663,
         "voi": 0.075
        }
       ],
@@ -62273,8 +62273,8 @@
         "poi": 3519,
         "cvol": 24,
         "pvol": 20,
-        "gex": -3214807,
-        "prem": 52567,
+        "gex": -3215069,
+        "prem": 52563,
         "voi": 0.011
        },
        {
@@ -62283,8 +62283,8 @@
         "poi": 2704,
         "cvol": 0,
         "pvol": 18,
-        "gex": -2712370,
-        "prem": 16147,
+        "gex": -2712583,
+        "prem": 16145,
         "voi": 0.007
        },
        {
@@ -62293,8 +62293,8 @@
         "poi": 2785,
         "cvol": 9,
         "pvol": 0,
-        "gex": -2216264,
-        "prem": 7648,
+        "gex": -2216430,
+        "prem": 7647,
         "voi": 0.003
        },
        {
@@ -62303,7 +62303,7 @@
         "poi": 689,
         "cvol": null,
         "pvol": null,
-        "gex": 1824701,
+        "gex": 1824601,
         "prem": 0,
         "voi": 0.0
        },
@@ -62313,7 +62313,7 @@
         "poi": 1736,
         "cvol": 0,
         "pvol": 0,
-        "gex": -1675978,
+        "gex": -1676095,
         "prem": 0,
         "voi": 0.0
        }
@@ -62325,8 +62325,8 @@
         "poi": 1517,
         "cvol": 425,
         "pvol": 40,
-        "gex": -1431867,
-        "prem": 493496,
+        "gex": -1431982,
+        "prem": 493450,
         "voi": 0.295
        },
        {
@@ -62335,8 +62335,8 @@
         "poi": 4736,
         "cvol": 267,
         "pvol": 1,
-        "gex": -1465526,
-        "prem": 127588,
+        "gex": -1465581,
+        "prem": 127565,
         "voi": 0.036
        },
        {
@@ -62345,8 +62345,8 @@
         "poi": 771,
         "cvol": 220,
         "pvol": 0,
-        "gex": 824102,
-        "prem": 53676,
+        "gex": 824095,
+        "prem": 53663,
         "voi": 0.075
        },
        {
@@ -62355,8 +62355,8 @@
         "poi": 1587,
         "cvol": 0,
         "pvol": 150,
-        "gex": -1580030,
-        "prem": 115355,
+        "gex": -1580148,
+        "prem": 115342,
         "voi": 0.095
        },
        {
@@ -62365,8 +62365,8 @@
         "poi": 3519,
         "cvol": 24,
         "pvol": 20,
-        "gex": -3214807,
-        "prem": 52567,
+        "gex": -3215069,
+        "prem": 52563,
         "voi": 0.011
        },
        {
@@ -62375,8 +62375,8 @@
         "poi": 811,
         "cvol": 0,
         "pvol": 34,
-        "gex": -676406,
-        "prem": 13890,
+        "gex": -676437,
+        "prem": 13888,
         "voi": 0.042
        },
        {
@@ -62385,8 +62385,8 @@
         "poi": 1155,
         "cvol": 0,
         "pvol": 34,
-        "gex": -854373,
-        "prem": 44308,
+        "gex": -854443,
+        "prem": 44305,
         "voi": 0.023
        },
        {
@@ -62395,8 +62395,8 @@
         "poi": 1227,
         "cvol": 22,
         "pvol": 0,
-        "gex": -1220893,
-        "prem": 29337,
+        "gex": -1220992,
+        "prem": 29335,
         "voi": 0.018
        }
       ],
@@ -62407,8 +62407,8 @@
         "poi": 1517,
         "cvol": 425,
         "pvol": 40,
-        "gex": -1431867,
-        "prem": 493496,
+        "gex": -1431982,
+        "prem": 493450,
         "voi": 0.295
        },
        {
@@ -62417,8 +62417,8 @@
         "poi": 1587,
         "cvol": 0,
         "pvol": 150,
-        "gex": -1580030,
-        "prem": 115355,
+        "gex": -1580148,
+        "prem": 115342,
         "voi": 0.095
        },
        {
@@ -62427,8 +62427,8 @@
         "poi": 771,
         "cvol": 220,
         "pvol": 0,
-        "gex": 824102,
-        "prem": 53676,
+        "gex": 824095,
+        "prem": 53663,
         "voi": 0.075
        },
        {
@@ -62437,8 +62437,8 @@
         "poi": 811,
         "cvol": 0,
         "pvol": 34,
-        "gex": -676406,
-        "prem": 13890,
+        "gex": -676437,
+        "prem": 13888,
         "voi": 0.042
        },
        {
@@ -62447,8 +62447,8 @@
         "poi": 4736,
         "cvol": 267,
         "pvol": 1,
-        "gex": -1465526,
-        "prem": 127588,
+        "gex": -1465581,
+        "prem": 127565,
         "voi": 0.036
        }
       ],
@@ -62467,13 +62467,13 @@
       "em_pct": 15.26,
       "lo": 4.7264,
       "hi": 6.4286,
-      "gex": -2251745,
+      "gex": -2251845,
       "dex": -2780,
       "has_vol": true,
       "vol_c": 6,
       "vol_p": 374,
       "prem_c": 6772,
-      "prem_p": 640374,
+      "prem_p": 640349,
       "flip": null,
       "top_oi": [
        {
@@ -62482,7 +62482,7 @@
         "poi": 1288,
         "cvol": 0,
         "pvol": 0,
-        "gex": 414730,
+        "gex": 414733,
         "prem": 0,
         "voi": 0.0
        },
@@ -62492,7 +62492,7 @@
         "poi": 1346,
         "cvol": 0,
         "pvol": 10,
-        "gex": -970767,
+        "gex": -970807,
         "prem": 14834,
         "voi": 0.007
        },
@@ -62502,8 +62502,8 @@
         "poi": 858,
         "cvol": 0,
         "pvol": 101,
-        "gex": -573091,
-        "prem": 242281,
+        "gex": -573113,
+        "prem": 242274,
         "voi": 0.113
        },
        {
@@ -62512,8 +62512,8 @@
         "poi": 662,
         "cvol": 3,
         "pvol": 0,
-        "gex": -342666,
-        "prem": 3017,
+        "gex": -342677,
+        "prem": 3016,
         "voi": 0.004
        },
        {
@@ -62532,7 +62532,7 @@
         "poi": 335,
         "cvol": 0,
         "pvol": 0,
-        "gex": -201828,
+        "gex": -201835,
         "prem": 0,
         "voi": 0.0
        },
@@ -62542,7 +62542,7 @@
         "poi": 95,
         "cvol": 0,
         "pvol": 0,
-        "gex": 102803,
+        "gex": 102806,
         "prem": 0,
         "voi": 0.0
        },
@@ -62552,8 +62552,8 @@
         "poi": 337,
         "cvol": 1,
         "pvol": 150,
-        "gex": -241516,
-        "prem": 266884,
+        "gex": -241525,
+        "prem": 266874,
         "voi": 0.444
        }
       ],
@@ -62564,7 +62564,7 @@
         "poi": 1346,
         "cvol": 0,
         "pvol": 10,
-        "gex": -970767,
+        "gex": -970807,
         "prem": 14834,
         "voi": 0.007
        },
@@ -62574,8 +62574,8 @@
         "poi": 858,
         "cvol": 0,
         "pvol": 101,
-        "gex": -573091,
-        "prem": 242281,
+        "gex": -573113,
+        "prem": 242274,
         "voi": 0.113
        },
        {
@@ -62584,7 +62584,7 @@
         "poi": 1288,
         "cvol": 0,
         "pvol": 0,
-        "gex": 414730,
+        "gex": 414733,
         "prem": 0,
         "voi": 0.0
        },
@@ -62594,8 +62594,8 @@
         "poi": 662,
         "cvol": 3,
         "pvol": 0,
-        "gex": -342666,
-        "prem": 3017,
+        "gex": -342677,
+        "prem": 3016,
         "voi": 0.004
        },
        {
@@ -62604,8 +62604,8 @@
         "poi": 337,
         "cvol": 1,
         "pvol": 150,
-        "gex": -241516,
-        "prem": 266884,
+        "gex": -241525,
+        "prem": 266874,
         "voi": 0.444
        }
       ],
@@ -62616,8 +62616,8 @@
         "poi": 337,
         "cvol": 1,
         "pvol": 150,
-        "gex": -241516,
-        "prem": 266884,
+        "gex": -241525,
+        "prem": 266874,
         "voi": 0.444
        },
        {
@@ -62626,8 +62626,8 @@
         "poi": 858,
         "cvol": 0,
         "pvol": 101,
-        "gex": -573091,
-        "prem": 242281,
+        "gex": -573113,
+        "prem": 242274,
         "voi": 0.113
        },
        {
@@ -62636,8 +62636,8 @@
         "poi": 118,
         "cvol": 0,
         "pvol": 92,
-        "gex": -81773,
-        "prem": 91434,
+        "gex": -81776,
+        "prem": 91428,
         "voi": 0.78
        },
        {
@@ -62646,8 +62646,8 @@
         "poi": 145,
         "cvol": 0,
         "pvol": 20,
-        "gex": -103642,
-        "prem": 24523,
+        "gex": -103646,
+        "prem": 24522,
         "voi": 0.138
        },
        {
@@ -62656,7 +62656,7 @@
         "poi": 1346,
         "cvol": 0,
         "pvol": 10,
-        "gex": -970767,
+        "gex": -970807,
         "prem": 14834,
         "voi": 0.007
        },
@@ -62666,8 +62666,8 @@
         "poi": 662,
         "cvol": 3,
         "pvol": 0,
-        "gex": -342666,
-        "prem": 3017,
+        "gex": -342677,
+        "prem": 3016,
         "voi": 0.004
        },
        {
@@ -62676,7 +62676,7 @@
         "poi": 230,
         "cvol": 1,
         "pvol": 1,
-        "gex": -132552,
+        "gex": -132558,
         "prem": 3541,
         "voi": 0.007
        },
@@ -62698,8 +62698,8 @@
         "poi": 337,
         "cvol": 1,
         "pvol": 150,
-        "gex": -241516,
-        "prem": 266884,
+        "gex": -241525,
+        "prem": 266874,
         "voi": 0.444
        },
        {
@@ -62708,8 +62708,8 @@
         "poi": 858,
         "cvol": 0,
         "pvol": 101,
-        "gex": -573091,
-        "prem": 242281,
+        "gex": -573113,
+        "prem": 242274,
         "voi": 0.113
        },
        {
@@ -62718,7 +62718,7 @@
         "poi": 1346,
         "cvol": 0,
         "pvol": 10,
-        "gex": -970767,
+        "gex": -970807,
         "prem": 14834,
         "voi": 0.007
        },
@@ -62728,7 +62728,7 @@
         "poi": 230,
         "cvol": 1,
         "pvol": 1,
-        "gex": -132552,
+        "gex": -132558,
         "prem": 3541,
         "voi": 0.007
        },
@@ -62738,8 +62738,8 @@
         "poi": 662,
         "cvol": 3,
         "pvol": 0,
-        "gex": -342666,
-        "prem": 3017,
+        "gex": -342677,
+        "prem": 3016,
         "voi": 0.004
        }
       ],
@@ -62774,7 +62774,7 @@
        "divp": -0.01,
        "lc": "steady",
        "lp": "closing",
-       "gex": -3214807,
+       "gex": -3215069,
        "role": "broken support",
        "why": [
         "put-heavy below price",
@@ -62785,8 +62785,8 @@
        "touch": 1,
        "in_em": true,
        "vol": 44,
-       "prem_c": 29420,
-       "prem_p": 23147,
+       "prem_c": 29417,
+       "prem_p": 23145,
        "p_touch": 98,
        "p_touch_1d": 89
       },
@@ -62806,7 +62806,7 @@
        "divp": 0.11,
        "lc": "steady",
        "lp": "steady",
-       "gex": -854373,
+       "gex": -854443,
        "role": "weak",
        "why": [
         "traded through 3× in the last 20 sessions; closes held as support 2×, as resistance 1×"
@@ -62816,7 +62816,7 @@
        "in_em": true,
        "vol": 34,
        "prem_c": null,
-       "prem_p": 44308,
+       "prem_p": 44305,
        "p_touch": 95,
        "p_touch_1d": 68
       },
@@ -62836,7 +62836,7 @@
        "divp": -0.04,
        "lc": "steady",
        "lp": "steady",
-       "gex": -1220893,
+       "gex": -1220992,
        "role": "support",
        "why": [
         "put-heavy below price"
@@ -62845,7 +62845,7 @@
        "touch": 0,
        "in_em": true,
        "vol": 22,
-       "prem_c": 29337,
+       "prem_c": 29335,
        "prem_p": null,
        "p_touch": 92,
        "p_touch_1d": 49
@@ -62866,7 +62866,7 @@
        "divp": 0.1,
        "lc": "steady",
        "lp": "steady",
-       "gex": -1431867,
+       "gex": -1431982,
        "role": "weak",
        "why": [
         "traded through 4× in the last 20 sessions; closes held as support 2×, as resistance 2×"
@@ -62875,8 +62875,8 @@
        "touch": 4,
        "in_em": true,
        "vol": 465,
-       "prem_c": 434900,
-       "prem_p": 58597,
+       "prem_c": 434858,
+       "prem_p": 58593,
        "p_touch": 89,
        "p_touch_1d": 34
       },
@@ -62896,7 +62896,7 @@
        "divp": 0.08,
        "lc": "steady",
        "lp": "steady",
-       "gex": -2712370,
+       "gex": -2712583,
        "role": "support",
        "why": [
         "put-heavy below price"
@@ -62906,7 +62906,7 @@
        "in_em": false,
        "vol": 18,
        "prem_c": null,
-       "prem_p": 16147,
+       "prem_p": 16145,
        "p_touch": 85,
        "p_touch_1d": 21
       },
@@ -62926,7 +62926,7 @@
        "divp": 0.2,
        "lc": "steady",
        "lp": "steady",
-       "gex": -937771,
+       "gex": -937844,
        "role": "weak",
        "why": [
         "traded through 2× in the last 20 sessions; closes held as support 1×, as resistance 1×"
@@ -62956,7 +62956,7 @@
        "divp": -0.07,
        "lc": "steady",
        "lp": "steady",
-       "gex": -1580030,
+       "gex": -1580148,
        "role": "support",
        "why": [
         "put-heavy below price"
@@ -62966,7 +62966,7 @@
        "in_em": false,
        "vol": 150,
        "prem_c": null,
-       "prem_p": 115355,
+       "prem_p": 115342,
        "p_touch": 78,
        "p_touch_1d": 7
       },
@@ -62986,7 +62986,7 @@
        "divp": -0.05,
        "lc": "short calls",
        "lp": "steady",
-       "gex": -2216264,
+       "gex": -2216430,
        "role": "weak",
        "why": [
         "calls likely written — sellers cap this level",
@@ -62996,7 +62996,7 @@
        "touch": 2,
        "in_em": false,
        "vol": 9,
-       "prem_c": 7648,
+       "prem_c": 7647,
        "prem_p": null,
        "p_touch": 76,
        "p_touch_1d": 4
@@ -63017,7 +63017,7 @@
        "divp": -0.04,
        "lc": "steady",
        "lp": "short puts",
-       "gex": -1675978,
+       "gex": -1676095,
        "role": "support",
        "why": [
         "put-heavy below price",
@@ -63048,7 +63048,7 @@
        "divp": 0.13,
        "lc": "steady",
        "lp": "steady",
-       "gex": 210448,
+       "gex": 210463,
        "role": "resistance",
        "why": [
         "call-heavy above price",
@@ -63079,7 +63079,7 @@
        "divp": 0.2,
        "lc": "long calls",
        "lp": "closing",
-       "gex": -588929,
+       "gex": -588969,
        "role": "weak",
        "why": [
         "calls likely bought — upside bets",
@@ -63089,7 +63089,7 @@
        "touch": 4,
        "in_em": false,
        "vol": 19,
-       "prem_c": 12751,
+       "prem_c": 12749,
        "prem_p": 2156,
        "p_touch": 64,
        "p_touch_1d": 0
@@ -63110,7 +63110,7 @@
        "divp": -0.26,
        "lc": "steady",
        "lp": "short puts",
-       "gex": -1027356,
+       "gex": -1027413,
        "role": "support",
        "why": [
         "put-heavy below price",
@@ -63121,7 +63121,7 @@
        "in_em": false,
        "vol": 15,
        "prem_c": null,
-       "prem_p": 7218,
+       "prem_p": 7217,
        "p_touch": 59,
        "p_touch_1d": 0
       },
@@ -63141,7 +63141,7 @@
        "divp": 0.0,
        "lc": "steady",
        "lp": "steady",
-       "gex": -1465526,
+       "gex": -1465581,
        "role": "weak",
        "why": [
         "traded through 5× in the last 20 sessions; closes held as support 0×, as resistance 5×"
@@ -63150,7 +63150,7 @@
        "touch": 5,
        "in_em": false,
        "vol": 268,
-       "prem_c": 124691,
+       "prem_c": 124669,
        "prem_p": 2896,
        "p_touch": 44,
        "p_touch_1d": 0
@@ -63171,7 +63171,7 @@
        "divp": 0.0,
        "lc": "steady",
        "lp": "steady",
-       "gex": 1824701,
+       "gex": 1824601,
        "role": "resistance",
        "why": [
         "call-heavy above price"
@@ -63201,7 +63201,7 @@
        "divp": null,
        "lc": "steady",
        "lp": "steady",
-       "gex": 16267,
+       "gex": 16253,
        "role": "resistance",
        "why": [
         "call-heavy above price"
@@ -63282,8 +63282,8 @@
       }
      ],
      "rolls": [],
-     "vanna": 67636701,
-     "charm": -51905864,
+     "vanna": 67628796,
+     "charm": -51908197,
      "prev_date": "2026-12-15",
      "top_calls": [
       [
@@ -64335,7 +64335,7 @@
       "lo": 5.3729,
       "hi": 5.5521,
       "pcr": 0.59,
-      "gex": -14980414,
+      "gex": -14982383,
       "flip": 6.0424,
       "contract": "ZWH27"
      }
