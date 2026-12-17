@@ -236,8 +236,22 @@ def option_month_quotes(g):
             if ref and not 0.5 * ref < px < 1.5 * ref:
                 raise RuntimeError(f"{c} {px} implausible vs settle {ref}")
             settle = ref if ref else (round(prev / 100.0, 4) if prev else None)
+            # after the CBOT close the last 1:15 pm CT trade is not the settlement (Dec 17: Mar corn traded 4.41, settled 4.4150).
+            # Once Yahoo's daily bar for today is in, its close is the settlement: use it (owner, Dec 17 2026: "check they reflect
+            # correct values")
+            src = f"Yahoo {c}.CBT (delayed)"
+            now_et = datetime.now(TOR)
+            if now_et.hour * 60 + now_et.minute >= 14 * 60 + 25 and ts.astimezone(TOR).date() == now_et.date():
+                try:
+                    h = yf().Ticker(f"{c}.CBT").history(period="5d", interval="1d", auto_adjust=False)
+                    if len(h) and h.index[-1].date() == now_et.date():
+                        dc = float(h["Close"].iloc[-1]) / 100.0
+                        if dc > 0 and abs(dc / px - 1) < 0.03:
+                            px, src = dc, f"Yahoo {c}.CBT daily close (settlement)"
+                except Exception as e:
+                    print(f"  {c}.CBT daily close unavailable ({type(e).__name__})")
             Q[c] = {"px": round(px, 4), "ts": iso(ts), "label": ts.astimezone(TOR).strftime("%-I:%M%p").lower() + " ET",
-                    "settle": settle, "settle_date": (roll.get(c) or {}).get("settle_date"), "src": f"Yahoo {c}.CBT (delayed)"}
+                    "settle": settle, "settle_date": (roll.get(c) or {}).get("settle_date"), "src": src}
         except Exception as e:
             if c in Q:
                 Q[c]["stale"] = True

@@ -297,7 +297,11 @@
   function tk(k, lab, wid, d, sty, go) { var x = rd(T(k)); if (!x) return ""; var lv = num(x.v), w = wid ? W(wid) : null, hl = w && w.low != null && w.high > w.low && Math.abs(w.last - lv) / lv < 0.003 ? [w.low, w.high] : null;
     return card({ k: k, wid: wid, lab: lab || x.n, ch: go ? null : k, go: go, sty: sty, v: esc(x.v), ab: x.ab, pc: x.pc, up: x.up, hl: hl, d: d, tip: x.tip }); }
   function tw(id, lab, d, sty, go, sc, pre) { var w = W(id); if (!w || w.last == null) return ""; sc = sc || 1; pre = pre || "";
+    /* Yahoo's front-month series moved to the next contract: World Markets already measures the change against that contract's
+       own previous close, so the change is valid — the card just says the month changed (Dec 17 2026) */
+    var rl = /contract roll/.test(w.quality || "");
     return card({ qk: "w:" + id, lab: lab, go: go || "world", sty: sty, v: pre + nf(w.last * sc, d), ab: w.chg != null ? sg(w.chg * sc, d) : "", pc: w.pct != null ? sg(w.pct, 2, "%") : "", up: w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0,
+      extra: rl ? '<span class="dk-ba" title="Change vs the new contract\'s own previous close">Rolled to the next contract</span>' : "",
       hl: w.high > w.low ? [w.low * sc, w.high * sc] : null, d: d, ts: w.ts, fk: w.quality === "eod" ? "daily" : "", tip: w.name + " · " + (w.unit || w.ccy || "") + (sc !== 1 ? " (shown in $/bu)" : "") + " · " + (w.quick ? w.provider : "World Markets") + (w.quality && w.quality !== "delayed" ? " · " + w.quality : "") }); }
   function sGrains() {
     if (GX) return qB().replace('class="dk-q dk-b', 'class="dk-q dk-sec dk-gr7 dk-b');
@@ -416,26 +420,44 @@
      a spot-vs-futures gap never shows up as a move). Underneath, the exchange contract quote with its delay keeps the two honest. */
   function pctOf(c) { var t = (c.querySelector(".dk-d .dk-pc") || {}).textContent || "", m = /([+−-]?[\d.,]+)%/.exec(t); return m ? parseFloat(m[1].replace(/,/g, "").replace("−", "-")) : null; }
   function tickAt(o, t) { var h = o.h || [], best = null; for (var i = 0; i < h.length; i++) { if (h[i][0] <= t + 15000) best = h[i]; else break; } return best && t - best[0] < 5 * 60000 ? best[1] : null; }
-  /* (owner, Dec 17 2026: "gold shows 3719 and the next tick 3698 — something is broken") the stream is spot / CFD, a different
-     instrument from the futures contract on the card, so it no longer replaces the headline (that made the price jump between the
-     two whenever the stream paused). The headline is always the contract; the stream is its own labelled line under it. */
+  /* live rule (owner, Dec 17 2026: "delayed prices only for grains — wherever there is a live feed show live, the rest delayed",
+     after "gold shows 3719 and the next tick 3698"): a card the stream covers runs on the stream for the whole session once its
+     first tick lands — headline, day change and 1D — and never falls back to the futures quote when the stream pauses (that
+     switch made the price jump by the spot-futures gap). A pause shows as "PAUSED hh:mm" on the badge. The futures contract
+     stays visible on its own line with its delay. Cards the stream does not cover (grains, index futures, heating oil,
+     aluminium, iron ore, yields) stay on their delayed quotes. */
+  var STK = {};
   function paintTicks(all) {
     var T = root.DESK_TICKS || {}, now = Date.now();
     [].forEach.call(P.querySelectorAll(".dk-main .dk-gc[data-qk]"), function (c) {
-      var old = c.querySelector(".dk-lvh"); if (old) old.remove(); c.classList.remove("tk-lv", "tk-lvc");
-      var sy = TSYM[c.getAttribute("data-qk")], o = sy && T["OANDA:" + sy]; if (!sy) return;
+      var sy = TSYM[c.getAttribute("data-qk")], o = sy && T["OANDA:" + sy];
+      var hd = c.querySelector(".dk-lvh"), ln = c.querySelector(".dk-lv"), v = c.querySelector(".dk-v");
+      if (!sy || !o || !(o.p > 0) || !v) { if (hd) hd.remove(); if (ln) ln.remove(); c.classList.remove("tk-lv", "tk-lvc"); return; }
       if (!all && !TQ[sy]) return;
-      var ln = c.querySelector(".dk-lv");
-      if (!o || !(o.p > 0) || now - o.at > 10 * 60000) { if (ln) ln.remove(); return; }
-      if (!ln) { ln = doc.createElement("div"); ln.className = "dk-lv"; ln.setAttribute("data-ext", "1");
-        ln.innerHTML = '<i class="dk-lvd"></i><b class="dk-lvn"></b><span class="dk-lvp"></span><span class="dk-lvc"></span><time></time>';
+      STK[sy] = 1;
+      var dc = ((v.textContent.split(".")[1] || "").replace(/\D/g, "")).length;   /* the contract's own decimals */
+      var spot = /spot/.test(TNM[sy] || ""), stale = now - o.at > 120000;
+      if (!hd) { hd = doc.createElement("div"); hd.className = "dk-lvh"; hd.setAttribute("data-ext", "1"); hd.innerHTML = '<b class="dk-lvp"></b><em class="dk-lvk"></em><span class="dk-lvx"></span>'; v.parentNode.insertBefore(hd, v); }
+      if (!ln) { ln = doc.createElement("div"); ln.className = "dk-lv dk-lvf"; ln.setAttribute("data-ext", "1"); ln.innerHTML = '<span class="dk-lvs"></span>';
         var at = c.querySelector(".dk-sg") || c.querySelector("[data-dkts]"); if (at && at.parentNode === c) c.insertBefore(ln, at); else c.appendChild(ln); }
-      ln.querySelector(".dk-lvn").textContent = /spot/.test(TNM[sy] || "") ? "Spot" : "CFD";
-      ln.classList.toggle("off", now - o.at > 120000);
-      ln.title = "Tick-by-tick " + (TNM[sy] || sy) + " (OANDA via Finnhub stream) — a different instrument from the futures contract above, so the two differ by the basis. " + o.n + " ticks since the stream opened.";
-      var pe = ln.querySelector(".dk-lvp"), ce = ln.querySelector(".dk-lvc"), txt = nf(o.p, tdec(o.p));
-      if (pe.textContent !== txt) { pe.textContent = txt; if (o.prev != null && o.prev !== o.p) { var up = o.p > o.prev; flashEl(pe, up); ce.textContent = (up ? "▲ " : "▼ ") + nf(Math.abs(o.p - o.prev), tdec(o.p)); ce.className = "dk-lvc " + (up ? "u" : "d"); } }
-      ln.querySelector("time").textContent = new Date(o.at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit" }).replace(/\s?[AP]M$/, "");
+      c.classList.add("tk-lv");
+      var pe = hd.querySelector(".dk-lvp"), txt = (/^\$/.test(v.textContent.trim()) ? "$" : "") + nf(o.p, dc);
+      if (pe.textContent !== txt) { pe.textContent = txt; if (o.prev != null && o.prev !== o.p) flashEl(pe, o.p > o.prev); }
+      var kt = stale ? "PAUSED " + new Date(o.at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) : "LIVE " + (spot ? "spot" : "CFD");
+      var ke = hd.querySelector(".dk-lvk"); if (ke.textContent !== kt) ke.textContent = kt; ke.classList.toggle("off", stale);
+      /* day change: the contract's change to its quote time + the stream's own move since then (same-instrument move; no basis) */
+      var tsE = c.querySelector("[data-dkts]"), qts = tsE ? +tsE.getAttribute("data-dkts") : NaN, pc = pctOf(c), last = num(v.textContent), x = hd.querySelector(".dk-lvx");
+      var ref = isFinite(qts) ? tickAt(o, qts) : null, ok = pc != null && isFinite(last) && last > 0 && ref > 0;
+      if (ok) { var mv = o.p / ref - 1, dp = ((1 + pc / 100) * (1 + mv) - 1) * 100, da = o.p - o.p / (1 + dp / 100);
+        var t2 = (dp >= 0 ? "▲ +" : "▼ −") + nf(Math.abs(da), dc) + "|" + (dp >= 0 ? "+" : "−") + Math.abs(dp).toFixed(2) + "%";
+        if (x._t !== t2) { x._t = t2; var pp = t2.split("|"); x.innerHTML = '<span class="dk-ab">' + pp[0] + '</span> <b class="dk-pc">' + pp[1] + "</b>"; x.className = "dk-lvx " + (dp > 0 ? "u" : dp < 0 ? "d" : ""); }
+        c.classList.add("tk-lvc");
+        var r1 = c.querySelector(".dk-sr > span"); if (r1) { var tx = (dp >= 0 ? "+" : "−") + Math.abs(dp).toFixed(2) + "%", vn = r1.querySelector(".nf") || (r1.lastChild && r1.lastChild.nodeType === 3 ? r1.lastChild : null);
+          if (vn && vn.textContent !== tx) vn.textContent = tx; var tn = tint(dp, 2), m1 = /class="(\w)"/.exec(tn), m2 = /--sa:([\d.]+)/.exec(tn); r1.className = m1 ? m1[1] : ""; if (m2) r1.style.setProperty("--sa", m2[1]); } }
+      else { if (x.innerHTML) { x.innerHTML = ""; x._t = ""; } c.classList.remove("tk-lvc"); }
+      var dl = tsE ? (/\(([^)]*)\)/.exec(tsE.textContent) || [])[1] || "" : "";
+      var s2 = "Futures " + v.textContent.trim() + (dl ? " · " + dl : ""), se = ln.querySelector(".dk-lvs"); if (se.textContent !== s2) se.textContent = s2;
+      c.title = "Headline: tick-by-tick " + (TNM[sy] || sy) + " (OANDA via Finnhub stream), " + o.n + " ticks so far, last " + new Date(o.at).toLocaleTimeString("en-US", { timeZone: "America/New_York" }) + " ET. Day change = the futures contract's change to its last quote + the stream's own move since. The futures line shows the exchange contract and its delay; the two differ by the spot-futures basis.";
     });
     TQ = {};
   }
