@@ -821,3 +821,8 @@ body.dk-lift #panel-desk .dk-v2>.dk-side{position:relative;z-index:3}
 html[data-theme=light] #panel-desk .dk-main .dk-gc{background:#fff!important;border-color:rgba(15,23,42,.10)!important}html[data-theme=light] #panel-desk .dk-main .dk-gc .dk-v,html[data-theme=light] #panel-desk .dk-main .dk-gc .dk-t{color:#0f172a}
 @media (max-width:640px){#panel-desk .dk-main .dk-tiles{grid-template-columns:minmax(0,1fr)!important}#panel-desk .dk-main .dk-gc .dk-v{font-size:24px!important}}
 #panel-desk .dk-main .dk-sg span span,#panel-desk .dk-main .dk-d span.nf,#panel-desk .dk-main .dk-d .dk-pc span{color:inherit!important;border:0!important;padding:0!important;margin:0!important;background:none!important;font:inherit!important;display:inline!important}
+/* the Desk's right column (FX cross rates, Prediction markets, Breakouts) holds its place while the market tiles scroll
+   (owner, Dec 17 2026); if it is taller than the screen it scrolls on its own */
+#panel-desk .dk-v2>.dk-side,body.dk-lift #panel-desk .dk-v2>.dk-side{position:sticky!important;top:6px;align-self:start;height:auto!important;max-height:calc(100vh - 12px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;z-index:3}
+@media (max-width:1180px){#panel-desk .dk-v2>.dk-side,body.dk-lift #panel-desk .dk-v2>.dk-side{position:static!important;max-height:none;overflow:visible}}
+#app-hd{background:linear-gradient(180deg,rgba(18,27,41,.96),rgba(8,13,21,.98))!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}   /* tiles scrolling under the fixed header stay out of sight (Dec 17 2026) */
