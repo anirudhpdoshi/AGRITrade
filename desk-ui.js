@@ -212,16 +212,20 @@
       .replace(/^(Crossed|Broke|Moved) (above|below) its (\d+)-day (EMA|MA)/i, function (_, v, dir, n, k) { return (dir === "above" ? "Above " : "Below ") + n + "D " + k; })
       .replace(/(\d+)-day/g, "$1D").replace(/\b52-week\b/g, "52W").replace(/\bprevious\b/gi, "prev").replace(/\bsession\b/gi, "sess");
   }
+  var KSEEN = {}, KSEEN0 = false;
   function qK() {
     var D = root.BREAKOUTS && BREAKOUTS.data ? BREAKOUTS.data() : null, E = D && D.events ? D.events : null;
     var et = function (t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
-    var head = '<header><h3>Breakouts <small>' + (D && D.session ? "session " + esc(D.session) + " · " : "") + (E ? E.length + (E.length >= 600 ? "+" : "") + " signals" : "loading") + "</small></h3>" +
+    var head = '<header><h3>Breakouts <small>' + (D && D.session ? "session " + esc(D.session) + " · " : "") + (E ? E.length + (E.length >= 600 ? "+" : "") + " signals" : "loading") +
+      (D && D.updated_at ? " · scan " + et(Date.parse(D.updated_at)) + ' ET <i class="dk-kn">next ' + et(Math.ceil((Date.now() - 120000) / 300000) * 300000 + 120000) + "</i>" : "") + "</small></h3>" +
       '<span class="dk-kf" role="group" aria-label="Breakouts filter">' + KF.map(function (f) { return '<button type="button" class="u-no" data-dkkf="' + f[0] + '" aria-pressed="' + (V.k === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</span>" +
       '<button type="button" class="dk-l u-no" data-dkbk="1">Open scanner ↗</button></header>';
     if (!E) return '<section class="dk-q dk-k">' + head + '<p class="note" style="padding:10px 12px">Waiting for the breakout scanner feed.</p></section>';
-    var R = E.filter(function (x) { return V.k === "all" || x.c === V.k; }).slice().sort(function (a, b) { return Date.parse(b.t) - Date.parse(a.t); }).slice(0, 40), now = Date.now();
-    var rows = R.map(function (x) { var t = Date.parse(x.t), d = x.dir > 0 ? "up" : x.dir < 0 ? "dn" : "", nm = x.n && x.n !== x.s ? x.n : (CO[x.s] || x.n || x.s);
-      return '<tr' + (now - t < 9e5 ? ' class="nw"' : "") + '><td class="m">' + et(t) + '</td><td title="' + esc(nm + (x.s && !/^\^|=X$|-Y\./.test(x.s) ? " · " + x.s : "")) + '"><b>' + esc(nm) + '</b></td><td class="c"><span class="dk-kc">' + esc(KC[x.c] || x.c || "") + '</span></td><td class="tx ' + d + '" title="' + esc(x.txt) + '">' + (x.dir > 0 ? "▲ " : x.dir < 0 ? "▼ " : "") + esc(trimSig(x.txt)) +
+    var R = E.filter(function (x) { return V.k === "all" || x.c === V.k; }).slice().sort(function (a, b) { return Date.parse(b.t) - Date.parse(a.t); }).slice(0, 60), now = Date.now();
+    /* signals that arrive while the Desk is open slide in and glow for a minute (owner, Dec 17 2026: "not creating there and updates") */
+    var first = !KSEEN0; E.forEach(function (x) { var id = x.id || (x.s + x.t + x.txt); if (!KSEEN[id]) KSEEN[id] = first ? 1 : now; }); KSEEN0 = true;
+    var rows = R.map(function (x) { var t = Date.parse(x.t), fid = x.id || (x.s + x.t + x.txt), fr = KSEEN[fid] > 1 && now - KSEEN[fid] < 60000, d = x.dir > 0 ? "up" : x.dir < 0 ? "dn" : "", nm = x.n && x.n !== x.s ? x.n : (CO[x.s] || x.n || x.s);
+      return '<tr' + (now - t < 9e5 || fr ? ' class="' + (now - t < 9e5 ? "nw" : "") + (fr ? " fr" : "") + '"' : "") + '><td class="m">' + et(t) + '</td><td title="' + esc(nm + (x.s && !/^\^|=X$|-Y\./.test(x.s) ? " · " + x.s : "")) + '"><b>' + esc(nm) + '</b></td><td class="c"><span class="dk-kc">' + esc(KC[x.c] || x.c || "") + '</span></td><td class="tx ' + d + '" title="' + esc(x.txt) + '">' + (x.dir > 0 ? "▲ " : x.dir < 0 ? "▼ " : "") + esc(trimSig(x.txt)) +
         '</td><td class="r m">' + (x.px != null ? nf(x.px, x.px < 20 ? 4 : 2) : "—") + '</td><td class="r m ' + cls(x.pct) + '">' + (x.pct != null ? sg(x.pct, 2, "%") : "—") + "</td></tr>"; }).join("");
     return '<section class="dk-q dk-k">' + head + '<div class="dk-kw"><table class="dk-kt no-tx no-nf"><colgroup><col style="width:112px"><col style="width:18%"><col class="c" style="width:86px"><col><col style="width:110px"><col style="width:90px"></colgroup>' +
       '<thead><tr><th>Time ET</th><th>Market</th><th class="c">Class</th><th>Signal</th><th class="r">Price</th><th class="r">Day %</th></tr></thead><tbody>' +

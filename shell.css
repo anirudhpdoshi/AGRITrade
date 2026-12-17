@@ -777,3 +777,12 @@ body.dk-lift #panel-desk .dk-v2>.dk-side{position:relative;z-index:3}
 #panel-desk .dk-gc.tk-lv .qr-b{display:none!important}
 .dk-lvh .dk-lvk::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#2ee59d;margin-right:4px;vertical-align:1px;animation:tkDot 1.2s ease-in-out infinite}
 .dk-lv{background:rgba(130,145,165,.06)!important;border-color:rgba(130,145,165,.18)!important}.dk-lv .dk-lvs{font-size:10.5px}
+/* Breakouts on the Desk (owner, Dec 17 2026): a full-height list under Prediction markets instead of a sliver squeezed into one
+   screen, new signals slide in with a glow, the header says when the scanner last ran and when it runs next */
+#panel-desk .dk-v2>.dk-side{height:auto!important}
+#panel-desk .dk-side>.dk-k{flex:0 0 auto!important;min-height:0}#panel-desk .dk-side>.dk-k>.dk-kw{max-height:720px!important;min-height:420px}
+.dk-kt tr.fr td{animation:dkKin 1s ease-out,dkKgl 60s linear}.dk-kt tr.fr td:first-child{box-shadow:inset 3px 0 0 #e8b93d}
+@keyframes dkKin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@keyframes dkKgl{0%{background:rgba(232,185,61,.22)}100%{background:rgba(232,185,61,.04)}}
+.dk-k .dk-kn{font-style:normal;color:#8494aa}
+@media (prefers-reduced-motion:reduce){.dk-kt tr.fr td{animation:none}}
+#panel-desk .dk-side .dk-kt td.m:first-child{white-space:nowrap;overflow:visible;text-overflow:clip}
