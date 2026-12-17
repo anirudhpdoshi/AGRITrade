@@ -107,7 +107,12 @@
      Calendar look: Yesterday / Today / Tomorrow / 7 / 14 days with High-Medium-Low counts, then each high-importance or key
      grain event with its time, country flag, importance, forecast / previous and a countdown. A click opens that event on
      the Events page. The countdowns are filled by the 1-second tick; the block survives the Feed's own redraws. */
-  var DW = null, RWIN = [["yday", "Yesterday", -1, 0], ["today", "Today", 0, 1], ["tom", "Tomorrow", 1, 2], ["d7", "7 days", 0, 7], ["d14", "14 days", 0, 14]];
+  /* owner, Dec 17 2026: "once the event is out it should move to Completed; rename Yesterday to Completed; shrink the events tab;
+     if no events, show Tomorrow or 7 days depending on the next event window". Completed = yesterday's and today's events that are
+     out, newest first; every other window lists only what is still to come. The window follows the next event unless the user picks one. */
+  var DW = null, DWU = false, RWIN = [["done", "Completed", -1, 1], ["today", "Today", 0, 1], ["tom", "Tomorrow", 1, 2], ["d7", "7 days", 0, 7], ["d14", "14 days", 0, 14]];
+  function isPast(o, now) { return o.ad ? dayET(o.t) < dayET(now) : o.t <= now; }
+  function inRW(o, w, now) { var p = isPast(o, now); return w[0] === "done" ? p && inR(o, w, now) : !p && inR(o, w, now); }
   function impOf(o) { try { return root.EVENTS && EVENTS.imp ? EVENTS.imp(o.e) : (o.key ? "H" : "L"); } catch (x) { return o.key ? "H" : "L"; } }
   function ccOf(o) { try { return root.EVENTS && EVENTS.ccOf ? EVENTS.ccOf(o.e) : o.e.cc; } catch (x) { return o.e && o.e.cc; } }
   function evAll() {   /* yesterday + the next 14 days */
@@ -118,14 +123,15 @@
   function inR(o, w, now) { var a = Date.parse(dayET(now) + "T12:00:00Z") + w[2] * 864e5, b = Date.parse(dayET(now) + "T12:00:00Z") + w[3] * 864e5, od = Date.parse(dayET(o.t) + "T12:00:00Z"); return od >= a && od < b; }
   function railHTML() {
     var now = Date.now(), all = evAll(), n = nextKey(), sel = function (o) { return o.key || impOf(o) === "H"; };
-    if (!DW) { var f = RWIN.slice(1).filter(function (x) { return all.some(function (o) { return sel(o) && inR(o, x, now) && o.t >= now - 36e5; }); })[0]; DW = f ? f[0] : "tom"; }
-    var w = RWIN.filter(function (x) { return x[0] === DW; })[0], rows = all.filter(function (o) { return sel(o) && inR(o, w, now); });
-    var cnt = function (x) { var c = { H: 0, M: 0, L: 0 }; all.forEach(function (o) { if (inR(o, x, now)) c[impOf(o)] = (c[impOf(o)] || 0) + 1; }); return '<span class="kr-c"><i class="h">' + c.H + '</i><i class="m">' + c.M + '</i><i class="l">' + c.L + "</i></span>"; };
+    if (!DWU) { var f = RWIN.slice(1).filter(function (x) { return all.some(function (o) { return sel(o) && inRW(o, x, now); }); })[0]; DW = f ? f[0] : "d14"; }
+    var w = RWIN.filter(function (x) { return x[0] === DW; })[0], rows = all.filter(function (o) { return sel(o) && inRW(o, w, now); });
+    if (DW === "done") rows.sort(function (a, b) { return b.t - a.t; });
+    var cnt = function (x) { var c = { H: 0, M: 0, L: 0 }; all.forEach(function (o) { if (inRW(o, x, now)) c[impOf(o)] = (c[impOf(o)] || 0) + 1; }); return '<span class="kr-c"><i class="h">' + c.H + '</i><i class="m">' + c.M + '</i><i class="l">' + c.L + "</i></span>"; };
     var tm = function (t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }); };
     var dl = function (t) { var d = dayET(t); return d === dayET(now) ? "Today" : d === dayET(now + 864e5) ? "Tomorrow" : d === dayET(now - 864e5) ? "Yesterday" : new Date(t).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }); };
-    var IMN = { H: "High", M: "Med", L: "Low" }, MAX = 8, last = "";
+    var IMN = { H: "High", M: "Med", L: "Low" }, MAX = 6, last = "";
     var li = rows.slice(0, MAX).map(function (o) { var I = impOf(o), cc = ccOf(o), past = o.ad ? dayET(o.t) < dayET(now) : o.t <= now, e = o.e || {};
-      var dd = dl(o.t), hd = dd !== last && (DW === "d7" || DW === "d14") ? '<div class="kr-d">' + dd + "</div>" : ""; last = dd;
+      var dd = dl(o.t), hd = dd !== last && (DW === "d7" || DW === "d14" || DW === "done") ? '<div class="kr-d">' + dd + "</div>" : ""; last = dd;
       var act = past && e.id && root.EVENTS && EVENTS.actual ? EVENTS.actual(e) : "";
       if (past && o.parts && root.EVENTS && EVENTS.actual) act = o.parts.map(function (p) { var a = p.e && p.e.id ? EVENTS.actual(p.e) : ""; return a ? cpiName(p.lb) + (/\b[my]\/[my]\b/i.test(p.lb) ? " " + p.lb.match(/\b[my]\/[my]\b/i)[0] : "") + " " + a : ""; }).filter(Boolean).join(" · ");
       var meta = [act ? '<b class="kr-act">act ' + esc(act) + "</b>" : "", e.fc ? "fc " + esc(e.fc) : "", e.prev ? "prev " + esc(e.prev) : ""].filter(Boolean).join(" · ");
@@ -138,7 +144,7 @@
     var nx = n ? '<button type="button" class="kd-next" data-krid="' + esc(n.e && n.e.id || "") + '"><div class="kd-nl"><span>Next key event</span><b>' + esc((n.oaba ? n.lb.replace(/^OABA:\s*/, "") : n.lb).replace(/^(USD|CAD) /, "")) + "</b><small>" + dl(n.t) + " · " + tm(n.t) + ' ET</small></div><div class="kd-cd" data-kevcd="' + n.t + '"></div></button>' : "";
     return '<div class="kr-hd"><b>Key events</b><small>ET</small><button type="button" data-krall>All events ↗</button></div>' + nx +
       '<div class="kr-tabs" role="tablist">' + RWIN.map(function (x) { return '<button type="button" role="tab" data-krw="' + x[0] + '" aria-selected="' + (x[0] === DW) + '">' + x[1] + cnt(x) + "</button>"; }).join("") + "</div>" +
-      '<div class="kr-l">' + (li || '<p class="kr-e">No high-importance events in this window.</p>') + "</div>" + (rows.length > MAX ? '<button type="button" class="kr-more" data-krall>+' + (rows.length - MAX) + " more on the Events page</button>" : "");
+      '<div class="kr-l">' + (li || '<p class="kr-e">' + (DW === "done" ? "Nothing released since yesterday." : "No high-importance events in this window.") + "</p>") + "</div>" + (rows.length > MAX ? '<button type="button" class="kr-more" data-krall>+' + (rows.length - MAX) + " more on the Events page</button>" : "");
   }
   var KR = null, KRH = "", KROBS = null;
   function rail() {
@@ -162,9 +168,9 @@
     if (t.closest("#kev-btn")) { OPEN = !OPEN;
       if (OPEN) { var now = Date.now(), all = events(), has = function (x) { return all.some(function (o) { return inWin(o, x, now) && (!KO || o.key); }); };   /* open on the nearest window that has something */
         var cur = WIN.filter(function (x) { return x[0] === W; })[0]; if (cur && !has(cur)) { var f = WIN.filter(has)[0]; if (f) W = f[0]; } } doc.getElementById("kev-btn").setAttribute("aria-expanded", String(OPEN)); panel(); return; }
-    var rw = t.closest("[data-krw]"); if (rw) { DW = rw.getAttribute("data-krw"); rail(); return; }
-    var rr = t.closest("#kev-rail [data-krid]"); if (rr) { var day = DW === "yday" || DW === "today" || DW === "tom" ? DW : null; openEv(rr.getAttribute("data-krid"), day || (DW === "d7" ? "d7" : DW === "d14" ? "d14" : null)); return; }
-    if (t.closest("#kev-rail [data-krall]")) { openEv("", DW === "yday" || DW === "today" || DW === "tom" || DW === "d7" || DW === "d14" ? DW : null); return; }
+    var rw = t.closest("[data-krw]"); if (rw) { DW = rw.getAttribute("data-krw"); DWU = true; rail(); return; }
+    var rr = t.closest("#kev-rail [data-krid]"); if (rr) { var day = DW === "done" ? "today" : DW === "today" || DW === "tom" ? DW : null; openEv(rr.getAttribute("data-krid"), day || (DW === "d7" ? "d7" : DW === "d14" ? "d14" : null)); return; }
+    if (t.closest("#kev-rail [data-krall]")) { openEv("", DW === "done" ? "today" : DW === "today" || DW === "tom" || DW === "d7" || DW === "d14" ? DW : null); return; }
     if (!t.closest("#kev-panel")) { if (OPEN) { OPEN = false; panel(); } return; }
     var w = t.closest("[data-kevw]"); if (w) { W = w.getAttribute("data-kevw"); save(); panel(); return; }
     if (t.closest("[data-kevx]")) { OPEN = false; panel(); return; }
@@ -208,6 +214,12 @@
     ".kev-rail .kr-cd{color:#f3d27a;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}.kev-rail .kr-cd.done{color:#8f9db3}.kev-rail .kr-act{color:#e8eef7;font-weight:700}.kev-rail .kr-r.past{opacity:.6}" +
     ".kev-rail .kr-e{color:#8f9db3;font-size:12px;margin:8px 2px}.kev-rail .kr-more{margin-top:5px;background:none;border:0;color:#9fd0ff;font:600 11.5px 'IBM Plex Sans',sans-serif;cursor:pointer}" +
     "tr.kv-flash td{animation:kvFlash 2.4s ease-out}@keyframes kvFlash{0%{background:rgba(233,185,73,.35)}100%{background:transparent}}";
+  /* compact rail (owner, Dec 17 2026: "shrink the events tab") */
+  css.textContent += ".kev-rail{margin:6px 8px 10px;padding:7px 8px 6px}.kev-rail .kr-hd{margin-bottom:4px}.kev-rail .kr-hd b{font-size:13px}" +
+    ".kev-rail .kd-next{padding:6px 9px;margin:0 0 6px;gap:8px}.kev-rail .kd-nl span{font-size:9.5px}.kev-rail .kd-nl b{font-size:12.5px;margin:1px 0}.kev-rail .kd-nl small{font-size:11px}.kev-rail .kd-cd{font-size:17px}" +
+    ".kev-rail .kr-tabs{gap:2px;margin-bottom:4px}.kev-rail .kr-tabs button{padding:3px 1px 3px;font-size:10.5px;gap:2px;border-radius:6px}.kev-rail .kr-c i{font-size:9px;min-width:12px;padding:0 2px}" +
+    ".kev-rail .kr-tabs button[data-krw=done]{color:#9fdcb8}.kev-rail .kr-tabs button[data-krw=done][aria-selected=true]{background:rgba(52,210,123,.16);border-color:#34d27b;color:#dff7ea}" +
+    ".kev-rail .kr-r{padding:4px 3px;font-size:12px;gap:6px;grid-template-columns:54px 1fr auto}.kev-rail .kr-d{padding:5px 2px 2px;font-size:10px}.kev-rail .kr-more{font-size:11.5px;padding:2px}";
   doc.head.appendChild(css);
   root.KEYEVENTS = { open: function () { OPEN = true; btn(); panel(); }, rail: rail, fill: fillCd };
 })(window);
