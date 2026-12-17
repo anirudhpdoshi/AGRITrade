@@ -355,43 +355,52 @@
     lastH = h; fillTs(); wire(); if (root.KEYEVENTS && KEYEVENTS.fill) KEYEVENTS.fill(P); var w2 = P.querySelector(".dk-kw"); if (w2) w2.scrollTop = sc;
     if (root.SHELL && SHELL.tick) SHELL.tick();
   }
-  /* Desk wire (owner, Dec 16 2026: "the desk is supposed to be like a live wire"): a stream of real prints, newest first, like
-     the news Wire. It opens with each market's latest quote (its own quote time); after that every price that changes on a card
-     is written at the top with the time it landed, and that card glows for a minute. Replayed bars are never logged. */
-  var WL = [], WP = {}, WSEEN = false, WT0 = 0;
-  function etT(t) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit" }); }
+  /* (owner, Dec 17 2026: "the Desk must feel like a wire — tick-by-tick real-time streaming with instant price flashing"; the
+     Desk wire strip of Dec 16 is removed.) Two layers, both real:
+     1. every card whose quote changes flashes its price green / red the moment the new print lands;
+     2. markets the browser stream carries tick by tick (OANDA spot / CFD via Finnhub, after the passcode) get a LIVE line under
+        the price that updates and flashes on every tick: a spot proxy with its own label, never written over the contract quote. */
+  var WP = {}, WT0 = 0;
+  var TSYM = { corn: "CORN_USD", soybeans: "SOYBN_USD", wheat: "WHEAT_USD", spx: "SPX500_USD", ndx: "NAS100_USD", dji: "US30_USD", rut: "US2000_USD",
+    "w:es": "SPX500_USD", "w:nq": "NAS100_USD", "w:ym": "US30_USD", "w:rty": "US2000_USD", wti: "WTICO_USD", brent: "BCO_USD", natgas: "NATGAS_USD",
+    gold: "XAU_USD", silver: "XAG_USD", platinum: "XPT_USD", "w:palladium": "XPD_USD", "w:copper": "XCU_USD" };
+  var TNM = { CORN_USD: "corn CFD", SOYBN_USD: "soybeans CFD", WHEAT_USD: "wheat CFD", SPX500_USD: "US SPX 500 CFD", NAS100_USD: "US Nas 100 CFD", US30_USD: "US 30 CFD", US2000_USD: "US Russ 2000 CFD",
+    WTICO_USD: "WTI CFD", BCO_USD: "Brent CFD", NATGAS_USD: "natural gas CFD", XAU_USD: "gold spot", XAG_USD: "silver spot", XPT_USD: "platinum spot", XPD_USD: "palladium spot", XCU_USD: "copper CFD" };
   function wire() {
-    var main = P.querySelector(".dk-main"); if (!main) return;
-    var box = doc.getElementById("dk-wire");
-    if (!box) { box = doc.createElement("section"); box.id = "dk-wire"; box.setAttribute("data-ext", "1"); box.className = "dk-wire";
-      box.innerHTML = '<header><i class="dk-wd"></i><b>Desk wire</b><small>every price print as it lands · newest first · ET</small><span class="dk-wn"></span></header><ol></ol>'; }
-    if (box.parentNode !== main || main.firstElementChild !== box) main.insertBefore(box, main.firstChild);
-    var now = Date.now(), add = [];
-    if (!WT0) WT0 = now; if (now - WT0 < 9000) WSEEN = false;   /* the first seconds settle which feed each card shows: no ticks yet */
+    var old = doc.getElementById("dk-wire"); if (old) old.remove();
+    var now = Date.now(); if (!WT0) WT0 = now;
     [].forEach.call(P.querySelectorAll(".dk-main .dk-gc[data-qk]"), function (c) {
-      var k = c.getAttribute("data-qk"), v = c.querySelector(".dk-v"), n = c.querySelector(".dk-t"), ts = c.querySelector("[data-dkts]");
-      if (!v || !n) return; var val = v.textContent.trim(), x = num(val); if (!isFinite(x)) return;
-      var e = { k: k, n: n.textContent.replace(/\s*↗\s*$/, "").trim(), v: val, d: (c.querySelector(".dk-d") || {}).textContent || "", t: ts ? +ts.getAttribute("data-dkts") : now };
-      if (c.classList.contains("qr-rp")) return;
-      var p0 = WP[k]; WP[k] = x;
-      if (!WSEEN) { if (isFinite(e.t)) add.push(e); return; }
-      if (p0 == null || p0 === x) return;
-      e.tk = x - p0; e.t = Math.max(isFinite(e.t) ? e.t : 0, now - 1000) || now; e.live = 1; add.push(e);
-      c.classList.remove("fl-new"); void c.offsetWidth; c.classList.add("fl-new"); clearTimeout(c._fn); c._fn = setTimeout(function () { c.classList.remove("fl-new"); }, 60000);
+      var k = c.getAttribute("data-qk"), v = c.querySelector(".dk-v"); if (!v || c.classList.contains("qr-rp")) return;
+      var x = num(v.textContent.trim()); if (!isFinite(x)) return; var p0 = WP[k]; WP[k] = x;
+      if (now - WT0 < 9000 || p0 == null || p0 === x) return;   /* the first seconds settle which feed each card shows */
+      flashEl(v, x > p0);
+      c.classList.remove("tk-pu", "tk-pd"); void c.offsetWidth; c.classList.add(x > p0 ? "tk-pu" : "tk-pd");
     });
-    if (!WSEEN) { add.sort(function (a, b) { return b.t - a.t; }); WL = add.slice(0, 24); WSEEN = true; }
-    else if (add.length) WL = add.concat(WL).slice(0, 24);
-    var ol = box.querySelector("ol"), sig = WL.map(function (e) { return e.k + e.t + e.v; }).join("|");
-    if (ol._sig !== sig) {
-      ol.innerHTML = WL.map(function (e) {
-        var dd = e.d.trim(), up = e.tk != null ? e.tk > 0 : /^▲|^\+/.test(dd), dn = e.tk != null ? e.tk < 0 : /^▼|^[−-]/.test(dd);
-        return '<li class="' + (e.live ? "nw " : "") + (up ? "u" : dn ? "d" : "f") + '"><time>' + etT(e.t) + "</time><b>" + esc(e.n) + "</b><span>" + esc(e.v) + "</span><em>" +
-          esc(e.tk != null ? (e.tk > 0 ? "▲ +" : "▼ −") + nf(Math.abs(e.tk), ((e.v.split(".")[1] || "").replace(/\D/g, "")).length) + " since last print" : e.d.trim()) + "</em></li>"; }).join("");
-      ol._sig = sig; }
-    var lv = WL.filter(function (e) { return e.live; }).length, wn = box.querySelector(".dk-wn");
-    var tx = lv ? lv + " new print" + (lv > 1 ? "s" : "") + " since you opened the Desk" : "waiting for the next print";
-    if (wn.textContent !== tx) wn.textContent = tx;
+    paintTicks(true);
   }
+  function flashEl(el, up) { el.classList.remove("tk-u", "tk-d"); void el.offsetWidth; el.classList.add(up ? "tk-u" : "tk-d"); clearTimeout(el._tk); el._tk = setTimeout(function () { el.classList.remove("tk-u", "tk-d"); }, 700); }
+  function tdec(p) { return p >= 1000 ? 2 : p >= 100 ? 2 : p >= 10 ? 3 : 4; }
+  var TQ = {}, TRAF = 0;
+  function paintTicks(all) {
+    var T = root.DESK_TICKS || {};
+    [].forEach.call(P.querySelectorAll(".dk-main .dk-gc[data-qk]"), function (c) {
+      var sy = TSYM[c.getAttribute("data-qk")], o = sy && T["OANDA:" + sy]; if (!sy) return;
+      if (!all && !TQ[sy]) return;
+      var ln = c.querySelector(".dk-lv");
+      if (!o || !(o.p > 0) || Date.now() - o.at > 15 * 60000) { if (ln) ln.remove(); return; }
+      if (!ln) { ln = doc.createElement("div"); ln.className = "dk-lv"; ln.setAttribute("data-ext", "1");
+        ln.innerHTML = '<i class="dk-lvd"></i><b>LIVE</b><span class="dk-lvp"></span><span class="dk-lvc"></span><time></time>';
+        var at = c.querySelector(".dk-sg") || c.querySelector("[data-dkts]"); if (at && at.parentNode === c) c.insertBefore(ln, at); else c.appendChild(ln); }
+      ln.title = "Tick-by-tick " + (TNM[sy] || sy) + " (OANDA via Finnhub stream) — a live spot / CFD proxy that moves with this market; the price above is the exchange quote. " + o.n + " ticks since the stream opened.";
+      var pe = ln.querySelector(".dk-lvp"), ce = ln.querySelector(".dk-lvc"), te = ln.querySelector("time"), txt = nf(o.p, tdec(o.p));
+      if (pe.textContent !== txt) { var up = o.prev == null ? null : o.p > o.prev; pe.textContent = txt;
+        if (up != null && o.prev !== o.p) { flashEl(pe, up); ce.textContent = (up ? "▲ " : "▼ ") + nf(Math.abs(o.p - o.prev), tdec(o.p)); ce.className = "dk-lvc " + (up ? "u" : "d"); } }
+      te.textContent = new Date(o.at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit" }).replace(/\s?[AP]M$/, "");
+    });
+    TQ = {};
+  }
+  root.addEventListener("desk:tick", function (e) { var s = String(e.detail.s || "").replace(/^OANDA:/, ""); TQ[s] = 1;
+    if (!TRAF && P && P.classList.contains("active")) TRAF = requestAnimationFrame(function () { TRAF = 0; paintTicks(false); }); });
   /* in-place DOM update: walk the new markup beside the live page and change only differing text, attributes and nodes.
      Nodes other modules add (FX cross rates, Prediction markets, quote badges / flashes, zoom buttons) are left alone, and
      their state classes survive. */

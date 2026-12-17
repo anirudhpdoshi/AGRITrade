@@ -735,21 +735,25 @@ html[data-theme=light] .dk-sg span.g{color:#1c8a4f}html[data-theme=light] .dk-sg
 .dk-se span{font-size:10px;padding-left:1px;padding-right:1px;letter-spacing:-.02em}
 /* phones: the cross-rate matrix stays a matrix (the global phone rule turns tables into stacked cards) */
 @media (max-width:760px){.fxx-t table{display:table!important}.fxx-t tr{display:table-row!important;padding:0!important;border:0!important}.fxx-t th,.fxx-t td{display:table-cell!important;padding:3px 1px!important;font-size:10px!important}.fxx-t td::before{content:none!important}.fxx-t tr>th:first-child{width:44px}}
-/* Desk wire (owner, Dec 16 2026): real prints newest first, cards glow for a minute after their price changes */
-.dk-wire{border:1px solid var(--s-line);border-radius:12px;background:linear-gradient(180deg,#0e1620,#0a1017);overflow:hidden}
-.dk-wire header{display:flex;align-items:baseline;gap:8px;padding:6px 12px;border-bottom:1px solid var(--s-line);background:linear-gradient(90deg,rgba(255,90,90,.14),transparent 60%)}
-.dk-wire header b{font:700 12.5px "IBM Plex Sans",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#ff7a7a}
-.dk-wire header small{color:#8494aa;font-size:11px}.dk-wire .dk-wn{margin-left:auto;font-size:11px;color:#c9d4e3}
-.dk-wd{width:8px;height:8px;border-radius:50%;background:#ff5a5a;align-self:center;animation:dkWd 1.4s ease-in-out infinite}
-@keyframes dkWd{0%,100%{box-shadow:0 0 0 0 rgba(255,90,90,.6)}50%{box-shadow:0 0 0 5px rgba(255,90,90,0)}}
-.dk-wire ol{list-style:none;margin:0;padding:6px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
-.dk-wire li{flex:0 0 auto;display:grid;grid-template-columns:auto auto;column-gap:8px;padding:4px 9px;border-radius:7px;border:1px solid rgba(130,145,165,.16);background:rgba(130,145,165,.07);font-size:11.5px;line-height:1.35}
-.dk-wire li time{grid-column:1/-1;font:500 10px "IBM Plex Mono",monospace;color:#8494aa}
-.dk-wire li b{font-weight:600;color:#e8eef4;white-space:nowrap}.dk-wire li span{font:600 11.5px "IBM Plex Mono",monospace;color:#e8eef4;text-align:right}
-.dk-wire li em{grid-column:1/-1;font-style:normal;font-size:10.5px}.dk-wire li.u em{color:#7fe3ac}.dk-wire li.d em{color:#ff9a9a}.dk-wire li.f em{color:#8494aa}
-.dk-wire li.nw{border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.08);animation:dkWin .6s ease-out}
-@keyframes dkWin{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
-#panel-desk .dk-gc.fl-new{animation:dkNew 60s linear forwards}
-@keyframes dkNew{0%{box-shadow:inset 0 0 0 2px rgba(255,209,102,.9)}100%{box-shadow:inset 0 0 0 2px rgba(255,209,102,0)}}
-html[data-theme=light] .dk-wire{background:#fff}html[data-theme=light] .dk-wire li b,html[data-theme=light] .dk-wire li span{color:#1a2433}
-@media (prefers-reduced-motion:reduce){.dk-wd,.dk-wire li.nw,#panel-desk .dk-gc.fl-new{animation:none}#panel-desk .dk-gc.fl-new{box-shadow:inset 0 0 0 2px rgba(255,209,102,.6)}}
+/* tick-by-tick (owner, Dec 17 2026): instant flash on every new print, LIVE stream line under the price */
+#panel-desk .dk-v.tk-u,#panel-desk .dk-lvp.tk-u{animation:tkU .7s ease-out}#panel-desk .dk-v.tk-d,#panel-desk .dk-lvp.tk-d{animation:tkD .7s ease-out}
+@keyframes tkU{0%{background:rgba(52,210,123,.55);color:#fff}100%{background:transparent}}@keyframes tkD{0%{background:rgba(240,84,84,.55);color:#fff}100%{background:transparent}}
+#panel-desk .dk-v{border-radius:4px;padding:0 3px;margin-left:-3px}
+#panel-desk .dk-gc.tk-pu{animation:tkPu .9s ease-out}#panel-desk .dk-gc.tk-pd{animation:tkPd .9s ease-out}
+@keyframes tkPu{0%{box-shadow:inset 0 0 0 2px rgba(52,210,123,.85)}100%{box-shadow:inset 0 0 0 2px rgba(52,210,123,0)}}@keyframes tkPd{0%{box-shadow:inset 0 0 0 2px rgba(240,84,84,.85)}100%{box-shadow:inset 0 0 0 2px rgba(240,84,84,0)}}
+.dk-lv{display:flex;align-items:center;gap:5px;margin:4px 0 2px;padding:2px 6px;border-radius:6px;background:rgba(56,182,201,.07);border:1px solid rgba(56,182,201,.22);font-size:11px;white-space:nowrap;overflow:hidden}
+.dk-lv b{font:700 9.5px "IBM Plex Mono",monospace;letter-spacing:.08em;color:#5fd4e6}.dk-lvd{width:6px;height:6px;border-radius:50%;background:#2ee59d;flex:0 0 auto;animation:tkDot 1.2s ease-in-out infinite}
+@keyframes tkDot{50%{opacity:.25}}.dk-lvp{font:700 12px "IBM Plex Mono",monospace;color:#e8eef4;border-radius:3px;padding:0 3px}.dk-lvc{font:600 10.5px "IBM Plex Mono",monospace}.dk-lvc.u{color:#7fe3ac}.dk-lvc.d{color:#ff9a9a}
+.dk-lv time{margin-left:auto;color:#8494aa;font:10px "IBM Plex Mono",monospace}html[data-theme=light] .dk-lvp{color:#1a2433}
+@media (prefers-reduced-motion:reduce){#panel-desk .dk-v.tk-u,#panel-desk .dk-v.tk-d,.dk-lvp.tk-u,.dk-lvp.tk-d,#panel-desk .dk-gc.tk-pu,#panel-desk .dk-gc.tk-pd,.dk-lvd{animation:none}}
+/* header as one tile with the menu inside it (owner, Dec 17 2026: "the menu must be within this tile and rearrange nicely"):
+   brand left, tools right, the menu on its own row under a hairline, spread across the tile and wrapping rather than being cut */
+#app-hd{margin:6px 10px 0!important;top:4px!important;border:1px solid rgba(130,170,230,.16)!important;border-radius:16px;padding:8px 12px 6px!important;
+  background:linear-gradient(180deg,rgba(20,30,46,.78),rgba(8,13,21,.86))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -18px rgba(0,0,0,.8)}
+#app-hd>.ah-ws{border-top:1px solid rgba(130,170,230,.12);padding-top:6px;overflow:visible!important;justify-content:stretch!important}
+#app-hd>.ah-ws .ws-seg{flex-wrap:wrap!important;justify-content:space-between;width:100%;row-gap:4px;column-gap:2px!important}
+#app-hd>.ah-ws .ws-s{flex:0 1 auto;justify-content:center;white-space:nowrap}
+@container ahd (max-width:1600px){#app-hd .ws-s{padding:7px 9px!important;font-size:13.5px!important;gap:6px!important}}
+@container ahd (max-width:1320px){#app-hd .ws-s{padding:6px 7px!important;font-size:13px!important}#app-hd .ws-s svg{width:15px!important;height:15px!important}}
+@container ahd (max-width:1120px){#app-hd .ws-s svg{display:none!important}}
+html[data-theme=light] #app-hd{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(244,247,251,.92))!important;border-color:rgba(15,23,42,.12)!important}

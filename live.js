@@ -395,17 +395,29 @@
     paintPills();
   }
 
-  /* Finnhub stream (free key) */
+  /* Finnhub stream (free key). Besides USD/CAD it carries a tick-by-tick spot / CFD quote for the other Desk markets (owner,
+     Dec 17 2026: "tick-by-tick real-time streaming with instant price flashing"); every trade is published as a desk:tick event
+     and kept in window.DESK_TICKS. Symbols the feed does not serve simply never tick, and nothing is shown for them. */
+  var STREAM_SYMS = ["OANDA:USD_CAD", "OANDA:EUR_USD", "OANDA:USD_JPY", "OANDA:GBP_USD", "OANDA:AUD_USD", "OANDA:USD_CHF", "OANDA:USD_MXN", "OANDA:USD_CNH", "OANDA:NZD_USD",
+    "OANDA:USD_HKD", "OANDA:USD_NOK", "OANDA:USD_SEK", "OANDA:EUR_GBP", "OANDA:EUR_JPY",
+    "OANDA:XAU_USD", "OANDA:XAG_USD", "OANDA:XPT_USD", "OANDA:XPD_USD", "OANDA:XCU_USD", "OANDA:WTICO_USD", "OANDA:BCO_USD", "OANDA:NATGAS_USD",
+    "OANDA:CORN_USD", "OANDA:SOYBN_USD", "OANDA:WHEAT_USD", "OANDA:SPX500_USD", "OANDA:NAS100_USD", "OANDA:US30_USD", "OANDA:US2000_USD"];
+  var TICKS = window.DESK_TICKS = {};
   var ws = null, wsBackoff = 2000;
   function connectStream() {
     if (!CFG.finnhubKey || ws) return;
     try { ws = new WebSocket("wss://ws.finnhub.io?token=" + encodeURIComponent(CFG.finnhubKey)); }
     catch (e) { ws = null; return; }
-    ws.onopen = function () { wsBackoff = 2000; ws.send(JSON.stringify({ type: "subscribe", symbol: SYMBOL })); };
+    ws.onopen = function () { wsBackoff = 2000; ws.send(JSON.stringify({ type: "subscribe", symbol: SYMBOL }));
+      STREAM_SYMS.forEach(function (s) { if (s !== SYMBOL) ws.send(JSON.stringify({ type: "subscribe", symbol: s })); }); };
     ws.onmessage = function (ev) {
       try {
-        var m = JSON.parse(ev.data);
-        if (m.type === "trade" && m.data && m.data.length) onTick(+m.data[m.data.length - 1].p, "live stream");
+        var m = JSON.parse(ev.data); if (m.type !== "trade" || !m.data || !m.data.length) return;
+        var by = {}; m.data.forEach(function (d) { if (d && d.s && +d.p > 0) by[d.s] = d; });
+        Object.keys(by).forEach(function (s) { var d = by[s];
+          if (s === SYMBOL) onTick(+d.p, "live stream");
+          var o = TICKS[s] || (TICKS[s] = { n: 0 }); o.prev = o.p; o.p = +d.p; o.t = +d.t || Date.now(); o.n++; o.at = Date.now();
+          try { window.dispatchEvent(new CustomEvent("desk:tick", { detail: { s: s, p: o.p, prev: o.prev, t: o.t } })); } catch (x) {} });
       } catch (e) {}
     };
     ws.onclose = function () { ws = null; if (CFG.finnhubKey && !window.DESK_LOCKED) { setTimeout(connectStream, wsBackoff); wsBackoff = Math.min(wsBackoff * 2, 60000); } };

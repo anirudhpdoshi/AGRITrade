@@ -26,11 +26,19 @@
     return out;
   }
   /* live reference rates layered over the feed (previous close always from the feed) */
+  /* tick-by-tick legs from the browser stream (OANDA via Finnhub), newer than the 30 s reference poll (Dec 17 2026) */
+  var TK = { EUR: ["OANDA:EUR_USD", 1], GBP: ["OANDA:GBP_USD", 1], AUD: ["OANDA:AUD_USD", 1], NZD: ["OANDA:NZD_USD", 1], JPY: ["OANDA:USD_JPY", 0], CHF: ["OANDA:USD_CHF", 0],
+    CAD: ["OANDA:USD_CAD", 0], HKD: ["OANDA:USD_HKD", 0], NOK: ["OANDA:USD_NOK", 0], SEK: ["OANDA:USD_SEK", 0] }, tickAt = 0;
   function legs() {
     var L = feedLegs(); if (!L) return null;
+    var T = root.DESK_TICKS || {};
+    if (fxOpen()) Object.keys(TK).forEach(function (c) { var o = T[TK[c][0]], f = L[c]; if (!o || !(o.p > 0) || Date.now() - o.at > 120000) return;
+      var u = TK[c][1] ? o.p : 1 / o.p; if (f && Math.abs(u / f.u - 1) > 0.03) return;
+      L[c] = { u: u, u0: f ? f.u0 : null, ts: o.at, src: "tick" }; });
     if (LIVE && fxOpen() && Date.now() - liveAt < 120000) Object.keys(LEG).forEach(function (c) {
       var r = LIVE[c]; if (!(r > 0)) return; var u = 1 / r, f = L[c];
       if (f && Math.abs(u / f.u - 1) > 0.03) return;   /* bad print */
+      if (f && f.src === "tick") return;   /* a stream tick is newer */
       L[c] = { u: u, u0: f ? f.u0 : null, ts: liveAt, src: "live" }; });
     return L;
   }
@@ -73,10 +81,11 @@
       if (td.style.getPropertyValue("--a") !== String(a)) td.style.setProperty("--a", a);
       td.title = "1 " + c + " = " + txt + " " + r + (s.p != null ? " · " + (s.p > 0 ? "+" : s.p < 0 ? "−" : "") + Math.abs(s.p).toFixed(2) + "% vs previous close" : "");
     });
-    Object.keys(L).forEach(function (c) { if (L[c].src === "live") live = true; if (L[c].ts) tsL.push(L[c].ts); });
+    var tick = false; Object.keys(L).forEach(function (c) { if (L[c].src === "live") live = true; if (L[c].src === "tick") tick = true; if (L[c].ts) tsL.push(L[c].ts); });
     var tm = function (t, sec) { return new Date(t).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: sec ? "2-digit" : undefined }); };
     var st = SEC.querySelector(".fxx-st"), lab;
     if (!fxOpen()) lab = '<i class="cl">CLOSED</i> last quotes' + (tsL.length ? " · " + tm(Math.max.apply(null, tsL)) + " ET" : "");
+    else if (tick) lab = '<i class="lv">LIVE</i> ticks · ' + tm(Math.max.apply(null, tsL), true).replace(/\s?[AP]M$/, "");
     else if (live) lab = '<i class="lv">LIVE</i> ' + tm(liveAt, true) + " ET · every 30 s";
     else lab = '<i class="dl">DELAYED</i>' + (tsL.length ? " " + tm(Math.min.apply(null, tsL)) + "–" + tm(Math.max.apply(null, tsL)) + " ET" : "") + (liveFail ? " · live rates unavailable" : "");
     if (st.innerHTML !== lab) st.innerHTML = lab;
@@ -86,26 +95,31 @@
     return any;
   }
   function onDesk() { var P = doc.getElementById("panel-desk"); return !!(P && P.classList.contains("active")); }
+  /* home (owner, Dec 17 2026: "this FX needs to go up and be next to the events tab"): in the Feed rail right under Key events,
+     on every page, whenever the Feed is open; with the Feed closed it falls back to the top of the Desk's right column */
+  function kevRail() { var k = doc.getElementById("kev-rail"); return k && k.offsetParent !== null ? k : null; }
   function paint() {
-    var P = doc.getElementById("panel-desk"), side = P && P.querySelector(".dk-side"); if (!side) return;
-    if (!SEC) { SEC = doc.createElement("section"); SEC.id = "fxx-rail"; SEC.className = "kev-rail fxx-rail no-nf"; SEC.setAttribute("aria-label", "FX cross rates"); }
-    if (onDesk() && !LIVE && Date.now() - tried > 30000) { tried = Date.now(); poll(); }   /* first live read as soon as the Desk is open */
-    var L = onDesk() ? legs() : null;
+    var P = doc.getElementById("panel-desk"), side = P && P.querySelector(".dk-side"), kr = kevRail(); if (!side && !kr) return;
+    if (!SEC) { SEC = doc.createElement("section"); SEC.id = "fxx-rail"; SEC.className = "kev-rail fxx-rail no-nf zm-no"; SEC.setAttribute("aria-label", "FX cross rates"); }
+    var show = kr || onDesk();
+    if (show && !LIVE && Date.now() - tried > 30000) { tried = Date.now(); poll(); }   /* first live read as soon as it is on screen */
+    var L = show ? legs() : null;
     if (!L || Object.keys(L).length < 4) { SEC.hidden = true; }
     else {
       var rows = [ROWS1.filter(function (r) { return L[r]; }), ROWS2.filter(function (r) { return L[r]; })], sig = rows[0].join() + "|" + rows[1].join() + (root.WORLD && WORLD.flag ? "|f" : "");
       if (sig !== BUILT) { SEC.innerHTML = skeleton(rows); BUILT = sig; }
       SEC.hidden = !fill(L);
     }
-    if (side.firstChild !== SEC) side.insertBefore(SEC, side.firstChild);
-    if (root.MutationObserver && !OBS) { OBS = new MutationObserver(function () { var sd = P.querySelector(".dk-side"); if (sd && sd.firstChild !== SEC) paint(); }); OBS.observe(P, { childList: true }); }
+    if (kr) { if (kr.nextSibling !== SEC) kr.parentNode.insertBefore(SEC, kr.nextSibling); }
+    else if (side && side.firstChild !== SEC) side.insertBefore(SEC, side.firstChild);
+    if (root.MutationObserver && !OBS) { OBS = new MutationObserver(function () { var sd = P.querySelector(".dk-side"); if (!kevRail() && sd && sd.firstChild !== SEC) paint(); }); OBS.observe(P, { childList: true }); }
   }
   doc.addEventListener("click", function (e) {
     var z = e.target.closest && e.target.closest(".fxx-z"); if (!z) return;
     var t = SEC && SEC.querySelector(".fxx-t table"); if (t && root.DESK_ZOOM) DESK_ZOOM.open(t);
   });
   var css = doc.createElement("style");
-  css.textContent = "#panel-desk .dk-side .fxx-rail{margin:0 0 8px}" +
+  css.textContent = "#panel-desk .dk-side .fxx-rail{margin:0 0 8px}.fxx-rail .kr-hd b{white-space:nowrap}" +
     ".fxx-rail .kr-hd{align-items:center}.fxx-st{display:inline-flex;align-items:center;gap:5px}.fxx-st i{font-style:normal;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.05em;padding:1px 5px;border-radius:999px;border:1px solid}" +
     ".fxx-st i.lv{color:#34d27b;border-color:rgba(52,210,123,.5)}.fxx-st i.dl{color:#e8b93d;border-color:rgba(232,185,61,.45)}.fxx-st i.cl{color:#8494aa;border-color:rgba(132,148,170,.4)}" +
     ".fxx-z{margin-left:auto;appearance:none;border:1px solid rgba(130,170,230,.22);background:rgba(22,33,50,.7);color:#c9d4e3;border-radius:6px;padding:2px 7px;font:600 10.5px 'IBM Plex Sans',sans-serif;cursor:pointer}.fxx-z:hover{border-color:#2f7bff;color:#fff}" +
@@ -118,6 +132,8 @@
     "@media (prefers-reduced-motion:reduce){.fxx-t td.fl-u,.fxx-t td.fl-d{animation:none}}";
   doc.head.appendChild(css);
   setInterval(paint, 5000);
+  var tq = 0; root.addEventListener("desk:tick", function (e) { if (!/^OANDA:(USD_|EUR_USD|GBP_USD|AUD_USD|NZD_USD)/.test(e.detail.s) || tq) return;
+    tq = requestAnimationFrame(function () { tq = 0; if (SEC && SEC.isConnected) { var L = legs(); if (L) fill(L); } }); });
   setInterval(poll, 30000);
   doc.addEventListener("click", function () { setTimeout(paint, 150); }, true);
   doc.addEventListener("visibilitychange", function () { if (!doc.hidden) { poll(); paint(); } });
