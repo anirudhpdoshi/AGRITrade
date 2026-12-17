@@ -766,3 +766,14 @@ html[data-theme=light] #app-hd{background:linear-gradient(180deg,rgba(255,255,25
 /* Desk: FX cross rates and the right column start level with the header, beside Key events (owner, Dec 17 2026); fx-cross-ui.js lift() */
 body.dk-lift #app-hd,body.dk-lift #pb-hero{margin-right:var(--dkl-w)!important}
 body.dk-lift #panel-desk .dk-v2>.dk-side{position:relative;z-index:3}
+/* the headline price runs on the stream while ticks are fresh (owner, Dec 17 2026) */
+#panel-desk .dk-gc.tk-lv .dk-v{display:none!important}#panel-desk .dk-gc.tk-lvc .dk-d{display:none!important}
+.dk-lvh{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+.dk-lvh .dk-lvp{font:700 16px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:#f3f7fc;border-radius:4px;padding:0 3px;margin-left:-3px}
+.dk-lvh .dk-lvk{font:700 9px "IBM Plex Mono",monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#5fd4e6;border:1px solid rgba(56,182,201,.35);border-radius:4px;padding:0 4px}
+.dk-lvh .dk-lvx{flex:0 0 100%;font:600 11px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums}.dk-lvh .dk-lvx:empty{display:none}.dk-lvh .dk-lvx.u{color:#34d27b}.dk-lvh .dk-lvx.d{color:#f05454}
+#panel-desk .dk-lvh .dk-lvp.tk-u{animation:tkU .7s ease-out}#panel-desk .dk-lvh .dk-lvp.tk-d{animation:tkD .7s ease-out}
+.dk-lv .dk-lvs{color:#9fb0c6;overflow:hidden;text-overflow:ellipsis}html[data-theme=light] .dk-lvh .dk-lvp{color:#111827}
+#panel-desk .dk-gc.tk-lv .qr-b{display:none!important}
+.dk-lvh .dk-lvk::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#2ee59d;margin-right:4px;vertical-align:1px;animation:tkDot 1.2s ease-in-out infinite}
+.dk-lv{background:rgba(130,145,165,.06)!important;border-color:rgba(130,145,165,.18)!important}.dk-lv .dk-lvs{font-size:10.5px}

@@ -417,6 +417,7 @@
         Object.keys(by).forEach(function (s) { var d = by[s];
           if (s === SYMBOL) onTick(+d.p, "live stream");
           var o = TICKS[s] || (TICKS[s] = { n: 0 }); o.prev = o.p; o.p = +d.p; o.t = +d.t || Date.now(); o.n++; o.at = Date.now();
+          var hh = o.h || (o.h = []); if (!hh.length || o.at - hh[hh.length - 1][0] >= 5000) { hh.push([o.at, o.p]); while (hh.length && o.at - hh[0][0] > 45 * 60000) hh.shift(); }   /* 45 min, 5 s steps */
           try { window.dispatchEvent(new CustomEvent("desk:tick", { detail: { s: s, p: o.p, prev: o.prev, t: o.t } })); } catch (x) {} });
       } catch (e) {}
     };
