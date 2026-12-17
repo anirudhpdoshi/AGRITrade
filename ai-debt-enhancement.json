@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "AI Debt tab enhancement data v2 \u2014 annual debt & refinancing profile",
-  "generated": "2026-12-16",
+  "generated": "2026-12-17",
   "extends": "enhancement_data.json (v1) \u2014 all v1 fields copied unchanged; new sections added per company",
   "units": "USD billions unless stated; yields and rates in percent",
   "sources": "SEC EDGAR only: companyfacts XBRL + 10-K/10-Q/20-F/6-K/S-1 filings (accession numbers per figure). No figure invented.",
@@ -94,7 +94,8 @@
     ]
    }
   ],
-  "oracle_q2_fy27_update": "2026-12-16: Oracle row updated to Q2 FY27 10-Q (period ended 2026-11-30, filed 2026-12-15, accession 0001193125-26-497485). All other companies unchanged as of 2026-11-12. November 2026 $10.0B senior notes were already rows in ai-debt.json (issue_month 2026-11); calendar-2026 gross raised $35.0B and WA yield on new issues 6.38% already include them."
+  "oracle_q2_fy27_update": "2026-12-16: Oracle row updated to Q2 FY27 10-Q (period ended 2026-11-30, filed 2026-12-15, accession 0001193125-26-497485). All other companies unchanged as of 2026-11-12. November 2026 $10.0B senior notes were already rows in ai-debt.json (issue_month 2026-11); calendar-2026 gross raised $35.0B and WA yield on new issues 6.38% already include them.",
+  "broadcom_fy26_update": "2026-12-17: Broadcom row updated to FY2026 10-K (period ended 2026-11-01, filed 2026-12-16, accession 0001730168-26-000094) as an individual per-company update. All other companies unchanged (Oracle as of its 2026-12-16 update; the rest as of 2026-11-12). No Broadcom issuance rows were missing from ai-debt.json: calendar-2026 gross raised $4.5B / WA yield 4.95% (Jan 2026 notes) already in the register."
  },
  "companies": [
   {
@@ -1951,7 +1952,7 @@
    "company": "Broadcom",
    "ticker": "AVGO",
    "cik": "0001730168",
-   "fiscal_year_end": "2025-11-02",
+   "fiscal_year_end": "2026-11-01",
    "annual_chart": [
     {
      "year": 2021,
@@ -2015,125 +2016,125 @@
      "wa_yield_new_issues_pct": 4.95,
      "principal_maturing_usd_b": null,
      "principal_maturing_note": "No included raise with a stated maturity year in that year; see the 10-K maturity schedule for forward maturities.",
-     "year_end_total_debt_usd_b": null,
-     "year_end_debt_source": null,
-     "year_end_debt_confidence": "UNAVAILABLE"
+     "year_end_total_debt_usd_b": 57.223,
+     "year_end_debt_source": "10-K balance sheet, accession 0001730168-26-000094, filed 2026-12-16",
+     "year_end_debt_confidence": "CONFIRMED"
     },
     {
      "year": 2027,
      "kind": "forward",
-     "disclosed_maturities_usd_b": 2.5,
+     "disclosed_maturities_usd_b": 0.0,
      "disclosed_kind": "disclosed",
-     "estimated_refinancing_usd_b": 2.5,
+     "estimated_refinancing_usd_b": 0.0,
      "estimated_refinancing_kind": "estimate",
      "estimated_refinancing_assumption": "All maturing principal is refinanced at prevailing market yields; none is repaid from cash.",
      "forecast_new_borrowing_usd_b": null,
      "forecast_new_borrowing_kind": null,
      "forecast_new_borrowing_note": "No disclosed borrowing plan for this year; left null rather than forecast. See debt-service verdict for the funding gap implied by FCF.",
-     "projected_closing_debt_usd_b": 59.419,
+     "projected_closing_debt_usd_b": 57.223,
      "projected_closing_debt_formula": "opening debt (latest TTM total debt) + forecast new borrowing (0) - maturities repaid (0, refinanced) + refinanced amount (0 net) = opening debt under the refinance assumption.",
-     "opening_debt_usd_b": 59.419,
-     "maturity_source": "10-K/20-F/S-1 maturity schedule as of 2025-11-02, accession 0001730168-25-000121. FY ends ~Nov 1: next12 (Nov 2025-Nov 2026) = FY2026; months 13-24 = FY2027; YearThree = FY2028. Full buckets: next12 3.152, Y2 2.500, Y3 7.120, Y4 4.655, Y5 6.406, after5 43.287.",
+     "opening_debt_usd_b": 57.223,
+     "maturity_source": "10-K maturity schedule as of 2026-11-01, accession 0001730168-26-000094. FY ends ~Nov 1: FY2027 $0; FY2028 $5.127B; FY2029 $2.405B; FY2030 $6.406B; FY2031 $6.856B; thereafter $38.033B (principal $58.827B).",
      "confidence": "CONFIRMED (disclosed) / ESTIMATE (refinancing, closing debt)"
     },
     {
      "year": 2028,
      "kind": "forward",
-     "disclosed_maturities_usd_b": 7.12,
+     "disclosed_maturities_usd_b": 5.127,
      "disclosed_kind": "disclosed",
-     "estimated_refinancing_usd_b": 7.12,
+     "estimated_refinancing_usd_b": 5.127,
      "estimated_refinancing_kind": "estimate",
      "estimated_refinancing_assumption": "All maturing principal is refinanced at prevailing market yields; none is repaid from cash.",
      "forecast_new_borrowing_usd_b": null,
      "forecast_new_borrowing_kind": null,
      "forecast_new_borrowing_note": "No disclosed borrowing plan for this year; left null rather than forecast. See debt-service verdict for the funding gap implied by FCF.",
-     "projected_closing_debt_usd_b": 59.419,
+     "projected_closing_debt_usd_b": 57.223,
      "projected_closing_debt_formula": "opening debt (latest TTM total debt) + forecast new borrowing (0) - maturities repaid (0, refinanced) + refinanced amount (0 net) = opening debt under the refinance assumption.",
-     "opening_debt_usd_b": 59.419,
-     "maturity_source": "10-K/20-F/S-1 maturity schedule as of 2025-11-02, accession 0001730168-25-000121. FY ends ~Nov 1: next12 (Nov 2025-Nov 2026) = FY2026; months 13-24 = FY2027; YearThree = FY2028. Full buckets: next12 3.152, Y2 2.500, Y3 7.120, Y4 4.655, Y5 6.406, after5 43.287.",
+     "opening_debt_usd_b": 57.223,
+     "maturity_source": "10-K maturity schedule as of 2026-11-01, accession 0001730168-26-000094. FY ends ~Nov 1: FY2027 $0; FY2028 $5.127B; FY2029 $2.405B; FY2030 $6.406B; FY2031 $6.856B; thereafter $38.033B (principal $58.827B).",
      "confidence": "CONFIRMED (disclosed) / ESTIMATE (refinancing, closing debt)"
     }
    ],
    "debt_service": {
     "latest_fy": {
-     "period_end": "2025-11-02",
-     "accession": "0001730168-25-000121",
-     "filed": "2025-12-18",
-     "operating_cash_flow_usd_b": 27.537,
-     "capex_usd_b": 0.623,
-     "free_cash_flow_usd_b": 26.914,
-     "cash_and_equivalents_usd_b": 16.178,
-     "total_debt_usd_b": 65.136,
-     "interest_expense_usd_b": 3.21,
+     "period_end": "2026-11-01",
+     "accession": "0001730168-26-000094",
+     "filed": "2026-12-16",
+     "operating_cash_flow_usd_b": 47.239,
+     "capex_usd_b": 1.958,
+     "free_cash_flow_usd_b": 45.281,
+     "cash_and_equivalents_usd_b": 28.624,
+     "total_debt_usd_b": 57.223,
+     "interest_expense_usd_b": 3.005,
      "confidence": "CONFIRMED"
     },
     "ttm": {
-     "period_end": "2026-08-02",
-     "accession": "0001730168-26-000080",
-     "filed": "2026-09-10",
-     "operating_cash_flow_usd_b": 40.653,
-     "capex_usd_b": 1.25,
-     "free_cash_flow_usd_b": 39.403,
-     "cash_and_equivalents_usd_b": 23.975,
-     "total_debt_usd_b": 59.419,
-     "interest_expense_usd_b": 3.116,
+     "period_end": "2026-11-01",
+     "accession": "0001730168-26-000094",
+     "filed": "2026-12-16",
+     "operating_cash_flow_usd_b": 47.239,
+     "capex_usd_b": 1.958,
+     "free_cash_flow_usd_b": 45.281,
+     "cash_and_equivalents_usd_b": 28.624,
+     "total_debt_usd_b": 57.223,
+     "interest_expense_usd_b": 3.005,
      "confidence": "CONFIRMED"
     },
-    "interest_coverage_ocf": 13.047,
-    "interest_coverage_fcf": 12.645,
-    "principal_maturing_12m_usd_b": 2.252,
-    "principal_maturing_12m_source": "current portion of long-term debt at latest 10-Q (2026-08-02)",
-    "principal_maturing_24m_usd_b": 4.752,
-    "principal_maturing_24m_source": "12M figure + 10-K months 13-24 bucket ($2.5B) as of 2025-11-02, accession 0001730168-25-000121",
-    "debt_service_12m_usd_b": 5.368,
-    "debt_service_12m_basis": "TTM interest expense + principal maturing in the next 12 months",
-    "fcf_after_debt_service_usd_b": 34.035,
+    "interest_coverage_ocf": 15.72,
+    "interest_coverage_fcf": 15.069,
+    "principal_maturing_12m_usd_b": 0.0,
+    "principal_maturing_12m_source": "FY2027 scheduled principal payments $0 per 10-K Note 10 (short-term debt $0 at 2026-11-01)",
+    "principal_maturing_24m_usd_b": 5.127,
+    "principal_maturing_24m_source": "12M figure ($0) + FY2028 scheduled principal bucket ($5.127B) as of 2026-11-01, accession 0001730168-26-000094",
+    "debt_service_12m_usd_b": 3.005,
+    "debt_service_12m_basis": "TTM interest expense + principal maturing in the next 12 months (TTM = FY2026, period ended 2026-11-01)",
+    "fcf_after_debt_service_usd_b": 42.276,
     "verdict": "yes",
-    "verdict_basis": "TTM FCF $39.403B covers 12M debt service $5.368B (interest $3.116B + principal $2.252B) 7.3x; $34.035B of FCF remains after debt service.",
-    "maturity_schedule_source": "10-K/20-F/S-1 maturity schedule as of 2025-11-02, accession 0001730168-25-000121. FY ends ~Nov 1: next12 (Nov 2025-Nov 2026) = FY2026; months 13-24 = FY2027; YearThree = FY2028. Full buckets: next12 3.152, Y2 2.500, Y3 7.120, Y4 4.655, Y5 6.406, after5 43.287."
+    "verdict_basis": "FY2026 FCF $45.281B covers 12M debt service $3.005B (interest $3.005B + principal $0 - no FY2027 maturities) 15.1x; $42.276B of FCF remains after debt service. The risk sits off balance sheet instead: $130.471B purchase commitments (FY2028 $96.499B), RVG caps $43B + $29B (maximum potential liability, not expected loss) and a $15.7B undrawn customer loan commitment - see annual_profile TTM notes.",
+    "maturity_schedule_source": "10-K maturity schedule as of 2026-11-01, accession 0001730168-26-000094. FY ends ~Nov 1: FY2027 $0; FY2028 $5.127B; FY2029 $2.405B; FY2030 $6.406B; FY2031 $6.856B; thereafter $38.033B (principal $58.827B)."
    },
    "refinancing_scenarios": {
     "maturing_12m": {
-     "maturing_principal_usd_b": 2.252,
-     "current_wa_rate_on_maturing_debt_pct": 5.003,
-     "current_wa_rate_method": "Blended effective rate = TTM interest expense / average total debt ((FY-end + TTM-end)/2). Used as the rate on the maturing cohort; the incremental interest itself depends only on the rate change.",
+     "maturing_principal_usd_b": 0.0,
+     "current_wa_rate_on_maturing_debt_pct": 4.474,
+     "current_wa_rate_method": "Disclosed debt-note WA effective rate 4.474% at 2026-11-01 (10-K Note 10, principal-weighted) - the disclosed existing-debt rate; the incremental interest itself depends only on the rate change. Blended effective rate 4.91% is a labelled computed cross-check only and is not used here or in any differential/flag. No principal matures in FY2027, so all increments are $0.",
      "scenarios": {
       "+50bps": {
-       "incremental_annual_interest_usd_b": 0.011,
-       "incremental_interest_pct_of_fcf": 0.028
+       "incremental_annual_interest_usd_b": 0.0,
+       "incremental_interest_pct_of_fcf": 0.0
       },
       "+100bps": {
-       "incremental_annual_interest_usd_b": 0.023,
-       "incremental_interest_pct_of_fcf": 0.058
+       "incremental_annual_interest_usd_b": 0.0,
+       "incremental_interest_pct_of_fcf": 0.0
       },
       "+200bps": {
-       "incremental_annual_interest_usd_b": 0.045,
-       "incremental_interest_pct_of_fcf": 0.114
+       "incremental_annual_interest_usd_b": 0.0,
+       "incremental_interest_pct_of_fcf": 0.0
       }
      },
      "method": "Simple: maturing principal x rate change. No change in issuance mix, no fees, no tax effect. Not a forecast."
     },
     "maturing_24m": {
-     "maturing_principal_usd_b": 4.752,
-     "current_wa_rate_on_maturing_debt_pct": 5.003,
-     "current_wa_rate_method": "Blended effective rate = TTM interest expense / average total debt ((FY-end + TTM-end)/2). Used as the rate on the maturing cohort; the incremental interest itself depends only on the rate change.",
+     "maturing_principal_usd_b": 5.127,
+     "current_wa_rate_on_maturing_debt_pct": 4.474,
+     "current_wa_rate_method": "Disclosed debt-note WA effective rate 4.474% at 2026-11-01 (10-K Note 10, principal-weighted) - the disclosed existing-debt rate; the incremental interest itself depends only on the rate change. Blended effective rate 4.91% is a labelled computed cross-check only and is not used here or in any differential/flag.",
      "scenarios": {
       "+50bps": {
-       "incremental_annual_interest_usd_b": 0.024,
-       "incremental_interest_pct_of_fcf": 0.061
+       "incremental_annual_interest_usd_b": 0.026,
+       "incremental_interest_pct_of_fcf": 0.057
       },
       "+100bps": {
-       "incremental_annual_interest_usd_b": 0.048,
-       "incremental_interest_pct_of_fcf": 0.122
+       "incremental_annual_interest_usd_b": 0.051,
+       "incremental_interest_pct_of_fcf": 0.113
       },
       "+200bps": {
-       "incremental_annual_interest_usd_b": 0.095,
-       "incremental_interest_pct_of_fcf": 0.241
+       "incremental_annual_interest_usd_b": 0.103,
+       "incremental_interest_pct_of_fcf": 0.227
       }
      },
      "method": "Simple: maturing principal x rate change. No change in issuance mix, no fees, no tax effect. Not a forecast."
     },
-    "confidence": "CONFIRMED inputs (maturing principal from the disclosed schedule; TTM interest from filings) / ESTIMATE (scenario arithmetic)"
+    "confidence": "CONFIRMED inputs (maturing principal from the disclosed schedule; FY2026 interest from the 10-K) / ESTIMATE (scenario arithmetic)"
    },
    "unavailable": [
     "Year-end total debt 2022-2024: EDGAR XBRL companyfacts did not return reliable 10-K LongTermDebt facts for those year-ends; only FY2021 ($41.499B, debt snapshot series) and FY2025 ($65.136B, 10-K) are verified."
@@ -2371,195 +2372,230 @@
     },
     {
      "year": 2026,
-     "kind": "not_reported",
-     "gross_raised_usd_b": 4.5,
-     "wa_yield_new_issues_pct": 4.95,
-     "accession": null,
-     "period_end": null,
-     "notes": "FY2026 ends Nov 1, 2026; the FY2026 10-K had not been filed as of this pass (2026-11-12). Fiscal-year statement figures unavailable; see TTM row. gross_raised and wa_yield are CALENDAR-2026 raises-file values copied from the dataset.",
-     "free_cash_flow_usd_b": null,
-     "net_debt_usd_b": null,
-     "debt_to_equity": null,
-     "debt_to_ebitda": null,
-     "net_debt_to_ebitda": null,
-     "net_borrowing_usd_b": null,
-     "interest_coverage_ebit": null,
-     "dscr": null,
-     "yoy_debt_change_pct": null
-    },
-    {
-     "year": "TTM",
-     "kind": "ttm",
-     "revenue_usd_b": 89.104,
-     "ebitda_usd_b": 51.578,
-     "ebit_usd_b": 42.814,
-     "interest_expense_usd_b": 3.116,
-     "cash_interest_paid_usd_b": 2.687,
-     "operating_cash_flow_usd_b": 40.653,
-     "capex_usd_b": 1.25,
-     "cash_and_equivalents_usd_b": 23.975,
-     "shareholders_equity_usd_b": 99.69,
-     "dividends_paid_usd_b": 12.078,
+     "kind": "actual",
+     "revenue_usd_b": 106.531,
+     "ebitda_usd_b": 63.5,
+     "ebit_usd_b": 54.742,
+     "interest_expense_usd_b": 3.005,
+     "cash_interest_paid_usd_b": 2.656,
+     "operating_cash_flow_usd_b": 47.239,
+     "capex_usd_b": 1.958,
+     "cash_and_equivalents_usd_b": 28.624,
+     "shareholders_equity_usd_b": 112.488,
+     "dividends_paid_usd_b": 12.39,
      "share_buybacks_usd_b": 8.45,
-     "total_debt_usd_b": 59.419,
-     "short_term_debt_usd_b": 2.252,
-     "long_term_debt_usd_b": 57.167,
-     "gross_raised_usd_b": null,
-     "principal_repaid_usd_b": 14.166,
-     "wa_interest_rate_existing_debt_pct": null,
-     "wa_rate_method": "not computed for TTM in this pass; latest debt-note WA is FY2025 4.54%",
-     "wa_yield_new_issues_pct": null,
+     "total_debt_usd_b": 57.223,
+     "short_term_debt_usd_b": 0.0,
+     "long_term_debt_usd_b": 57.223,
+     "gross_raised_usd_b": 4.5,
+     "principal_repaid_usd_b": 12.78,
+     "wa_interest_rate_existing_debt_pct": 4.474,
+     "wa_rate_method": "debt-note disclosed effective rates, principal-weighted (10-K FY2026 Note 10; senior notes $57.077B @ 4.471% + fixed-rate term loans $1.750B; total principal $58.827B validated) - the disclosed existing-debt rate. Computed cross-check only (labelled, not the existing-debt rate): blended effective rate = interest expense / average total debt = 4.91%.",
+     "wa_yield_new_issues_pct": 4.95,
      "fixed_rate_pct": 100.0,
      "floating_rate_pct": 0.0,
      "avg_remaining_maturity_years": null,
      "secured_pct": 0.0,
      "unsecured_pct": 100.0,
-     "borrowing_composition": null,
-     "accession": "0001730168-26-000080",
-     "period_end": "2026-08-02",
-     "notes": "TTM = FY2025 + 9M FY2026 - 9M FY2025 (YTD-aware XBRL). 9M FY2026: loss on debt extinguishment $0.161B; non-cash interest $0.204B; CP net proceeds $0.000B (vs +$0.488B in 9M FY2025). 9M FY2026 working capital: trade receivables -$6.544B; inventory -$2.253B; accounts payable +$2.313B; employee compensation -$0.619B; other current -$2.893B; other long-term +$1.036B. CF-basis TTM net borrowing (LT proceeds $9.445B - repayments $14.166B) = -$4.721B.",
-     "free_cash_flow_usd_b": 39.403,
-     "net_debt_usd_b": 35.444,
-     "debt_to_equity": 0.596,
-     "debt_to_ebitda": 1.152,
-     "net_debt_to_ebitda": 0.687,
-     "net_borrowing_usd_b": null,
-     "interest_coverage_ebit": 13.74,
-     "dscr": 2.412,
+     "borrowing_composition": {
+      "bonds_usd_b": 4.5,
+      "bank_borrowings_usd_b": 0.0,
+      "commercial_paper_usd_b": 0.0,
+      "other_borrowings_usd_b": 0.0
+     },
+     "accession": "0001730168-26-000094",
+     "period_end": "2026-11-01",
+     "notes": "EBITDA = operating income $54.742B + D&A $8.758B (depreciation $0.669B + amortisation of intangible and right-of-use assets $8.089B, CF statement). All debt fixed-rate at 2026-11-01; short-term debt $0 and no FY2027 scheduled principal. Issued senior unsecured notes $4.500B principal in FY2026 (Jan 2026: 4.300% 2031 $0.750B, 4.600% 2033 $1.250B, 4.950% 2036 $1.250B, 5.700% 2056 $1.250B); repaid and repurchased senior notes $12.793B per Note 10 vs CF payments on debt obligations $12.780B ($0.013B difference, CF figure used for principal_repaid). CF proceeds from long-term borrowings $4.474B; CF-basis net borrowing -$8.306B. Revolver $7.5B unsecured undrawn at 2026-11-01 and 2025-11-02; commercial paper $0 outstanding at both dates (program up to $4.0B). Buybacks exclude $1.843B tax-withholding repurchases. Loss on debt extinguishment $0.161B; non-cash interest $0.255B. Receivables factoring: $6.042B of trade receivables sold non-recourse in FY2026 (FY2025 $7.401B), proceeds in operating cash flow. Commitment stack at 2026-11-01 (10-K Notes 13-14): remaining performance obligations ~$186.0B firm multi-year (~35%, ~$65.1B arithmetic, expected as revenue in the next 12 months; includes the long-term custom AI accelerator contract executed in the quarter ended 2026-05-03; excludes <=1-year and terminable-for-convenience contracts; filing caveat: not indicative of revenue for future periods) against unconditional purchase commitments $130.471B (FY2027 $27.318B, FY2028 $96.499B, FY2029 $5.789B, FY2030 $0.276B, FY2031 $0.272B, thereafter $0.317B) plus other contractual commitments $3.660B. Residual-value guarantees, two separate arrangements (caps are maximum potential liability, NOT expected loss): (1) SPE arrangement (Oct 2026) cap $43B, estimated maximum contingent liability $40B in Q2 FY2028, $0 deployed / no RVG liability at 2026-11-01, liability on default = 72.5% of outstanding lease amounts less rack value, plus up to $1.5B loan facility to the SPE, interest-rate-swap credit-default guarantees with $5.5B maximum exposure (fair value not material), and the lessee may issue up to $42B convertible notes to Broadcom to fund lease payments (none issued, not yet eligible); (2) existing leasing entity (Jun 2026) cap $29B, estimated maximum $28B by Q3 FY2027, maximum potential liability $1.5B at 2026-11-01 (fair value not material, no trigger events), liability on default = 85% of outstanding less rack value. Combined caps $72B but estimated peaks fall in different quarters (Q3 FY2027 vs Q2 FY2028) - not a single-date exposure. Undrawn secured delayed-draw term loan commitment to a customer up to $15.7B (Oct 2026; draws to 2029-03-29, 5-year tranches, first-priority liens on AI racks; $0 drawn at 2026-11-01; counterparty unnamed in the filing). Concentration: one customer = 68% of net accounts receivable at 2026-11-01 (44% a year earlier; receivables $19.910B vs $7.145B); one distributor customer = 49% of FY2026 revenue. Capex guided higher in FY2027 than FY2026 (no number given). Debt fair value $51.847B at 2026-11-01 (Level 2) vs carrying $57.223B / principal $58.827B.",
+     "free_cash_flow_usd_b": 45.281,
+     "net_debt_usd_b": 28.599,
+     "debt_to_equity": 0.509,
+     "debt_to_ebitda": 0.901,
+     "net_debt_to_ebitda": 0.45,
+     "net_borrowing_usd_b": -8.28,
+     "interest_coverage_ebit": 18.217,
+     "dscr": 3.06,
+     "yoy_debt_change_pct": -12.148
+    },
+    {
+     "year": "TTM",
+     "kind": "ttm",
+     "revenue_usd_b": 106.531,
+     "ebitda_usd_b": 63.5,
+     "ebit_usd_b": 54.742,
+     "interest_expense_usd_b": 3.005,
+     "cash_interest_paid_usd_b": 2.656,
+     "operating_cash_flow_usd_b": 47.239,
+     "capex_usd_b": 1.958,
+     "cash_and_equivalents_usd_b": 28.624,
+     "shareholders_equity_usd_b": 112.488,
+     "dividends_paid_usd_b": 12.39,
+     "share_buybacks_usd_b": 8.45,
+     "total_debt_usd_b": 57.223,
+     "short_term_debt_usd_b": 0.0,
+     "long_term_debt_usd_b": 57.223,
+     "gross_raised_usd_b": 4.5,
+     "principal_repaid_usd_b": 12.78,
+     "wa_interest_rate_existing_debt_pct": 4.474,
+     "wa_rate_method": "debt-note disclosed effective rates, principal-weighted (10-K FY2026 Note 10; senior notes $57.077B @ 4.471% + fixed-rate term loans $1.750B; total principal $58.827B validated) - the disclosed existing-debt rate. Computed cross-check only (labelled, not the existing-debt rate): blended effective rate = interest expense / average total debt = 4.91%.",
+     "wa_yield_new_issues_pct": 4.95,
+     "fixed_rate_pct": 100.0,
+     "floating_rate_pct": 0.0,
+     "avg_remaining_maturity_years": null,
+     "secured_pct": 0.0,
+     "unsecured_pct": 100.0,
+     "borrowing_composition": {
+      "bonds_usd_b": 4.5,
+      "bank_borrowings_usd_b": 0.0,
+      "commercial_paper_usd_b": 0.0,
+      "other_borrowings_usd_b": 0.0
+     },
+     "accession": "0001730168-26-000094",
+     "period_end": "2026-11-01",
+     "notes": "TTM = FY2026 (latest period is the fiscal year-end 2026-11-01; 10-K filed 2026-12-16). gross_raised / WA yield on new issues are the calendar-2026 raises-file values (Jan 2026 $4.5B notes), which also fall inside the TTM window. EBITDA = operating income $54.742B + D&A $8.758B (depreciation $0.669B + amortisation of intangible and right-of-use assets $8.089B, CF statement). All debt fixed-rate at 2026-11-01; short-term debt $0 and no FY2027 scheduled principal. Issued senior unsecured notes $4.500B principal in FY2026 (Jan 2026: 4.300% 2031 $0.750B, 4.600% 2033 $1.250B, 4.950% 2036 $1.250B, 5.700% 2056 $1.250B); repaid and repurchased senior notes $12.793B per Note 10 vs CF payments on debt obligations $12.780B ($0.013B difference, CF figure used for principal_repaid). CF proceeds from long-term borrowings $4.474B; CF-basis net borrowing -$8.306B. Revolver $7.5B unsecured undrawn at 2026-11-01 and 2025-11-02; commercial paper $0 outstanding at both dates (program up to $4.0B). Buybacks exclude $1.843B tax-withholding repurchases. Loss on debt extinguishment $0.161B; non-cash interest $0.255B. Receivables factoring: $6.042B of trade receivables sold non-recourse in FY2026 (FY2025 $7.401B), proceeds in operating cash flow. Commitment stack at 2026-11-01 (10-K Notes 13-14): remaining performance obligations ~$186.0B firm multi-year (~35%, ~$65.1B arithmetic, expected as revenue in the next 12 months; includes the long-term custom AI accelerator contract executed in the quarter ended 2026-05-03; excludes <=1-year and terminable-for-convenience contracts; filing caveat: not indicative of revenue for future periods) against unconditional purchase commitments $130.471B (FY2027 $27.318B, FY2028 $96.499B, FY2029 $5.789B, FY2030 $0.276B, FY2031 $0.272B, thereafter $0.317B) plus other contractual commitments $3.660B. Residual-value guarantees, two separate arrangements (caps are maximum potential liability, NOT expected loss): (1) SPE arrangement (Oct 2026) cap $43B, estimated maximum contingent liability $40B in Q2 FY2028, $0 deployed / no RVG liability at 2026-11-01, liability on default = 72.5% of outstanding lease amounts less rack value, plus up to $1.5B loan facility to the SPE, interest-rate-swap credit-default guarantees with $5.5B maximum exposure (fair value not material), and the lessee may issue up to $42B convertible notes to Broadcom to fund lease payments (none issued, not yet eligible); (2) existing leasing entity (Jun 2026) cap $29B, estimated maximum $28B by Q3 FY2027, maximum potential liability $1.5B at 2026-11-01 (fair value not material, no trigger events), liability on default = 85% of outstanding less rack value. Combined caps $72B but estimated peaks fall in different quarters (Q3 FY2027 vs Q2 FY2028) - not a single-date exposure. Undrawn secured delayed-draw term loan commitment to a customer up to $15.7B (Oct 2026; draws to 2029-03-29, 5-year tranches, first-priority liens on AI racks; $0 drawn at 2026-11-01; counterparty unnamed in the filing). Concentration: one customer = 68% of net accounts receivable at 2026-11-01 (44% a year earlier; receivables $19.910B vs $7.145B); one distributor customer = 49% of FY2026 revenue. Capex guided higher in FY2027 than FY2026 (no number given). Debt fair value $51.847B at 2026-11-01 (Level 2) vs carrying $57.223B / principal $58.827B.",
+     "free_cash_flow_usd_b": 45.281,
+     "net_debt_usd_b": 28.599,
+     "debt_to_equity": 0.509,
+     "debt_to_ebitda": 0.901,
+     "net_debt_to_ebitda": 0.45,
+     "net_borrowing_usd_b": -8.28,
+     "interest_coverage_ebit": 18.217,
+     "dscr": 3.06,
      "yoy_debt_change_pct": null,
      "yoy_note": "TTM row: YoY not applicable."
     }
    ],
    "maturity_ladder": {
     "company": "Broadcom",
-    "schedule_date": "2025-11-02",
-    "accession": "0001730168-25-000121",
+    "schedule_date": "2026-11-01",
+    "accession": "0001730168-26-000094",
     "principal_maturing_usd_b": {
-     "2027": 2.5,
-     "2028": 7.12,
-     "2029": 4.655,
+     "2027": 0.0,
+     "2028": 5.127,
+     "2029": 2.405,
      "2030": 8.262,
-     "2031": 5.75,
-     "thereafter_total": 35.681
+     "2031": 6.5,
+     "thereafter_total": 36.533
     },
-    "total_debt_basis_usd_b": 59.419,
+    "total_debt_basis_usd_b": 57.223,
     "cumulative_maturities_pct_of_total_debt": {
-     "12m": 3.79,
-     "24m": 7.997,
-     "3y": 19.98
+     "12m": 0.0,
+     "24m": 8.96,
+     "3y": 13.163
     },
     "cumulative_maturities_usd_b": {
-     "12m": 2.252,
-     "24m": 4.752,
-     "3y": 11.872
+     "12m": 0.0,
+     "24m": 5.127,
+     "3y": 7.532
     },
     "largest_maturity_year": 2030,
     "largest_maturity_year_usd_b": 8.262,
     "largest_single_instrument": "3.137% senior notes due Nov 2035 (tied with 3.469% senior notes due Apr 2034)",
     "largest_single_instrument_usd_b": 3.25,
     "committed_facilities_usd_b": 7.5,
-    "cash_and_equivalents_usd_b": 23.975,
-    "cash_plus_facilities_usd_b": 31.475,
+    "cash_and_equivalents_usd_b": 28.624,
+    "cash_plus_facilities_usd_b": 36.124,
+    "cash_plus_facilities_at_schedule_date_usd_b": 36.124,
+    "total_debt_at_schedule_date_usd_b": 57.223,
     "unfunded_maturities_12m_usd_b": 0.0,
     "refinancing_gap_24m_usd_b": 0.0,
     "method": "unfunded_maturities_12m = max(0, 12M maturities - cash - committed facilities); refinancing_gap_24m = max(0, 24M maturities - cash - committed facilities).",
-    "notes": "Calendar-year buckets from the 10-K FY2025 Note 10 debt table (validated sum $67.120B = principal; carrying $65.136B). The 2025 bucket ($0.900B: 3.150% notes due Nov 2025) and the 2026 bucket ($2.252B) are excluded from the 2027-2031 ladder. 12M $2.252B = current portion at the latest 10-Q (Aug 2, 2026); 24M $4.752B = 12M + the FY2027 fiscal bucket ($2.500B); 3Y $11.872B = 12M + FY2027 $2.500B + FY2028 $7.120B. % of total debt uses TTM total debt $59.419B (carrying). FY2025-basis for reference: 12M $3.152B (4.8% of $65.136B), 24M $5.652B (8.7%), 3Y $12.772B (19.6%). Note the FY2030 XBRL fiscal bucket ($6.406B) differs from calendar 2030 ($8.262B) because Nov 2030 notes ($1.856B) fall in FY2031. Facilities: $7.5B unsecured revolving credit facility (2025 Credit Agreement, five-year, matures Jan 13, 2030; $0.5B LC sublimit), undrawn at Nov 2, 2025 and Nov 3, 2024. Commercial paper program up to $4.0B (Jan 2025); CP outstanding $0 at Nov 2, 2025."
+    "notes": "Calendar-year buckets from the 10-K FY2026 Note 10 debt table (validated sum $58.827B = principal; carrying $57.223B). 12M $0 = FY2027 scheduled principal (short-term debt $0 at 2026-11-01); 24M $5.127B = FY2028 bucket; 3Y $7.532B = FY2028 + FY2029 ($2.405B). % of total debt uses total debt $57.223B (carrying). Fiscal buckets per Note 10: FY2027 $0, FY2028 $5.127B, FY2029 $2.405B, FY2030 $6.406B, FY2031 $6.856B, thereafter $38.033B; calendar 2030 ($8.262B) exceeds FY2030 by the Nov 2030 notes ($1.856B, in FY2031), and calendar 2031 ($6.500B) excludes Nov 2031 notes ($1.500B, in FY2032). Facilities: $7.5B unsecured revolving credit facility (2025 Credit Agreement, matures Jan 13, 2030; $0.5B LC sublimit), undrawn at 2026-11-01 and 2025-11-02. Commercial paper program up to $4.0B; CP outstanding $0 at 2026-11-01. Off-balance-sheet commitments are NOT in this ladder: purchase commitments $130.471B, RVG caps $43B + $29B (maximum potential liability, not expected loss), $15.7B undrawn customer delayed-draw loan commitment - see annual_profile TTM notes. Against this stack: remaining performance obligations ~$186.0B (~35% expected as revenue in the next 12 months) and one customer at 68% of net accounts receivable ($19.910B) at 2026-11-01."
    },
    "cash_flow_flags": {
     "company": "Broadcom",
-    "fiscal_year": 2025,
-    "period_end": "2025-11-02",
-    "accession": "0001730168-25-000121",
+    "fiscal_year": 2026,
+    "period_end": "2026-11-01",
+    "accession": "0001730168-26-000094",
     "working_capital_cash_impact_usd_b": null,
-    "working_capital_note": "FY2025 working-capital detail was not extracted from the 10-K cash-flow statement in this pass (null). 9M FY2026 (10-Q): trade receivables -$6.544B; inventory -$2.253B; accounts payable +$2.313B; employee compensation -$0.619B; other current liabilities -$2.893B; other long-term +$1.036B.",
+    "working_capital_note": "FY2026 CF statement: trade receivables -$12.743B (balance $7.145B -> $19.910B; one customer 68% of net receivables at 2026-11-01 vs 44% a year earlier); inventory -$3.463B ($2.270B -> $5.733B); accounts payable +$4.475B; employee compensation and benefits -$0.392B; other current assets/liabilities -$4.158B; other long-term assets/liabilities +$1.070B. Receivables factoring: $6.042B sold non-recourse in FY2026 (FY2025 $7.401B), proceeds presented in operating cash flow - OCF is flattered by the factoring inflow relative to the receivables build.",
     "supplier_financing_note": null,
-    "supplier_financing_text": "No supplier / supply-chain financing arrangement disclosed in the 10-K FY2025 excerpts read.",
-    "material_lease_payments": "Lease cash payments for FY2025 were not extracted from the 10-K in this pass \u2014 null, see gaps. (FY2023 10-K debt table shows short-term finance lease liabilities $0.045B and long-term $0.004B.)",
-    "restructuring_litigation_cash_charges": "VMware integration restructuring charges were not separately extracted from the FY2025 cash-flow statement in this pass \u2014 null, see gaps. No material litigation cash charge disclosed in the FY2025 excerpts read.",
-    "acquisitions_divestitures": "VMware acquisition closed Nov 22, 2023 (FY2024): cash consideration net of cash acquired $25.978B, financed with the $30.39B 2023 term loan (borrowed Nov 2023) plus assumed VMware senior unsecured notes. No material acquisition or divestiture in FY2025 affecting debt capacity.",
+    "supplier_financing_text": "No supplier / supply-chain financing arrangement disclosed in the 10-K FY2026 excerpts read. (Receivables factoring $6.042B is a sale of receivables, not supplier financing.)",
+    "material_lease_payments": "Operating lease cash payments $0.229B in FY2026 (lease cost $0.182B); operating lease liability $1.159B at 2026-11-01 (current $0.141B + non-current $1.018B); leases not yet commenced $0.394B. The material lease-linked exposure is contingent, not on-book: RVG caps $43B (SPE, $0 deployed at 2026-11-01, estimated peak $40B Q2 FY2028) and $29B (existing leasing entity, $1.5B maximum potential liability at 2026-11-01, estimated peak $28B by Q3 FY2027) - maximum potential liability, not expected loss; fair values not material; no trigger events.",
+    "restructuring_litigation_cash_charges": "Restructuring and other charges $0.380B incurred in FY2026; reserve utilisation $0.429B; reserve $0.027B at 2026-11-01; restructured lease liability $0.093B. No material litigation cash charge disclosed; filing states pending legal/tax matters are not expected to have a material adverse effect and no material loss-contingency amounts accrued.",
+    "acquisitions_divestitures": "FY2026: one acquisition completed for $0.435B total consideration (majority allocated to intangible assets and goodwill, semiconductor solutions segment; target not named in the excerpts read). VMware acquisition closed Nov 22, 2023 (FY2024) remains the debt-capacity event. No material divestiture in FY2026.",
     "restricted_cash_usd_b": null,
-    "restricted_cash_note": "Restricted cash not disclosed in the 10-K FY2025 excerpts read.",
-    "pension_unfunded_obligations": "No material defined-benefit pension / unfunded obligation disclosed in the 10-K FY2025 excerpts read.",
-    "other": "Loss on debt extinguishment $0.161B in 9M FY2026 (10-Q). Non-cash interest $0.204B in 9M FY2026. Commercial paper net proceeds $0.000B in 9M FY2026 vs +$0.488B in 9M FY2025."
+    "restricted_cash_note": "Restricted cash not disclosed in the 10-K FY2026 excerpts read.",
+    "pension_unfunded_obligations": "Defined benefit plans exist (actuarial items in OCI) but no material unfunded obligation disclosed in the 10-K FY2026 excerpts read.",
+    "other": "Loss on debt extinguishment $0.161B in FY2026. Non-cash interest $0.255B. Commercial paper outstanding $0 at 2026-11-01 and 2025-11-02. Commitment stack: RPO ~$186.0B (~35% next 12 months) vs purchase commitments $130.471B (FY2028 $96.499B) + other contractual commitments $3.660B; $15.7B undrawn delayed-draw loan commitment to a customer (draws to 2029-03-29, secured on AI racks, counterparty unnamed); up to $42B convertible notes the SPE lessee may issue to Broadcom (none issued, not yet eligible); up to $1.5B loan facility to the SPE; $5.5B maximum exposure on SPE interest-rate-swap credit-default guarantees (fair value not material). Caps/commitments are not expected losses or drawn debt."
    },
    "warning_flags": {
     "company": "Broadcom",
-    "as_of": "2026-08-02 (TTM)",
-    "accession": "0001730168-26-000080",
+    "as_of": "2026-11-01 (FY2026)",
+    "accession": "0001730168-26-000094",
     "flags": [
      {
       "flag": "refinancing_risk",
       "value": false,
       "numbers": {
-       "maturities_12m_usd_b": 2.252,
-       "cash_usd_b": 23.975,
+       "maturities_12m_usd_b": 0.0,
+       "cash_usd_b": 28.624,
        "committed_facilities_usd_b": 7.5,
-       "cash_plus_facilities_usd_b": 31.475
+       "cash_plus_facilities_usd_b": 36.124
       },
-      "basis": "Rule: 12M maturities > cash + committed facilities. $2.252B < $31.475B \u2014 no refinancing risk on this test."
+      "basis": "Rule: 12M maturities > cash + committed facilities. $0 (no FY2027 maturities, short-term debt $0) < $36.124B - no refinancing risk on this test."
      },
      {
       "flag": "rising_cost_of_debt",
       "value": false,
       "numbers": {
        "wa_yield_new_issues_pct": 4.95,
-       "wa_rate_existing_debt_pct": 4.54,
-       "differential_bps": 41
+       "wa_rate_existing_debt_pct": 4.474,
+       "differential_bps": 48
       },
-      "basis": "Rule: WA yield on new issues exceeds WA rate on existing debt by >100 bps. Calendar-2026 WA yield 4.95% vs FY2025 debt-note WA rate 4.54% = +41 bps \u2014 below the 100 bps threshold. (TTM WA rate was not computed in this pass; FY2025 4.54% is the latest debt-note WA.)"
+      "basis": "Rule: WA yield on new issues exceeds WA rate on existing debt by >100 bps. Calendar-2026 WA yield 4.95% vs FY2026 debt-note WA effective rate 4.474% (disclosed, principal-weighted, Note 10) = +48 bps - below the 100 bps threshold. Blended effective rate 4.91% is a labelled computed cross-check only and is not used in this differential."
      },
      {
       "flag": "cash_flow_stress",
       "value": false,
       "numbers": {
-       "fcf_ttm_usd_b": 39.403,
-       "debt_service_12m_usd_b": 4.939,
-       "cash_interest_paid_ttm_usd_b": 2.687,
-       "principal_due_12m_usd_b": 2.252
+       "fcf_ttm_usd_b": 45.281,
+       "debt_service_12m_usd_b": 2.656,
+       "cash_interest_paid_ttm_usd_b": 2.656,
+       "principal_due_12m_usd_b": 0.0
       },
-      "basis": "Rule: FCF < total debt service (interest + principal due) in the latest period. TTM FCF $39.403B covers 12M debt service $4.939B ~8.0x \u2014 no cash-flow stress."
+      "basis": "Rule: FCF < total debt service (interest + principal due) in the latest period. FY2026 FCF $45.281B covers 12M debt service $2.656B (cash interest paid; principal due $0) ~17.0x - no cash-flow stress."
      },
      {
       "flag": "leverage_deterioration",
-      "value": true,
+      "value": false,
       "numbers": {
-       "total_debt_growth_3y_pct": 65.0,
-       "ocf_growth_3y_pct": 64.54,
-       "debt_fy2022_usd_b": 39.478,
-       "debt_fy2025_usd_b": 65.136,
-       "ocf_fy2022_usd_b": 16.736,
-       "ocf_fy2025_usd_b": 27.537
+       "total_debt_growth_3y_pct": 46.04,
+       "ocf_growth_3y_pct": 161.21,
+       "debt_fy2023_usd_b": 39.184,
+       "debt_fy2026_usd_b": 57.223,
+       "ocf_fy2023_usd_b": 18.085,
+       "ocf_fy2026_usd_b": 47.239
       },
-      "basis": "Rule: total debt grew faster than OCF over the last 3 years (FY2022 -> FY2025, the last three completed fiscal years). Debt +65.00% vs OCF +64.54% \u2014 debt grew faster by 0.46pp, a MARGINAL pass of the threshold. Treat as borderline: on the TTM window (FY2023 -> TTM) the verdict reverses (debt +51.6% vs OCF +124.8%), because the VMware debt was taken on in FY2024 while the VMware OCF ramp landed in FY2025/TTM."
+      "basis": "Rule: total debt grew faster than OCF over the last 3 years (FY2023 -> FY2026, the last three completed fiscal years). Debt +46.04% vs OCF +161.21% - debt grew far slower; flag flips TRUE -> FALSE from the FY2022->FY2025 window (which was marginal at +65.00% vs +64.54%). The VMware debt landed in FY2024 while the OCF ramp landed in FY2025-FY2026, and FY2026 debt fell $7.913B carrying. Note the rule sees only on-book debt: purchase commitments $130.471B and RVG caps $43B + $29B sit off balance sheet."
      }
     ]
    },
    "gaps_v2": [
-    "Broadcom FY2021 current portion of debt: 10-K debt note $0.290B vs XBRL LongTermDebtCurrent $0.264B \u2014 $0.026B discrepancy; the note value is used.",
+    "Broadcom FY2021 current portion of debt: 10-K debt note $0.290B vs XBRL LongTermDebtCurrent $0.264B - $0.026B discrepancy; the note value is used.",
     "Broadcom FY2023 gross raised $30.39B (VMware term loan) was borrowed AFTER the FY2023 year-end (Nov 2023) and is not on the FY2023 balance sheet; the FY2023 net_borrowing figure mixes calendar-year raises with fiscal-year repayments.",
     "Broadcom avg remaining maturity: null for all years (not computed from the tranche tables in this pass).",
-    "Broadcom FY2025 working-capital cash detail: not extracted from the 10-K cash-flow statement in this pass (9M FY2026 detail is given in cash_flow_flags).",
-    "Broadcom lease cash payments (FY2025), VMware integration restructuring cash charges, restricted cash, supplier financing: not extracted/disclosed in the excerpts read \u2014 null.",
-    "Broadcom FY2026 annual row: FY ends Nov 1, 2026; the FY2026 10-K had not been filed as of this pass \u2014 TTM row only.",
-    "Broadcom leverage_deterioration is TRUE by 0.46pp only (debt +65.00% vs OCF +64.54%, FY2022->FY2025) and reverses on the TTM window \u2014 see warning_flags basis.",
-    "Broadcom secured/unsecured 0%/100%: senior notes and term loans are senior unsecured per Note 10; the VMware assumed notes are described as senior unsecured in the FY2024 10-K \u2014 the assumed-notes wording was not re-verified in the FY2025 excerpts read."
+    "Broadcom FY2026 principal repaid: CF payments on debt obligations $12.780B vs Note 10 repaid/repurchased senior notes $12.793B - $0.013B difference; the CF figure is used.",
+    "Broadcom FY2026 acquisition ($0.435B): target not named in the 10-K excerpts read.",
+    "Broadcom RVG arrangements and $15.7B customer delayed-draw commitment: counterparties/lessees unnamed in the 10-K; identity with any other company's facility is not asserted. Caps are maximum potential liability, not expected loss; estimated peaks ($28B Q3 FY2027, $40B Q2 FY2028) are filing estimates.",
+    "Broadcom restricted cash and supplier financing: not disclosed in the FY2026 excerpts read - null.",
+    "Broadcom secured/unsecured 0%/100%: senior notes and term loans are senior unsecured per Note 10; the assumed VMware notes wording was not re-verified in the FY2026 excerpts read."
    ],
    "warning_flags_summary": {
     "refinancing_risk": {
      "flag": false,
-     "detail": "{\"maturities_12m_usd_b\": 2.252, \"cash_usd_b\": 23.975, \"committed_facilities_usd_b\": 7.5, \"cash_plus_facilities_usd_b\": 31.475} | Rule: 12M maturities > cash + committed facilities. $2.252B < $31.475B \u2014 no refinancing risk on this test."
+     "detail": "{\"maturities_12m_usd_b\": 0.0, \"cash_usd_b\": 28.624, \"committed_facilities_usd_b\": 7.5, \"cash_plus_facilities_usd_b\": 36.124} | Rule: 12M maturities > cash + committed facilities. $0 (no FY2027 maturities, short-term debt $0) < $36.124B - no refinancing risk on this test."
     },
     "rising_cost_of_debt": {
      "flag": false,
-     "detail": "{\"wa_yield_new_issues_pct\": 4.95, \"wa_rate_existing_debt_pct\": 4.54, \"differential_bps\": 41} | Rule: WA yield on new issues exceeds WA rate on existing debt by >100 bps. Calendar-2026 WA yield 4.95% vs FY2025 debt-note WA rate 4.54% = +41 bps \u2014 below the 100 bps threshold. (TTM WA rate was not computed in this pass; FY2025 4.54% is the latest debt-note WA.)"
+     "detail": "{\"wa_yield_new_issues_pct\": 4.95, \"wa_rate_existing_debt_pct\": 4.474, \"differential_bps\": 48} | Rule: WA yield on new issues exceeds WA rate on existing debt by >100 bps. Calendar-2026 WA yield 4.95% vs FY2026 debt-note WA effective rate 4.474% (disclosed, principal-weighted, Note 10) = +48 bps - below the 100 bps threshold. Blended effective rate 4.91% is a labelled computed cross-check only and is not used in this differential."
     },
     "cash_flow_stress": {
      "flag": false,
-     "detail": "{\"fcf_ttm_usd_b\": 39.403, \"debt_service_12m_usd_b\": 4.939, \"cash_interest_paid_ttm_usd_b\": 2.687, \"principal_due_12m_usd_b\": 2.252} | Rule: FCF < total debt service (interest + principal due) in the latest period. TTM FCF $39.403B covers 12M debt service $4.939B ~8.0x \u2014 no cash-flow stress."
+     "detail": "{\"fcf_ttm_usd_b\": 45.281, \"debt_service_12m_usd_b\": 2.656, \"cash_interest_paid_ttm_usd_b\": 2.656, \"principal_due_12m_usd_b\": 0.0} | Rule: FCF < total debt service (interest + principal due) in the latest period. FY2026 FCF $45.281B covers 12M debt service $2.656B (cash interest paid; principal due $0) ~17.0x - no cash-flow stress."
     },
     "leverage_deterioration": {
-     "flag": true,
-     "detail": "{\"total_debt_growth_3y_pct\": 65.0, \"ocf_growth_3y_pct\": 64.54, \"debt_fy2022_usd_b\": 39.478, \"debt_fy2025_usd_b\": 65.136, \"ocf_fy2022_usd_b\": 16.736, \"ocf_fy2025_usd_b\": 27.537} | Rule: total debt grew faster than OCF over the last 3 years (FY2022 -> FY2025, the last three completed fiscal years). Debt +65.00% vs OCF +64.54% \u2014 debt grew faster by 0.46pp, a MARGINAL pass of the threshold. Treat as borderline: on the TTM window (FY2023 -> TTM) the verdict reverses (debt +51.6% vs OCF +124.8%), because the VMware debt was taken on in FY2024 while the VMware OCF ramp landed in FY2025/TTM."
+     "flag": false,
+     "detail": "{\"total_debt_growth_3y_pct\": 46.04, \"ocf_growth_3y_pct\": 161.21, \"debt_fy2023_usd_b\": 39.184, \"debt_fy2026_usd_b\": 57.223, \"ocf_fy2023_usd_b\": 18.085, \"ocf_fy2026_usd_b\": 47.239} | Rule: total debt grew faster than OCF over the last 3 years (FY2023 -> FY2026, the last three completed fiscal years). Debt +46.04% vs OCF +161.21% - debt grew far slower; flag flips TRUE -> FALSE from the FY2022->FY2025 window (which was marginal at +65.00% vs +64.54%). The VMware debt landed in FY2024 while the OCF ramp landed in FY2025-FY2026, and FY2026 debt fell $7.913B carrying. Note the rule sees only on-book debt: purchase commitments $130.471B and RVG caps $43B + $29B sit off balance sheet."
     }
    }
   },
