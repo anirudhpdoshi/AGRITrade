@@ -97,13 +97,15 @@
   function onDesk() { var P = doc.getElementById("panel-desk"); return !!(P && P.classList.contains("active")); }
   /* home (owner, Dec 17 2026: "this FX needs to go up and be next to the events tab"): in the Feed rail right under Key events,
      on every page, whenever the Feed is open; with the Feed closed it falls back to the top of the Desk's right column */
-  function kevRail() { var k = doc.getElementById("kev-rail"); return k && k.offsetParent !== null ? k : null; }
+  /* home (owner, Dec 17 2026: "FX has to be here, not under events — side by side"): top of the Desk's right column, lifted
+     level with the header so it sits beside Key events at the top of the page (see lift() below) */
+  function kevRail() { return null; }
   /* the Feed redraws its body; Key events re-inserts itself at once and calls this so the FX table follows in the same frame */
   root.FXX_PLACE = function () { var kr = kevRail(); if (SEC && kr && kr.nextSibling !== SEC) kr.parentNode.insertBefore(SEC, kr.nextSibling); };
   function paint() {
     var P = doc.getElementById("panel-desk"), side = P && P.querySelector(".dk-side"), kr = kevRail(); if (!side && !kr) return;
     if (!SEC) { SEC = doc.createElement("section"); SEC.id = "fxx-rail"; SEC.className = "kev-rail fxx-rail no-nf zm-no"; SEC.setAttribute("aria-label", "FX cross rates"); }
-    var show = kr || onDesk();
+    var show = onDesk();
     if (show && !LIVE && Date.now() - tried > 30000) { tried = Date.now(); poll(); }   /* first live read as soon as it is on screen */
     var L = show ? legs() : null;
     if (!L || Object.keys(L).length < 4) { SEC.hidden = true; }
@@ -112,10 +114,28 @@
       if (sig !== BUILT) { SEC.innerHTML = skeleton(rows); BUILT = sig; }
       SEC.hidden = !fill(L);
     }
-    if (kr) { if (kr.nextSibling !== SEC) kr.parentNode.insertBefore(SEC, kr.nextSibling); }
-    else if (side && side.firstChild !== SEC) side.insertBefore(SEC, side.firstChild);
+    if (side && side.firstChild !== SEC) side.insertBefore(SEC, side.firstChild);
     if (root.MutationObserver && !OBS) { OBS = new MutationObserver(function () { var sd = P.querySelector(".dk-side"); if (!kevRail() && sd && sd.firstChild !== SEC) paint(); }); OBS.observe(P, { childList: true }); }
   }
+  /* lift: on a wide Desk the right column (FX on top) starts level with the header; the header and the WHY strip give up that
+     width. Measured, not guessed: the column's natural top is its top minus the lift already applied; re-checked every second
+     so a header that wraps taller, the Feed opening or a resize all re-align it */
+  var LW = "", LM = "";
+  function lift() {
+    var body = doc.body, P = doc.getElementById("panel-desk"), side = P && P.classList.contains("active") && P.querySelector(".dk-v2 > .dk-side"), hd = doc.getElementById("app-hd");
+    var off = function () { if (body.classList.contains("dk-lift")) { body.classList.remove("dk-lift"); body.style.removeProperty("--dkl-w"); } if (side && side.style.marginTop) side.style.marginTop = ""; LW = LM = ""; };
+    if (!side || !hd || innerWidth < 1100) return off();
+    var main = side.parentNode.getBoundingClientRect(), sr = side.getBoundingClientRect(), hr = hd.getBoundingClientRect();
+    if (sr.left - main.left < 420 || (!body.classList.contains("dk-lift") && hr.right <= sr.left)) return off();   /* single column: nothing to lift */
+    var w = Math.round(hr.right - sr.left + parseFloat(getComputedStyle(hd).marginRight || 0) + 12) + "px";
+    if (w !== LW && !body.classList.contains("dk-lift")) { LW = w; body.style.setProperty("--dkl-w", w); body.classList.add("dk-lift"); return; }
+    if (body.classList.contains("dk-lift") && Math.abs(hr.right - (sr.left - 12)) > 6 && scrollY <= 4) { LW = ""; body.classList.remove("dk-lift"); return; }   /* layout changed (Feed, zoom): re-measure */
+    if (scrollY > 4) return;   /* measure at the top of the page only */
+    var cur = parseFloat(side.style.marginTop) || 0, nat = sr.top - cur, m = Math.min(0, Math.round(hr.top - nat)) + "px";
+    if (m !== LM) { LM = m; side.style.marginTop = m; }
+  }
+  setInterval(lift, 1000); var rzT = 0; root.addEventListener("resize", function () { clearTimeout(rzT); rzT = setTimeout(lift, 200); });   /* the width check inside lift() decides whether to re-measure */
+  doc.addEventListener("click", function () { setTimeout(lift, 120); }, true);
   doc.addEventListener("click", function (e) {
     var z = e.target.closest && e.target.closest(".fxx-z"); if (!z) return;
     var t = SEC && SEC.querySelector(".fxx-t table"); if (t && root.DESK_ZOOM) DESK_ZOOM.open(t);
