@@ -23382,7 +23382,7 @@
   },
   "meta": {
    "built_at": "2026-10-22T14:28:00-04:00",
-   "updated_at": "2026-12-17T08:36:22-05:00",
+   "updated_at": "2026-12-17T08:42:20-05:00",
    "updated_by": "GitHub Action refresh",
    "asof": {
     "fx_spot": "2026-12-17T08:29:00-05:00",
@@ -23400,8 +23400,8 @@
     "news": "2026-12-17T08:30:42-05:00",
     "calendar": "2026-12-17T08:15:46-05:00",
     "releases": "2026-12-14T08:30:00-05:00",
-    "macro": "2026-12-17T08:36:22-05:00",
-    "exports": "2026-12-17T08:33:13-05:00",
+    "macro": "2026-12-17T08:42:20-05:00",
+    "exports": "2026-12-17T08:42:20-05:00",
     "wasde": "2026-12-17T06:00:28-05:00",
     "canada": "2026-11-18T02:46:44-05:00",
     "ca_calendar": "2026-12-17T06:00:28-05:00",
@@ -23432,12 +23432,11 @@
    "last_run": {
     "ok": [
      "macro",
-     "cpi_detail"
-    ],
-    "failed": [
+     "cpi_detail",
      "exports"
     ],
-    "at": "2026-12-17T08:36:22-05:00"
+    "failed": [],
+    "at": "2026-12-17T08:42:20-05:00"
    },
    "releases_checked": "2026-12-17T06:00:28-05:00",
    "canada_dims": {
@@ -23517,9 +23516,8 @@
    "fedodds_checked": "2026-12-17T08:15:46-05:00",
    "model_checked": "2026-12-17T06:00:28-05:00",
    "bea_status": {
-    "ok": false,
-    "at": "2026-12-17T08:36:22-05:00",
-    "why": "BEA T10101 unavailable (HTTP 503)"
+    "ok": true,
+    "at": "2026-12-17T08:42:20-05:00"
    },
    "bls_fast_at": "2026-12-15T13:15:41-05:00",
    "ust_dashboard_checked": "2026-12-17T06:00:28-05:00",
@@ -23562,10 +23560,8 @@
     "n": 1
    },
    "alpha_checked": "2026-12-17T08:00:25-05:00",
-   "macro_checked": "2026-12-17T08:36:22-05:00",
-   "last_errors": {
-    "exports": "RuntimeError: soybeans: USDA figures don't match the stored weeks (best error 9) — not used"
-   }
+   "macro_checked": "2026-12-17T08:42:20-05:00",
+   "exports_checked": "2026-12-17T08:42:20-05:00"
   },
   "macro": [
    {
@@ -29070,7 +29066,7 @@
       4.3
      ]
     ],
-    "src": "FRED A191RL1Q225SBEA",
+    "src": "BEA T10101",
     "long": [
      [
       "2020-10-01",
@@ -33413,16 +33409,12 @@
     "good": "heat",
     "freq": "M",
     "measure": "y/y",
-    "period": "Sep '26",
-    "obs_date": "2026-09-01",
-    "value": 8.1,
-    "prior": 6.81,
-    "chg": 1.29,
+    "period": "Nov '26",
+    "obs_date": "2026-11-01",
+    "value": 9.7,
+    "prior": 8.03,
+    "chg": 1.68,
     "history": [
-     [
-      "Sep '25",
-      -0.07
-     ],
      [
       "Nov '25",
       -0.07
@@ -33465,15 +33457,15 @@
      ],
      [
       "Sep '26",
-      8.1
+      8.03
+     ],
+     [
+      "Nov '26",
+      9.7
      ]
     ],
     "src": "FRED IR",
     "long": [
-     [
-      "2021-09-01",
-      9.32
-     ],
      [
       "2021-10-01",
       11.03
@@ -33708,14 +33700,14 @@
      ],
      [
       "2026-09-01",
-      8.1
+      8.03
+     ],
+     [
+      "2026-11-01",
+      9.7
      ]
     ],
     "hist24": [
-     [
-      "Sep '24",
-      -0.07
-     ],
      [
       "Oct '24",
       0.71
@@ -33806,14 +33798,18 @@
      ],
      [
       "Sep '26",
-      8.1
+      8.03
+     ],
+     [
+      "Nov '26",
+      9.7
      ]
     ],
-    "seen_at": "2026-11-17T08:30:00-05:00",
-    "gap": {
-     "period": "2026-10",
-     "mm": 1.1,
-     "why": "no 12-month change is published for this month: the year-earlier index was not collected"
+    "seen_at": "2026-12-17T08:42:20-05:00",
+    "rev": {
+     "period": "Sep '26",
+     "from": 8.1,
+     "to": 8.03
     }
    },
    {
