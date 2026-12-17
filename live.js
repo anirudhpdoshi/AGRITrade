@@ -184,7 +184,7 @@
       '</div>';
     /* the decision and release banners sit in their own host right under the header: the old status strip is hidden by the shell,
        which hid the banners with it (owner, Dec 17 2026: "the breaking news banner is not reflecting on top") */
-    var bh = $("pw-banner"), bx = policyBanner(now.getTime()) + macroBanner(now.getTime());
+    var bh = $("pw-banner"), bx = policyBanner(now.getTime());   /* releases and news rotate in the breaking card below (recap.js) */
     if (!bh) { bh = document.createElement("div"); bh.id = "pw-banner"; bh.setAttribute("aria-live", "assertive"); el.parentNode.insertBefore(bh, el.nextSibling); }
     if (bh._h !== bx) { bh._h = bx; bh.innerHTML = bx; }
     /* the 1-second tick only rewrites the clock and countdown text; the strip (and its buttons) is rebuilt only when
@@ -252,33 +252,30 @@
      release time: actual vs forecast (else vs prior) and what it means for USD/CAD. Policy rates keep their own banner above. */
   function mvFmt(m, v) { if (v == null || !isFinite(v)) return "—"; var u = m.unit === "K" ? "K" : m.unit || "";
     return (m.measure === "m/m" && v > 0 ? "+" : "") + (+v).toLocaleString("en-US", { minimumFractionDigits: m.dec || 0, maximumFractionDigits: m.dec || 0 }) + u; }
-  function macroBanner(now) {
-    if (!window.DATA) return "";
+  /* today's prints as breaking-card items (owner, Dec 17 2026: one glass flip card that rotates the breaking items every 30 s);
+     each print is its own card: actual vs forecast (else prior), the m/m of a y/y index, and what it means for USD/CAD */
+  function releaseItems(now) {
+    if (!window.DATA) return [];
     var L = (DATA.macro || []).concat(DATA.macro_extra || []).filter(function (m) { var t = m.seen_at ? Date.parse(m.seen_at) : NaN;
       return isFinite(t) && now - t >= 0 && now - t < 4 * 3600000 && !m.chart_only && m.freq !== "D" && m.value != null; });
-    if (!L.length) return "";
-    /* one row for every print of the last 4 hours, newest release first, each tagged with its country and time */
-    /* grouped by the scheduled release time (a print the desk read at 8:42 belongs to the 8:30 release) */
-    function schedOf(m) { var seen = Date.parse(m.seen_at), best = seen;
+    function schedOf(m) { var seen = Date.parse(m.seen_at), best = seen;   /* a print read at 8:42 belongs to the 8:30 release */
       (((DATA.release_cal || {})[m.key] || {}).dates || []).concat(m.cons && m.cons.at ? [m.cons.at] : []).forEach(function (d) {
         var a = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(d); if (!a || typeof window.zonedMs !== "function") return;
         var t = window.zonedMs(+a[1], +a[2], +a[3], +a[4], +a[5], "America/Toronto"); if (t <= seen && seen - t < 2 * 3600000 && (best === seen || t > best)) best = t; });
-      if (best === seen && seen % 1800000 < 15 * 60000) best = seen - seen % 1800000;   /* no schedule on file: the :00 / :30 slot it landed in */
+      if (best === seen && seen % 1800000 < 15 * 60000) best = seen - seen % 1800000;
       return best; }
-    L.sort(function (a, b) { return schedOf(b) - schedOf(a) || (a.group === "ca") - (b.group === "ca"); });
-    var hid = "mac" + L.map(function (m) { return m.key + m.period; }).join("|"); if (pwHidden[hid]) return "";
-    var last = "", items = L.map(function (m) {
-      var us = m.group !== "ca", t = schedOf(m), grp = (us ? "US" : "CA") + " " + etHM(t), head = grp !== last ? '<i class="pwb-g">' + grp + "</i> " : ""; last = grp;
-      var c = m.cons && m.cons.forecast != null ? +m.cons.forecast : null, ref = c != null ? c : m.prior, d = ref == null ? 0 : m.value - ref;
-      var strong = m.good === "down" ? d < 0 : d > 0, flat = Math.abs(d) < Math.pow(10, -(m.dec || 1)) / 2;
-      var imp = flat ? "" : ' <em class="pwb-i ' + ((strong === us) ? "u" : "d") + '">' + (strong === us ? "▲" : "▼") + " USD/CAD</em>";
-      return head + "<b>" + bannerEsc(m.name) + "</b> " + bannerEsc(m.period || "") + (m.measure ? " " + m.measure : "") + ": <b>" + mvFmt(m, m.value) + "</b>" +
-        (m.mm && m.mm.value != null && m.mm.period === String(m.obs_date || "").slice(0, 7) ? " (m/m " + (m.mm.value > 0 ? "+" : "") + m.mm.value.toFixed(m.dec || 1) + "%)" : "") +
-        (c != null ? " vs " + mvFmt(m, c) + " f/c" : "") + (m.prior != null ? " (prior " + mvFmt(m, m.prior) + ")" : "") + imp;
-    });
-    return '<div class="pwb out mac" role="alert"><b class="pwb-tag">BREAKING · RELEASES</b><span>' + items.join('<i class="pwb-sep"> · </i>') + "</span>" +
-      '<button type="button" class="pwb-go" data-pw-events>All events →</button><button type="button" class="pwb-x" data-pw-hide="' + bannerEsc(hid) + '" aria-label="Dismiss">✕</button></div>';
+    return L.map(function (m) {
+      var us = m.group !== "ca", t = schedOf(m), c = m.cons && m.cons.forecast != null ? +m.cons.forecast : null, ref = c != null ? c : m.prior, d = ref == null ? 0 : m.value - ref;
+      var strong = m.good === "down" ? d < 0 : d > 0, flat = Math.abs(d) < Math.pow(10, -(m.dec || 1)) / 2, up = strong === us;
+      var mm = m.mm && m.mm.value != null && m.mm.period === String(m.obs_date || "").slice(0, 7) ? (m.mm.value > 0 ? "+" : "") + m.mm.value.toFixed(m.dec || 1) + "% m/m" : "";
+      var txt = m.name + " " + (m.period || "") + ": " + mvFmt(m, m.value) + (c != null ? " vs " + mvFmt(m, c) + " forecast" : "") + (m.prior != null ? ", prior " + mvFmt(m, m.prior) : "");
+      return { id: "rel|" + m.key + "|" + m.period, t: t, kind: "rel", src: (us ? "US" : "Canada") + " data", txt: txt,
+        h: "<b>" + bannerEsc(m.name) + '</b> <small>' + bannerEsc(m.period || "") + (m.measure ? " " + m.measure : "") + '</small> <span class="bv">' + mvFmt(m, m.value) + "</span>" +
+          (mm ? ' <span class="bm">' + mm + "</span>" : "") + '<span class="bm">' + (c != null ? "forecast " + mvFmt(m, c) : "") + (c != null && m.prior != null ? " · " : "") + (m.prior != null ? "prior " + mvFmt(m, m.prior) : "") + "</span>" +
+          (flat ? "" : ' <em class="bd ' + (up ? "u" : "d") + '">' + (up ? "▲" : "▼") + " USD/CAD</em>") };
+    }).sort(function (a, b) { return b.t - a.t; });
   }
+  window.DESK_RELEASES = function () { try { return releaseItems(Date.now()); } catch (e) { return []; } };
   document.addEventListener("click", function (ev) {
     var t = ev.target.closest ? ev.target : null; if (!t) return;
     if (t.closest("[data-pw-events]")) { if (window.DESK_NAV) DESK_NAV.go("events"); return; }

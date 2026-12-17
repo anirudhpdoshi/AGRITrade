@@ -33,36 +33,50 @@
   var hidden = ls(HIDEK, {}), rot = 0, banKey = "";
   function banItems() {
     var now = Date.now(), out = [], seen = {};
+    try { (window.DESK_RELEASES ? DESK_RELEASES() : []).forEach(function (r) { if (!hidden[r.id]) out.push(r); }); } catch (e) {}
     feed().forEach(function (m) {
       if (!m || !m.t || now - m.t > BAN_MS || m.t > now + 60000 || hidden[m.id] || !isBreaking(m)) return;
-      if (m.k === "release") return;   /* scheduled prints have their own release banner above, with forecast, prior and USD/CAD read (Dec 17 2026) */
+      if (m.k === "release") return;   /* the prints come from the release list above, with forecast, prior and the USD/CAD read */
       var x = info(m), k = (x.txt || "").slice(0, 60).toLowerCase(); if (!x.txt || seen[k]) return; seen[k] = 1;
       out.push({ id: m.id, t: m.t, txt: x.txt, src: x.src || "Desk", url: x.url });
     });
     intel(1).forEach(function (r) { if (!r.hot || hidden[r.id]) return; var k = r.txt.slice(0, 60).toLowerCase(); if (seen[k]) return; seen[k] = 1; out.push(r); });
     return out.sort(function (a, b) { return b.t - a.t; });
   }
-  function banner() {
+  /* one glass card (owner, Dec 17 2026: "glass effect, subtle colour, flip-card view that changes the breaking news every 30 seconds"):
+     today's prints and breaking news share it, newest first; it flips to the next item every 30 s (paused while the pointer is on it),
+     ‹ › step by hand, ✕ dismisses the item shown */
+  var curId = "", paused = false;
+  function banner(force) {
     var host = doc.getElementById("brk-banner");
-    if (!host) { var ss = doc.getElementById("status-strip"); if (!ss) return; host = doc.createElement("div"); host.id = "brk-banner"; host.setAttribute("aria-live", "assertive"); ss.parentNode.insertBefore(host, ss.nextSibling); }
+    if (!host) { var ss = doc.getElementById("status-strip"); if (!ss) return; host = doc.createElement("div"); host.id = "brk-banner"; host.setAttribute("aria-live", "polite"); ss.parentNode.insertBefore(host, ss.nextSibling); }
     var L = banItems();
-    if (!L.length) { if (host.innerHTML) host.innerHTML = ""; banKey = ""; return; }
-    var i = rot % L.length, b = L[i], key = b.id + "|" + L.length + "|" + Math.floor((Date.now() - b.t) / 60000);
-    if (key === banKey) return; banKey = key;
-    var mins = Math.max(0, Math.round((Date.now() - b.t) / 60000));
+    if (!L.length) { if (host.innerHTML) host.innerHTML = ""; banKey = ""; curId = ""; return; }
+    var i = ((rot % L.length) + L.length) % L.length, b = L[i], mins = Math.max(0, Math.round((Date.now() - b.t) / 60000));
+    var key = b.id + "|" + i + "|" + L.length + "|" + mins; if (key === banKey && !force) return; banKey = key;
+    var flip = curId && curId !== b.id; curId = b.id;
     var safe = b.url && window.safeUrl ? safeUrl(b.url) : (/^https:\/\//.test(b.url || "") ? b.url : "");
-    host.innerHTML = '<div class="brk" role="alert"><b class="brk-tag">BREAKING</b><span class="brk-src">' + esc(b.src) + " · " + hm(b.t) + " ET · " + (mins ? mins + " min ago" : "just now") + "</span>" +
-      '<span class="brk-t no-nf" title="' + esc(b.txt) + '">' + esc(b.txt) + "</span>" + (safe ? '<a class="brk-a" href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : "") +
-      (L.length > 1 ? '<button type="button" class="brk-n" data-brk-next>' + (i + 1) + " / " + L.length + " ›</button>" : "") +
-      '<button type="button" class="brk-x" data-brk-hide="' + esc(b.id) + '" aria-label="Dismiss">✕</button></div>';
+    var ago = mins < 1 ? "just now" : mins < 60 ? mins + " min ago" : Math.floor(mins / 60) + " h " + (mins % 60) + " min ago";
+    var body = b.h ? b.h : esc(b.txt);
+    var face = '<div class="brk-face' + (flip ? " flip" : "") + '"><span class="brk-pill' + (b.kind === "rel" ? " rel" : "") + '"><i></i>' + (b.kind === "rel" ? "RELEASE" : "BREAKING") + "</span>" +
+      '<span class="brk-src">' + esc(b.src) + " · " + hm(b.t) + " ET · " + ago + '</span><span class="brk-t no-nf" title="' + esc(b.txt) + '">' + body + "</span>" +
+      (safe ? '<a class="brk-a" href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : "") +
+      (b.kind === "rel" ? '<button type="button" class="brk-a brk-ev" data-brk-events>Events</button>' : "") + "</div>";
+    var nav = L.length > 1 ? '<span class="brk-nav"><button type="button" data-brk-prev aria-label="Previous">‹</button><b>' + (i + 1) + " / " + L.length + '</b><button type="button" data-brk-next aria-label="Next">›</button></span>' : "";
+    host.innerHTML = '<div class="brk" role="status">' + face + nav + '<button type="button" class="brk-x" data-brk-hide="' + esc(b.id) + '" aria-label="Dismiss this item">✕</button>' +
+      (L.length > 1 ? '<i class="brk-prog' + (paused ? " off" : "") + '" style="animation-delay:-' + Math.min(30, (Date.now() - tick0) / 1000).toFixed(1) + 's"></i>' : "") + "</div>";
   }
   doc.addEventListener("click", function (e) {
     var h = e.target.closest && e.target.closest("[data-brk-hide]"); if (h) { hidden[h.getAttribute("data-brk-hide")] = Date.now(); prune(); lsSet(HIDEK, hidden); banKey = ""; banner(); return; }
-    if (e.target.closest && e.target.closest("[data-brk-next]")) { rot++; banKey = ""; banner(); }
+    if (e.target.closest && e.target.closest("[data-brk-next]")) { rot++; tick0 = Date.now(); banner(1); return; }
+    if (e.target.closest && e.target.closest("[data-brk-prev]")) { rot--; tick0 = Date.now(); banner(1); return; }
+    if (e.target.closest && e.target.closest("[data-brk-events]")) { if (window.DESK_NAV) DESK_NAV.go("events"); }
   });
+  doc.addEventListener("mouseover", function (e) { if (e.target.closest && e.target.closest("#brk-banner .brk")) { if (!paused) { paused = true; var p = doc.querySelector("#brk-banner .brk-prog"); if (p) p.classList.add("off"); } } });
+  doc.addEventListener("mouseout", function (e) { var b = e.target.closest && e.target.closest("#brk-banner .brk"); if (b && !b.contains(e.relatedTarget)) { paused = false; tick0 = Date.now(); banKey = ""; banner(1); } });
   function prune() { var lim = Date.now() - 2 * BAN_MS; Object.keys(hidden).forEach(function (k) { if (hidden[k] < lim) delete hidden[k]; }); }
-  setInterval(function () { banner(); }, 15000);
-  setInterval(function () { rot++; banKey = ""; banner(); }, 12000);
+  var tick0 = Date.now();
+  setInterval(function () { if (!paused && Date.now() - tick0 >= 30000) { tick0 = Date.now(); rot++; banner(1); } else banner(); }, 1000);
 
   /* ---------- 2. change log: one note per section refresh ---------- */
   var LOG = ls(LOGK, []), SNAP = { w: null, f: null, i: null, g: null };
@@ -310,12 +324,26 @@
   }
   function css() {
     var s = doc.createElement("style"); s.id = "recap-css";
-    s.textContent = "#brk-banner:empty{display:none}#brk-banner{max-width:1920px;margin:6px auto 0}" +
-      ".brk{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;height:38px;box-sizing:border-box;overflow:hidden;padding:0 12px;border-radius:8px;background:#B91C1C;color:#fff;font-size:13.5px;line-height:1.45;box-shadow:0 0 0 1px #ef4444 inset}" +
-      "@keyframes brkIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}" +
-      ".brk-tag{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;background:#fff;color:#B91C1C;padding:2px 8px;border-radius:4px;animation:brkP 1.6s ease-in-out infinite}@keyframes brkP{50%{opacity:.55}}" +
-      ".brk,.brk *{font-size:13.5px!important}.brk .brk-tag,.brk .brk-src{font-size:11.5px!important}.brk-t,.brk-t *{color:#fff!important}.brk-src{font:12px 'IBM Plex Mono',monospace;opacity:.9;white-space:nowrap}.brk-t{flex:1 1 auto;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-      ".brk-a{color:#fff;font-weight:600;white-space:nowrap;text-decoration:underline}.brk-n,.brk-x{appearance:none;background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:6px;font-family:inherit;font-size:12px;font-weight:600;padding:2px 8px;cursor:pointer}.brk-x{border:0;font-size:15px}" +
+    s.textContent = "#brk-banner:empty{display:none}#brk-banner{max-width:1920px;margin:6px auto 0;padding:0 10px;perspective:900px}" +
+      ".brk{position:relative;display:flex;align-items:center;gap:10px;height:40px;box-sizing:border-box;overflow:hidden;padding:0 8px 0 12px;border-radius:12px;color:#e8eef6;" +
+      "background:linear-gradient(100deg,rgba(248,113,113,.14),rgba(24,32,46,.55) 28%,rgba(24,32,46,.45));backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);" +
+      "border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 22px -10px rgba(0,0,0,.6)}" +
+      ".brk::before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:3px;background:linear-gradient(180deg,#fca5a5,#ef4444)}" +
+      ".brk-face{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;transform-origin:50% 50%;backface-visibility:hidden}.brk-face.flip{animation:brkFlip .6s cubic-bezier(.2,.7,.2,1)}" +
+      "@keyframes brkFlip{0%{transform:rotateX(-88deg);opacity:0}60%{opacity:1}100%{transform:rotateX(0);opacity:1}}" +
+      ".brk-pill{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#fecaca;background:rgba(239,68,68,.16);border:1px solid rgba(248,113,113,.35);padding:2px 8px;border-radius:999px}" +
+      ".brk-pill.rel{color:#fde68a;background:rgba(234,179,8,.13);border-color:rgba(250,204,21,.32)}.brk-pill i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:brkP 1.6s ease-in-out infinite}@keyframes brkP{50%{opacity:.3}}" +
+      ".brk-src{flex:0 0 auto;font:11.5px 'IBM Plex Mono',monospace;color:#9fb0c6;white-space:nowrap}" +
+      ".brk-t{flex:1 1 auto;min-width:0;font:500 13.5px 'IBM Plex Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#eef3f9}.brk-t b{font-weight:700;color:#fff}.brk-t small{color:#9fb0c6;font-size:12px}" +
+      ".brk-t .bv{font:700 14px 'IBM Plex Mono',monospace;color:#fff;margin:0 4px}.brk-t .bm{color:#aebdd0;font-size:12.5px;margin-left:8px}.brk-t .bd{font-style:normal;font-weight:700;font-size:11.5px;margin-left:10px;padding:1px 7px;border-radius:999px}" +
+      ".brk-t .bd.u{color:#86efac;background:rgba(34,197,94,.12)}.brk-t .bd.d{color:#fca5a5;background:rgba(239,68,68,.12)}" +
+      ".brk-a{flex:0 0 auto;color:#cfe0ff;font:600 12px 'IBM Plex Sans',sans-serif;white-space:nowrap;text-decoration:none;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 10px;cursor:pointer}.brk-a:hover{background:rgba(255,255,255,.12)}" +
+      ".brk-nav{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;font:600 11.5px 'IBM Plex Mono',monospace;color:#9fb0c6}.brk-nav button,.brk-x{appearance:none;background:transparent;border:0;color:#c9d5e4;font-size:16px;line-height:1;padding:2px 6px;border-radius:6px;cursor:pointer}" +
+      ".brk-nav button:hover,.brk-x:hover{background:rgba(255,255,255,.1)}.brk-x{font-size:14px;color:#9fb0c6}" +
+      ".brk-prog{position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(248,113,113,.6),rgba(250,204,21,.5));transform-origin:left;animation:brkProg 30s linear infinite}.brk-prog.off{animation-play-state:paused;opacity:.35}@keyframes brkProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}" +
+      "html[data-theme=light] .brk{color:#1a2433;background:linear-gradient(100deg,rgba(239,68,68,.10),rgba(255,255,255,.7) 28%,rgba(255,255,255,.6));border-color:rgba(15,23,42,.10)}html[data-theme=light] .brk-t,html[data-theme=light] .brk-t b,html[data-theme=light] .brk-t .bv{color:#111827}" +
+      "html[data-theme=light] .brk-src,html[data-theme=light] .brk-t small,html[data-theme=light] .brk-t .bm{color:#5b6b80}html[data-theme=light] .brk-pill{color:#b91c1c}html[data-theme=light] .brk-pill.rel{color:#92400e}html[data-theme=light] .brk-a{color:#1d4ed8}" +
+      "@media (max-width:760px){.brk-src{display:none}.brk-t .bm{display:none}}@media (prefers-reduced-motion:reduce){.brk-face.flip,.brk-pill i,.brk-prog{animation:none}}" +
       "#gnav .rc-btn{margin-left:auto;align-self:center;appearance:none;background:transparent;border:1px solid #d9b46a;color:#d9b46a;border-radius:999px;padding:4px 12px;font:600 12.5px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}" +
       "#gnav .rc-btn:hover,#gnav .rc-btn[aria-pressed=true]{background:rgba(217,180,106,.14)}" +
       "#rc-panel{position:fixed;right:16px;top:120px;z-index:9000;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 150px);display:flex;flex-direction:column;background:var(--panel,#0b1016);color:var(--ink,#e8edf3);border:1px solid #d9b46a;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:13px}" +
