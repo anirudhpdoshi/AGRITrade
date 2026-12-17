@@ -416,37 +416,26 @@
      a spot-vs-futures gap never shows up as a move). Underneath, the exchange contract quote with its delay keeps the two honest. */
   function pctOf(c) { var t = (c.querySelector(".dk-d .dk-pc") || {}).textContent || "", m = /([+−-]?[\d.,]+)%/.exec(t); return m ? parseFloat(m[1].replace(/,/g, "").replace("−", "-")) : null; }
   function tickAt(o, t) { var h = o.h || [], best = null; for (var i = 0; i < h.length; i++) { if (h[i][0] <= t + 15000) best = h[i]; else break; } return best && t - best[0] < 5 * 60000 ? best[1] : null; }
+  /* (owner, Dec 17 2026: "gold shows 3719 and the next tick 3698 — something is broken") the stream is spot / CFD, a different
+     instrument from the futures contract on the card, so it no longer replaces the headline (that made the price jump between the
+     two whenever the stream paused). The headline is always the contract; the stream is its own labelled line under it. */
   function paintTicks(all) {
     var T = root.DESK_TICKS || {}, now = Date.now();
     [].forEach.call(P.querySelectorAll(".dk-main .dk-gc[data-qk]"), function (c) {
+      var old = c.querySelector(".dk-lvh"); if (old) old.remove(); c.classList.remove("tk-lv", "tk-lvc");
       var sy = TSYM[c.getAttribute("data-qk")], o = sy && T["OANDA:" + sy]; if (!sy) return;
       if (!all && !TQ[sy]) return;
-      var hd = c.querySelector(".dk-lvh"), ln = c.querySelector(".dk-lv"), v = c.querySelector(".dk-v");
-      var stE = c.querySelector("[data-ppst]"), open = !stE || /\bopen\b/.test(stE.className);   /* a CFD trading after the cash close is not the index */
-      if (!o || !(o.p > 0) || now - o.at > 120000 || !v || !open) { if (hd) hd.remove(); if (ln) ln.remove(); c.classList.remove("tk-lv", "tk-lvc"); return; }
-      if (!hd) { hd = doc.createElement("div"); hd.className = "dk-lvh"; hd.setAttribute("data-ext", "1"); hd.innerHTML = '<b class="dk-lvp"></b><em class="dk-lvk"></em><span class="dk-lvx"></span>'; v.parentNode.insertBefore(hd, v); }
-      if (!ln) { ln = doc.createElement("div"); ln.className = "dk-lv"; ln.setAttribute("data-ext", "1"); ln.innerHTML = '<span class="dk-lvs"></span><time></time>';
+      var ln = c.querySelector(".dk-lv");
+      if (!o || !(o.p > 0) || now - o.at > 10 * 60000) { if (ln) ln.remove(); return; }
+      if (!ln) { ln = doc.createElement("div"); ln.className = "dk-lv"; ln.setAttribute("data-ext", "1");
+        ln.innerHTML = '<i class="dk-lvd"></i><b class="dk-lvn"></b><span class="dk-lvp"></span><span class="dk-lvc"></span><time></time>';
         var at = c.querySelector(".dk-sg") || c.querySelector("[data-dkts]"); if (at && at.parentNode === c) c.insertBefore(ln, at); else c.appendChild(ln); }
-      c.classList.add("tk-lv");
-      var pe = hd.querySelector(".dk-lvp"), txt = nf(o.p, tdec(o.p));
-      if (pe.textContent !== txt) { pe.textContent = txt; if (o.prev != null && o.prev !== o.p) flashEl(pe, o.p > o.prev); }
-      hd.querySelector(".dk-lvk").textContent = "LIVE " + (/spot/.test(TNM[sy] || "") ? "spot" : "CFD");
-      /* day change: contract change to its quote time + live move since then */
-      var tsE = c.querySelector("[data-dkts]"), qts = tsE ? +tsE.getAttribute("data-dkts") : NaN, pc = pctOf(c), last = num(v.textContent), x = hd.querySelector(".dk-lvx");
-      var ref = isFinite(qts) ? tickAt(o, qts) : null, ok = pc != null && isFinite(last) && last > 0 && ref > 0;
-      if (ok) { var mv = o.p / ref - 1, dp = ((1 + pc / 100) * (1 + mv) - 1) * 100, da = o.p - o.p / (1 + dp / 100);
-        var t2 = (dp >= 0 ? "▲ +" : "▼ −") + nf(Math.abs(da), tdec(o.p)) + "|" + (dp >= 0 ? "+" : "−") + Math.abs(dp).toFixed(2) + "%";
-        if (x._t !== t2) { x._t = t2; var pp = t2.split("|"); x.innerHTML = '<span class="dk-ab">' + pp[0] + '</span> <b class="dk-pc">' + pp[1] + "</b>"; x.className = "dk-lvx " + (dp > 0 ? "u" : dp < 0 ? "d" : ""); } c.classList.add("tk-lvc");
-        /* the 1D cell shows the same live change as the headline */
-        var r1 = c.querySelector(".dk-sr > span"); if (r1) { var tx = (dp >= 0 ? "+" : "−") + Math.abs(dp).toFixed(2) + "%", vn = r1.querySelector(".nf") || (r1.lastChild && r1.lastChild.nodeType === 3 ? r1.lastChild : null);
-          if (vn && vn.textContent !== tx) vn.textContent = tx;
-          var tn = tint(dp, 2), m1 = /class="(\w)"/.exec(tn), m2 = /--sa:([\d.]+)/.exec(tn); r1.className = m1 ? m1[1] : ""; if (m2) r1.style.setProperty("--sa", m2[1]); } }
-      else { if (x.textContent) x.textContent = ""; c.classList.remove("tk-lvc"); }
-      var dl = tsE ? (/\(([^)]*)\)/.exec(tsE.textContent) || [])[1] || "" : "";
-      var s2 = "Contract " + v.textContent.trim() + (dl ? " · " + dl : "");
-      var se = ln.querySelector(".dk-lvs"); if (se.textContent !== s2) se.textContent = s2;
+      ln.querySelector(".dk-lvn").textContent = /spot/.test(TNM[sy] || "") ? "Spot" : "CFD";
+      ln.classList.toggle("off", now - o.at > 120000);
+      ln.title = "Tick-by-tick " + (TNM[sy] || sy) + " (OANDA via Finnhub stream) — a different instrument from the futures contract above, so the two differ by the basis. " + o.n + " ticks since the stream opened.";
+      var pe = ln.querySelector(".dk-lvp"), ce = ln.querySelector(".dk-lvc"), txt = nf(o.p, tdec(o.p));
+      if (pe.textContent !== txt) { pe.textContent = txt; if (o.prev != null && o.prev !== o.p) { var up = o.p > o.prev; flashEl(pe, up); ce.textContent = (up ? "▲ " : "▼ ") + nf(Math.abs(o.p - o.prev), tdec(o.p)); ce.className = "dk-lvc " + (up ? "u" : "d"); } }
       ln.querySelector("time").textContent = new Date(o.at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit" }).replace(/\s?[AP]M$/, "");
-      c.title = "Headline: tick-by-tick " + (TNM[sy] || sy) + " (OANDA via Finnhub stream), " + o.n + " ticks so far. Day change = the contract's change to its last quote + the live move since. The exchange contract quote is on the LIVE line.";
     });
     TQ = {};
   }

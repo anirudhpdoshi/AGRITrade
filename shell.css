@@ -826,3 +826,8 @@ html[data-theme=light] #panel-desk .dk-main .dk-gc{background:#fff!important;bor
 #panel-desk .dk-v2>.dk-side,body.dk-lift #panel-desk .dk-v2>.dk-side{position:sticky!important;top:6px;align-self:start;height:auto!important;max-height:calc(100vh - 12px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;z-index:3}
 @media (max-width:1180px){#panel-desk .dk-v2>.dk-side,body.dk-lift #panel-desk .dk-v2>.dk-side{position:static!important;max-height:none;overflow:visible}}
 #app-hd{background:linear-gradient(180deg,rgba(18,27,41,.96),rgba(8,13,21,.98))!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}   /* tiles scrolling under the fixed header stay out of sight (Dec 17 2026) */
+/* stream line under the contract headline (Dec 17 2026) */
+#panel-desk .dk-main .dk-lv{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:3px 8px;border-radius:6px;background:rgba(56,182,201,.06)!important;border:1px solid rgba(56,182,201,.18)!important;font-size:11px}
+#panel-desk .dk-main .dk-lv .dk-lvn{font:600 9.5px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#5fd4e6}
+#panel-desk .dk-main .dk-lv .dk-lvp{font:600 12.5px "IBM Plex Mono",monospace!important;color:#dfe8f2;display:inline;margin:0}
+#panel-desk .dk-main .dk-lv.off{opacity:.55}#panel-desk .dk-main .dk-lv.off .dk-lvd{animation:none;background:#7d8a9c}
