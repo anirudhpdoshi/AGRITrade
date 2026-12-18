@@ -113,7 +113,7 @@
       '<div class="sdr-k"><div><small>1-day <i class="sg">σ</i></small><b>' + pc(C.sd) + '</b></div><div><small>Annualised (× √252)</small><b>' + pc(C.ann, 1) + "</b></div>" +
       '<label class="sdr-x"><small>Options expiry</small><input type="date" data-sdr-exp="' + esc(key) + '" min="' + shift(C.base, 1) + '" value="' + esc(ex ? ex.d : "") + '"></label>' +
       (user ? '<button type="button" class="sdr-rs" data-sdr-reset="' + esc(key) + '">Reset</button>' : "") + "</div>" +
-      '<table class="sdr-t"><thead><tr><th>Timeframe</th><th class="n">Trading days (T)</th><th class="n">1σ move</th><th class="n">1σ range · ~68%</th><th class="n">2σ range · ~95%</th></tr></thead><tbody>' + tb + "</tbody></table>" +
+      '<table class="sdr-t"><thead><tr><th>Timeframe</th><th class="n">Trading days (T)</th><th class="n">1<i class="sg">σ</i> move</th><th class="n">1<i class="sg">σ</i> range · ~68%</th><th class="n">2<i class="sg">σ</i> range · ~95%</th></tr></thead><tbody>' + tb + "</tbody></table>" +
       '<p class="sdr-o">' + note + "</p>" +
       '<p class="sdr-s">Returns (C<sub>t</sub> − C<sub>t−1</sub>) / C<sub>t−1</sub>; σ = sample std dev (N − 1); σ<sub>T</sub> = σ × √T; range = price × (1 ± kσ<sub>T</sub>). T counts trading days after ' + md(C.base) +
       " through the target day on the " + ({ us: "NYSE", grain: "CBOT", fut: "CME Globex", fx: "spot FX", nse: "NSE" }[cal] || "exchange") + " holiday calendar" + (ex && ex.src ? "; expiry from " + esc(ex.src) : "") +
