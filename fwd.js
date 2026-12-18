@@ -475,6 +475,7 @@
   });
   function matrix(res) {
     var box = document.getElementById("fx-fwdmx"); if (!box) return;
+    if (window.FWDDESK) { try { return window.FWDDESK.render(res, S.hist1, inputs(), feedState()); } catch (e) { if (window.console) console.warn("fwddesk", e); } }   /* Forward & Swap Desk (fwddesk.js) */
     var tg = document.getElementById("fxmx-inv");
     if (tg) tg.innerHTML = '<button type="button" data-fwdinv="0" aria-pressed="' + !INV + '">USD/CAD</button><button type="button" data-fwdinv="1" aria-pressed="' + INV + '">CAD/USD · inverse</button>';
     var vg = document.getElementById("fxmx-view");
