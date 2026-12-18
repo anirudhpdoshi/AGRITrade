@@ -615,8 +615,8 @@ def _fan_from(settles):
 
 def apply_official(g):
     """Exchange settlements (owner check, Dec 2 2026): Yahoo's daily bar read the same evening is the LAST TRADE at the close,
-    which can differ from CME's settlement (Jan soybeans Dec 1: last trade 12.7325 vs settle 12.71). The 7:47 a.m. IBKR run
-    writes DATA.grains.<g>.settle_official = {date, px:{contract: $/bu}, src} from IB's prior close (= exchange settlement);
+    which can differ from CME's settlement (Jan soybeans Dec 1: last trade 12.7325 vs settle 12.71). official_from_yahoo()
+    writes DATA.grains.<g>.settle_official = {date, px:{contract: $/bu}, src} from Yahoo's bar re-read the next morning;
     those replace the closes for that date in the roll legs, the forward curve, the quotes' reference and the fan anchor.
     Every curve row says which it is: src "settle" (official) or "close" (last trade, until confirmed)."""
     O = g.get("settle_official") or {}
@@ -643,6 +643,34 @@ def apply_official(g):
             h[-1]["s"] = f["anchor"]
 
 
+def official_from_yahoo(g, day):
+    """Exchange settlements from Yahoo, not IBKR (owner, Dec 18 2026: IBKR prices never go into site data).
+    Yahoo's daily bar read the same evening is the last trade; read again the next morning (after 7 a.m. ET) it carries the
+    CBOT settlement. Once per trading day: every curve contract's bar for `day` -> settle_official {date, px, src}.
+    A contract more than 3% from the stored close is left out (and printed)."""
+    O = g.get("settle_official") or {}
+    if O.get("date") == day and str(O.get("src", "")).startswith("Yahoo"):
+        return
+    now = datetime.now(TOR)
+    if not (7 <= now.hour < 17):
+        return
+    px, old = {}, (O.get("px") or {}) if O.get("date") == day else {}
+    for c in g.get("curve") or []:
+        code = c.get("contract")
+        try:
+            v = dict(_yahoo_settles(code, "5d")).get(day)
+        except Exception as e:
+            print(f"  settle {code} skipped: {e}"); continue
+        ref = c.get("settle")
+        if v is None or not ref or abs(v / float(ref) - 1) > 0.03:
+            print(f"  settle {code} {day}: {v} vs stored {ref} — left out"); continue
+        px[code] = round(v, 4)
+        if code in old and abs(old[code] - v) > 1e-9:
+            print(f"  settle {code} {day}: Yahoo {v} vs previous {old[code]}")
+    if px:
+        g["settle_official"] = {"date": day, "px": px, "src": f"Yahoo daily close re-read next morning (CBOT settlement), {now.strftime('%b %d %Y %-I:%M %p')} ET"}
+
+
 def settles(D, N):
     done, errs = [], {}
     for k, g in D["grains"].items():
@@ -655,6 +683,7 @@ def settles(D, N):
             # the newest stored day may have been captured before the settlement was final -> it is re-read, not used as proof
             mine = {h["d"][:10]: h["s"] for h in g["history"]} if g["fan"].get("front", front) == front and g["fan"].get("settle_date") != "2000-01-01" else {}   # new front after a roll: nothing to verify against
             newest = max(mine) if mine else ""
+            official_from_yahoo(g, st_[-1][0])
             od = (g.get("settle_official") or {}).get("date")   # a day replaced by the exchange settlement is not compared with Yahoo's close
             both = [(mine[d], v) for d, v in st_ if d in mine and d != newest and d != od]
             if mine and len(both) < 5:
