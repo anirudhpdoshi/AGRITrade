@@ -310,7 +310,8 @@
       '<div class="stamp">Cones = price × e<sup>±kσ√V</sup>, σ from the ' + esc(m.volLab) + "; amber wireframe from the " + esc(m.settleLab) + ", cyan fan from the latest tick — market-implied ranges, not forecasts" +
       (evs ? " · event steps measured from this market’s closes: " + esc(evs) : m.fx ? " · no event-day history for USD/CAD, so its gates are marked but not stepped" : "") +
       (m.gex != null ? " · net GEX = Σ (call OI − put OI) × Black-76 gamma × 5,000 bu × F² × 1% (dealers assumed long calls, short puts)" : "") +
-      " · beacons within " + m.thrLab + " of an MA, an OI wall / key level or the COT price · CFTC price = futures price on each COT report date</div></div>";
+      " · beacons within " + m.thrLab + " of an MA, an OI wall / key level or the COT price · CFTC price = futures price on each COT report date</div>" +
+      (m.fx ? '<div class="sdr-m" data-sdr-k="usdcad" data-sdr-dp="5"></div>' : "") + "</div>";   /* grains: the 1σ/2σ panel sits in the Ranges card right below */
   }
   function ixTile(m, svg, L2) {
     var V = IXD.vol_cone.series[m.k] || {}, sel = '<div class="vc-ixs" role="group" aria-label="Index">' + IXK.map(function (k) { return '<button type="button" data-vcix="' + k + '" aria-pressed="' + (k === m.k) + '">' + NAME[k] + "</button>"; }).join("") + "</div>";
@@ -319,7 +320,8 @@
       '<div class="stamp">Cones = price × e<sup>±kσ√t</sup>, σ from the ' + esc(m.volLab) + "; amber wireframe from the " + esc(m.settleLab) + ", cyan fan from the latest delayed tick — ranges the σ implies, not forecasts" +
       " · realised σ = std dev of daily log returns of " + esc(V.name || NAME[m.k]) + " closes over the last 21 / 252 / 756 / 1,260 sessions (5-year window from " + esc(V.first_date ? md(V.first_date) + " " + V.first_date.slice(0, 4) : "—") + "), annualised × √252" +
       " · implied = CBOE " + esc(m.ivName) + " · US high-impact releases are marked as gates but not stepped (no event history measured)" +
-      " · beacons within 0.25% of an EMA or a 20-day / 52-week high or low · closes: Yahoo Finance via indices-data.json, as of " + esc(md(m.lastD)) + "</div></section>";
+      " · beacons within 0.25% of an EMA or a 20-day / 52-week high or low · closes: Yahoo Finance via indices-data.json, as of " + esc(md(m.lastD)) + "</div>" +
+      '<div class="sdr-m" data-sdr-k="' + ({ SPX: "spx", NDX: "ndx", DJIA: "dji" }[m.k] || "") + '"></div></section>';
   }
   /* US Markets › Indexes: one cone card under the index performance table; tracker-ui re-renders #usmView on every poll,
      so an observer puts the card back each time */

@@ -421,6 +421,7 @@ def _fetch_batch(universe, now_utc):
                              "chg": last - prev_close, "pct": pct(last, prev_close), "pct_open": pct(last, o) if o else None,
                              "ts": last_ts.isoformat(), "session_date": sess.isoformat(), "w52": w, "ma": mab,
                              "spark": [round(float(x), 6) for x in list(d["Close"].astype(float))[-30:]],
+                             "spark_d": [x.strftime("%Y-%m-%d") for x in d.index[-30:]],   # session date of each spark close (1σ/2σ range panels)
                              "bars": recent_bars(it, last_ts)}
         except Exception as e:
             failed.append({"id": u["id"], "sym": u["sym"], "error": f"{type(e).__name__}: {str(e)[:120]}"})
@@ -616,6 +617,37 @@ def notify(events):
 BASIS_PAIRS = {"spx": "es", "ndx": "nq", "dji": "ym", "rut": "rty"}
 
 
+def contract_closes(recs, prev_cc):
+    """Daily closes of the contract each continuous futures symbol quotes now (owner, Dec 18 2026 — 1σ/2σ range panels).
+    A continuous '=F' series jumps on roll days (corn's Dec→Mar roll on Dec 15 read as +4.35 %), which would inflate a
+    20-day σ; the contract's own closes do not. Yahoo names the contract in the quote's underlyingSymbol (e.g. ZCH27.CBT).
+    Fetched once per session date per instrument (cached in world.json) and again when the cached series no longer matches
+    the live price within 3 % (a roll). Instruments where Yahoo names no contract are left out — the page then falls back
+    to the continuous closes and says so."""
+    out = {}
+    for id_, r in recs.items():
+        sym, last, sd = r.get("sym") or "", r.get("last"), r.get("session_date")
+        if not sym.endswith("=F") or not last:
+            continue
+        old = (prev_cc or {}).get(id_)
+        if old and old.get("asof") == sd and old.get("closes") and abs(old["closes"][-1][1] / last - 1) < 0.03:
+            out[id_] = old
+            continue
+        try:
+            info = yf().Ticker(sym).info or {}
+            cs = info.get("underlyingSymbol")
+            if not cs or cs == sym:
+                continue
+            h = yf().Ticker(cs).history(period="3mo", interval="1d", auto_adjust=False)
+            rows = [(x.strftime("%Y-%m-%d"), float(c)) for x, c in zip(h.index, h["Close"].astype(float)) if c == c and c > 0]
+            if len(rows) < 22 or abs(rows[-1][1] / last - 1) > 0.03:
+                continue
+            out[id_] = {"contract": cs, "asof": sd, "closes": [[d, round(c, 6)] for d, c in rows[-30:]]}
+        except Exception as e:
+            print(f"  contract closes {id_} ({sym}) skipped: {type(e).__name__}")
+    return out
+
+
 def close_basis(recs, prev_basis, now):
     """Observed futures-minus-cash basis at the cash close, from the two 5-min bars that end at 4:00 pm ET on the cash session
     date. Kept from run to run (the intraday bars roll off within hours) and replaced only by a newer close. Nothing is
@@ -704,6 +736,7 @@ def main():
         "grain_bars": grain_front_bars(root, now),
         "alerts": alerts, "new_alerts": len(new_events), "closes": closes, "state": state,
         "basis": close_basis(recs, prev.get("basis"), now),
+        "contract_closes": contract_closes(recs, prev.get("contract_closes")),
         "health": {"ok": len(recs), "expected": len(UNIVERSE) + len(YIELDS) + 2, "failed": failed, "gaps": GAPS,
                    "webhook": "configured" if os.environ.get("WORLD_ALERT_WEBHOOK", "").strip() else "not configured"},
     }

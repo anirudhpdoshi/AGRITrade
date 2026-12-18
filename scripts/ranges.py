@@ -315,6 +315,7 @@ def main():
                 raise RuntimeError(f"only {len(C)} sessions")
             e, rv = engine(dates, O, H, L, C, prim)
             e.update({"group": g, "name": name, "sym": sym, "unit": unit, "primary": list(prim), "last": r2(C[-1], 4), "asof": dates[-1],
+                      "tail": [[dates[i], r2(C[i], 6)] for i in range(max(0, len(C) - 25), len(C))],   # last 25 dated closes (1σ/2σ range panel)
                       "first": dates[0], "sessions": len(C)})
             if g in ("grains", "oilseeds"):
                 rv20 = np.concatenate([[np.nan], rv[20]])   # align to dates (rv[i] ends at return i -> session i+1)
