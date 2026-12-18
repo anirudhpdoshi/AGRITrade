@@ -566,6 +566,7 @@
     return '<div class="tile wide vcone-tile fxf-tile" data-vck="fxf" data-src="fx_spot"><h2>USD/CAD — Expected move &amp; forecast <span class="h2note">— how far it could move, which way the evidence leans, what drives it, what would prove it wrong, how accurate it has been</span></h2>' +
       '<div class="fxf-tabs" role="tablist"><button type="button" role="tab" data-fxft="dash" aria-selected="' + (ST.tab === "dash") + '">Forecast Dashboard</button><button type="button" role="tab" data-fxft="kc" aria-selected="' + (ST.tab === "kc") + '">Knowledge Centre</button></div>' +
       '<div class="fxf-body">' + (ST.tab === "kc" ? kc(C, sp) : dash(C, sp)) + "</div>" +
+      (ST.tab === "kc" ? "" : '<div class="sdr-m" data-sdr-k="usdcad" data-sdr-dp="5"></div>') +   /* 1σ / 2σ ranges from the last 20 daily returns (sdrange.js, owner Dec 18 2026) */
       '<div class="stamp">Closes through ' + esc(mdy(C.res.last)) + " (Bank of Canada) · spot " + esc(sp.src) + " " + esc(sp.ts ? TS.format(new Date(sp.ts)) + " ET" : "") + " · options " + (function () { var IV = ivNow(); return IV ? esc(mdy(new Date(IV.t).toISOString().slice(0, 10))) + (IV.man ? " (yours)" : "") : "none"; })() + " · CFTC " + esc(md(((root.DATA.fx.pos || {}).kpi || {}).date)) + " · estimates from a statistical model, not advice</div><div class=\"fxf-pop\" hidden></div></div>";
   }
   var LASTPX = null, OPEN = {}, POP = null;

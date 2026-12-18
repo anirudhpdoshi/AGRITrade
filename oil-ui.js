@@ -3,12 +3,14 @@
    Overview — WTI, Brent, natural gas, RBOB gasoline and heating oil front-month futures from the World Markets feed (delayed),
    the Brent–WTI spread from those two quotes, and the latest CFTC managed-money net for WTI;
    CFTC positioning — WTI managed money, weekly, with the 10-week chart (cftc-more-ui.js, group "energy").
-   No volatility-cone tab: the range engine does not model energy yet, so nothing is shown rather than estimated. */
+   Volatility & ranges (owner, Dec 18 2026: "create for energy also") — the 1σ / 2σ expected-range panel (sdrange.js) for each
+   energy contract, from the quoted contract's own last 20 daily closes. */
 (function (root) {
   "use strict";
   var doc = root.document, P = doc.getElementById("panel-oil"); if (!P) return;
   var TAB = "ov"; try { TAB = localStorage.getItem("desk.oil.tab") || "ov"; } catch (e) {}
-  if (TAB !== "ov" && TAB !== "cftc") TAB = "ov";
+  if (TAB !== "ov" && TAB !== "cftc" && TAB !== "vol") TAB = "ov";
+  var VK = "wti"; try { VK = localStorage.getItem("desk.oil.vk") || "wti"; } catch (e) {}
   var M = [["wti", "WTI crude", "wti"], ["brent", "Brent crude", null], ["natgas", "Natural gas", null], ["rbob", "Gasoline (RBOB)", null], ["heatoil", "Heating oil (ULSD)", null]];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function W(id) { try { var D = root.WORLD && WORLD._data(); return D && D.instruments.filter(function (x) { return x.id === id; })[0] || null; } catch (e) { return null; } }
@@ -31,14 +33,19 @@
   }
   function render() {
     if (!P.classList.contains("active")) return;
-    var tabs = '<div class="pm-tabs" role="tablist">' + [["ov", "Overview"], ["cftc", "CFTC positioning"]].map(function (t) { return '<button type="button" role="tab" data-oilt="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
+    var tabs = '<div class="pm-tabs" role="tablist">' + [["ov", "Overview"], ["vol", "Volatility &amp; ranges"], ["cftc", "CFTC positioning"]].map(function (t) { return '<button type="button" role="tab" data-oilt="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>";
     if (!P.querySelector(".pm-wrap")) P.innerHTML = '<div class="pm-wrap"><div class="pm-hd"><h1>Oil</h1>' + tabs + '</div><div class="pm-body"></div></div>';
     else P.querySelector(".pm-tabs").outerHTML = tabs;
     var B = P.querySelector(".pm-body");
     if (TAB === "cftc") { if (!B.querySelector(".cx-mount-oil")) { B.innerHTML = '<div class="cx-mount-oil"></div>'; if (root.CFTCX) CFTCX.mount(B.firstChild, "energy"); } }
+    else if (TAB === "vol") { if (!M.some(function (m) { return m[0] === VK; })) VK = "wti";
+      var hv = '<div class="tile wide"><h2>Volatility &amp; ranges <span class="h2note">— 1σ / 2σ expected ranges from the last 20 daily returns of each contract</span></h2><div class="rg-chips" role="group" aria-label="Contract">' +
+        M.map(function (m) { return '<button type="button" data-oilv="' + m[0] + '" aria-pressed="' + (m[0] === VK) + '">' + m[1] + "</button>"; }).join("") + '</div><div class="sdr-m" data-sdr-k="' + VK + '"></div></div>';
+      if (B._h !== hv) { B.innerHTML = hv; B._h = hv; } }
     else { var h = ov(); if (B._h !== h) { B.innerHTML = h; B._h = h; } }
   }
-  P.addEventListener("click", function (e) { var b = e.target.closest("[data-oilt]"); if (!b) return; TAB = b.getAttribute("data-oilt"); try { localStorage.setItem("desk.oil.tab", TAB); } catch (x) {} var B = P.querySelector(".pm-body"); B.innerHTML = ""; B._h = ""; render(); });
+  P.addEventListener("click", function (e) { var v = e.target.closest("[data-oilv]"); if (v) { VK = v.getAttribute("data-oilv"); try { localStorage.setItem("desk.oil.vk", VK); } catch (x) {} render(); return; }
+    var b = e.target.closest("[data-oilt]"); if (!b) return; TAB = b.getAttribute("data-oilt"); try { localStorage.setItem("desk.oil.tab", TAB); } catch (x) {} var B = P.querySelector(".pm-body"); B.innerHTML = ""; B._h = ""; render(); });
   if (root.MutationObserver) new MutationObserver(render).observe(P, { attributes: true, attributeFilter: ["class"] });
   setInterval(function () { if (TAB === "ov") render(); }, 5000);
   root.OIL = { render: render };

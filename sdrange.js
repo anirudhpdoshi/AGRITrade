@@ -31,7 +31,8 @@
     spx: { cal: "us", exp: "us3f", rk: "SPX" }, ndx: { cal: "us", exp: "us3f", rk: "NDX" }, dji: { cal: "us", exp: "us3f", rk: "DJI" }, rut: { cal: "us", exp: "us3f", rk: "RUT" },
     nifty: { cal: "nse", exp: "nseTue", rk: "NIFTY" }, gold: { cal: "fut", rk: "GOLD" }, silver: { cal: "fut", rk: "SILVER" }, platinum: { cal: "fut", rk: "PLATINUM" }, palladium: { cal: "fut", rk: "PALLADIUM" },
     corn: { cal: "grain", exp: "g:corn", rk: "CORN" }, wheat: { cal: "grain", exp: "g:wheat", rk: "WHEAT" }, soy: { cal: "grain", exp: "g:soybeans", rk: "SOYBEANS" },
-    soyoil: { cal: "grain", rk: "SOYOIL" }, soymeal: { cal: "grain", rk: "SOYMEAL" }, usdcad: { cal: "fx" }
+    soyoil: { cal: "grain", rk: "SOYOIL" }, soymeal: { cal: "grain", rk: "SOYMEAL" }, usdcad: { cal: "fx" },
+    wti: { cal: "fut" }, brent: { cal: "fut" }, natgas: { cal: "fut" }, rbob: { cal: "fut" }, heatoil: { cal: "fut" }
   };
   var RK = { BANKNIFTY: { cal: "nse", exp: "nseTue" }, SENSEX: { cal: "nse", exp: "bseThu" }, KCWHEAT: { cal: "grain" } };   /* ranges.json only */
   var BYRK = {}; Object.keys(IN).forEach(function (k) { if (IN[k].rk) BYRK[IN[k].rk] = k; });
