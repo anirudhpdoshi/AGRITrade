@@ -29,9 +29,11 @@ jobs:
       - run: pip install -r scripts/requirements.txt
       - name: Compute ranges
         run: python scripts/ranges.py
+      - name: STD cone closes + EMAs
+        run: python scripts/stdcone.py || echo "stdcone skipped"
       - name: Commit if changed
         run: |
-          if [ -z "$(git status --porcelain -- ranges.json)" ]; then echo "No data changes."; exit 0; fi
+          if [ -z "$(git status --porcelain -- ranges.json stdcone.json)" ]; then echo "No data changes."; exit 0; fi
           git config user.name  "desk-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          scripts/safe_push.sh "ranges: refresh $(date -u +%Y-%m-%dT%H:%MZ)" ranges.json   # rebases and merges JSON if another run pushed first
+          scripts/safe_push.sh "ranges: refresh $(date -u +%Y-%m-%dT%H:%MZ)" ranges.json stdcone.json   # rebases and merges JSON if another run pushed first
