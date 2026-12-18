@@ -112,17 +112,27 @@
   /* World Markets quotes (world.json): session high/low for the range bar, and the markets the band does not carry */
   function wq(id) { try { var D = root.WORLD && WORLD._data(); return D && D.instruments.filter(function (x) { return x.id === id; })[0] || null; } catch (e) { return null; } }
   var WM = { spx: "spx", ixic: "ixic", dji: "dji", rut: "rut", vix: "vix", usdcad: "usdcad", dxy: "dxy", gold: "gold", silver: "silver", platinum: "platinum", palladium: "palladium", wti: "wti", brent: "brent", natgas: "natgas", corn: "corn", soybeans: "soy", wheat: "wheat" };
-  var WN = { eurusd: ["EUR/USD", 4, "fx"], usdjpy: ["USD/JPY", 2, "fx"], gbpusd: ["GBP/USD", 4, "fx"], usdinr: ["USD/INR", 2, "fx"], ndx: ["Nasdaq 100", 2, "us"], heatoil: ["Diesel (ULSD)", 4, "fut"], copper: ["Copper", 4, "fut"] };
+  var WN = { eurusd: ["EUR/USD", 5, "fx"], usdjpy: ["USD/JPY", 3, "fx"], gbpusd: ["GBP/USD", 5, "fx"], usdinr: ["USD/INR", 3, "fx"], ndx: ["Nasdaq 100", 2, "us"], heatoil: ["Diesel (ULSD)", 4, "fut"], copper: ["Copper", 4, "fut"] };
   function rbar(k, last) {   /* only when World Markets quotes the same contract the tile shows (prices within 0.3%) */
     var w = WM[k] && wq(WM[k]); if (!w || w.low == null || w.high == null || w.last == null || !(w.high > w.low)) return "";
     var sc = /^(corn|soybeans|wheat)$/.test(k) ? 0.01 : 1, lo = w.low * sc, hi = w.high * sc; if (!isFinite(last) || Math.abs(w.last * sc - last) / last > 0.003) return "";
     var p = Math.max(0, Math.min(100, (last - lo) / (hi - lo) * 100)), d = last >= 1000 ? 2 : last >= 10 ? 2 : 4;
     return '<span class="pp-rg" title="Session range ' + fx(lo, d) + " – " + fx(hi, d) + ' (World Markets)" aria-label="Session low ' + fx(lo, d) + ", high " + fx(hi, d) + '"><i style="left:' + p.toFixed(1) + '%"></i></span>';
   }
+  /* FX pairs the browser stream carries tick by tick (OANDA via Finnhub): live price and change vs the feed's previous close */
+  var WTK = { eurusd: "OANDA:EUR_USD", usdjpy: "OANDA:USD_JPY", gbpusd: "OANDA:GBP_USD" };
+  function wlive(id, w) {
+    var o = WTK[id] && root.DESK_TICKS && DESK_TICKS[WTK[id]], open = root.MKT && MKT.fx ? !!MKT.fx() : true;
+    if (!o || !(o.p > 0) || !open || Date.now() - o.at > 120000 || !(w.prev_close > 0) || Math.abs(o.p / w.last - 1) > 0.03) return w;
+    var x = {}; for (var k in w) x[k] = w[k];
+    x.last = o.p; x.chg = o.p - w.prev_close; x.pct = (o.p / w.prev_close - 1) * 100; x.ts = new Date(o.at).toISOString(); x.provider = "live tick (OANDA via Finnhub)"; x._tick = 1;
+    if (w.high != null && o.p > w.high) x.high = o.p; if (w.low != null && o.p < w.low) x.low = o.p;
+    return x;
+  }
   function wcell(id) {
-    var w = wq(id), q = WN[id]; if (!w || w.last == null || !q) return ""; var up = w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, c = up > 0 ? "up" : up < 0 ? "dn" : "";
+    var w = wq(id), q = WN[id]; if (!w || w.last == null || !q) return ""; w = wlive(id, w); var up = w.pct > 0 ? 1 : w.pct < 0 ? -1 : 0, c = up > 0 ? "up" : up < 0 ? "dn" : "";
     return '<div class="pp-c pp-wc" data-ppk="w:' + id + '" title="' + esc(w.name + " · " + (w.provider || "World Markets") + (w.ts ? " · " + new Date(w.ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " ET" : "")) + '">' +
-      '<span class="pp-n"><button type="button" class="pp-go u-no" data-ppgo="world" title="Open World Markets">' + esc(q[0]) + "</button></span>" + '<span class="pp-st" data-ppst="' + q[2] + '"></span>' +
+      '<span class="pp-n"><button type="button" class="pp-go u-no" data-ppgo="world" title="Open World Markets">' + esc(q[0]) + "</button></span>" + '<span class="pp-st" data-ppst="' + q[2] + '"></span>' + (w._tick ? '<i hidden data-dkfk="tick"></i>' : "") +
       '<b class="pp-v">' + fx(w.last, q[1]) + '</b><span class="pp-d ' + c + '">' + (w.chg != null ? (w.chg < 0 ? "▼ −" : w.chg > 0 ? "▲ +" : "") + fx(Math.abs(w.chg), q[1]) : "&nbsp;") + "</span>" + (w.pct != null ? '<span class="pp-p ' + c + '">(' + (w.pct > 0 ? "+" : w.pct < 0 ? "−" : "") + Math.abs(w.pct).toFixed(2) + "%)</span>" : "") +
       (w.high > w.low ? '<span class="pp-rg" title="Session range ' + fx(w.low, q[1]) + " – " + fx(w.high, q[1]) + '"><i style="left:' + Math.max(0, Math.min(100, (w.last - w.low) / (w.high - w.low) * 100)).toFixed(1) + '%"></i></span>' : "") + "</div>";
   }
@@ -176,8 +186,15 @@
     var rc = RATES.filter(function (k) { return ws !== "macro" || (k !== "fed" && k !== "boc"); }).map(function (k) { return cell(B, k); }).join(""), cv = CURVE.concat(["s2s10s"]).map(function (k) { return cell(B, k); }).join("");
     if ((rc || cv) && (ws === "desk" || ws === "macro")) h += '<section class="pp-g pp-rt"><header><span class="pp-ic">' + svg('<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9.5 9.5h.01M14.5 14.5h.01"/>', 16) + "</span><h3>" + (ws === "macro" ? "Bonds &amp; Yield Curves" : "Rates &amp; Yield Curves") + "</h3></header>" +
       '<div class="pp-rtb"><div class="pp-cs pp-rc">' + rc + '</div><div class="pp-ust"><div class="pp-sub">US Treasury yield curve</div><div class="pp-cs">' + cv + "</div></div>" + curve(B) + "</div></section>";
-    if (h !== lastH) { var f = doc.activeElement && hero.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-ppk") : null; hero.innerHTML = h; lastH = h; stTick(); if (f) { var e = hero.querySelector('[data-ppk="' + f + '"]'); if (e) e.focus(); } }
+    if (h !== lastH) { var f = doc.activeElement && hero.contains(doc.activeElement) ? doc.activeElement.getAttribute("data-ppk") : null, was = heroVals(); hero.innerHTML = h; lastH = h; stTick(); heroFlash(was); if (f) { var e = hero.querySelector('[data-ppk="' + f + '"]'); if (e) e.focus(); } }
   }
+  /* price flash (owner, Dec 18 2026: "the rates used to flash in the background when prices updated"): a tile whose price
+     changed since the last paint flashes green (up) or red (down) behind the number */
+  function heroVals() { var o = {}; [].forEach.call(hero.querySelectorAll(".pp-c[data-ppk] .pp-v"), function (b) { var v = parseFloat(b.textContent.replace(/[^\d.\-]/g, "")); if (isFinite(v)) o[b.closest(".pp-c").getAttribute("data-ppk")] = v; }); return o; }
+  function heroFlash(was) { var now = heroVals(); Object.keys(now).forEach(function (k) { if (!(k in was) || was[k] === now[k]) return;
+    var c = hero.querySelector('.pp-c[data-ppk="' + k + '"]'); if (c) c.classList.add(now[k] > was[k] ? "pp-fu" : "pp-fd"); }); }
+  var htq = 0; root.addEventListener("desk:tick", function (e) { var s = e.detail && e.detail.s; if (htq || !/^OANDA:(USD_CAD|EUR_USD|USD_JPY|GBP_USD)$/.test(s) || doc.hidden) return;
+    htq = setTimeout(function () { htq = 0; var w = wsNow(); if (w === "fx" || w === "desk") paintHero(); }, 400); });
   function cycle(k) { var M = modes(k); MODE[k] = ((MODE[k] || 0) + 1) % M.n; try { localStorage.setItem("desk.pp.mode", JSON.stringify(MODE)); } catch (e) {} lastH = ""; paintHero(); }
   hero.addEventListener("click", function (e) {
     var gk = e.target.closest("[data-ppgo]"); if (gk) { e.stopPropagation(); goKey(gk.getAttribute("data-ppgo")); return; }
@@ -328,6 +345,10 @@
     if (e.title !== tt) e.title = tt;
     if (e._h !== h) { e.innerHTML = h; e._h = h; } }
   setInterval(onDesk, 500);
+  /* link guard (security review, Dec 18 2026): links built from feed data (news, prediction markets, filings) only ever open
+     http(s) / mailto / in-page targets; a javascript: or data: URL injected upstream never runs */
+  doc.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
+    var h = (a.getAttribute("href") || "").replace(/[\u0000-\u0020]/g, "").toLowerCase(); if (/^(javascript|data|vbscript):/.test(h)) { e.preventDefault(); e.stopPropagation(); } }, true);
   function land() { var done = false; try { done = sessionStorage.getItem("desk.landed") === "1"; } catch (e) {} if (done) return;
     var b = doc.querySelector('#gnav .gnav-b[data-gnav="desk"]'); if (!b) { setTimeout(land, 300); return; } b.click(); try { sessionStorage.setItem("desk.landed", "1"); } catch (e) {} }
   root.addEventListener("load", function () { setTimeout(land, 1500); }); if (doc.readyState === "complete") setTimeout(land, 1500);

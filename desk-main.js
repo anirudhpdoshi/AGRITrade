@@ -1025,6 +1025,8 @@ function rollLevel(key){
   if(!crossed&&N[0][3]>=40) crossed='before '+MON3[N[0][0].slice(0,2)]+' '+N[0][0].slice(3);
   return {pct:L[3], open:L[3]>=40, front:R.front, def:R.def, crossed:crossed, pace:(L[3]-P5[3])/Math.max(1,N.length-1-Math.max(0,N.length-6))};
 }
+/* open interest by strike as a view inside the options chain: same content, headings one level down */
+function oiBoxHTML(key){ return oiTileHTML(key).replace(/<h2([ >])/g,'<h3$1').replace(/<\/h2>/g,'</h3>'); }
 function oiTileHTML(key){
   var g=DATA.grains[key], meta=GMETA[key], st=OIV[key]||(OIV[key]={cp:'both',mon:'near',view:'oi'});
   if(st.mon==='cur') st.mon='near'; if(st.mon==='next') st.mon='far'; if(['near','far','both'].indexOf(st.mon)<0) st.mon=grainState[key]==='far'?'far':'near';
@@ -1816,7 +1818,7 @@ function xpandSync(){
   t.style.setProperty('--xh1', (hh-14)+'px'); t.style.setProperty('--xh2', (hh-14+ch)+'px');
 }
 window.addEventListener('resize', xpandSync);
-var OI_NARROW=window.innerWidth<640; window.addEventListener('resize', function(){ var nw=window.innerWidth<640; if(nw===OI_NARROW) return; OI_NARROW=nw; ['corn','wheat','soybeans'].forEach(function(k){ var el=document.getElementById('oi-'+k); if(el) el.innerHTML=oiTileHTML(k); }); });
+var OI_NARROW=window.innerWidth<640; window.addEventListener('resize', function(){ var nw=window.innerWidth<640; if(nw===OI_NARROW) return; OI_NARROW=nw; ['corn','wheat','soybeans'].forEach(function(k){ document.querySelectorAll('[id="oi-'+k+'"]').forEach(function(el){ el.innerHTML=oiBoxHTML(k); }); }); });
 document.addEventListener('click', function(ev){
   var b=ev.target.closest&&ev.target.closest('[data-xpand]'); if(!b) return;
   var id=b.getAttribute('data-xpand'), t=document.getElementById(id); if(!t) return;
@@ -2857,13 +2859,11 @@ function renderGrain(key){ try{ oiSanitize(DATA); }catch(e){}
   DV+=positioningKpiHTML(key);
   /* one home for options (owner, Dec 16 2026: "options has 2 entry points — consolidate"): positioning, open interest by strike,
      volatility and skew sit with the chain and the expiry table under Futures, Options & Roll › Options; flow mounts after open interest */
-  var OPX='<div class="tile wide" data-src="options" id="pos-'+key+'">'+positioningHTML(key)+'</div>';
-  OPX+='<div class="tile wide" data-src="options" id="oi-'+key+'">'+oiTileHTML(key)+'</div>';
+  /* consolidated into the options chain (owner, Dec 18 2026: "the options chain ladder covers the majority of them"):
+     positioning (totals, P/C, walls, OI shifts) sits in the chain's header, open interest by strike is the chain's "Open interest"
+     view, and the IV skew is the dotted line of its gamma view — the separate positioning, OI-by-strike and skew tiles are gone */
+  var OPX='';
   DV+=cockpitHTML(key); OPX+=volTermHTML(key);
-  /* skew */
-  OPX+='<div class="tile wide" data-src="options"><h2>IV skew <span class="h2note">— liquid side · ±2σ window</span></h2>'+ skewSVG(g, meta)+
-    '<div class="legend"><span><span class="sw" style="background:var(--put)"></span>Puts below futures</span><span><span class="sw" style="background:var(--call)"></span>Calls at/above futures</span></div>'+
-    '<div class="stamp">'+(f.iv_note?esc(f.iv_note):'Per-strike theoretical IV'+(f.iv_as_of?', as of '+esc(fmtDate(f.iv_as_of)):''))+' · window = futures ± 2× the 10-day σ · market-implied, not a prediction</div></div>';
   DV+=flowTileHTML(key);
   /* CFTC */
   DV+='<div class="tile wide" data-src="cftc_grains"><h2>CFTC managed money <span class="h2note">— weekly, latest verified · every bar labeled, trend line across the weekly nets</span></h2>'+
@@ -3447,12 +3447,12 @@ document.querySelectorAll('.tab-btn[data-tab]').forEach(function(btn){
 document.querySelector('main').addEventListener('click', function(ev){
   var o = ev.target.closest ? ev.target.closest('[data-oiv]') : null;
   if(o){ if(o.tagName==='A') ev.preventDefault(); var k=o.getAttribute('data-k'); OIV[k]=OIV[k]||{cp:'both',mon:'cur'}; OIV[k][o.getAttribute('data-oiv')]=o.getAttribute('data-v');
-    try{ localStorage.setItem('desk.oiv',JSON.stringify(OIV)); }catch(e){} document.getElementById('oi-'+k).innerHTML=oiTileHTML(k); return; }
+    try{ localStorage.setItem('desk.oiv',JSON.stringify(OIV)); }catch(e){} document.querySelectorAll('[id="oi-'+k+'"]').forEach(function(el){ el.innerHTML=oiBoxHTML(k); }); return; }
   var b = ev.target.closest ? ev.target.closest('.toggle button') : null;
   if(!b || !b.hasAttribute('data-side')) return;   /* dashboard toggles have their own handler */
   var key=b.getAttribute('data-grain'); grainState[key]=b.getAttribute('data-side');
-  document.getElementById('pos-'+key).innerHTML=positioningHTML(key);
-  document.getElementById('oi-'+key).innerHTML=oiTileHTML(key);
+  var pe=document.getElementById('pos-'+key); if(pe) pe.innerHTML=positioningHTML(key);
+  document.querySelectorAll('[id="oi-'+key+'"]').forEach(function(el){ el.innerHTML=oiBoxHTML(key); });
 });
 
 

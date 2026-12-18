@@ -128,6 +128,7 @@
   function feedKind(t, k) {
     var e = t.querySelector("[data-dkfk]"), fk = e ? e.getAttribute("data-dkfk") : "";
     if (fk === "daily") return "daily";
+    if (fk === "tick") return "live";   /* a tile running on fresh stream ticks */
     if (k === "usdcad" || fk === "fxlive") { try { if (root.DESK_LIVE && DESK_LIVE.fxLive && DESK_LIVE.fxLive().live) return "live"; } catch (x) {} }
     return "delayed";
   }   /* owner, Dec 2: no "Updated …" line on the tiles; each tile keeps its own "h:mm ET (Xm delay)" line */

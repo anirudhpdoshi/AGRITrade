@@ -152,12 +152,13 @@
       '<h3 class="of-h3">Next-day check</h3>' + val + '<h3 class="of-h3">Record book</h3>' + book + '<h3 class="of-h3">Historical analogues & forecast ledger</h3>' + an + lgH + na + "</details>" +
       '<p class="stamp">Expected move = futures × ATM implied volatility × √(time to expiry) — options-implied 1σ, not a forecast. Dealer gamma assumes dealers are long calls and short puts (a convention, not observed positioning); premium = volume × Black-76 value × 5,000 bu (no fills are seen). Analogues and probabilities describe past sessions only — they are not certainties.</p></div>';
   }
-  /* mount after the open-interest card on the Derivatives view; alerts go to the Feed */
+  /* mount under Futures, Options & Roll › Options, after the expiry table; alerts go to the Feed */
   function mount() {
     ["corn", "wheat", "soybeans"].forEach(function (key) {
       var P = document.getElementById("panel-" + key); if (!P || !P.classList.contains("active")) return;
-      var oi = P.querySelector('[id^="oi-"]'); if (!oi) return;
-      var anchor = oi.closest(".tile") || oi, ex = P.querySelector("#of-" + key), html = tile(key); if (!html) return;
+      /* after the options-by-expiry table (the chain sits above it); open interest by strike is now a view inside the chain */
+      var anchor = P.querySelector('[data-subpanel="prices"] > .gp-tile[data-src="options"]') || P.querySelector('[data-subpanel="prices"] > .oc-tile'); if (!anchor) return;
+      var ex = P.querySelector("#of-" + key), html = tile(key); if (!html) return;
       if (!ex) { anchor.insertAdjacentHTML("afterend", html); }
       else if (ex._sig !== DATA.meta.asof.optflow) { ex.outerHTML = html; }
       var n = P.querySelector("#of-" + key); if (n) n._sig = DATA.meta.asof.optflow;

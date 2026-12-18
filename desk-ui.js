@@ -464,10 +464,14 @@
       var x = num(v.textContent.trim()); if (!isFinite(x)) return; var p0 = WP[k]; WP[k] = x;
       if (now - WT0 < 9000 || p0 == null || p0 === x) return;   /* the first seconds settle which feed each card shows */
       flashEl(v, x > p0);
-      c.classList.remove("tk-pu", "tk-pd"); void c.offsetWidth; c.classList.add(x > p0 ? "tk-pu" : "tk-pd");
+      wash(c, x > p0);
     });
     paintTicks(true);
   }
+  /* card wash: a green / red layer over the whole card that fades out (the cards' own box-shadow and pseudo-elements are locked
+     by the theme, so the flash is its own child element, kept across repaints by data-ext) */
+  function wash(c, up) { var w = c.querySelector(":scope > .dk-wash"); if (!w) { w = doc.createElement("i"); w.className = "dk-wash"; w.setAttribute("data-ext", "1"); w.setAttribute("aria-hidden", "true"); c.appendChild(w); }
+    w.className = "dk-wash"; void w.offsetWidth; w.className = "dk-wash " + (up ? "u" : "d"); }
   function flashEl(el, up) { el.classList.remove("tk-u", "tk-d"); void el.offsetWidth; el.classList.add(up ? "tk-u" : "tk-d"); clearTimeout(el._tk); el._tk = setTimeout(function () { el.classList.remove("tk-u", "tk-d"); }, 700); }
   function tdec(p) { return p >= 1000 ? 2 : p >= 100 ? 2 : p >= 10 ? 3 : 4; }
   var TQ = {}, TRAF = 0;
@@ -499,7 +503,8 @@
         var at = c.querySelector(".dk-sg") || c.querySelector("[data-dkts]"); if (at && at.parentNode === c) c.insertBefore(ln, at); else c.appendChild(ln); }
       c.classList.add("tk-lv");
       var pe = hd.querySelector(".dk-lvp"), txt = (/^\$/.test(v.textContent.trim()) ? "$" : "") + nf(o.p, dc);
-      if (pe.textContent !== txt) { pe.textContent = txt; if (o.prev != null && o.prev !== o.p) flashEl(pe, o.p > o.prev); }
+      if (pe.textContent !== txt) { pe.textContent = txt; if (o.prev != null && o.prev !== o.p) { flashEl(pe, o.p > o.prev);
+        if (now - (c._fw || 0) > 1200) { c._fw = now; wash(c, o.p > o.prev); } } }   /* the whole card washes green / red too, at most every 1.2 s */
       var kt = stale ? "PAUSED " + new Date(o.at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) : "LIVE " + (spot ? "spot" : "CFD");
       var ke = hd.querySelector(".dk-lvk"); if (ke.textContent !== kt) ke.textContent = kt; ke.classList.toggle("off", stale);
       /* day change: the contract's change to its quote time + the stream's own move since then (same-instrument move; no basis) */

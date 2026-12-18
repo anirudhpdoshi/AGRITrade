@@ -15,8 +15,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests
-      - run: python -u scripts/dev/sec_fixtures.py ${{ github.event.inputs.tickers }}
-        env: { SEC_CONTACT: "${{ secrets.SEC_CONTACT }}" }
+      - run: python -u scripts/dev/sec_fixtures.py $TICKERS   # input passed through the environment, never spliced into the script
+        env: { SEC_CONTACT: "${{ secrets.SEC_CONTACT }}", TICKERS: "${{ github.event.inputs.tickers }}" }
       - name: Push to the dev-only fixtures branch (never deployed)
         run: |
           cd fixtures && git init -q && git checkout -q -b devfix && git add -A

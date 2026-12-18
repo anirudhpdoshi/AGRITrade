@@ -842,3 +842,15 @@ html[data-theme=light] #panel-desk .dk-main .dk-gc{background:#fff!important;bor
 .ix-l.ix-n{color:#8b98aa;font-size:10.5px}
 html[data-theme=light] .ix-l{color:#334155}
 .ix-b{justify-self:start;align-self:start;width:max-content;max-width:100%}#panel-desk .dk-gc .ix-b{display:block}
+/* price flash (owner, Dec 18 2026: "rates used to flash in the background when prices updated"): green wash up, red wash down */
+.pp-c.pp-fu::after,.pp-c.pp-fd::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;animation:ppF 1.1s ease-out}
+.pp-c.pp-fu::after{background:rgba(34,197,94,.42)}.pp-c.pp-fd::after{background:rgba(239,68,68,.42)}
+@keyframes ppF{0%{opacity:1}100%{opacity:0}}
+#panel-desk .dk-gc.tk-pu{animation:tkPu 1s ease-out}#panel-desk .dk-gc.tk-pd{animation:tkPd 1s ease-out}
+@keyframes tkPu{0%{box-shadow:inset 0 0 0 2px rgba(52,210,123,.9),inset 0 0 0 999px rgba(52,210,123,.20)}100%{box-shadow:inset 0 0 0 2px rgba(52,210,123,0),inset 0 0 0 999px rgba(52,210,123,0)}}
+@keyframes tkPd{0%{box-shadow:inset 0 0 0 2px rgba(240,84,84,.9),inset 0 0 0 999px rgba(240,84,84,.20)}100%{box-shadow:inset 0 0 0 2px rgba(240,84,84,0),inset 0 0 0 999px rgba(240,84,84,0)}}
+@media (prefers-reduced-motion:reduce){.pp-c.pp-fu::after,.pp-c.pp-fd::after{animation:none}}
+#panel-desk .dk-gc>.dk-wash{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;z-index:0}
+#panel-desk .dk-gc>.dk-wash.u{background:rgba(52,210,123,.24);box-shadow:inset 0 0 0 2px rgba(52,210,123,.9);animation:ppF 1.2s ease-out}
+#panel-desk .dk-gc>.dk-wash.d{background:rgba(240,84,84,.24);box-shadow:inset 0 0 0 2px rgba(240,84,84,.9);animation:ppF 1.2s ease-out}
+@media (prefers-reduced-motion:reduce){#panel-desk .dk-gc>.dk-wash{animation:none}}

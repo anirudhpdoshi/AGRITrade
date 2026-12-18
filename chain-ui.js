@@ -8,8 +8,9 @@
 (function () {
   "use strict";
   var root = window, doc = document, GR = ["corn", "soybeans", "wheat"];
-  var S = { leg: "near", rng: "10", oi: true, gk: false, gx: true };   /* compact by default: the centre column is narrow; Greeks and Full screen add room */
+  var S = { leg: "near", rng: "10", oi: true, gk: false, gx: true, view: "gamma" };   /* compact by default: the centre column is narrow; Greeks and Full screen add room */
   try { var sv = JSON.parse(localStorage.getItem("desk.chain") || "null"); if (sv) for (var k in sv) S[k] = sv[k]; } catch (e) {}
+  if (["gamma", "oi", "ladder"].indexOf(S.view) < 0) S.view = S.gx === false ? "ladder" : "gamma";
   function save() { try { localStorage.setItem("desk.chain", JSON.stringify(S)); } catch (e) {} }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function ncdf(x) { var t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; }
@@ -127,12 +128,13 @@
       '<h2>Options chain <span class="h2note">— ' + esc(N.chain || "") + " options on " + esc(N.contract || "") + " · " + esc(N.oi_label || "") + "</span></h2>" +
       '<div class="oc-kpis"><div><span>Futures</span><b>' + f(F, 4) + '</b></div><div><span>Expiry</span><b>' + esc(N.expires || "—") + "</b><small>" + M.dte + " days</small></div>" +
       "<div><span>ATM IV</span><b>" + f(N.iv, 2) + "%</b></div><div><span>Expected move to expiry · 1σ</span><b>±" + (em ? f(em, 4) : "—") + "</b><small>" + (em ? f(F - em, 4) + " – " + f(F + em, 4) : "") + "</small></div>" +
-      "<div><span>Put / call OI</span><b>" + f(N.pcr, 2) + "</b></div><div><span>Call wall</span><b>" + (cw != null ? f(cw, 2) : "—") + "</b><small>" + (CW ? oiF(CW[1]) + " OI" : "") + (wd(cw) ? " · " + wd(cw) : "") + "</small></div>" +
+      "<div><span>Put / call OI</span><b>" + f(N.pcr, 2) + "</b>" + (N.calls != null && N.puts != null ? "<small>whole chain · calls " + f(N.calls, 0) + " · puts " + f(N.puts, 0) + "</small>" : "") + "</div><div><span>Call wall</span><b>" + (cw != null ? f(cw, 2) : "—") + "</b><small>" + (CW ? oiF(CW[1]) + " OI" : "") + (wd(cw) ? " · " + wd(cw) : "") + "</small></div>" +
       "<div><span>Put wall</span><b>" + (pw != null ? f(pw, 2) : "—") + "</b><small>" + (PW ? oiF(PW[1]) + " OI" : "") + (wd(pw) ? " · " + wd(pw) : "") + "</small></div></div>" +
       '<div class="oc-ctl">' + (M.legs.length > 1 ? "<span>Chain</span>" + seg("data-oc-leg", M.legs.map(function (l) { return [l, legName(l)]; }), M.leg) : "<span>Chain</span><b class=\"oc-one\">" + esc(legName(M.leg)) + "</b>") +
       "<span>Strikes</span>" + seg("data-oc-rng", [["all", "All"], ["20", "±20%"], ["10", "±10%"], ["5", "±5%"]], S.rng) +
-      "<span>Show</span>" + seg("data-oc-oi", [["1", "With open interest"], ["0", "Every strike"]], S.oi ? "1" : "0") + seg("data-oc-gk", [["1", "Greeks"], ["0", "No Greeks"]], S.gk ? "1" : "0") + seg("data-oc-gx", [["1", "Gamma curve"], ["0", "Ladder only"]], S.gx ? "1" : "0") + "</div>" +
-      (S.gx ? gammaBlock(k, M, L) : "") +
+      "<span>Show</span>" + seg("data-oc-oi", [["1", "With open interest"], ["0", "Every strike"]], S.oi ? "1" : "0") + seg("data-oc-gk", [["1", "Greeks"], ["0", "No Greeks"]], S.gk ? "1" : "0") + seg("data-oc-view", [["gamma", "Gamma curve"], ["oi", "Open interest by strike"], ["ladder", "Ladder only"]], S.view) + "</div>" +
+      (M.leg === "near" && typeof root.oiShiftHTML === "function" ? '<div class="oc-shift">' + root.oiShiftHTML(M.G) + "</div>" : "") +
+      (S.view === "gamma" ? gammaBlock(k, M, L) : S.view === "oi" && typeof root.oiBoxHTML === "function" ? '<div class="oc-oi" id="oi-' + esc(k) + '">' + root.oiBoxHTML(k) + "</div>" : "") +
       '<div class="oc-leg"><span class="oc-hi-oi">Most open interest</span><span class="oc-hi-vol">Most volume</span><span class="oc-hi-pv">Most premium value held</span><small>per side, among the strikes shown · open interest and value: out of the money only (calls above, puts below the futures) · ' +
         ["c", "p"].map(function (sd) { var H = HI[sd]; return (sd === "c" ? "Calls" : "Puts") + ": OI " + (H.oi != null ? kf(H.oi) : "—") + " · vol " + (H.vol != null ? kf(H.vol) : "—") + " · value " + (H.pv != null ? kf(H.pv) : "—"); }).join(" | ") + "</small></div>" +
       '<div class="tbl-scroll oc-wrap"><table class="oc-t no-tx zm-yes"><thead>' + head + "</thead><tbody>" + (L.length ? body : '<tr><td colspan="' + (cCols.length * 2 + 2) + '" class="na">No strikes in this range.</td></tr>') + "</tbody></table></div>" +
@@ -162,12 +164,12 @@
     doc.querySelectorAll(".oc-tile[data-oc-k]").forEach(function (t) { var h = html(t.getAttribute("data-oc-k")); if (h && t._h !== h) { t.innerHTML = h; t._h = h; } t.classList.toggle("oc-full", FULL); });
   }
   doc.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest("[data-oc-leg],[data-oc-rng],[data-oc-oi],[data-oc-gk],[data-oc-gx],[data-oc-full]"); if (!b) return;
+    var b = e.target.closest && e.target.closest("[data-oc-leg],[data-oc-rng],[data-oc-oi],[data-oc-gk],[data-oc-view],[data-oc-full]"); if (!b) return;
     if (b.hasAttribute("data-oc-full")) { FULL = !FULL; doc.querySelectorAll(".oc-tile").forEach(function (t) { t.classList.toggle("oc-full", FULL); t._k = ""; }); doc.documentElement.classList.toggle("oc-lock", FULL); if (FULL) S.gk = true; }
     if (b.hasAttribute("data-oc-leg")) S.leg = b.getAttribute("data-oc-leg");
     if (b.hasAttribute("data-oc-rng")) S.rng = b.getAttribute("data-oc-rng");
     if (b.hasAttribute("data-oc-oi")) S.oi = b.getAttribute("data-oc-oi") === "1";
-    if (b.hasAttribute("data-oc-gx")) S.gx = b.getAttribute("data-oc-gx") === "1";
+    if (b.hasAttribute("data-oc-view")) S.view = b.getAttribute("data-oc-view");
     if (b.hasAttribute("data-oc-gk")) S.gk = b.getAttribute("data-oc-gk") === "1";
     save(); tick();
   });
