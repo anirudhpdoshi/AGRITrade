@@ -5202,7 +5202,7 @@
       "ZCU28": 4.7825,
       "ZCZ28": 4.8375
      },
-     "src": "IBKR prior close (CBOT settlement), read Dec 18 2026 7:52 AM ET"
+     "src": "Yahoo daily close re-read next morning (CBOT settlement), Dec 18 2026 7:57 AM ET"
     }
    },
    "soybeans": {
@@ -10260,14 +10260,14 @@
       "settle": 12.1775,
       "prev": 11.9825,
       "settle_date": "2026-12-17",
-      "src": "close"
+      "src": "settle"
      },
      {
       "contract": "ZSK28",
       "settle": 12.2175,
       "prev": 12.0225,
       "settle_date": "2026-12-17",
-      "src": "close"
+      "src": "settle"
      },
      {
       "contract": "ZSN28",
@@ -11880,10 +11880,12 @@
       "ZSU27": 12.1,
       "ZSX27": 12.0675,
       "ZSF28": 12.175,
+      "ZSH28": 12.1775,
+      "ZSK28": 12.2175,
       "ZSN28": 12.2725,
       "ZSQ28": 12.1575
      },
-     "src": "IBKR prior close (CBOT settlement), read Dec 18 2026 7:52 AM ET"
+     "src": "Yahoo daily close re-read next morning (CBOT settlement), Dec 18 2026 7:57 AM ET"
     }
    },
    "wheat": {
@@ -17472,7 +17474,7 @@
       "ZWH29": 6.5325,
       "ZWK29": 6.48
      },
-     "src": "IBKR prior close (CBOT settlement), read Dec 18 2026 7:52 AM ET"
+     "src": "Yahoo daily close re-read next morning (CBOT settlement), Dec 18 2026 7:57 AM ET"
     }
    }
   },
@@ -23461,7 +23463,7 @@
   },
   "meta": {
    "built_at": "2026-10-22T14:28:00-04:00",
-   "updated_at": "2026-12-18T07:58:00-05:00",
+   "updated_at": "2026-12-18T07:57:32-05:00",
    "updated_by": "GitHub Action refresh",
    "asof": {
     "fx_spot": "2026-12-18T07:45:00-05:00",
@@ -23510,46 +23512,10 @@
    },
    "last_run": {
     "ok": [
-     "oaba",
-     "seasonality_track",
-     "expired_track",
-     "policy_watch",
-     "fx_spot",
-     "fx_alpha",
-     "fx_closes",
-     "yields",
-     "spread_monitor",
-     "us_states",
-     "cftc_fx",
-     "cftc_grains",
-     "grains_quote",
-     "yields_live",
-     "energy",
-     "crosses",
-     "news",
-     "calendar",
-     "fed_odds",
-     "releases",
-     "macro",
-     "cpi_detail",
-     "grain_long",
-     "release_hist",
-     "macro_parts",
-     "settles",
-     "spreads",
-     "exports",
-     "wasde",
-     "ca_calendar",
-     "sd_hist",
-     "inputs",
-     "ext",
-     "fx_model",
-     "optflow",
-     "ust",
-     "ust_dashboard"
+     "settles"
     ],
     "failed": [],
-    "at": "2026-12-18T07:45:30-05:00"
+    "at": "2026-12-18T07:57:32-05:00"
    },
    "releases_checked": "2026-12-18T06:00:40-05:00",
    "canada_dims": {
