@@ -8,7 +8,7 @@ Audit date: 18 Dec 2026 (ET). Severity per spec §8: Critical / High / Medium / 
 | BUG-002 | Critical | A Market data | IBKR prices written to site data as official settlements | Fixed | TC-A-06, TC-I-01 |
 | BUG-003 | Low | H UI | Desk tile flash never visible | Fixed | manual + TC-H-01 |
 | BUG-004 | High | C Indicators | z-score divides by zero on a flat 20-day window | Fixed | TC-C-05 |
-| BUG-005 | Medium | D Volatility & ranges | 5-year history before the splice point is a continuous (unadjusted) series | Open | — |
+| BUG-005 | Medium | D Volatility & ranges | 5-year history before the splice point is a continuous (unadjusted) series | Fixed (approved 19 Dec) | TC-E-07 |
 | BUG-006 | Medium | D Volatility & ranges | Metals ranges and world.json sparklines use continuous, unadjusted series | Open (labelled) | TC-D-11 |
 | BUG-007 | Medium | A Market data | Secondary feeds stale / two refresh parts failing | Open | TC-A-04 |
 | BUG-008 | Low | B Options & OI | CFTC report dates not always Tuesday | Limitation (source) | TC-B-05 |
@@ -45,10 +45,10 @@ Audit date: 18 Dec 2026 (ET). Severity per spec §8: Critical / High / Medium / 
 - **Fix:** `z = (a − ma20) / sd20 if sd20 > 0 else 0.0`.
 - **Retest:** TC-C-05 passes.
 
-### BUG-005 — Pre-splice history not roll-adjusted (Medium, Open)
-- `history.json` segments older than the contract-level history come from the continuous series. 5-year charts show roll steps.
-- **Proposed fix:** apply `roll_adjust()` in the history builder.
-- **Why not fixed now:** this changes historical chart values, so it needs the user's sign-off (spec: do not silently change data).
+### BUG-005 — Pre-splice history not roll-adjusted (Medium, Fixed)
+- `history.json` (5-year Market pulse charts) and the 18-month grain price chart (`grain_long`) filled dates before the front contract's first bar with the continuous series, so 5-year charts showed roll steps.
+- **Fix (approved 19 Dec):** the continuous bars are back-adjusted with the same CBOT roll rule and ratio method as the ranges (`ranges.roll_days` / `roll_adjust`) before the ratio join. The series records `roll_adjusted`, and the chart footnote says so.
+- **Retest:** unit test `test_history_back_adjust_removes_roll_gap_and_keeps_latest` checks that the roll gap is removed and the latest closes are unchanged.
 
 ### BUG-006 — Metals / sparkline continuous series (Medium, Open, labelled)
 - Metals rolls follow a different cycle (COMEX), so they are not adjusted yet. The panel keeps its roll warning.

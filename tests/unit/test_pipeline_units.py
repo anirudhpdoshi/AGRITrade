@@ -192,3 +192,21 @@ def test_world_contract_closes_skips_mismatched_contract(monkeypatch):
     data["hist"]["ZCK27.CBT"][-1] = (data["hist"]["ZCK27.CBT"][-1][0], 442.1)
     out = world.contract_closes(recs, {})
     assert set(out) == {"corn"} and out["corn"]["contract"] == "ZCK27.CBT" and len(out["corn"]["closes"]) == 30
+
+
+# ---------------- 5-year history: roll back-adjustment (BUG-005) ----------------
+@pytest.mark.critical
+def test_history_back_adjust_removes_roll_gap_and_keeps_latest():
+    import history as H
+    dates = ["2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16"]   # Dec 15 = first session after LTD (Dec 14)
+    closes = [4.00, 4.02, 4.04, 4.30, 4.32]                                           # +0.26 roll gap on Dec 15
+    opens = {"2026-12-15": 4.28}
+    out, n = H.back_adjust("ZC=F", [[d, v] for d, v in zip(dates, closes)], opens)
+    f = 4.28 / 4.04
+    assert n == 1
+    assert [d for d, _ in out] == dates
+    assert out[-1][1] == 4.32 and out[-2][1] == 4.30                                    # latest closes untouched
+    for (d, v), c in zip(out[:3], closes[:3]):
+        assert v == pytest.approx(c * f, abs=1e-6)
+    assert out[3][1] / out[2][1] - 1 == pytest.approx(4.30 / 4.28 - 1, abs=1e-6)        # roll-day return = new contract's open-to-close
+    assert H.back_adjust("CAD=X", [[d, v] for d, v in zip(dates, closes)], opens)[1] == 0   # non-futures untouched

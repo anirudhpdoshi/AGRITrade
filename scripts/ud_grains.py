@@ -1368,8 +1368,22 @@ def grain_long(D, N):
             rows.append([idx.date().isoformat(), round(float(r["Open"]) / 100, 4), round(float(r["High"]) / 100, 4), round(float(r["Low"]) / 100, 4),
                          round(float(r["Close"]) / 100, 4), int(r["Volume"]) if r["Volume"] == r["Volume"] else None])
         return rows
+    def back_adjust(sym, rows):
+        """Remove contract-roll gaps from the continuous bars (owner, Dec 19 2026, BUG-005): CBOT roll rule and ratio
+        back-adjustment shared with the expected ranges (scripts/ranges.py). Latest bars unchanged."""
+        try:
+            import numpy as np
+            import ranges as R
+        except Exception:
+            return rows, 0
+        if sym not in R.ROLL_CYCLE or len(rows) < 3:
+            return rows, 0
+        A = np.array([r[1:5] for r in rows], dtype=float)
+        O, H, L, C, rolls = R.roll_adjust(sym, [r[0] for r in rows], A[:, 0], A[:, 1], A[:, 2], A[:, 3])
+        return [[r[0], round(float(o), 4), round(float(h), 4), round(float(lo), 4), round(float(c), 4), r[5]] for r, o, h, lo, c in zip(rows, O, H, L, C)], len(rolls)
+    nadj = {}
     for k, sym in GRAIN_YF.items():
-        rows = bars(sym)
+        rows, n = back_adjust(sym, bars(sym))
         # the desk's front contract (owner, Nov 29 2026): no roll jumps in the bars or the moving averages; the continuous
         # series only fills the dates before that contract's first bar, ratio-joined and marked
         front = ((D.get("grains") or {}).get(k) or {}).get("roll") or []
@@ -1386,6 +1400,8 @@ def grain_long(D, N):
                     con[k] = c
                     if head:
                         cut[k] = first
+                        if n:
+                            nadj[k] = n
             except Exception as e:
                 print(f"  grain_long: {k} contract {c} failed ({str(e)[:80]}), continuous kept")
         if len(rows) > 30:
@@ -1401,6 +1417,6 @@ def grain_long(D, N):
             print(f"  grain_long: {k} failed: {e}")
     D["grain_long"] = {"other": other, "day": today, "after_close": datetime.now(TOR).hour >= 15, "asof": UDC.NOW.isoformat(timespec="seconds"),
                        "src": "Yahoo Finance daily bars, $/bu" + (" (front contracts " + ", ".join(con.values()) + ")" if con else " (continuous front month)"),
-                       "series": out, "contract": con, "spliced_before": cut,
+                       "series": out, "contract": con, "spliced_before": cut, "roll_adjusted": nadj,
                        "wasde": sorted(WASDE_DATES)}
     print("  grain_long:", {k: len(v) for k, v in out.items()})

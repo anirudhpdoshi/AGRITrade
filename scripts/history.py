@@ -68,9 +68,30 @@ def effr(start):
     return sorted([o["effectiveDate"], float(o["percentRate"])] for o in j.get("refRates", []) if o.get("percentRate") is not None)
 
 
-def yahoo(sym):
-    h = UDC.yf().Ticker(sym).history(period=f"{YEARS}y", interval="1d", auto_adjust=False)["Close"].dropna()
-    return [[d.strftime("%Y-%m-%d"), round(float(v), 6)] for d, v in h.items() if float(v) == float(v)]
+def yahoo(sym, opens=False):
+    h = UDC.yf().Ticker(sym).history(period=f"{YEARS}y", interval="1d", auto_adjust=False)
+    c = h["Close"].dropna()
+    out = [[d.strftime("%Y-%m-%d"), round(float(v), 6)] for d, v in c.items() if float(v) == float(v)]
+    if not opens:
+        return out
+    o = h["Open"]
+    return out, {d.strftime("%Y-%m-%d"): float(o[d]) for d in c.index if d in o.index and float(o[d]) == float(o[d]) and float(o[d]) > 0}
+
+
+def back_adjust(sym, cont, opens):
+    """Remove the continuous series' contract-roll gaps (owner, Dec 19 2026, BUG-005): the same CBOT roll rule and ratio
+    back-adjustment as the expected ranges (scripts/ranges.py roll_days / roll_adjust). Every close before a roll day is
+    scaled by that day's open over the previous close, so a roll never shows as a price move; the latest closes are
+    unchanged. Returns (closes, number of rolls removed)."""
+    import numpy as np
+    import ranges as R
+    if sym not in R.ROLL_CYCLE or len(cont) < 3:
+        return cont, 0
+    dates = [d for d, _ in cont]
+    C = np.array([v for _, v in cont], dtype=float)
+    O = np.array([opens.get(d, v) for d, v in cont], dtype=float)
+    _, _, _, C2, rolls = R.roll_adjust(sym, dates, O, O.copy(), O.copy(), C)
+    return [[d, round(float(v), 6)] for d, v in zip(dates, C2)], len(rolls)
 
 
 GRAIN_EX = {"corn": "CBT", "soybeans": "CBT", "wheat": "CBT"}
@@ -147,17 +168,23 @@ def main():
     S, errs = {}, {}
     for k, (sym, name, dec) in YAHOO.items():
         try:
-            d, con, cut = yahoo(sym), None, None
+            d, con, cut, nroll = None, None, None, 0
             if sym.endswith("=F"):
+                d, op = yahoo(sym, opens=True)
+                d, nroll = back_adjust(sym, d, op)
                 d, con, cut = roll_correct(k, sym, d)
+            else:
+                d = yahoo(sym)
             if k in CENTS:
                 d = [[a, round(v / 100, 6)] for a, v in d]
-            S[k] = {"name": name, "src": f"Yahoo Finance {con or sym} daily close" + (f"; before {cut}: {sym} continuous front month, ratio-joined, not roll-adjusted" if cut else ""),
+            S[k] = {"name": name, "src": f"Yahoo Finance {con or sym} daily close" + (f"; before {cut}: {sym} continuous front month, back-adjusted at each contract roll ({nroll} rolls) and ratio-joined" if cut and nroll else f"; before {cut}: {sym} continuous front month, ratio-joined, not roll-adjusted" if cut else ""),
                     "dec": dec, "unit": "", "d": d}
             if con:
                 S[k]["contract"] = con.split(".")[0]
             if cut:
                 S[k]["spliced_before"] = cut
+                if nroll:
+                    S[k]["roll_adjusted"] = nroll
         except Exception as e:
             errs[k] = f"{type(e).__name__}: {e}"[:160]
     try:
