@@ -18787,7 +18787,7 @@
     "sigma_pct": 0.287,
     "train_pairs": 90,
     "origin_date": "2026-12-16",
-    "asof": "2026-12-18T15:30:27-05:00",
+    "asof": "2026-12-19T08:12:50-05:00",
     "features": [
      "2Y US-CA spread change (bps)",
      "DXY log return (%)",
@@ -18830,7 +18830,7 @@
      ]
     },
     "spot_base": 1.447,
-    "spot_module_mid": 1.44176
+    "spot_module_mid": 1.4423
    },
    "bias": {
     "label": "Bullish USD/CAD",
@@ -18852,13 +18852,13 @@
       "name": "DXY 1D change",
       "sign": 1,
       "weight": 1.0,
-      "detail": "+0.24% DoD (broad USD)"
+      "detail": "+0.37% DoD (broad USD)"
      },
      {
       "name": "WTI 1D change",
       "sign": 1,
       "weight": 0.7,
-      "detail": "-0.88% DoD (oil down -> CAD softer -> USD/CAD up)"
+      "detail": "-0.56% DoD (oil down -> CAD softer -> USD/CAD up)"
      },
      {
       "name": "CFTC crowding (contrarian)",
@@ -18867,7 +18867,7 @@
       "detail": "funds net -19.1% of OI - not crowded"
      }
     ],
-    "asof": "2026-12-18T15:30:27-05:00",
+    "asof": "2026-12-19T08:12:50-05:00",
     "method": "sign-weighted driver score: sum(sign x weight) / sum(weight); |score| >= 0.15 conditional, >= 0.5 directional"
    },
    "levels": {
@@ -23122,7 +23122,7 @@
   },
   "meta": {
    "built_at": "2026-10-22T14:28:00-04:00",
-   "updated_at": "2026-12-19T00:31:48-05:00",
+   "updated_at": "2026-12-19T08:12:50-05:00",
    "updated_by": "GitHub Action refresh",
    "asof": {
     "fx_spot": "2026-12-18T18:00:00-05:00",
@@ -23140,7 +23140,7 @@
     "news": "2026-12-19T00:31:48-05:00",
     "calendar": "2026-12-19T00:31:48-05:00",
     "releases": "2026-12-14T08:30:00-05:00",
-    "macro": "2026-12-19T00:31:48-05:00",
+    "macro": "2026-12-19T08:12:50-05:00",
     "exports": "2026-12-18T19:04:58-05:00",
     "wasde": "2026-12-18T19:04:58-05:00",
     "canada": "2026-11-18T02:46:44-05:00",
@@ -23150,7 +23150,7 @@
     "ext": "2026-12-19T00:31:48-05:00",
     "ca_retail": "2026-11-17T12:30:22-05:00",
     "fxopt": "2026-10-16T16:00:00-04:00",
-    "model": "2026-12-18T15:30:27-05:00",
+    "model": "2026-12-19T08:12:50-05:00",
     "policy_watch": "2026-12-10T09:40:41-05:00",
     "yields_live": "2026-12-18T16:55:00-05:00",
     "optflow": "2026-12-19T00:31:48-05:00",
@@ -23171,47 +23171,11 @@
    },
    "last_run": {
     "ok": [
-     "oaba",
-     "seasonality_track",
-     "expired_track",
-     "policy_watch",
-     "fx_spot",
-     "fx_alpha",
-     "fx_closes",
-     "yields",
-     "spread_monitor",
-     "cftc_fx",
-     "cftc_grains",
-     "grains_quote",
-     "yields_live",
-     "energy",
-     "crosses",
-     "news",
-     "calendar",
-     "fed_odds",
-     "releases",
      "macro",
-     "cpi_detail",
-     "grain_long",
-     "release_hist",
-     "macro_parts",
-     "settles",
-     "spreads",
-     "exports",
-     "wasde",
-     "ca_calendar",
-     "sd_hist",
-     "inputs",
-     "ext",
-     "optflow",
-     "ust",
-     "ust_dashboard"
-    ],
-    "failed": [
-     "us_states",
      "fx_model"
     ],
-    "at": "2026-12-19T00:31:48-05:00"
+    "failed": [],
+    "at": "2026-12-19T08:12:50-05:00"
    },
    "releases_checked": "2026-12-19T00:31:48-05:00",
    "canada_dims": {
@@ -23289,10 +23253,10 @@
    "ext_checked": "2026-12-18T18:46:48-05:00",
    "calendar_checked": "2026-12-19T00:31:48-05:00",
    "fedodds_checked": "2026-12-19T00:31:48-05:00",
-   "model_checked": "2026-12-18T15:30:27-05:00",
+   "model_checked": "2026-12-19T08:12:50-05:00",
    "bea_status": {
     "ok": true,
-    "at": "2026-12-19T00:31:48-05:00"
+    "at": "2026-12-19T08:12:50-05:00"
    },
    "bls_fast_at": "2026-12-15T13:15:41-05:00",
    "ust_dashboard_checked": "2026-12-18T19:04:58-05:00",
@@ -23336,7 +23300,6 @@
    },
    "alpha_checked": "2026-12-18T19:04:58-05:00",
    "exports_checked": "2026-12-18T19:04:58-05:00",
-   "macro_checked": "2026-12-18T22:46:48-05:00",
    "macro_errors": {
     "us_cpi": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2019-09-17",
     "us_core_cpi": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPILFESL&cosd=2019-09-17",
@@ -23361,8 +23324,6 @@
     "us_starts": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=HOUST&cosd=2019-09-17",
     "us_permits": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=PERMIT&cosd=2019-09-17",
     "us_nhs": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=HSN1F&cosd=2019-09-17",
-    "us_ism": "RuntimeError: ISM release list not readable",
-    "us_ism_svc": "RuntimeError: ISM release list not readable",
     "us_hours": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=AWHMAN&cosd=2019-09-17",
     "us_nfci": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI&cosd=2019-09-17",
     "us_udur": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=UEMPMEAN&cosd=2019-09-17",
@@ -23371,10 +23332,7 @@
     "us_ccinc": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI&cosd=2019-09-17",
     "us_policy": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2019-09-17"
    },
-   "last_errors": {
-    "us_states": "RuntimeError: only 0 states read; missing ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI']",
-    "fx_model": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2026-04-03"
-   }
+   "macro_checked": "2026-12-19T06:27:50-05:00"
   },
   "macro": [
    {
