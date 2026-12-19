@@ -100,3 +100,42 @@ html[data-theme=light] table.sd-tbl td{color:#1d2633}html[data-theme=light] tabl
 html[data-theme=light] table.sd-tbl td.lbl,html[data-theme=light] [data-src=wasde] .db-l{color:#2a3547}html[data-theme=light] table.sd-tbl th{color:#3a4a61}
 html[data-theme=light] table.sd-tbl td .up,html[data-theme=light] table.sd-tbl td.up,html[data-theme=light] [data-src=wasde] .db-v.up{color:#0d8a4f}
 html[data-theme=light] table.sd-tbl td .dn,html[data-theme=light] table.sd-tbl td.dn,html[data-theme=light] [data-src=wasde] .db-v.dn{color:#c2253e}
+
+/* ── UI audit, 18 Dec 2026 (presentation only: no data, calculation or feed change) ──────────────────────────────
+   1 · tabular figures everywhere. html body already asked for them, but every rule that uses the `font:` shorthand
+       resets font-variant to normal, so 1,369 figures (19 %) were proportional and columns jittered on each tick. */
+html body,html body *{font-variant-numeric:tabular-nums lining-nums!important}
+/*   the desk's price rules are ID-scoped !important font shorthands, so they need an equally specific override
+     (:is() takes the specificity of its most specific argument, here #id + 4 classes) */
+html body :is(#panel-desk,#feedRail,.nf) :is(*,.t1.t2.t3.t4),html body :is(.nf,.t1.t2.t3.t4){font-variant-numeric:tabular-nums lining-nums!important}
+/* 2 · one market-status badge: the same shape, type and spacing for LIVE / DELAYED / CLOSED / SETTLE / INDICATIVE
+       (there were five shapes: 0 / 3 / 4 / 5 / 999 px corners, 8.5–9.5 px type). Colour carries the state only:
+       green = live, amber = delayed or indicative, grey = closed / settle / close. */
+html body :is(.qr-b,.fxx-st i,.gp-st,.vc-st,.ix-b,.ys-tag):is(*,.t1.t2.t3.t4),html body #panel-desk :is(.qr-b,.ix-b):is(*,.t1.t2.t3.t4){border-radius:4px!important;font-family:"IBM Plex Mono",monospace!important;font-size:9.5px!important;font-weight:700!important;letter-spacing:.06em!important;line-height:1.45!important}
+html body .qr-b span{font-weight:inherit!important;font-size:inherit!important;color:inherit!important}
+html body :is(.qr-b.cl,.qr-b.ps,.fxx-st i.cl,.gp-st.se,.vc-st.closed,.vc-st.settle){color:#8f9db3!important;border-color:rgba(143,157,179,.4)!important}
+html body .ys-tag.ok{color:#e8b93d;border-color:rgba(232,185,61,.45)}
+html body .ys-tag.warn{border-style:dashed}
+/* 3 · figures line up: right-aligned numeric columns */
+html body .ev-tbl th:nth-child(n+5):nth-child(-n+7),html body .ev-tbl td.evn{text-align:right!important}
+html body table.oc-t td:first-child,html body table.oc-t th:first-child{text-align:right}
+html body .oc-kpis small span{display:inline!important;font:inherit!important;letter-spacing:0!important;text-transform:none!important}
+html body .oc-nw{white-space:nowrap}
+/* 4 · events table fits its card (Previous and Status were scrolled off at 1440 px with the feed open): flag only for
+       the country and tighter cells when the card is narrow */
+html body .tbl-scroll:has(> .ev-tbl){container-type:inline-size}
+@container (max-width:1040px){
+ html body .ev-tbl .evcn{display:none}
+ html body .ev-tbl{min-width:0!important}
+ html body .ev-tbl th,html body .ev-tbl td{padding-left:7px!important;padding-right:7px!important}
+ html body .ev-tbl td.evst,html body .ev-tbl td.evst *{white-space:normal!important}
+ html body .ev-tbl td.evst{min-width:150px}
+ html body .ev-tbl .evev{min-width:190px!important}
+ html body .ev-tbl .evimp{min-width:0!important;padding:3px 6px!important}
+}
+/* 5 · readable heat cells: strong index moves were red figures on a red cell (contrast 1.1); seasonality greens were 3.5 */
+html body table.ixw-t td[style*="background"] :is(b,.nf){color:#fff!important}
+html body table.ix-seag td.sg-up{background:#1a7f36}
+/* tabular figures are a little wider: the key-events rail time column keeps "11:00 AM" on one line */
+html body .kev-rail .kr-r{grid-template-columns:64px 1fr auto}
+html body .kev-rail .kr-r time{white-space:nowrap}

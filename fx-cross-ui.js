@@ -73,7 +73,7 @@
     [].forEach.call(SEC.querySelectorAll("td[data-fx]"), function (td) {
       var k = td.getAttribute("data-fx"), r = k.slice(0, 3), c = k.slice(3), s = cellState(L, r, c);
       if (!s) { if (td.textContent !== "—") { td.textContent = "—"; td.className = ""; td.removeAttribute("style"); } return; }
-      any = true; var txt = fmt(s.v), cls = s.p == null || Math.abs(s.p) < 0.005 ? "n" : s.p > 0 ? "u" : "d", a = s.p == null ? 0 : (0.18 + 0.72 * Math.min(1, Math.abs(s.p) / 0.5)).toFixed(2);
+      any = true; var txt = fmt(s.v), cls = s.p == null || Math.abs(s.p) < 0.005 ? "n" : s.p > 0 ? "u" : "d", a = s.p == null ? 0 : (0.14 + 0.41 * Math.min(1, Math.abs(s.p) / 0.5)).toFixed(2);
       var old = td.textContent;
       if (old !== txt) { td.textContent = txt; if (old && old !== "—") { var up = parseFloat(txt) > parseFloat(old); td.classList.remove("fl-u", "fl-d"); void td.offsetWidth; td.classList.add(up ? "fl-u" : "fl-d"); } }
       var want = cls + (td.classList.contains("fl-u") ? " fl-u" : td.classList.contains("fl-d") ? " fl-d" : "");

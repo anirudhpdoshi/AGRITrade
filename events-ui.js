@@ -200,7 +200,7 @@
     var prev = e.prev || (m && LD && LD.at && m.prior != null && window.mval ? mval(m, m.prior) : "");
     var open = V.open === e.id, ctry = cc === "ca" ? "Canada" : cc === "us" ? "United States" : "—";
     var KY = DeskCore.keyReport(e), h = '<tr class="evr st-' + st + (e.high || KY ? " hi" : "") + (KY ? " evkey" : "") + (rt ? " rel-today" : "") + (open ? " open" : "") + (m ? " evmac" : "") + '" data-evopen="' + esc(e.id) + '"' + (m ? ' data-evmacro="' + esc(m.key) + '" title="Open ' + esc(m.name) + ' on the Macro tab — chart, table and full history"' : "") + ' tabindex="0" aria-expanded="' + open + '">' +
-      '<td class="evtm">' + (e.allday ? "All day" : hm(e.t)) + "</td><td class=\"evcc\">" + (cc && window.flag ? window.flag(cc, 13) + " " : "") + ctry + '</td><td><span class="evimp i' + I + '">' + IMPN[I] + "</span></td>" +
+      '<td class="evtm">' + (e.allday ? "All day" : hm(e.t)) + "</td><td class=\"evcc\">" + (cc && window.flag ? window.flag(cc, 13) + " " : "") + '<span class="evcn">' + ctry + '</span></td><td><span class="evimp i' + I + '">' + IMPN[I] + "</span></td>" +
       '<td class="evev">' + (rt ? '<span class="rt-pill">RELEASED TODAY</span> ' : "") + (KY ? '<span class="key-pill" title="Key grain report">★ Key</span> ' : "") + esc(e.label.replace(/^(USD|CAD) /, "")) + " " + chip(e) + "</td>" +
       '<td class="evn">' + esc(act) + '</td><td class="evn">' + esc(e.fc || "") + '</td><td class="evn">' + esc(prev) + '</td><td class="evst">' + stat + see + "</td></tr>";
     if (open) h += '<tr class="evx-row"><td colspan="8">' + expand(e, LD, m) + "</td></tr>";

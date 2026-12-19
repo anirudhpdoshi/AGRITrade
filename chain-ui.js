@@ -88,7 +88,7 @@
     var cw = CW && CW[0], pw = PW && PW[0];
     var atm = L.length ? L.reduce(function (a, b) { return Math.abs(b.K - F) < Math.abs(a.K - F) ? b : a; }).K : null;
     var em = N.iv && M.T ? F * N.iv / 100 * Math.sqrt(M.T) : null;
-    var wd = function (w) { if (!(F > 0) || w == null) return ""; var d = w - F; return (d >= 0 ? "+" : "−") + Math.abs(d * 100).toFixed(1) + "¢ (" + (d >= 0 ? "+" : "−") + Math.abs(d / F * 100).toFixed(2) + "%) from spot"; };
+    var wd = function (w) { if (!(F > 0) || w == null) return ""; var d = w - F; return (d >= 0 ? "+" : "−") + Math.abs(d * 100).toFixed(1) + "¢ <span class=\"oc-nw\">(" + (d >= 0 ? "+" : "−") + Math.abs(d / F * 100).toFixed(2) + "%)</span> from spot"; };
     var GK = S.gk;
     var cCols = (GK ? ["Vega ¢", "θ ¢/day", "Γ /10¢", "Δ"] : []).concat(["Vol", "OI Δ", "OI", "Prem $", "IV %", "Value ¢"]), pCols = cCols.slice().reverse();
     var head = '<tr class="oc-sides"><th></th><th colspan="' + cCols.length + '">CALLS</th><th class="oc-k">STRIKE</th><th colspan="' + pCols.length + '">PUTS</th></tr>' +
