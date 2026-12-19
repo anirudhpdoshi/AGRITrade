@@ -219,3 +219,31 @@ def test_history_back_adjust_removes_roll_gap_and_keeps_latest():
     ((2027, 8, 2, 11, 0), False), ((2027, 12, 27, 11, 0), False), ((2026, 12, 19, 11, 0), False)])
 def test_tsx_session_and_holidays(when, open_):
     assert js("mkt", {"t": et_ms(*when)})["tsx"] is open_, when
+
+
+# ---------------- world.py alerts: a zero reference never crashes the run (world-markets failed daily 05:22–05:52 UTC) ----------------
+def test_world_alerts_skip_zero_reference():
+    import world as W
+    rec = {"id": "x", "name": "X", "kind": "index", "last": 101.0, "prev_close": 100.0, "open": 0.0, "session_date": "2026-12-18", "fresh": True, "ts": 0}
+    out = W.evaluate_alerts(rec, {}, datetime(2026, 12, 18, 5, 30, tzinfo=timezone.utc))
+    assert all(e.get("basis", "prev_close") != "session_open" for e in out)
+
+
+# ---------------- gitretry: transient network errors on push are retried; everything else is not ----------------
+def test_gitretry_retries_only_transient_network_errors(monkeypatch):
+    import subprocess
+    import gitretry as G
+    calls = []
+
+    class R:
+        def __init__(self, rc, err): self.returncode, self.stderr, self.stdout = rc, err, ""
+    seq = [R(128, "fatal: unable to access 'https://github.com/x/': Failed to connect to github.com port 443"), R(0, "")]
+    monkeypatch.setattr(G.subprocess, "run", lambda *a, **k: (calls.append(a[0]), seq.pop(0))[1])
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)
+    assert G.run(["git", "push", "-q", "origin", "HEAD:x"]).returncode == 0 and len(calls) == 2
+    calls.clear(); seq[:] = [R(1, "! [rejected] HEAD -> x (non-fast-forward)")]
+    with pytest.raises(subprocess.CalledProcessError):
+        G.run(["git", "push", "-q", "origin", "HEAD:x"])
+    assert len(calls) == 1                                    # a rejected push is not retried
+    calls.clear(); seq[:] = [R(1, "unable to access")]
+    assert G.run(["git", "commit", "-qm", "x"], check=False).returncode == 1 and len(calls) == 1   # local commands: one attempt

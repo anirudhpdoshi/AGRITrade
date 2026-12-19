@@ -44,7 +44,8 @@ def P(s):
 
 
 def sh(*a, cwd=ROOT, check=True):
-    return subprocess.run(a, cwd=cwd, check=check, capture_output=True, text=True)
+    from gitretry import run as _run   # retries transient network errors on git push / fetch only
+    return _run(a, cwd=cwd, check=check)
 
 
 def artifact(branch, path):

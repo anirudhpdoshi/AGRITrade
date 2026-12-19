@@ -614,7 +614,11 @@ def fx_model(D, N):
     # ---- OLS forecast
     start = (UDC.NOW - timedelta(days=260)).date().isoformat()
     cad = dict(_valet_series("FXUSDCAD", 0, start))
-    us2 = dict(_fred("DGS2", start))
+    # US 2Y: Treasury's daily par yield curve, the series FRED republishes as DGS2 (identical values). FRED's graph CSV has
+    # answered 403 to GitHub's runners since Dec 18 2026 22:15 UTC, which stopped the model; FRED stays as the fallback.
+    us2 = {d: v["2Y"] for d, v in us_curve().items() if d >= start and v.get("2Y") is not None}
+    if len(us2) < 60:
+        us2 = dict(_fred("DGS2", start))
     grp = valet(f"observations/group/bond_yields_benchmark/json?start_date={start}")
     c2code = next((c for c in grp.get("seriesDetail", {}) if ".2YR." in c.upper()), None)
     ca2 = {o["d"]: _num((o.get(c2code) or {}).get("v")) for o in grp.get("observations", [])} if c2code else {}

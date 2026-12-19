@@ -221,6 +221,8 @@ def evaluate_alerts(rec, state, now_utc, cooldown_min=COOLDOWN_MIN):
         if ref is None or rec.get("last") is None:
             continue
         mv = (rec["last"] - ref) * 100 if is_y else pct(rec["last"], ref)   # yields: bp
+        if mv is None:                                     # reference of 0 (e.g. an open not yet printed): no move to judge
+            continue
         lv, nm = tier_of(mv, is_y)
         d = 1 if mv > 0 else -1 if mv < 0 else 0
         key = f"{rec['id']}|{basis}"
@@ -554,7 +556,8 @@ WT = "/tmp/world-worktree"
 
 
 def sh(*a, cwd=None, check=True):
-    return subprocess.run(a, cwd=cwd, check=check, capture_output=True, text=True)
+    from gitretry import run as _run   # retries transient network errors on git push / fetch only
+    return _run(a, cwd=cwd, check=check)
 
 
 def load_previous(root):

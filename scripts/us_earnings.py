@@ -471,7 +471,8 @@ def add_reactions(calendar, eod):
 
 # ---------------------------------------------------------------- git publish (same pattern as policy_intel.py)
 def sh(*a, cwd=ROOT, check=True):
-    return subprocess.run(a, cwd=cwd, check=check, capture_output=True, text=True)
+    from gitretry import run as _run   # retries transient network errors on git push / fetch only
+    return _run(a, cwd=cwd, check=check)
 
 
 def load_prev():
