@@ -26,6 +26,10 @@ jobs:
         with: { ref: main }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - name: Critical calculation tests (deploy gate, QA audit Dec 18 2026 — deterministic fixtures only)
+        run: |
+          pip install -q -r scripts/requirements.txt pytest numpy
+          python -m pytest tests/unit -m critical -q -p no:cacheprovider
       - name: Build site (keys sealed, never plain text)
         env:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}

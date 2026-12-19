@@ -1,0 +1,104 @@
+name: QA suite
+# Continuous QA (QA audit, Dec 18 2026): static checks, deterministic unit tests with independent reference calculations,
+# data-integrity checks on the live JSON, and real-browser workflow + failure-simulation tests. Reports are uploaded as
+# artifacts and summarised on the run page. The critical calculation tests also gate every deploy (deploy-pages.yml).
+# Data-only bot commits (JSON refreshes every 15 min) do not trigger it; the daily schedule validates the live data.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["*.json", "TEST_DATA/**/*.gz", "docs/**", "*.md"]
+  pull_request:
+  schedule:
+    - cron: "17 11 * * *"          # daily 6:17 am ET
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Every page script parses
+        run: for f in *.js tests/unit/*.js; do node --check "$f" || exit 1; done
+      - name: Python lint (syntax errors, undefined names)
+        run: pip install -q ruff && ruff check scripts tests --select E9,F63,F7,F82
+      - name: Every workflow file is valid YAML
+        run: python -c "import glob,yaml;[yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')];print('ok')"
+      - name: No secrets in tracked files
+        run: |
+          ! git grep -nIE "(sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE)" -- . ':!*.gz'
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r scripts/requirements.txt pytest numpy
+      - name: Unit tests (independent reference calculations, mocked APIs)
+        run: python -m pytest tests/unit -q -p no:cacheprovider --junitxml=reports/unit.xml
+      - name: Existing module tests (JS)
+        run: for t in tests/*.test.js; do echo "== $t"; node "$t" || exit 1; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: unit-report, path: reports/ }
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: Fetch the world branch (delayed quotes file)
+        run: git fetch --depth 1 origin world:refs/remotes/origin/world || true
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pytest
+      - name: Data integrity on the live JSON
+        run: python -m pytest tests/integration -q -p no:cacheprovider --junitxml=reports/integration.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: integration-report, path: reports/ }
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pytest playwright && python -m playwright install --with-deps chromium
+      - name: Browser workflows, failure simulation, responsive and visual checks (frozen data)
+        run: python -m pytest tests/e2e -q -p no:cacheprovider --junitxml=reports/e2e.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: e2e-report, path: "reports/\ntests/e2e/artifacts/" }
+
+  summary:
+    needs: [static, unit, integration, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: all }
+      - name: Results table
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          print("| Suite | Tests | Passed | Failed | Errors | Skipped |\n|---|---|---|---|---|---|")
+          for f in sorted(glob.glob("all/**/*.xml", recursive=True)):
+              r = ET.parse(f).getroot(); s = r if r.tag == "testsuite" else r.find("testsuite")
+              t, fl, er, sk = (int(s.get(k, 0)) for k in ("tests", "failures", "errors", "skipped"))
+              print(f"| {f.split('/')[-1][:-4]} | {t} | {t - fl - er - sk} | {fl} | {er} | {sk} |")
+          EOF
+      - name: Fail if any suite failed
+        if: contains(needs.*.result, 'failure')
+        run: exit 1
