@@ -56,6 +56,6 @@ if (cmd.indexOf("sdr") === 0) {
   load(ctx, "ma-core.js"); out = ctx.MACORE.series(args.c, args.n, args.type);
 } else if (cmd === "mkt") {
   load(ctx, "market-hours.js"); const M = ctx.MKT, t = new Date(args.t);
-  out = { us: !!M.us(t), sess: M.usSess ? M.usSess(t) : null, fut: !!M.fut(t), et: M.et(t) };
+  out = { us: !!M.us(t), sess: M.usSess ? M.usSess(t) : null, fut: !!M.fut(t), tsx: !!M.tsx(t), grain: !!M.grain(t), fx: !!M.fx(t), nse: !!M.nse(t), et: M.et(t) };
 } else { console.error("unknown command " + cmd); process.exit(2); }
 process.stdout.write(JSON.stringify(out));

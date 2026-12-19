@@ -210,3 +210,12 @@ def test_history_back_adjust_removes_roll_gap_and_keeps_latest():
         assert v == pytest.approx(c * f, abs=1e-6)
     assert out[3][1] / out[2][1] - 1 == pytest.approx(4.30 / 4.28 - 1, abs=1e-6)        # roll-day return = new contract's open-to-close
     assert H.back_adjust("CAD=X", [[d, v] for d, v in zip(dates, closes)], opens)[1] == 0   # non-futures untouched
+
+
+# ---------------- TSX session (header session strip) ----------------
+@pytest.mark.parametrize("when,open_", [
+    ((2026, 12, 21, 10, 0), True), ((2026, 12, 21, 16, 1), False), ((2026, 12, 24, 12, 59), True), ((2026, 12, 24, 13, 1), False),
+    ((2026, 12, 28, 11, 0), False), ((2026, 12, 29, 9, 29), False), ((2026, 12, 29, 9, 30), True), ((2027, 2, 15, 11, 0), False),
+    ((2027, 8, 2, 11, 0), False), ((2027, 12, 27, 11, 0), False), ((2026, 12, 19, 11, 0), False)])
+def test_tsx_session_and_holidays(when, open_):
+    assert js("mkt", {"t": et_ms(*when)})["tsx"] is open_, when

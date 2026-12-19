@@ -77,7 +77,14 @@
   function ist(t) { var p = {}; FI.formatToParts(new Date(t == null ? Date.now() : t)).forEach(function (x) { p[x.type] = x.value; }); return { wd: p.weekday, m: (+p.hour % 24) * 60 + (+p.minute), d: p.year + "-" + p.month + "-" + p.day }; }
   var NSEH = { "2026-12-25": "Christmas" };
   function nse(t) { var p = ist(t); return !!WK[p.wd] && !NSEH[p.d] && p.m >= 555 && p.m < 930; }
-  var FN = { grain: grain, fut: fut, fx: fx, us: us, bond: bond, nse: nse };
+  /* Toronto Stock Exchange, 09:30–16:00 ET Mon–Fri (owner, Dec 19 2026, header session strip). Closures and early closes from
+     TMX: "2026 Stock Market Holidays" (tsx.com calendar) and the 2027 TSX settlement schedule (tsx.com/en/resource/3591). */
+  var TSXH = { "2026-12-25": "Christmas Day", "2026-12-28": "Boxing Day (in lieu)", "2027-01-01": "New Year's Day", "2027-02-15": "Family Day",
+    "2027-03-26": "Good Friday", "2027-05-24": "Victoria Day", "2027-07-01": "Canada Day", "2027-08-02": "Civic Holiday", "2027-09-06": "Labour Day",
+    "2027-10-11": "Thanksgiving", "2027-12-27": "Christmas Day (in lieu)", "2027-12-28": "Boxing Day (in lieu)", "2028-01-03": "New Year's Day (in lieu)" };
+  var TSXE = { "2026-12-24": 780 };
+  function tsx(t) { var p = et(t); return !!WK[p.wd] && !TSXH[p.d] && p.m >= 570 && p.m < (TSXE[p.d] || 960); }
+  var FN = { grain: grain, fut: fut, fx: fx, us: us, bond: bond, nse: nse, tsx: tsx };
   /* the holiday that touches this market today or before its next open (for the label), and today's early close */
   function holiday(ty, t, until) {
     if (ty === "nse") { var a = ist(t).d, b = ist(until == null ? t : until).d; for (var j = 0; j < 8; j++) { if (NSEH[a]) return { d: a, n: NSEH[a], full: true }; if (a >= b) break; a = shift(a, 1); } return null; }
@@ -86,7 +93,7 @@
     return hit;
   }
   function early(ty, t) { var p = et(t), r = rule(ty, p.d); if (typeof r === "number") return { m: r, n: H[p.d].n }; if (r && r.e) return { m: r.e, n: H[p.d].n }; if (r && r.h) return { m: r.h, n: H[p.d].n, halt: 1 }; return null; }
-  var MKT = { grain: grain, fut: fut, fx: fx, us: us, us23: us23, usSess: usSess, bond: bond, nse: nse, holiday: holiday, early: early, et: et, ist: ist, H: H, NSEH: NSEH };
+  var MKT = { grain: grain, fut: fut, fx: fx, us: us, us23: us23, usSess: usSess, bond: bond, nse: nse, tsx: tsx, holiday: holiday, early: early, et: et, ist: ist, H: H, NSEH: NSEH, TSXH: TSXH, TSXE: TSXE };
   root.MKT = MKT;
   if (typeof module !== "undefined" && module.exports) module.exports = MKT;
 })(typeof window !== "undefined" ? window : globalThis);

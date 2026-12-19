@@ -59,6 +59,7 @@ META = OrderedDict([
     ("test_close_basis_refuses_incomplete_inputs", ("TC-F-06", "F Indicative open", "Open session / missing bar / wrong bar ⇒ previous record kept", "synthetic bars", "Unchanged, nothing estimated", "Critical", "P1", "")),
     ("test_close_basis_never_replaced_by_older_date", ("TC-F-07", "F Indicative open", "Basis never replaced by an older session", "prev newer", "Kept", "High", "P2", "")),
     ("test_us_session_in_eastern_time", ("TC-F-08", "F Market hours", "US session state in ET incl. DST changes and holidays", "pinned instants", "pre / regular / post / closed", "Critical", "P1", "")),
+    ("test_tsx_session_and_holidays", ("TC-F-10", "F Market hours", "TSX session 9:30–4:00 ET with TMX holidays and the Dec 24 early close", "pinned instants", "Open / closed as TMX publishes", "High", "P2", "")),
     ("test_early_close_day_after_thanksgiving", ("TC-F-09", "F Market hours", "1:00 pm early close", "Nov 27 2026", "Open 12:59, closed 13:01", "High", "P2", "")),
     ("test_official_settles_from_yahoo_with_mocked_feed", ("TC-I-01", "Integration (mocked)", "Settlement ingestion: 3 % rule, missing contracts skipped", "mocked Yahoo", "Only valid contract written", "Critical", "P1", "BUG-002")),
     ("test_official_settles_not_rewritten_outside_morning_window", ("TC-I-02", "Integration (mocked)", "No settlement written while Yahoo's bar is still the last trade", "mocked clock 6 pm", "Nothing written", "High", "P1", "")),

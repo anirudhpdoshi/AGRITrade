@@ -65,15 +65,28 @@ It also takes screenshots at 1440, 768 and 390 px. The "before" run used commit 
 - No change to `scripts/`, data files, workflows, `fwd.js`, `sdrange.js`, `ma-core.js` or any formula.
 - Unit, integration and browser suites pass after the change (see `QA_EXECUTION_REPORT.md`; rerun 18 Dec).
 
-## Proposals that need your approval (larger visual changes)
+## Approved changes (19 Dec 2026)
 
-- **B1 · Fixed type scale.** Numbers currently render in 40 sizes; about 15 of those are fractional sizes from scaled SVG charts. Collapse them to 7 steps: 10 · 11 · 12.5 · 14 · 17 · 22 · 26 px.
-  - Touches every panel's look; no data change.
-- **B2 · 11 px minimum for text.** 3,472 elements are under 11 px. These are mostly badge captions, axis ticks and the "Opens Sun 8:00 PM ET" lines.
-  - Raising them improves eye comfort but makes tiles a little taller.
-- **B3 · One-line Bloomberg feed rows.** Today each row is a source line plus a headline. The proposal is a fixed time column on the left, a source chip, the headline on the same line, and the sector chip on the right.
-  - Rows get denser: about 2× more items visible in the rail.
-- **B4 · Session strip in the header.** One row: CBOT · NYSE · TSX · FX · NSE, each with an open/closed dot and a countdown to the next open or close (ET).
-  - It would replace scattered per-tile CLOSED badges as the main market-status signal.
-- **B5 · Monospace prices.** Prices and OI in IBM Plex Mono instead of tabular Plex Sans.
-  - A stronger terminal look, but wider columns.
+You picked four: one-line feed rows, the session strip, monospace prices, and roll-adjusting the 5-year history. The fixed type scale (B1) and the 11 px minimum (B2) were not chosen and are unchanged.
+
+- **B3 · One-line feed rows.** Each row is now one line: time (ET, said once in the Feed header) | source tag | headline | sector chip.
+  - Source tags: ALERT amber · DATA blue · OPT violet · MACRO cyan · EARN green · PRICE orange. The full source name is in the tag's tooltip.
+  - Headlines are cut to one line. They open in full, with any "why" line, on hover or keyboard focus.
+  - Touch screens keep two lines and the "why" line, since they cannot hover.
+  - The same rail height now shows 10 rows instead of 6.
+  - Files: `feed-rail.js` (source tag, row time without the repeated "ET") and `terminal.css` (block B3).
+- **B4 · Session strip in the header.** CBOT · NYSE · TSX · FX · NSE, each with a dot (green = open, grey = closed) and the time left in the session or until the next open.
+  - The tooltip on each market gives the exact ET time and any holiday.
+  - Sessions come only from `market-hours.js`. TSX hours (9:30–4:00 ET) were added there, with closures and the 24 Dec 1:00 PM early close taken from TMX's 2026 holiday calendar and 2027 settlement schedule. Unit test: `test_tsx_session_and_holidays`.
+  - The header is 25 px taller. Per-tile CLOSED badges are kept.
+  - Files: `session-strip.js` (new), `market-hours.js` (TSX only; other markets unchanged), `scripts/build_site.py` (file list).
+- **B5 · Monospace prices and OI.** IBM Plex Mono for these figures; sizes and weights are unchanged:
+  - desk tile prices and changes;
+  - the grain strip;
+  - the options ladder, futures-by-month, grain prices, OI, roll, ranges and STD-cone tables;
+  - the FX cross, yield and index grids.
+
+  No container overflows at 390 or 1440 px on the desk, corn, positioning, FX forwards, yield spreads, events or indices pages.
+- **BUG-005 · 5-year history roll-adjusted.** See `BUG_REGISTER.md`.
+
+Comparisons: `compare_desk_full.png`, `compare_feed_rows.png`, `compare_header_session_strip.png`, `compare_grain_strip_mono.png`.

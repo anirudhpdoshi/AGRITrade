@@ -139,3 +139,46 @@ html body table.ix-seag td.sg-up{background:#1a7f36}
 /* tabular figures are a little wider: the key-events rail time column keeps "11:00 AM" on one line */
 html body .kev-rail .kr-r{grid-template-columns:64px 1fr auto}
 html body .kev-rail .kr-r time{white-space:nowrap}
+
+/* ── B3 · one-line feed rows (owner, Dec 19 2026): time | source | headline | sector, like a wire monitor ────────────
+   The row's own parts are re-flowed (the header row becomes part of the line); nothing is added or removed. Headlines
+   are cut to one line with an ellipsis and open in full, with any "why" line, on hover or keyboard focus. Touch screens
+   keep two lines and the "why" line, since they cannot hover. */
+html body .fr-list.fs .fs-i{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px;padding:5px 4px}
+html body .fr-list.fs .fs-i .fs-h{display:contents}
+html body .fr-list.fs .fs-i .fs-dot{order:-1;flex:0 0 6px;align-self:center;margin:0}
+html body .fr-list.fs .fs-i .fs-h>span{order:0;flex:0 0 52px;font:500 11px "IBM Plex Mono",monospace;color:#8f9db3;white-space:nowrap}
+html body .fr-list.fs .fs-i .fs-h>span .fs-lag{display:none}
+html body .fr-list.fs .fs-i b.fs-src{order:1;flex:0 0 44px;margin:0;font:700 9.5px/1.6 "IBM Plex Mono",monospace;letter-spacing:.05em;color:#aab8cb;white-space:nowrap;overflow:hidden;text-overflow:clip}
+html body .fr-list.fs .fs-i b.fs-src[data-k=alert]{color:#e8b93d}
+html body .fr-list.fs .fs-i b.fs-src[data-k=data]{color:#7fb2ff}
+html body .fr-list.fs .fs-i b.fs-src[data-k=opt]{color:#b39dff}
+html body .fr-list.fs .fs-i b.fs-src[data-k=macro]{color:#5fd4e6}
+html body .fr-list.fs .fs-i b.fs-src[data-k=earn]{color:#3fb97f}
+html body .fr-list.fs .fs-i b.fs-src[data-k=price]{color:#ff9f5a}
+html body .fr-list.fs .fs-i .fs-t{order:2;flex:1 1 0;min-width:0;margin:0;font-size:13px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .fr-list.fs .fs-i .fs-c{order:3;flex:0 0 auto;align-self:center}
+html body .fr-list.fs .fs-i>:not(.fs-h):not(.fs-t){order:4;flex:0 0 100%;margin-left:126px}
+html body .fr-list.fs .fs-i>.fs-why,html body .fr-list.fs .fs-i>.fs-s{display:none}
+html body .fr-list.fs .fs-i:is(:hover,:focus-within,:focus) .fs-t{white-space:normal}
+html body .fr-list.fs .fs-i:is(:hover,:focus-within,:focus)>:is(.fs-why,.fs-s){display:block}
+@media (hover:none){
+ html body .fr-list.fs .fs-i .fs-t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ html body .fr-list.fs .fs-i>.fs-why{display:block}
+}
+
+/* ── B4 · market-session strip in the header (owner, Dec 19 2026): dot = open (green) / closed (grey), time to the next
+   open or close in ET; the full session, holiday and clock time are in each item's tooltip ───────────────────────── */
+html body #app-hd .ah-sess{grid-column:1/-1;order:10;flex:0 0 100%;display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;padding:5px 2px 0;margin-top:0;border-top:1px solid rgba(130,165,215,.12);min-width:0}
+html body #app-hd .ah-sess .ss-m{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:default}
+html body #app-hd .ah-sess .ss-m i{width:6px;height:6px;border-radius:50%;background:#5c6b80;flex:0 0 6px}
+html body #app-hd .ah-sess .ss-m.on i{background:#34d27b;box-shadow:0 0 6px rgba(52,210,123,.7)}
+html body #app-hd .ah-sess .ss-m b{font:700 10.5px "IBM Plex Mono",monospace;letter-spacing:.05em;color:#dbe4ee}
+html body #app-hd .ah-sess .ss-m em{font:500 10.5px "IBM Plex Mono",monospace;font-style:normal;color:#8f9db3}
+html body #app-hd .ah-sess .ss-m.on em{color:#9fe3bd}
+
+/* ── B5 · monospace prices and open interest (owner, Dec 19 2026): IBM Plex Mono for price, change and OI figures in
+   the desk tiles, grain strip, option / futures / OI tables and rate grids. Sizes and weights are unchanged. ───────── */
+html body :is(table.oc-t,table.of-t,table.gp-tbl,table.rd,table.lv-t,table.rg-t,table.sdc-t,table.oi-mtab,table.fxx-t,table.ytx,table.ix-t,table.sd-tbl,table.dk-gt,table.dk-kt) :is(td,td *),
+html body :is(.dk-v,.dk-ab,.dk-pc,.dk-pc *,.dk-gp,.dk-gp+small,.gp-px,.gp-c,.gm-px,.oc-kpis b,.vc-kv b,.fxd-kv b,.kpi-s b,.pk-v):is(*,.t1.t2.t3.t4),
+html body #panel-desk :is(.dk-v,.dk-lvp,.dk-ab,.dk-pc):is(*,.t1.t2.t3.t4),html body #grains-head :is(.dk-gp,.dk-gp+small):is(*,.t1.t2.t3.t4){font-family:"IBM Plex Mono",ui-monospace,monospace!important;letter-spacing:-.01em}

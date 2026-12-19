@@ -16,6 +16,11 @@
   try { ONLY = localStorage.getItem("desk.feedall") !== "1"; } catch (e) {}
   function esc(s) { return DeskCore.esc(s); }
   function hm(t) { return HF.format(new Date(t)) + " ET"; }   /* every time on the desk is Eastern (owner, Nov 23 2026) */
+  function hmr(t) { return HF.format(new Date(t)); }          /* row time: the Feed header says ET (one-line rows, owner, Dec 19 2026) */
+  /* one-line rows (owner, Dec 19 2026): a short source tag in its own column; the full name stays in the title */
+  var SRC_TAG = { "Desk alert": "ALERT", "Desk data": "DATA", "Options": "OPT", "Macro data": "MACRO", "Earnings": "EARN", "Price alert": "PRICE" };
+  function srcB(s) { s = String(s || ""); var k = SRC_TAG[s] || (/^Wire\b/.test(s) ? "WIRE" : s.split(/[\s·—–-]+/)[0].toUpperCase().slice(0, 7));
+    return '<b class="fs-src" data-k="' + esc(k.toLowerCase()) + '" title="' + esc(s) + '">' + esc(k) + "</b>"; }
   var DF = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }), HF = new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" });
   function day(t) { return DF.format(new Date(t)); }
   function tab() { var a = document.querySelector(".tab-panel.active"); return a ? a.id.replace("panel-", "") : "corn"; }
@@ -105,10 +110,10 @@
     });
   }
   function intelLi(r, now) {
-    var tm = day(r.t) === day(now) ? hm(r.t) : new Date(r.t).toLocaleDateString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric" }) + " " + hm(r.t);
+    var tm = day(r.t) === day(now) ? hmr(r.t) : new Date(r.t).toLocaleDateString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric" }) + " " + hmr(r.t);
     var chipsH = (r.crops.length === 3 ? ['<i class="fs-c">Grains</i>'] : r.crops.map(function (c) { return '<i class="fs-c">' + c + "</i>"; })).join("") + (r.verified ? '<i class="fs-c fs-v">Verified</i>' : "");
     var body = r.url ? '<a class="fs-t" href="' + (window.safeUrl ? safeUrl(r.url) : "#") + '" target="_blank" rel="noopener noreferrer">' + esc(r.txt) + ' <span class="fs-ext">↗</span></a>' : '<div class="fs-t">' + esc(r.txt) + "</div>";
-    return '<li class="fs-i fs-in' + (r.alert ? " br" : "") + '" data-id="' + esc(r.id) + '" data-t="' + r.t + '"><div class="fs-h">' + dot(r.bias ? (r.bias[1] === "up" ? " pos" : r.bias[1] === "dn" ? " neg" : "") : tone({ h: r.txt }, r.why || "")) + "<b>" + esc(r.src) + "</b>" + chipsH + "<span>" + tm + "</span></div>" + body +
+    return '<li class="fs-i fs-in' + (r.alert ? " br" : "") + '" data-id="' + esc(r.id) + '" data-t="' + r.t + '"><div class="fs-h">' + dot(r.bias ? (r.bias[1] === "up" ? " pos" : r.bias[1] === "dn" ? " neg" : "") : tone({ h: r.txt }, r.why || "")) + srcB(r.src) + chipsH + "<span>" + tm + "</span></div>" + body +
       (r.bias ? '<div class="fs-s">Agri read: <b class="' + r.bias[1] + '">' + r.bias[0] + "</b>" + (r.crops.length ? " · " + esc(r.crops.join(", ")) : "") + "</div>" : "") + (r.why ? '<div class="fs-why"><b>Why it matters</b> ' + esc(r.why) + "</div>" : "") + (r.n ? '<div class="fs-s">+' + r.n + " more report" + (r.n > 1 ? "s" : "") + " of the same story (" + esc(r.more.slice(0, 3).join(", ")) + ")</div>" : "") + "</li>";
   }
   function modeBar() {
@@ -144,8 +149,8 @@
   }
   function catHTML(kind) {
     var now = Date.now(), R = catRows(kind, 7).slice(0, 120), lab = kind === "bonds" ? "Bonds &amp; yields" : "Trade &amp; tariffs";
-    var li = R.map(function (r) { var tm = day(r.t) === day(now) ? hm(r.t) : new Date(r.t).toLocaleDateString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric" }) + " " + hm(r.t), tn = tone({ h: r.txt }, "");
-      return '<li class="fs-i' + tn + '" data-t="' + r.t + '"><div class="fs-h">' + dot(tn) + "<b>" + esc(r.src) + "</b><span>" + tm + "</span></div>" +
+    var li = R.map(function (r) { var tm = day(r.t) === day(now) ? hmr(r.t) : new Date(r.t).toLocaleDateString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric" }) + " " + hmr(r.t), tn = tone({ h: r.txt }, "");
+      return '<li class="fs-i' + tn + '" data-t="' + r.t + '"><div class="fs-h">' + dot(tn) + srcB(r.src) + "<span>" + tm + "</span></div>" +
         (r.url ? '<a class="fs-t" href="' + (window.safeUrl ? safeUrl(r.url) : "#") + '" target="_blank" rel="noopener noreferrer">' + esc(r.txt) + ' <span class="fs-ext">↗</span></a>' : '<div class="fs-t">' + esc(r.txt) + "</div>") +
         (r.n > 1 ? '<div class="fs-s">+' + (r.n - 1) + " more report" + (r.n > 2 ? "s" : "") + " of the same story</div>" : "") + (r.why ? '<div class="fs-why"><b>Why it matters</b> ' + esc(r.why) + "</div>" : "") + "</li>"; }).join("");
     return '<div class="fr-head"><span class="fr-title">Feed</span><span class="fr-live"><i></i>' + lab + "</span></div>" + modeBar() + (kind === "bonds" ? ysnap() : "") +
@@ -185,13 +190,13 @@
     });
     var rows = kept.map(function (K) {
       var m = K.m, it = K.it, mt = META[m.id] || {};
-      var tm = mt.undated ? "time unknown" : day(m.t) === day(now) ? hm(m.t) : new Date(m.t).toLocaleDateString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric" }) + " " + hm(m.t);
+      var tm = mt.undated ? "time unknown" : day(m.t) === day(now) ? hmr(m.t) : new Date(m.t).toLocaleDateString("en-US", { timeZone: "America/Toronto", month: "short", day: "numeric" }) + " " + hmr(m.t);
       var lag = mt.seen && !mt.undated && mt.seen - m.t > 10 * 60000 ? '<span class="fs-lag" title="When the desk detected it">· seen ' + hm(mt.seen) + "</span>" : "";
       var extra = (mt.why ? '<div class="fs-why"><b>Why it matters</b> ' + esc(mt.why) + "</div>" : "") + (mt.src && m.k === "alert" ? '<div class="fs-s">Source: ' + esc(mt.src) + "</div>" : "") +
         (K.n ? '<div class="fs-s">+' + K.n + " more report" + (K.n > 1 ? "s" : "") + " of the same story" + (K.more.length ? " (" + esc(K.more.slice(0, 3).join(", ")) + ")" : "") + "</div>" : "");
       var go = !it.url && m.go ? ' data-evgo="' + esc(m.go) + '" role="link" tabindex="0"' : "";
       var body = it.url ? '<a class="fs-t" href="' + (window.safeUrl ? safeUrl(it.url) : "#") + '" target="_blank" rel="noopener noreferrer">' + esc(it.txt) + "</a>" : '<div class="fs-t">' + esc(it.txt) + "</div>";
-      return '<li class="fs-i' + (breaking(m) ? " br" : "") + tone(m, it.txt) + (go ? " go" : "") + '"' + go + ' data-id="' + esc(m.id) + '" data-t="' + m.t + '"><div class="fs-h">' + dot(tone(m, it.txt)) + "<b>" + esc(it.src) + "</b>" + chips(m) + "<span>" + tm + lag + "</span></div>" + body + extra + "</li>";
+      return '<li class="fs-i' + (breaking(m) ? " br" : "") + tone(m, it.txt) + (go ? " go" : "") + '"' + go + ' data-id="' + esc(m.id) + '" data-t="' + m.t + '"><div class="fs-h">' + dot(tone(m, it.txt)) + srcB(it.src) + chips(m) + "<span>" + tm + lag + "</span></div>" + body + extra + "</li>";
     }).join("");
     /* All = the desk feed and the last 48 hours of agri intelligence, interleaved by time */
     var IR = foldIntel(intelRows(2).sort(function (a, b) { return b.t - a.t; })), parts = rows ? rows.split(/(?=<li class="fs-i)/) : [];
@@ -253,7 +258,7 @@
     var it = e.target.closest && e.target.closest(".fs-i[data-evgo]");
     if (it && window.evCtxShow) { var id = it.getAttribute("data-id"), mt = META[id] || {}, go = it.getAttribute("data-evgo") || "", tb = go.split(/[:@]/)[0];
       var key = /^(corn|wheat|soybeans)$/.test(tb) ? tb : null, sh = key && window.DATA && DATA.grains[key] && DATA.grains[key].fan ? (DATA.grains[key].near || {}).contract : null;
-      evCtxShow({ tab: tb, key: key, t: +it.getAttribute("data-t"), src: (it.querySelector(".fs-h b") || {}).textContent, txt: mt.txt || (it.querySelector(".fs-t") || {}).textContent, contract: mt.contract, shown: (window.DATA && key && DATA.grains[key].fan && DATA.grains[key].fan.contract) || sh }); }
+      evCtxShow({ tab: tb, key: key, t: +it.getAttribute("data-t"), src: ((it.querySelector(".fs-h b") || {}).title || (it.querySelector(".fs-h b") || {}).textContent), txt: mt.txt || (it.querySelector(".fs-t") || {}).textContent, contract: mt.contract, shown: (window.DATA && key && DATA.grains[key].fan && DATA.grains[key].fan.contract) || sh }); }
     var fm = e.target.closest && e.target.closest("[data-frm]"); if (fm) { e.preventDefault(); e.stopPropagation(); FM = fm.getAttribute("data-frm"); try { localStorage.setItem("desk.feedmode", FM); } catch (x) {} if (FM === "agri" && window.INTEL && INTEL.poll) INTEL.poll(); paint(true); return; }
     var b = e.target.closest && e.target.closest("[data-frf]"); if (b) { e.preventDefault(); e.stopPropagation(); pick[tab()] = b.getAttribute("data-frf"); paint(true); return; }
     var md = e.target.closest && e.target.closest("[data-frmode]"); if (md) { e.preventDefault(); e.stopPropagation(); ONLY = md.getAttribute("data-frmode") === "1"; try { localStorage.setItem("desk.feedall", ONLY ? "0" : "1"); } catch (x) {} paint(true); return; }
