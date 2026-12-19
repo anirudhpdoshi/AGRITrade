@@ -101,7 +101,7 @@
       '<div class="rg-side"><div class="rg-h4">Realised-vol windows &amp; estimators</div>' + rvBlock(e) + "</div></div>" +
       '<div class="rg-h4">Range forecast — where the close should land</div>' + rangeTable(e) + '<div class="sdr-m" data-sdr-k="r:' + esc(k) + '"></div>' + (root.LEVELS ? LEVELS.block(k, e, pd(e.last || 1)) : "") + seasonBlock(e) +
       '<div class="stamp">ranges.json · ' + esc(D.source || "") + " · computed " + esc(new Date(D.updated_at).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + " ET" +
-      (/grains|oilseeds|metals/.test(group) ? " · continuous front-month futures: a roll day can add an artificial move" : "") + " · educational, not a trading signal</div></div>";
+      (/grains|oilseeds/.test(group) ? " · continuous front-month futures, back-adjusted at each contract roll so the switch never counts as a move" : /metals/.test(group) ? " · continuous front-month futures: a roll day can add an artificial move" : "") + " · educational, not a trading signal</div></div>";
   }
   var MOUNTS = [];
   if (root.LEVELS) LEVELS.onload(function () { paint(); });

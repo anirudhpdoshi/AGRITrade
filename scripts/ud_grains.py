@@ -599,7 +599,8 @@ def _fan_from(settles):
             e = t[i] * k + e * (1 - k); out[i] = e
         return out
     E20, E50 = ema_series(20), ema_series(50)
-    z = (a - ma20) / statistics.stdev(t[-20:])
+    sd20 = statistics.stdev(t[-20:])
+    z = (a - ma20) / sd20 if sd20 > 0 else 0.0   # flat 20-day window (limit-locked / stale): every close equals MA20, so 0σ, not a ZeroDivisionError (QA BUG-004)
     w5, w10 = sig * 5 ** .5, sig * 10 ** .5
     hist = []
     for j in range(len(t) - 25, len(t)):

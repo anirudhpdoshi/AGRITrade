@@ -5,8 +5,8 @@ Five asset-specific engines on one method, each with its own windows (spec §1, 
   US indices (S&P 500, Nasdaq-100, Dow, Russell 2000) · Indian indices (NIFTY 50, BANK NIFTY, SENSEX) ·
   precious metals (gold, silver, platinum, palladium) · grains (corn, Chicago SRW wheat, KC HRW wheat) ·
   oilseeds (soybeans, soybean oil, soybean meal).
-Data: Yahoo Finance daily OHLC (indices = cash index; commodities = continuous front-month futures, so roll days can add an
-artificial move — stated on the page). Implied vol only where a published index exists: VIX / VXN / VXD / RVX, India VIX
+Data: Yahoo Finance daily OHLC (indices = cash index; commodities = continuous front-month futures; CBOT grain/oilseed series
+are back-adjusted at each roll so the contract switch never counts as a move — roll_adjust()). Implied vol only where a published index exists: VIX / VXN / VXD / RVX, India VIX
 (NIFTY only, spec §3), Cboe Gold ETF Volatility Index GVZ for gold (not CME CVOL, which is not freely licensed). No IV is
 substituted where none exists.
 
@@ -226,6 +226,54 @@ def hist(sym, years=15):
     return D, O, H, L, C
 
 
+# CBOT contract cycles for the continuous front-month symbols. Yahoo's '=F' series switches to the next contract on the
+# first session after the expiring contract's last trading day — the business day before the 15th of the contract month
+# for CBOT grains and oilseeds. The price jump on that day is the spread between two contracts, not a market move
+# (QA audit Dec 18 2026: corn's Jul-2023 roll read as +16.8 %, Dec-2026 as +4.4 %; roll-day |returns| ran 2-4x normal and
+# inflated 20-day vol by ~50 % for four weeks after each roll).
+ROLL_CYCLE = {"ZC=F": "HKNUZ", "ZW=F": "HKNUZ", "KE=F": "HKNUZ", "ZS=F": "FHKNQUX", "ZL=F": "FHKNQUVZ", "ZM=F": "FHKNQUVZ"}
+_MC = {"F": 1, "G": 2, "H": 3, "J": 4, "K": 5, "M": 6, "N": 7, "Q": 8, "U": 9, "V": 10, "X": 11, "Z": 12}
+
+
+def roll_days(sym, dates):
+    """Indices i (i >= 1) of sessions that are the first trading day after a CBOT last trading day in the symbol's cycle."""
+    from datetime import date, timedelta
+    cyc = ROLL_CYCLE.get(sym)
+    if not cyc or len(dates) < 2:
+        return []
+    y0, y1 = int(dates[0][:4]), int(dates[-1][:4])
+    out = []
+    for y in range(y0, y1 + 1):
+        for m in cyc:
+            ltd = date(y, _MC[m], 14)
+            while ltd.weekday() > 4:
+                ltd -= timedelta(days=1)
+            k = ltd.isoformat()
+            for i in range(1, len(dates)):
+                if dates[i] > k:
+                    if dates[i - 1] <= k:
+                        out.append(i)
+                    break
+    return sorted(set(out))
+
+
+def roll_adjust(sym, dates, O, H, L, C):
+    """Back-adjust a continuous futures series at each roll so no roll gap shows as a return: every price before roll day i
+    is scaled by O[i] / C[i-1] (the new contract's open over the old contract's close). The roll day's close-to-close
+    return becomes the new contract's own open-to-close move; the overnight gap on that one day is not measurable and is
+    left out rather than invented. The latest prices are untouched. Returns (O, H, L, C, roll dates)."""
+    idx = roll_days(sym, dates)
+    if not idx:
+        return O, H, L, C, []
+    O, H, L, C = O.astype(float).copy(), H.astype(float).copy(), L.astype(float).copy(), C.astype(float).copy()
+    for i in sorted(idx, reverse=True):
+        f = O[i] / C[i - 1]
+        if not (0.5 < f < 2):
+            continue
+        O[:i] *= f; H[:i] *= f; L[:i] *= f; C[:i] *= f
+    return O, H, L, C, [dates[i] for i in idx]
+
+
 _IN = None
 
 
@@ -311,12 +359,14 @@ def main():
     for k, (g, name, sym, prim, ivs, ivl, unit) in INST.items():
         try:
             dates, O, H, L, C = hist(sym)
+            O, H, L, C, rolls = roll_adjust(sym, dates, O, H, L, C)
             if len(C) < 300:
                 raise RuntimeError(f"only {len(C)} sessions")
             e, rv = engine(dates, O, H, L, C, prim)
             e.update({"group": g, "name": name, "sym": sym, "unit": unit, "primary": list(prim), "last": r2(C[-1], 4), "asof": dates[-1],
                       "tail": [[dates[i], r2(C[i], 6)] for i in range(max(0, len(C) - 25), len(C))],   # last 25 dated closes (1σ/2σ range panel)
-                      "first": dates[0], "sessions": len(C)})
+                      "first": dates[0], "sessions": len(C),
+                      "roll_adjusted": len(rolls), "last_roll": rolls[-1] if rolls else None})
             if g in ("grains", "oilseeds"):
                 rv20 = np.concatenate([[np.nan], rv[20]])   # align to dates (rv[i] ends at return i -> session i+1)
                 e["seasonal"] = seasonal(dates, rv20)
