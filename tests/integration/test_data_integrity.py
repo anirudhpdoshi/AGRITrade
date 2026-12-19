@@ -253,3 +253,80 @@ def test_ai_debt_rows_are_complete_and_traceable():
         assert key not in seen or not r.get("include_in_total"), f"duplicate row counted twice: {key}"
         if r.get("include_in_total"):
             seen.add(key)
+
+
+# ---------------- G. AI debt financial analytics (ai-debt-enhancement.json) ----------------
+def _companies():
+    p = os.path.join(ROOT, "ai-debt-enhancement.json")
+    return strict_load(p)["companies"] if os.path.exists(p) else []
+
+
+AIC = _companies()
+
+
+def _close(a, b, tol):
+    return a is None or b is None or abs(a - b) <= tol
+
+
+def _d(x):
+    return x if isinstance(x, dict) else {}
+
+
+@pytest.mark.parametrize("c", AIC, ids=[c.get("ticker") or c["company"] for c in AIC])
+def test_ai_debt_free_cash_flow_and_traceability(c):
+    ds = _d(c.get("debt_service"))
+    for k in ("latest_fy", "ttm"):
+        d = _d(ds.get(k))
+        if not d:
+            continue
+        assert d.get("accession") and d.get("period_end"), f"{c['company']} {k}: no SEC accession / period"
+        if None not in (d.get("operating_cash_flow_usd_b"), d.get("capex_usd_b"), d.get("free_cash_flow_usd_b")):
+            assert _close(d["free_cash_flow_usd_b"], d["operating_cash_flow_usd_b"] - d["capex_usd_b"], 0.0015), (c["company"], k)
+    ttm = _d(ds.get("ttm"))
+    if ds.get("debt_service_12m_usd_b") is not None and ttm.get("interest_expense_usd_b") is not None and ds.get("principal_maturing_12m_usd_b") is not None:
+        assert _close(ds["debt_service_12m_usd_b"], ttm["interest_expense_usd_b"] + ds["principal_maturing_12m_usd_b"], 0.0025), (c["company"], "12M debt service = TTM interest + 12M principal")
+    if ds.get("fcf_after_debt_service_usd_b") is not None and ttm.get("free_cash_flow_usd_b") is not None and ds.get("debt_service_12m_usd_b") is not None:
+        assert _close(ds["fcf_after_debt_service_usd_b"], ttm["free_cash_flow_usd_b"] - ds["debt_service_12m_usd_b"], 0.0025), (c["company"], "FCF after debt service")
+    if ds.get("verdict") in ("yes", "no") and ds.get("fcf_after_debt_service_usd_b") is not None and ttm.get("free_cash_flow_usd_b") is not None:
+        assert (ds["verdict"] == "yes") == (ttm["free_cash_flow_usd_b"] >= ds["debt_service_12m_usd_b"]) or ds["verdict"] == "yes" and ds.get("debt_service_12m_usd_b") == 0, (c["company"], "verdict vs numbers")
+    for y in c.get("annual_profile") or []:
+        if not isinstance(y, dict):
+            continue
+        if None not in (y.get("operating_cash_flow_usd_b"), y.get("capex_usd_b"), y.get("free_cash_flow_usd_b")):
+            assert _close(y["free_cash_flow_usd_b"], y["operating_cash_flow_usd_b"] - y["capex_usd_b"], 0.0015), (c["company"], y.get("year"))
+        if y.get("ebitda_usd_b") is not None and y.get("ebit_usd_b") is not None:
+            assert y["ebitda_usd_b"] >= y["ebit_usd_b"] - 0.0015, (c["company"], y.get("year"), "EBITDA < EBIT")
+
+
+@pytest.mark.parametrize("c", AIC, ids=[c.get("ticker") or c["company"] for c in AIC])
+def test_ai_debt_maturity_ladder_sums(c):
+    L = _d(c.get("maturity_ladder"))
+    p = _d(L.get("principal_maturing_usd_b"))
+    if not p or not L.get("total_debt_at_schedule_date_usd_b"):
+        pytest.skip("no maturity schedule")
+    yrs = sorted(k for k in p if k.isdigit())
+    years = sum(p[k] or 0 for k in yrs); m12 = p.get("maturing_12m") or 0; th = L.get("thereafter_total_usd_b") or 0
+    # the 12-month bucket is either separate from the year buckets, or is the first fiscal-year bucket (non-December year ends)
+    assert _close(L.get("schedule_total_usd_b"), m12 + years + th, 0.0025) or _close(L.get("schedule_total_usd_b"), years + th, 0.0025), (c["company"], L.get("schedule_total_usd_b"))
+    first_is_12m = yrs and _close(L.get("schedule_total_usd_b"), years + th, 0.0025) and not _close(L.get("schedule_total_usd_b"), m12 + years + th, 0.0025)
+    nxt = p.get(yrs[1]) if first_is_12m and len(yrs) > 1 else (p.get(yrs[0]) if yrs else None)
+    if L.get("maturing_24m_usd_b") is not None and nxt is not None:
+        assert _close(L["maturing_24m_usd_b"], m12 + nxt, 0.0025), c["company"]
+    td = L["total_debt_at_schedule_date_usd_b"]
+    for h in ("12m", "24m", "3y"):
+        if L.get(f"pct_of_total_debt_{h}") is not None and L.get(f"maturing_{h}_usd_b") is not None:
+            assert _close(L[f"pct_of_total_debt_{h}"], L[f"maturing_{h}_usd_b"] / td * 100, 0.011), (c["company"], h)
+
+
+@pytest.mark.parametrize("c", AIC, ids=[c.get("ticker") or c["company"] for c in AIC])
+def test_ai_debt_refinancing_scenarios(c):
+    m = _d(_d(c.get("refinancing_scenarios")).get("maturing_12m"))
+    P = m.get("maturing_principal_usd_b")
+    if not P or not isinstance(m.get("scenarios"), dict):
+        pytest.skip("no refinancing scenario")
+    for k, s in m["scenarios"].items():
+        if not isinstance(s, dict):
+            continue
+        bps = int(k.strip("+bps"))
+        if s.get("incremental_annual_interest_usd_b") is not None:
+            assert _close(s["incremental_annual_interest_usd_b"], P * bps / 1e4, 0.0011), (c["company"], k)

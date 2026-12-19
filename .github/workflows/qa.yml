@@ -28,7 +28,7 @@ jobs:
       - name: Every page script parses
         run: for f in *.js tests/unit/*.js; do node --check "$f" || exit 1; done
       - name: Python lint (syntax errors, undefined names)
-        run: pip install -q ruff && ruff check scripts tests --select E9,F63,F7,F82
+        run: pip install -q ruff pyyaml && ruff check scripts tests --select E9,F63,F7,F82
       - name: Every workflow file is valid YAML
         run: python -c "import glob,yaml;[yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')];print('ok')"
       - name: No secrets in tracked files
